@@ -10,14 +10,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
+import { AiToolsAccordionItem } from "./AiToolsAccordionItem";
 import { useAiExplainSettings } from "@/hooks/use-ai-explain";
 import {
   readAiOwnerKeys,
@@ -237,74 +233,71 @@ const ProviderKeyCard = ({
   };
 
   return (
-    <AccordionItem value={provider} className="border-b border-dotted">
-      <AccordionTrigger className="py-3 text-left hover:no-underline">
-        <span className="flex flex-col">
-          <span className="text-sm font-semibold">{info.label}</span>
-          <span className="text-xs font-normal">
-            <KeySummary
-              provider={provider}
-              check={check}
-              apiKey={key.apiKey}
-              keyValid={key.keyValid}
-            />
-          </span>
-        </span>
-      </AccordionTrigger>
-      <AccordionContent className="pt-1.5 pb-4 pl-3 pr-1.5 space-y-1 border-l-2 border-dotted">
-        <ProviderToolList provider={provider} />
-        <label htmlFor={id} className="block pt-2 text-sm font-semibold">
-          {info.label} API key
-        </label>
-        <div className="flex gap-2">
-          <Input
-            className="rounded-lg"
-            id={id}
-            type={visible ? "text" : "password"}
-            value={key.apiKey}
-            onChange={(e) => onKeyChange(e.target.value.trim())}
-            placeholder={info.keyPlaceholder}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="shrink-0"
-            onClick={() => setVisible(!visible)}
-            aria-label={visible ? "Hide API key" : "Show API key"}
-          >
-            {visible ? <EyeOff /> : <Eye />}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="shrink-0"
-            onClick={() => onKeyChange("")}
-            disabled={key.apiKey === ""}
-            aria-label={`Delete ${info.label} API key`}
-          >
-            <Trash2 />
-          </Button>
-        </div>
-        {key.apiKey !== "" && (
-          <KeyCheckStatus
-            label={info.label}
-            check={check}
-            keyValid={key.keyValid}
-            onCheck={() => runCheck(key.apiKey)}
-          />
-        )}
-        <p className="pt-1 text-xs text-muted-foreground">
-          Get a key at{" "}
-          <ExternalTextLink href={info.keyUrl} text={info.keyUrlText} />.
-          {info.keyPermissions &&
-            ` A restricted key needs: ${info.keyPermissions}.`}
-        </p>
-      </AccordionContent>
-    </AccordionItem>
+    <AiToolsAccordionItem
+      value={provider}
+      title={info.label}
+      summary={
+        <KeySummary
+          provider={provider}
+          check={check}
+          apiKey={key.apiKey}
+          keyValid={key.keyValid}
+        />
+      }
+      contentClassName="space-y-1"
+    >
+      <ProviderToolList provider={provider} />
+      <label htmlFor={id} className="block pt-2 text-sm font-semibold">
+        {info.label} API key
+      </label>
+      <div className="flex gap-2">
+        <Input
+          className="rounded-lg"
+          id={id}
+          type={visible ? "text" : "password"}
+          value={key.apiKey}
+          onChange={(e) => onKeyChange(e.target.value.trim())}
+          placeholder={info.keyPlaceholder}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="shrink-0"
+          onClick={() => setVisible(!visible)}
+          aria-label={visible ? "Hide API key" : "Show API key"}
+        >
+          {visible ? <EyeOff /> : <Eye />}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="shrink-0"
+          onClick={() => onKeyChange("")}
+          disabled={key.apiKey === ""}
+          aria-label={`Delete ${info.label} API key`}
+        >
+          <Trash2 />
+        </Button>
+      </div>
+      {key.apiKey !== "" && (
+        <KeyCheckStatus
+          label={info.label}
+          check={check}
+          keyValid={key.keyValid}
+          onCheck={() => runCheck(key.apiKey)}
+        />
+      )}
+      <p className="pt-1 text-xs text-muted-foreground">
+        Get a key at{" "}
+        <ExternalTextLink href={info.keyUrl} text={info.keyUrlText} />.
+        {info.keyPermissions &&
+          ` A restricted key needs: ${info.keyPermissions}.`}
+      </p>
+    </AiToolsAccordionItem>
   );
 };
 
