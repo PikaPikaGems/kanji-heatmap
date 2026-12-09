@@ -1,7 +1,8 @@
 # Repo notes for Claude Code
 
-The shared rules for every agent live in `AGENTS.md` (which points to
-`.cursor/rules/*.mdc` as the source of truth). Keep rules there, not here, so
-the copies can't drift. Claude Code loads it through this import:
+Every agent rule lives in `.cursor/rules/*.mdc`, and `AGENTS.md` is generated
+from those files and `.cursor/repo-notes.md` (`pnpm run gen:agents`). Never
+edit `AGENTS.md` or put rules here: edit the sources and regenerate. Claude Code
+loads the generated file, with the full text of every rule, through this import:
 
 @AGENTS.md
