@@ -1,6 +1,7 @@
 import useHtmlDocumentTitle from "@/hooks/use-html-document-title";
 import { ScreenShell } from "@/components/common/ScreenShell";
 import { DashboardAccountBanner } from "./DashboardAccountBanner";
+import { InstallAppCard } from "./InstallAppCard";
 import { StatsOverview } from "./StatsOverview";
 import { ActivityCalendarHeatmap } from "./ActivityCalendarHeatmap";
 import { SpeedKatakanaHeatmap } from "./SpeedKatakanaHeatmap";
@@ -33,6 +34,7 @@ const DashboardScreen = () => {
         <SpeedKatakanaHeatmap />
       </HeatmapPopoverProvider>
       <BookmarksBreakdown />
+      <InstallAppCard />
     </ScreenShell>
   );
 };

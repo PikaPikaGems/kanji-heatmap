@@ -20,8 +20,8 @@ import {
   SettingsModalTrigger,
 } from "@/components/dependent/site-wide/SettingsModal";
 import {
+  InstallAppEntry,
   InstallAppModal,
-  InstallAppModalTrigger,
 } from "@/components/common/InstallAppModal";
 import {
   type AccountDialog,
@@ -175,7 +175,7 @@ const HeaderDrawerContent = ({
             <NetworkStatusBadge />
           </div>
         )}
-        <InstallAppModalTrigger onClick={() => onAction("install-guide")} />
+        <InstallAppEntry onOpenGuide={() => onAction("install-guide")} />
         <MockBackendPanel />
       </div>
     </div>
