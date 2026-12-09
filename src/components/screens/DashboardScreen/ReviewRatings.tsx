@@ -85,11 +85,9 @@ const RatingsBreakdown = ({
 const RatingsRow = ({
   label,
   ratings,
-  labelClassName = "",
 }: {
   label: string;
   ratings: ReviewSummary;
-  labelClassName?: string;
 }) => {
   const [open, setOpen] = useState(false);
   const total = totalRatings(ratings);
@@ -100,7 +98,7 @@ const RatingsRow = ({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`flex items-center gap-1 font-extrabold text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${labelClassName}`}
+        className="flex items-center gap-1 font-extrabold text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {label}
         <InfoIcon
@@ -155,11 +153,7 @@ export const ReviewRatings = ({
         ratings={ratings[cardType]}
       />
     ))}
-    <RatingsRow
-      label="Combined"
-      ratings={combinedRatings(ratings)}
-      labelClassName="text-lime-600 dark:text-lime-400"
-    />
+    <RatingsRow label="Combined" ratings={combinedRatings(ratings)} />
     {itemsAdded && (
       <div className="pt-3 mt-2 border-t border-dotted border-foreground/20">
         <ItemsAddedCaption
