@@ -1,6 +1,7 @@
 import type { FsrsRating } from "engine-contract";
 import { ReactNode } from "react";
 import { EndScreenLayout } from "./EndScreenLayout";
+import { DeckProgress, type DeckProgressValue } from "./DeckProgress";
 import { RecapTile } from "./RecapTile";
 
 export type RoundRecapTile = {
@@ -22,6 +23,7 @@ export const RoundRecap = ({
   onContinue,
   onEnd,
   notice,
+  progress,
 }: {
   cheer: string;
   /** Shown under the cheer, e.g. "7/10 correct this round". */
@@ -31,10 +33,13 @@ export const RoundRecap = ({
   onEnd: () => void;
   /** Under the buttons, e.g. a "progress not saved" notice. */
   notice?: ReactNode;
+  /** How far through the run, shown under the subtitle. */
+  progress?: DeckProgressValue;
 }) => (
   <EndScreenLayout
     cheer={cheer}
     subtitle={subtitle}
+    headingExtra={progress && <DeckProgress {...progress} />}
     onContinue={onContinue}
     onEnd={onEnd}
     notice={notice}

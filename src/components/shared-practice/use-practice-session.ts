@@ -39,7 +39,10 @@ export const usePracticeSession = <
   const [phase, setPhase] = useState<PracticeSessionPhase>("initial");
   const [progress, setProgress] = useState(0);
   const [deck, setDeck] = useState<PracticeItem[]>([]);
-  const [cursor, setCursor] = useState(0);
+  // How many deck items have been dealt into rounds, now and when this round
+  // started (the progress bar counts up from one to the other).
+  const [dealt, setDealt] = useState({ cursor: 0, roundStart: 0 });
+  const { cursor } = dealt;
   const [sessionItems, setSessionItems] = useState<PracticeItem[]>([]);
   const [sessionKey, setSessionKey] = useState(0);
   const [results, setResults] = useState<TResult[] | null>(null);
@@ -68,7 +71,7 @@ export const usePracticeSession = <
     recorder.startRound();
     if (builtDeck) setDeck(builtDeck);
     setSessionItems(items);
-    setCursor(nextCursor);
+    setDealt({ cursor: nextCursor, roundStart: builtDeck ? 0 : cursor });
     setSessionKey((k) => k + 1);
     setProgress(0);
     setResults(null);
@@ -85,7 +88,7 @@ export const usePracticeSession = <
     setRunResults([]);
     setHasMore(true);
     setDeck([]);
-    setCursor(0);
+    setDealt({ cursor: 0, roundStart: 0 });
     setSessionItems([]);
     onGoToInitial?.();
     setPhase("initial");
@@ -159,6 +162,11 @@ export const usePracticeSession = <
     setProgress,
     deck,
     cursor,
+    deckProgress: {
+      seen: cursor,
+      seenBefore: dealt.roundStart,
+      total: deck.length,
+    },
     sessionItems,
     sessionKey,
     results,

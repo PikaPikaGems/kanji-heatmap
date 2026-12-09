@@ -116,6 +116,7 @@ const ProductionPracticePhase = ({
           hasMore={session.hasMore}
           wordsCleared={session.deck.length}
           saveError={session.saveError}
+          progress={session.deckProgress}
           onNext={session.startNextSession}
           onEnd={session.goToInitial}
         />
