@@ -16,8 +16,6 @@ interface ExampleWordPopoverProps {
   optionalSection?: ReactNode;
   /** Passed to the popover, e.g. a z-index to sit above a dialog. */
   contentClassName?: string;
-  /** Replaces the default word button (then `className` is unused). */
-  trigger?: ReactNode;
 }
 
 export const ExampleWordPopover = ({
@@ -27,7 +25,6 @@ export const ExampleWordPopover = ({
   className = "text-4xl",
   optionalSection,
   contentClassName,
-  trigger,
 }: ExampleWordPopoverProps) => {
   const { status, vocabInfo } = useVocabDetails(word);
   const wordKanjis = useWordKanjis(word);
@@ -45,18 +42,16 @@ export const ExampleWordPopover = ({
     <GenericPopover
       contentClassName={contentClassName}
       trigger={
-        trigger ?? (
-          <Button
-            variant="outline"
-            className={cn(
-              "h-auto items-end rounded-2xl px-4 py-3 kanji-font",
-              "hover:bg-muted active:bg-muted border border-dashed",
-              className
-            )}
-          >
-            {word}
-          </Button>
-        )
+        <Button
+          variant="outline"
+          className={cn(
+            "h-auto items-end rounded-2xl px-4 py-3 kanji-font",
+            "hover:bg-muted active:bg-muted border border-dashed",
+            className
+          )}
+        >
+          {word}
+        </Button>
       }
       content={
         <VocabPopoverContent

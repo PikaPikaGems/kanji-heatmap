@@ -261,24 +261,20 @@ const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
   const { word, readings, englishGloss, ranks } = anchor;
 
   return (
-    <Accordion
-      type="multiple"
-      defaultValue={[GENERAL]}
-      className="flex flex-col gap-2"
-    >
-      <SubsectionAccordionItem variant="card" title={GENERAL}>
+    <Accordion type="multiple" defaultValue={[GENERAL]} className="pl-4">
+      <SubsectionAccordionItem title={GENERAL}>
         <AnchorWordGeneral anchor={anchor} />
       </SubsectionAccordionItem>
       {hasAnchorRanks(ranks) && (
-        <SubsectionAccordionItem variant="card" title="Frequency Ranks">
+        <SubsectionAccordionItem title="Frequency Ranks">
           <AnchorWordFrequencyRanks word={word} ranks={ranks} />
         </SubsectionAccordionItem>
       )}
-      <SubsectionAccordionItem variant="card" title="Vocabulary Details">
+      <SubsectionAccordionItem title="Vocabulary Details">
         <VocabDetailsComingSoon />
       </SubsectionAccordionItem>
       {isAiToolReady(aiSettings, "anchorWord") && (
-        <SubsectionAccordionItem variant="card" title="AI Explain">
+        <SubsectionAccordionItem title="AI Explain">
           <Suspense fallback={<SectionLoading label="Loading AI controls" />}>
             <AnchorWordDetails
               word={word}
