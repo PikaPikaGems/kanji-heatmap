@@ -2,6 +2,7 @@ import { SectionLoading } from "@/components/common/SectionLoading";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import {
   ANCHOR_TIER_LABELS,
+  hasAnchorRanks,
   toTagsWordEntry,
   type AnchorWord,
 } from "@/lib/kanji/anchor-words";
@@ -9,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { SegmentedTabsList } from "@/components/ui/segmented-tabs";
 import { Tabs } from "@/components/ui/tabs";
 import { AnchorWordFrequencyRanks } from "./AnchorWordFrequencyRanks";
+import { Accordion } from "@/components/ui/accordion";
+import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { WordTagBadges } from "./WordTagBadges";
 import { WordFrequencyTags } from "./WordFrequencyTags";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
@@ -30,7 +33,6 @@ import { VocabActions } from "@/components/common/VocabActions";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useAiExplainSettings } from "@/hooks/use-ai-explain";
 import { isAiToolReady } from "@/lib/ai-explain/preferences";
-import { useCurrentOwner } from "@/lib/engine/content-owner";
 
 const AnchorWordDetails = lazy(() => import("./AiContent/AnchorWordDetails"));
 
@@ -98,15 +100,11 @@ const AnchorWordLinks = ({ word }: { word: string }) => {
   );
 };
 
-const ViewVocabDetails = () => (
-  <GenericPopover
-    trigger={
-      <button className="flex p-1 text-base tracking-widest underline uppercase hover:text-foreground text-muted-foreground decoration-dashed underline-offset-8">
-        View Vocabulary Details
-      </button>
-    }
-    content={<div className="p-3 text-sm">Coming soon!</div>}
-  />
+/** Vocabulary Details' body until it ships. */
+const VocabDetailsComingSoon = () => (
+  <p className="py-3 text-sm text-left text-muted-foreground">
+    すみません 🙇 Vocabulary details are coming soon!
+  </p>
 );
 
 const WhatIsARepresentativeStudyWord = () => {
@@ -140,14 +138,9 @@ const WhatIsARepresentativeStudyWord = () => {
   );
 };
 
-/**
- * One anchor word's table, then its frequency ranks, then View Vocabulary
- * Details (or the AI controls).
- */
-const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
-  const [aiSettings] = useAiExplainSettings();
-  const owner = useCurrentOwner();
-  const { word, readings, englishGloss, tier, tags, ranks } = anchor;
+/** One anchor word's table: the word, readings, gloss, tags, tier, links. */
+const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
+  const { word, readings, englishGloss, tier, tags } = anchor;
   const reading = readings.join("・");
   // Null unless "Prefer Indonesian vocabulary glosses" is on and the word has one.
   const indonesianGloss = useIndonesianGloss(word);
@@ -235,42 +228,63 @@ const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
     ];
 
   return (
-    <div className="space-y-3">
-      <Table className="table-fixed">
-        <TableBody>
-          {rows.map(({ label, description, content }) => (
-            <TableRow key={label} className="text-left">
-              <LabelCell label={label} description={description} />
-              <TableCellGrow>
-                {content == null ? (
-                  <div> - </div>
-                ) : (
-                  <div className="flex flex-wrap items-center gap-1">
-                    {content}
-                  </div>
-                )}
-              </TableCellGrow>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <Table className="table-fixed">
+      <TableBody>
+        {rows.map(({ label, description, content }) => (
+          <TableRow key={label} className="text-left">
+            <LabelCell label={label} description={description} />
+            <TableCellGrow>
+              {content == null ? (
+                <div> - </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-1">
+                  {content}
+                </div>
+              )}
+            </TableCellGrow>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+};
 
-      <AnchorWordFrequencyRanks word={word} ranks={ranks} />
-      {owner.status === "known" && !isAiToolReady(aiSettings, "anchorWord") && (
-        <div className="flex flex-wrap items-center gap-1 pt-2">
-          <ViewVocabDetails />
-        </div>
+const GENERAL = "General";
+
+/**
+ * One anchor word in collapsible parts, like Character Structure: General
+ * (open at first), Frequency Ranks (when the word is in a list), Vocabulary
+ * Details, and AI Explain (only with AI study tools set up).
+ */
+const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
+  const [aiSettings] = useAiExplainSettings();
+  const { word, readings, englishGloss, ranks } = anchor;
+
+  return (
+    <Accordion type="multiple" defaultValue={[GENERAL]} className="px-1">
+      <SubsectionAccordionItem title={GENERAL}>
+        <AnchorWordGeneral anchor={anchor} />
+      </SubsectionAccordionItem>
+      {hasAnchorRanks(ranks) && (
+        <SubsectionAccordionItem title="Frequency Ranks">
+          <AnchorWordFrequencyRanks word={word} ranks={ranks} />
+        </SubsectionAccordionItem>
       )}
+      <SubsectionAccordionItem title="Vocabulary Details">
+        <VocabDetailsComingSoon />
+      </SubsectionAccordionItem>
       {isAiToolReady(aiSettings, "anchorWord") && (
-        <Suspense fallback={<SectionLoading label="Loading AI controls" />}>
-          <AnchorWordDetails
-            word={word}
-            reading={reading}
-            englishGloss={englishGloss}
-          />
-        </Suspense>
+        <SubsectionAccordionItem title="AI Explain">
+          <Suspense fallback={<SectionLoading label="Loading AI controls" />}>
+            <AnchorWordDetails
+              word={word}
+              reading={readings.join("・")}
+              englishGloss={englishGloss}
+            />
+          </Suspense>
+        </SubsectionAccordionItem>
       )}
-    </div>
+    </Accordion>
   );
 };
 
