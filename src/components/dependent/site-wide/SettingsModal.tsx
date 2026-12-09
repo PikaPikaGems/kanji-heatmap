@@ -48,11 +48,12 @@ import {
   useItemSettingsDispatch,
 } from "@/providers/item-settings-hooks";
 import {
-  TILE_CORNERS_CN,
   TILE_CORNERS_LABELS,
-  TILE_STYLE_CN,
   TILE_STYLE_LABELS,
+  useItemBtnCn,
 } from "@/components/sections/KanjiHoverItem/kanji-item-button-hooks";
+import { ExpandedBtnContent } from "@/components/sections/KanjiHoverItem/ExpandedBtnContent";
+import { TILE_SIZE } from "@/components/screens/ListScreen/KanjiList/useVirtualDims";
 
 // Names line up with the active `:root` block in src/JFonts.css (jap-font-0..14).
 const FONT_NAMES = [
@@ -77,50 +78,21 @@ const FONT_NAMES = [
 const fontTileSlug = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-/** One choice in a preference grid: a preview with its name under it. */
-const ChoiceTile = ({
-  label,
-  selected,
-  onClick,
-  children,
-}: {
-  label: string;
-  selected: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) => (
-  // Same tiles as the writing-practice / Fill in the Kanji kanji pickers.
-  <PracticeButton
-    size="icon"
-    variant={selected ? "primary" : "secondary"}
-    onClick={onClick}
-    aria-pressed={selected}
-    title={label}
-    className="flex-col w-full h-auto gap-1 p-2 rounded-xl"
-  >
-    {children}
-    <span
-      className={cn(
-        "w-full truncate text-center text-[10px] font-normal tracking-normal",
-        selected ? "opacity-80" : "text-muted-foreground"
-      )}
-    >
-      {label}
-    </span>
-  </PracticeButton>
-);
-
 const FontGrid = () => {
   const [fontIndex, setFont] = useCurrentFont();
 
   return (
     <div className="grid grid-cols-5 gap-2">
       {FONT_NAMES.map((name, i) => (
-        <ChoiceTile
+        // Same tiles as the writing-practice / Fill in the Kanji kanji pickers.
+        <PracticeButton
           key={i}
-          label={name}
-          selected={fontIndex === i}
+          size="icon"
+          variant={fontIndex === i ? "primary" : "secondary"}
           onClick={() => setFont(i)}
+          aria-pressed={fontIndex === i}
+          title={name}
+          className="flex-col w-full h-auto gap-1 p-2 rounded-xl"
         >
           {/* A drawing of 字体 in this font (scripts/build-font-tiles.mjs),
               not live text: live text would download all 15 fonts. The
@@ -133,44 +105,91 @@ const FontGrid = () => {
               mask: `url(/svg/font-tiles/${fontTileSlug(name)}.svg) center / contain no-repeat`,
             }}
           />
-        </ChoiceTile>
+          <span
+            className={cn(
+              "w-full truncate text-center text-[10px] font-normal tracking-normal",
+              fontIndex === i ? "opacity-80" : "text-muted-foreground"
+            )}
+          >
+            {name}
+          </span>
+        </PracticeButton>
       ))}
     </div>
   );
 };
 
-/** A small kanji tile, drawn with a tile style and corners. */
-const TilePreview = ({
-  tileStyle,
-  tileCorners,
-}: Pick<ItemSettings, "tileStyle" | "tileCorners">) => (
-  <span
-    aria-hidden
-    className={cn(
-      "flex items-center justify-center w-10 h-11 text-xl font-normal kanji-font bg-background text-foreground border-foreground/30",
-      (TILE_STYLE_CN[tileStyle] ?? TILE_STYLE_CN.classic).compact,
-      (TILE_CORNERS_CN[tileCorners] ?? TILE_CORNERS_CN.small).compact
-    )}
-  >
-    漢
-  </span>
-);
+const PREVIEW_KANJI = "漢";
+
+/**
+ * A real kanji tile (same classes, card type and heatmap colors as the
+ * grid) drawn with one tile style or roundness; clicking it picks that.
+ */
+const TileChoice = ({
+  label,
+  selected,
+  onClick,
+  overrides,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+  overrides: Pick<ItemSettings, "tileStyle" | "tileCorners">;
+}) => {
+  const { cardType } = useItemSettings();
+  const btnCn = useItemBtnCn(PREVIEW_KANJI, overrides);
+
+  return (
+    <div
+      className="flex flex-col items-center gap-1.5"
+      style={{ width: TILE_SIZE[cardType === "compact" ? "sm" : "lg"].width }}
+    >
+      <div className="flex w-full pr-1">
+        <button
+          type="button"
+          aria-pressed={selected}
+          aria-label={label}
+          title={label}
+          onClick={onClick}
+          className={cn(
+            btnCn,
+            selected &&
+              "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+          )}
+        >
+          {cardType === "compact" ? (
+            PREVIEW_KANJI
+          ) : (
+            <ExpandedBtnContent kanji={PREVIEW_KANJI} />
+          )}
+        </button>
+      </div>
+      <span
+        className={cn(
+          "text-xs",
+          selected ? "font-bold" : "text-muted-foreground"
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  );
+};
 
 const TileStyleGrid = () => {
   const { tileStyle, tileCorners } = useItemSettings();
   const setItemSetting = useItemSettingsDispatch();
 
   return (
-    <div className="grid grid-cols-5 gap-2">
+    <div className="flex flex-wrap gap-x-1 gap-y-3">
       {TILE_STYLE_ARR.map((style) => (
-        <ChoiceTile
+        <TileChoice
           key={style}
           label={TILE_STYLE_LABELS[style]}
           selected={tileStyle === style}
           onClick={() => setItemSetting("tileStyle", style)}
-        >
-          <TilePreview tileStyle={style} tileCorners={tileCorners} />
-        </ChoiceTile>
+          overrides={{ tileStyle: style, tileCorners }}
+        />
       ))}
     </div>
   );
@@ -181,16 +200,15 @@ const TileCornersGrid = () => {
   const setItemSetting = useItemSettingsDispatch();
 
   return (
-    <div className="grid grid-cols-5 gap-2">
+    <div className="flex flex-wrap gap-x-1 gap-y-3">
       {TILE_CORNERS_ARR.map((corners) => (
-        <ChoiceTile
+        <TileChoice
           key={corners}
           label={TILE_CORNERS_LABELS[corners]}
           selected={tileCorners === corners}
           onClick={() => setItemSetting("tileCorners", corners)}
-        >
-          <TilePreview tileStyle={tileStyle} tileCorners={corners} />
-        </ChoiceTile>
+          overrides={{ tileStyle, tileCorners: corners }}
+        />
       ))}
     </div>
   );

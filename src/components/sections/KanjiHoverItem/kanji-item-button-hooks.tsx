@@ -118,18 +118,23 @@ const getBorderCn = (
   return fallback;
 };
 
-/** `cardType` overrides the setting, for tiles that always show details. */
+/**
+ * `overrides` replace the saved settings: tiles that always show details,
+ * and the User Preferences tiles that preview a style or roundness.
+ */
 export const useItemBtnCn = (
   kanji: string,
-  cardType?: ItemSettings["cardType"]
+  overrides?: Partial<
+    Pick<ItemSettings, "cardType" | "tileStyle" | "tileCorners">
+  >
 ) => {
   const getInfo = useGetKanjiInfoFn();
   const bookmarks = useBookmarkedKanji();
   const reviewing = useReviewingKanji();
   const bgSrc = useBgSrc();
-  const settings = useDeferredItemSettings();
+  const settings = { ...useDeferredItemSettings(), ...overrides };
   const { borderColorMeaning, tileStyle, tileCorners } = settings;
-  const itemType = cardType ?? settings.cardType;
+  const itemType = settings.cardType;
   const tileColor = useContext(TileColorContext)?.(kanji);
 
   const kanjiInfo = getInfo?.(kanji);

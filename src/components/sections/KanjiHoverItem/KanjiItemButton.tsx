@@ -75,7 +75,7 @@ const KanjiItemSimpleButton = ({
   kanji: string;
   onClick: () => void;
 }) => {
-  const btnCn = useItemBtnCn(kanji, "expanded");
+  const btnCn = useItemBtnCn(kanji, { cardType: "expanded" });
   const setKanji = useSetOpenedParam();
 
   return (
