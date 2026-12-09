@@ -41,9 +41,11 @@ export const TILE_STYLE_CN: Record<
     expanded:
       "border-[5px] border-b-[10px] active:translate-y-[5px] active:border-b-[5px] active:duration-75",
   },
+  // Only a bottom bar: the padding stands in for the missing top and side
+  // borders (base p-1.5 plus Classic's width), so it is Classic's size.
   minimal: {
-    compact: "border-0 border-b-4",
-    expanded: "border-0 border-b-8",
+    compact: "border-0 border-b-4 pt-2.5 px-2.5",
+    expanded: "border-0 border-b-8 pt-3.5 px-3.5",
   },
 };
 
