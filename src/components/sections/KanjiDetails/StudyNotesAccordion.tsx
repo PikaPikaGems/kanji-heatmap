@@ -13,7 +13,7 @@ export const StudyNotesAccordion = ({ kanji }: { kanji: string }) => {
   if (isAccountUiHidden(status)) return null;
 
   return (
-    <SimpleAccordion trigger="My Memory Notes ⭐️">
+    <SimpleAccordion trigger={`My ${kanji} Memory Notes ⭐️`}>
       <ErrorBoundary details="KanjiStudyNotes in KanjiDetails">
         <Suspense fallback={<SectionLoading />}>
           <KanjiStudyNotes key={kanji} kanji={kanji} />

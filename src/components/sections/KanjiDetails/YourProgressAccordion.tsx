@@ -10,7 +10,7 @@ export const YourProgressAccordion = ({ kanji }: { kanji: string }) => {
   if (isAccountUiHidden(status)) return null;
 
   return (
-    <SimpleAccordion trigger="My Mastery ⭐️">
+    <SimpleAccordion trigger={`My ${kanji} Mastery ⭐️`}>
       <ErrorBoundary details="KanjiProgress in KanjiDetails">
         <KanjiProgress key={kanji} kanji={kanji} />
       </ErrorBoundary>

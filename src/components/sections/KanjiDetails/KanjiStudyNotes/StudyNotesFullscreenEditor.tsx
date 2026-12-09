@@ -31,8 +31,9 @@ export const StudyNotesFullscreenEditor = ({
     onOpenChange={onOpenChange}
     title={
       <>
-        <span>My Memory Notes for</span>
+        <span>My</span>
         <span className="text-2xl leading-none kanji-font">{kanji}</span>
+        <span>Memory Notes</span>
       </>
     }
     description={`Write your memory notes for ${kanji}.`}
