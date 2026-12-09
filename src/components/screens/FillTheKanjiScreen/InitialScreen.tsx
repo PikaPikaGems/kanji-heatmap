@@ -1,5 +1,5 @@
 import { PracticeButton } from "@/components/ui/practice-button";
-import { NoteCard, NoteStatRow } from "@/components/common/NoteCard";
+import { NoteCard, NoteStat, NoteStatGrid } from "@/components/common/NoteCard";
 import { ResponsiveSelect } from "@/components/common/ResponsiveSelect";
 import {
   PracticeBottomBar,
@@ -101,13 +101,20 @@ const BatchSummary = ({
       title={`Batch ${batchLabel(batch)} (#${batch})`}
       collapsible={false}
     >
-      <NoteStatRow label="Items">
-        {start + 1}–{end} of {setRowCount(setId).toLocaleString()}
-      </NoteStatRow>
-      <NoteStatRow label="Attempts">{stats?.attemptCount ?? "—"}</NoteStatRow>
-      <NoteStatRow label="Last played">
-        {stats ? formatLastAttemptedDay(stats.lastAttemptDate) : unplayed}
-      </NoteStatRow>
+      <NoteStatGrid>
+        <NoteStat
+          label="Items"
+          value={`${start + 1}–${end}`}
+          sub={`of ${setRowCount(setId).toLocaleString()}`}
+        />
+        <NoteStat label="Attempts" value={stats?.attemptCount ?? "—"} />
+        <NoteStat
+          label="Last played"
+          value={
+            stats ? formatLastAttemptedDay(stats.lastAttemptDate) : unplayed
+          }
+        />
+      </NoteStatGrid>
     </NoteCard>
   );
 };

@@ -40,7 +40,7 @@ export const FilterPills = <V extends string>({
   return (
     <fieldset className="flex flex-col gap-2 text-left">
       <legend className="pb-2 text-sm font-semibold">{label}</legend>
-      <div className="flex gap-1">
+      <div className="flex gap-1 p-1 border rounded-xl bg-muted/30 border-foreground/10">
         {options.map(({ value, label: name, shortLabel, dotCn }) => {
           const pressed = on.has(value);
           return (
@@ -51,15 +51,18 @@ export const FilterPills = <V extends string>({
               aria-label={name}
               onClick={() => toggle(value)}
               className={cn(
-                "flex items-center justify-center flex-auto gap-1 h-8 px-2 text-xs font-bold border rounded-full transition-colors",
+                "flex items-center justify-center flex-auto gap-1.5 h-8 px-1.5 text-xs font-bold rounded-lg transition-colors",
                 pressed
-                  ? "bg-foreground text-background border-foreground"
-                  : "border-foreground/20 text-muted-foreground hover:text-foreground"
+                  ? "bg-background text-foreground shadow-sm ring-1 ring-foreground/15"
+                  : "text-muted-foreground/70 hover:text-foreground"
               )}
             >
               <span
                 aria-hidden
-                className={cn("rounded-full size-1.5 shrink-0", dotCn)}
+                className={cn(
+                  "rounded-full size-2 shrink-0",
+                  pressed ? dotCn : "bg-muted-foreground/30"
+                )}
               />
               {shortLabel}
             </button>

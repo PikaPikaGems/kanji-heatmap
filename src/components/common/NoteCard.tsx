@@ -80,16 +80,30 @@ export const NoteRow = ({
   </div>
 );
 
-/** One label and value in a `NoteCard`, e.g. "Accuracy … 94% · best 97%". */
-export const NoteStatRow = ({
+/** Stats side by side in a `NoteCard`, each a `NoteStat`. */
+export const NoteStatGrid = ({ children }: { children: ReactNode }) => (
+  <div className="grid grid-cols-3 divide-x divide-dotted divide-foreground/15">
+    {children}
+  </div>
+);
+
+/** One stat in a `NoteStatGrid`: a small label, the value, an optional note. */
+export const NoteStat = ({
   label,
-  children,
+  value,
+  sub,
 }: {
   label: string;
-  children: ReactNode;
+  value: ReactNode;
+  sub?: ReactNode;
 }) => (
-  <div className="flex items-baseline justify-between gap-4 py-2 mx-3 text-xs">
-    <span className="text-muted-foreground">{label}</span>
-    <span className="font-bold text-right tabular-nums">{children}</span>
+  <div className="flex flex-col gap-0.5 px-3 py-2 text-left">
+    <span className="text-[11px] text-muted-foreground">{label}</span>
+    <span className="text-sm font-bold tabular-nums">{value}</span>
+    {sub && (
+      <span className="text-[11px] tabular-nums text-muted-foreground">
+        {sub}
+      </span>
+    )}
   </div>
 );

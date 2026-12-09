@@ -1,5 +1,5 @@
 import { PracticeButton } from "@/components/ui/practice-button";
-import { NoteCard, NoteStatRow } from "@/components/common/NoteCard";
+import { NoteCard, NoteStat, NoteStatGrid } from "@/components/common/NoteCard";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
@@ -43,13 +43,19 @@ const SetStats = ({
       title={`Batch ${level}-${pos} (#${challengeSet})`}
       collapsible={false}
     >
-      <NoteStatRow label="Attempts">{stats?.timesTaken ?? 0}</NoteStatRow>
-      <NoteStatRow label="Accuracy">
-        {stats ? `${stats.latestAccuracy}% · best ${stats.bestAccuracy}%` : "—"}
-      </NoteStatRow>
-      <NoteStatRow label="Speed">
-        {stats ? `${stats.latestCpm} cpm · best ${stats.bestCpm} cpm` : "—"}
-      </NoteStatRow>
+      <NoteStatGrid>
+        <NoteStat label="Attempts" value={stats?.timesTaken ?? 0} />
+        <NoteStat
+          label="Accuracy"
+          value={stats ? `${stats.latestAccuracy}%` : "—"}
+          sub={stats && `best ${stats.bestAccuracy}%`}
+        />
+        <NoteStat
+          label="Speed"
+          value={stats ? `${stats.latestCpm} cpm` : "—"}
+          sub={stats && `best ${stats.bestCpm} cpm`}
+        />
+      </NoteStatGrid>
     </NoteCard>
   );
 };
