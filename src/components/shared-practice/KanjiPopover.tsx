@@ -8,16 +8,21 @@ import { cn } from "@/lib/utils";
 import { useState, type CSSProperties } from "react";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
+import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
 
 type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
 
-/** The popover and the writing practice modal are never open together. */
-type KanjiPopoverView = "closed" | "popover" | "practice";
+/** The popover and its two modals are never open together. */
+type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
+
+const cnPopoverTextAction =
+  "text-xs underline text-muted-foreground decoration-dotted underline-offset-4 hover:text-foreground";
 
 /**
  * A kanji in running text that opens a popover with its level badges, it
- * enlarged, its keyword, its readings, its frequency badges and a "Practice
- * writing now" link (opens the stroke-order practice modal).
+ * enlarged, its keyword, its readings, its frequency badges, then "Practice
+ * writing now" (the stroke-order practice modal) and "More information" (a
+ * modal of sample words, anchor words and parts, with no links out).
  */
 export const KanjiPopover = ({
   kanji,
@@ -73,13 +78,25 @@ export const KanjiPopover = ({
             <div className="flex flex-wrap justify-center pb-3 border-b border-dotted">
               <FrequencyBadges frequency={frequency} />
             </div>
-            <button
-              type="button"
-              className="my-3 text-xs underline text-muted-foreground decoration-dotted underline-offset-4 hover:text-foreground"
-              onClick={() => setView("practice")}
-            >
-              Practice writing now
-            </button>
+            <div className="flex flex-wrap items-center justify-center my-3 gap-x-2 gap-y-1">
+              <button
+                type="button"
+                className={cnPopoverTextAction}
+                onClick={() => setView("practice")}
+              >
+                Practice writing now
+              </button>
+              <span aria-hidden className="text-xs text-muted-foreground">
+                ·
+              </span>
+              <button
+                type="button"
+                className={cnPopoverTextAction}
+                onClick={() => setView("info")}
+              >
+                More information
+              </button>
+            </div>
           </div>
         }
       />
@@ -87,6 +104,12 @@ export const KanjiPopover = ({
         open={view === "practice"}
         onOpenChange={(open) => setView(open ? "practice" : "closed")}
         kanji={kanji}
+      />
+      <KanjiRecallInfoModal
+        open={view === "info"}
+        onOpenChange={(open) => setView(open ? "info" : "closed")}
+        kanji={kanji}
+        keyword={keyword}
       />
     </>
   );
