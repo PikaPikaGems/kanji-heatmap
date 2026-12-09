@@ -32,6 +32,12 @@ export type AiStorageUsage = Record<AiStorageKind, KindUsage>;
 export const kindTotal = ({ mine, others, shared }: KindUsage) =>
   mine + others + shared;
 
+/** All saved AI content on this device, and the three limits added up. */
+export const aiStorageTotals = (usage: AiStorageUsage) => ({
+  used: Object.values(usage).reduce((sum, kind) => sum + kindTotal(kind), 0),
+  limit: Object.values(AI_STORAGE_LIMITS).reduce((sum, n) => sum + n, 0),
+});
+
 /**
  * What the current owner may delete in AI Study Tools → Usage: a guest only
  * their own and the shared explains, a signed-in user everything.

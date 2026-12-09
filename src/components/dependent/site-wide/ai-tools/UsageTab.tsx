@@ -3,6 +3,7 @@ import { OwnedAiContent } from "@/components/common/OwnedAiContent";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { AiStorageBars } from "@/components/common/AiStorageBars";
 import { Progress } from "@/components/ui/progress";
+import { Accordion } from "@/components/ui/accordion";
 import {
   useAiExplainSettings,
   useAiExplainUsage,
@@ -25,7 +26,12 @@ import type { AiProvider } from "@/lib/ai-explain/providers/types";
 import { AiContentStorageNote } from "./AiContentStorageNote";
 import { DeleteAiContent } from "./DeleteAiContentDialog";
 import { GUEST_OWNER_ID, useCurrentOwner } from "@/lib/engine/content-owner";
-import { deletableBytes } from "@/lib/ai-explain/storage-budgets";
+import {
+  aiStorageTotals,
+  deletableBytes,
+} from "@/lib/ai-explain/storage-budgets";
+import { formatMegabytes } from "@/lib/format-bytes";
+import { AiToolsAccordionItem } from "./AiToolsAccordionItem";
 
 /** A label and its value, one row of a two-column list. */
 const UsageRow = ({
@@ -267,27 +273,78 @@ const SpendingLimits = () => {
   );
 };
 
-/** This month's usage, spending limits, and what's saved on this device. */
+/** "3 requests", under "This month" while it's closed. */
+const MonthSummary = () => {
+  const usage = useAiExplainUsage();
+  const requests = AI_PROVIDER_ORDER.reduce(
+    (sum, provider) => sum + (usage.providers[provider]?.requests ?? 0),
+    0
+  );
+  if (requests === 0) return <>No requests yet</>;
+  return (
+    <>
+      {formatCount(requests)} {requests === 1 ? "request" : "requests"}
+    </>
+  );
+};
+
+/** "1.2 MB of 150 MB", under "Saved content" while it's closed. */
+const SavedSummary = () => {
+  const state = useAiStorageUsage();
+  if (state.status !== "ready") return null;
+  const { used, limit } = aiStorageTotals(state.usage);
+  return (
+    <>
+      {formatMegabytes(used)} of {formatMegabytes(limit)}
+    </>
+  );
+};
+
+/**
+ * This month's usage, spending limits, and what's saved on this device, each
+ * collapsible. This month starts open: it's what the tab is opened for.
+ */
 export const UsageTab = () => {
   const [settings] = useAiExplainSettings();
   return (
-    <div className="space-y-6">
-      <section className="space-y-2">
-        <h3 className="text-sm font-semibold">This month</h3>
+    <Accordion type="multiple" defaultValue={["month"]}>
+      <AiToolsAccordionItem
+        value="month"
+        title="This month"
+        summary={
+          <span className="text-muted-foreground">
+            <MonthSummary />
+          </span>
+        }
+        contentClassName="space-y-3"
+      >
         <AiUsage />
         {hasValidKey(settings, "elevenlabs") && (
           <ElevenLabsCredits apiKey={settings.keys.elevenlabs.apiKey} />
         )}
-      </section>
-      <section className="space-y-2">
-        <h3 className="text-sm font-semibold">Spending limits</h3>
+      </AiToolsAccordionItem>
+      <AiToolsAccordionItem
+        value="limits"
+        title="Spending limits"
+        summary={
+          <span className="text-muted-foreground">Set with each provider</span>
+        }
+      >
         <SpendingLimits />
-      </section>
-      <section className="space-y-3">
-        <h3 className="text-sm font-semibold">Saved content</h3>
+      </AiToolsAccordionItem>
+      <AiToolsAccordionItem
+        value="saved"
+        title="Saved content"
+        summary={
+          <span className="text-muted-foreground">
+            <SavedSummary />
+          </span>
+        }
+        contentClassName="space-y-3"
+      >
         <StorageBars />
         <GeneratedStorageSettings />
-      </section>
-    </div>
+      </AiToolsAccordionItem>
+    </Accordion>
   );
 };
