@@ -1,4 +1,5 @@
 import { PracticeButton } from "@/components/ui/practice-button";
+import { NoteCard, NoteStatRow } from "@/components/common/NoteCard";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
@@ -33,48 +34,23 @@ const SetStats = ({
   /** Null when progress isn't available (logged out, loading). */
   allStats: AllChallengeSetStats | null;
 }) => {
-  const currentStats = allStats?.get(challengeSet);
+  const stats = allStats?.get(challengeSet);
   const level = levelOf(challengeSet);
   const pos = positionInLevel(challengeSet);
-  const stats = currentStats
-    ? {
-        timesTaken: currentStats.timesTaken,
-        latestAccuracy: `${currentStats.latestAccuracy} %`,
-        bestAccuracy: `${currentStats.bestAccuracy} %`,
-        latestCpm: `${currentStats.latestCpm} cpm`,
-        bestCpm: `${currentStats.bestCpm} cpm`,
-      }
-    : {
-        timesTaken: 0,
-        latestAccuracy: "- - -",
-        bestAccuracy: " - ",
-        latestCpm: "- - -",
-        bestCpm: " -",
-      };
 
   return (
-    <div className="flex flex-wrap gap-2 px-4 py-3 text-xs font-bold text-left rounded-xl bg-muted/50 min-h-10">
-      <div>
-        Batch {level}-{pos} (#{challengeSet}):
-      </div>
-      <div>
-        {stats.timesTaken} {stats.timesTaken === 1 ? "attempt" : "attempts"}
-      </div>
-      <div className="grid w-full grid-cols-2">
-        <div>
-          🎯 Accuracy:{" "}
-          <span className="mr-1 text-green-500">{stats.latestAccuracy}</span>
-          <br />
-          🚀 <>Best Accuracy: {stats.bestAccuracy}</>
-        </div>
-        <div>
-          🚙 Speed:{" "}
-          <span className="mr-1 text-green-500">{stats.latestCpm}</span>
-          <br />
-          🏎️ Best Speed: {stats.bestCpm}
-        </div>
-      </div>
-    </div>
+    <NoteCard
+      title={`Batch ${level}-${pos} (#${challengeSet})`}
+      collapsible={false}
+    >
+      <NoteStatRow label="Attempts">{stats?.timesTaken ?? 0}</NoteStatRow>
+      <NoteStatRow label="Accuracy">
+        {stats ? `${stats.latestAccuracy}% · best ${stats.bestAccuracy}%` : "—"}
+      </NoteStatRow>
+      <NoteStatRow label="Speed">
+        {stats ? `${stats.latestCpm} cpm · best ${stats.bestCpm} cpm` : "—"}
+      </NoteStatRow>
+    </NoteCard>
   );
 };
 

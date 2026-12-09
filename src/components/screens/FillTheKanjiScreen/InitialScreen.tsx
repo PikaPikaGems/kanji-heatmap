@@ -1,4 +1,5 @@
 import { PracticeButton } from "@/components/ui/practice-button";
+import { NoteCard, NoteStatRow } from "@/components/common/NoteCard";
 import { ResponsiveSelect } from "@/components/common/ResponsiveSelect";
 import {
   PracticeBottomBar,
@@ -93,26 +94,21 @@ const BatchSummary = ({
 }) => {
   const [start, end] = batchRowRange(setId, batch);
   const stats = setStats?.[batch];
+  // Unknown progress (logged out, loading) shows a dash, not "never played".
+  const unplayed = setStats ? "Not played yet" : "—";
   return (
-    <div className="flex flex-col gap-1 px-4 py-3 text-xs font-bold text-left rounded-xl bg-muted/50 min-h-10">
-      <div>
-        Batch {batchLabel(batch)} (#{batch}) · Items {start + 1}–{end} of{" "}
-        {setRowCount(setId).toLocaleString()}
-      </div>
-      {stats ? (
-        <div className="grid grid-cols-2 gap-1">
-          <div>
-            🔁 {stats.attemptCount}{" "}
-            {stats.attemptCount === 1 ? "attempt" : "attempts"}
-          </div>
-          <div>
-            🕒 Last played {formatLastAttemptedDay(stats.lastAttemptDate)}
-          </div>
-        </div>
-      ) : (
-        setStats && <div className="text-muted-foreground">Not played yet</div>
-      )}
-    </div>
+    <NoteCard
+      title={`Batch ${batchLabel(batch)} (#${batch})`}
+      collapsible={false}
+    >
+      <NoteStatRow label="Items">
+        {start + 1}–{end} of {setRowCount(setId).toLocaleString()}
+      </NoteStatRow>
+      <NoteStatRow label="Attempts">{stats?.attemptCount ?? "—"}</NoteStatRow>
+      <NoteStatRow label="Last played">
+        {stats ? formatLastAttemptedDay(stats.lastAttemptDate) : unplayed}
+      </NoteStatRow>
+    </NoteCard>
   );
 };
 

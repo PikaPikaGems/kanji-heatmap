@@ -23,9 +23,10 @@ const GridButton = ({
     type="button"
     onClick={onClick}
     className={cn(
-      "py-1 text-xs font-bold transition-colors border-2 rounded-lg hover:opacity-80",
+      "aspect-square text-xs font-semibold tabular-nums transition border rounded-lg border-foreground/15 hover:brightness-110",
       fillCn,
-      selected && "border-primary"
+      selected &&
+        "font-extrabold ring-2 ring-foreground ring-offset-2 ring-offset-background"
     )}
   >
     {children}
@@ -99,7 +100,7 @@ export const LevelGridSelector = ({
         )}
       </div>
 
-      <div className="grid grid-cols-10 gap-1">
+      <div className="grid grid-cols-10 gap-1.5">
         {Array.from({ length: levelCount }, (_, i) => i + 1).map((level) => {
           const category = Math.round(
             (doneInLevel(level) / levelSize(level)) * 4
@@ -122,7 +123,7 @@ export const LevelGridSelector = ({
         {itemHeading}
       </Label>
 
-      <div className="grid grid-cols-10 gap-1">
+      <div className="grid grid-cols-10 gap-1.5">
         {Array.from({ length: currentLevelSize }, (_, i) => i + 1).map(
           (pos) => {
             const completed = isDone(currentLevel, pos);

@@ -1,17 +1,30 @@
 import { ReactNode } from "react";
 import { PracticeButton } from "@/components/ui/practice-button";
-import { JLPTSelector } from "@/components/common/jlpt/JLPTSelector";
-import { JouyouGradeSelector } from "@/components/common/JouyouGradeSelector";
 import { SaveProgressHint } from "@/components/dependent/account/SaveProgressHint";
-import { JLTPTtypes } from "@/lib/jlpt";
-import { JOUYOU_GRADE_TYPE_ARR, JouyouGradeType } from "@/lib/jouyou-grade";
+import { JLPTOptions } from "@/lib/jlpt";
+import { JouyouGradeOptions } from "@/lib/jouyou-grade";
 import { BookmarkedOnlyToggle } from "./BookmarkedOnlyToggle";
+import { FilterPills } from "./FilterPills";
 import { LeavePractice } from "./EndSessionButton";
 import { PracticeBottomBar } from "./PracticeBottomBar";
 import { SessionOptions } from "./SessionOptions";
 import { cnSectionHeading } from "@/lib/generic-cn";
 import { ToggleRow } from "./ToggleRow";
 import { DeckFilterSettings } from "./types";
+
+const JLPT_PILLS = JLPTOptions.map(({ value, label, cn }) => ({
+  value,
+  label,
+  shortLabel: value === "none" ? "Other" : label,
+  dotCn: cn,
+}));
+
+const JOUYOU_PILLS = JouyouGradeOptions.map(({ value, label, cn }) => ({
+  value,
+  label,
+  shortLabel: value === "none" ? "Other" : value,
+  dotCn: cn,
+}));
 
 /**
  * Shared scaffold for the practice-mode start screens: heading, the
@@ -64,16 +77,17 @@ export const PracticeInitialScreen = ({
           <h2 className={cnSectionHeading}>Kanji to include</h2>
           <div className="pt-2 pb-6">
             <div className="flex flex-col gap-3">
-              <JLPTSelector
-                selectedJLPT={filters.jlpt}
-                setSelectedJLPT={(v: JLTPTtypes[]) => onFilterChange("jlpt", v)}
+              <FilterPills
+                label="JLPT"
+                options={JLPT_PILLS}
+                selected={filters.jlpt ?? []}
+                onChange={(v) => onFilterChange("jlpt", v)}
               />
-              <JouyouGradeSelector
-                selectedGrades={
-                  filters.jouyouGrade ??
-                  ([...JOUYOU_GRADE_TYPE_ARR] as JouyouGradeType[])
-                }
-                setSelectedGrades={(v) => onFilterChange("jouyouGrade", v)}
+              <FilterPills
+                label="Jouyou grade"
+                options={JOUYOU_PILLS}
+                selected={filters.jouyouGrade ?? []}
+                onChange={(v) => onFilterChange("jouyouGrade", v)}
               />
             </div>
           </div>
