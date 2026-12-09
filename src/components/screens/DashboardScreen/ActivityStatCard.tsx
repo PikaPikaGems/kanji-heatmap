@@ -64,6 +64,7 @@ export const OverviewCaption = ({
   value,
   note,
   info,
+  className,
 }: {
   Icon: LucideIcon;
   label: string;
@@ -72,8 +73,15 @@ export const OverviewCaption = ({
   note?: string;
   /** What the number means, behind an ⓘ after the value. */
   info?: ReactNode;
+  /** Replaces the default size and muted color, e.g. "text-xs text-foreground". */
+  className?: string;
 }) => (
-  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+  <div
+    className={cn(
+      "flex items-center justify-center gap-2 text-sm text-muted-foreground",
+      className
+    )}
+  >
     <Icon className="size-4 shrink-0" aria-hidden />
     <span>
       {label}: <span className="font-bold text-foreground">{value}</span>
@@ -111,6 +119,7 @@ export const ItemsAddedCaption = ({
     label="Items added"
     value={formatRawCount(count)}
     note={period}
+    className="text-xs text-foreground"
     info="Each time a kanji goes into your review pile with its words. Removing a kanji and adding it back counts as 2."
   />
 );
