@@ -20,6 +20,14 @@ async function dropAppShell() {
 
 /** Last-resort refresh: new app shell, same URL state, keep runtime caches. */
 export async function forceHardRefresh() {
+  // Offline there is no new shell to fetch: dropping the service worker and
+  // its precache would leave the browser's own offline page. Plain reload
+  // lets the service worker serve the saved shell.
+  if (!navigator.onLine) {
+    window.location.reload();
+    return;
+  }
+
   const url = new URL(window.location.href);
   // Bust HTTP cache of index.html without dropping search params.
   url.searchParams.set("nocache", String(Date.now()));

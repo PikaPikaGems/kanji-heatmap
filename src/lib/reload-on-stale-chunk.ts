@@ -17,9 +17,13 @@ const lastReloadAt = () => {
  * the server answers their old URLs with `index.html`), so the next lazy
  * screen fails to load and an error boundary shows. Vite fires
  * `vite:preloadError` for these: reload once to pick up the new build.
+ *
+ * Offline there is no new build to fetch, so don't reload: let the error
+ * boundary show its offline message instead of risking a dead page.
  */
 export const reloadOnStaleChunk = () => {
   window.addEventListener("vite:preloadError", (event) => {
+    if (!navigator.onLine) return;
     if (Date.now() - lastReloadAt() < RETRY_WINDOW_MS) return;
 
     try {
