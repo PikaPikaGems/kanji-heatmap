@@ -5,12 +5,23 @@ import type { FillTheKanjiItem } from "@/lib/fill-the-kanji/types";
 /** How sound is played on a correct answer, when sound is enabled. */
 export type SoundMode = "correct" | "speak";
 
+/**
+ * Listening reads each sentence aloud when it appears and starts its English
+ * blurred; translating stays quiet until asked and shows the English.
+ */
+export type FillTheKanjiMode = "listening" | "translating";
+
 export type FillTheKanjiSettings = {
   setId: FillTheKanjiSetId;
   /** Last selected batch per set, so switching sets keeps your place. */
   batchBySet: Partial<Record<FillTheKanjiSetId, number>>;
   sound: { enabled: true; type: SoundMode } | { enabled: false };
-  /** Speak each sentence when its item appears. Optional: older saved settings lack it. */
+  /** Optional: older saved settings lack it (see `modeOf`). */
+  mode?: FillTheKanjiMode;
+  /**
+   * Replaced by `mode`; only read to pick the mode of settings saved before
+   * it. Optional: even older saved settings lack it.
+   */
   readAloudOnShow?: boolean;
   /** Multiple choice tiles per sentence. Optional: older saved settings lack it. */
   tileCount?: TileCount;

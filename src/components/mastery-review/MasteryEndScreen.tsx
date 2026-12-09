@@ -24,6 +24,7 @@ export const MasteryEndScreen = ({
   saveFailures,
   cardType,
   moreDue,
+  reviewed,
   onMore,
   onDone,
 }: {
@@ -35,6 +36,8 @@ export const MasteryEndScreen = ({
   cardType: CardType;
   /** Cards still due right now. */
   moreDue: number;
+  /** Cards reviewed since the start screen, now and before this round. */
+  reviewed: { now: number; before: number };
   onMore: () => void;
   onDone: () => void;
 }) => {
@@ -70,6 +73,11 @@ export const MasteryEndScreen = ({
         correct: rating !== "again",
         rating,
       }))}
+      progress={{
+        seen: reviewed.now,
+        seenBefore: reviewed.before,
+        total: reviewed.now + moreDue,
+      }}
       onContinue={hasMore ? more : undefined}
       onEnd={done}
       notice={

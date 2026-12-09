@@ -14,6 +14,10 @@ export const cnDottedUnderlineTrigger =
 export const cnHatched =
   "bg-[repeating-linear-gradient(135deg,hsl(var(--foreground)/0.14)_0_2px,transparent_2px_8px)]";
 
+/** Section headings on practice start screens ("Kanji to include", "Batch"). */
+export const cnSectionHeading =
+  "text-xs font-bold tracking-wide uppercase text-muted-foreground";
+
 export const themeColors = {
   pink: "#fb02a8",
   neonAccent: "#2effff",

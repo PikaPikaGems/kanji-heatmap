@@ -148,6 +148,7 @@ const WritingMasteryPhase = ({
         saveFailures={session.saveFailures}
         cardType="writing"
         moreDue={state.moreDue}
+        reviewed={state.reviewed}
         onMore={onStart}
         onDone={session.leave}
       />

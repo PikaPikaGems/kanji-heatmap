@@ -10,6 +10,7 @@ import { Stat } from "./CountUpStat";
 import { EndScreenLayout } from "./EndScreenLayout";
 import { PracticeSessionResult } from "./types";
 import { RoundRecap } from "./RoundRecap";
+import { DeckProgress, type DeckProgressValue } from "./DeckProgress";
 
 const CONTINUE_KEYS = ["Enter", " "] as const;
 
@@ -27,6 +28,7 @@ export const EndSession = ({
   hasMore,
   wordsCleared,
   saveError,
+  progress,
   onNext,
   onEnd,
 }: {
@@ -37,6 +39,8 @@ export const EndSession = ({
   wordsCleared: number;
   /** Why the finished round couldn't be saved, if it couldn't. */
   saveError: SaveError | null;
+  /** How far through the deck; omit for games without one. */
+  progress?: DeckProgressValue;
   onNext: () => void;
   onEnd: () => void;
 }) => {
@@ -57,6 +61,7 @@ export const EndSession = ({
       <EndScreenLayout
         cheer={cheer}
         subtitle="All words complete"
+        headingExtra={progress && <DeckProgress {...progress} />}
         stats={
           <>
             <Stat value={accuracy} unit="%" label="Accuracy" />
@@ -84,6 +89,7 @@ export const EndSession = ({
       cheer={cheer}
       subtitle={`${correctCount}/${results.length} correct this round`}
       tiles={results}
+      progress={progress}
       onContinue={onNext}
       onEnd={onEnd}
       notice={<ProgressNotSavedNotice saveError={saveError} />}

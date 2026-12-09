@@ -40,17 +40,15 @@ test.describe("practice modes", () => {
       await expect(count).toBeVisible({ timeout: 30_000 });
       const initialCount = await count.textContent();
 
-      await page.getByLabel("Jouyou Grade").click();
-      await page
-        .getByRole("option", { name: "(Select All)", exact: true })
-        .click();
-      await page.getByRole("option", { name: "Grade 1", exact: true }).click();
-      await page.getByRole("option", { name: "Close", exact: true }).click();
+      // Turning a grade pill off drops its kanji from the deck.
+      const grade1 = page.getByRole("button", { name: "Grade 1", exact: true });
+      await expect(grade1).toHaveAttribute("aria-pressed", "true");
+      await grade1.click();
 
       await expect(count).not.toHaveText(initialCount ?? "", {
         timeout: 30_000,
       });
-      await expect(page.getByLabel("Jouyou Grade")).toContainText("Grade 1");
+      await expect(grade1).toHaveAttribute("aria-pressed", "false");
     });
   }
 
@@ -102,14 +100,14 @@ test.describe("practice modes", () => {
   }) => {
     await page.goto("/speed-katakana?challenge=200");
 
-    await expect(page.getByText("Challenge 20-10 (#200):")).toBeVisible({
+    await expect(page.getByText("Batch 20-10 (#200)")).toBeVisible({
       timeout: 30_000,
     });
 
     // Challenge position 1 within the selected level updates the URL.
     await page.getByRole("button", { name: "1", exact: true }).last().click();
     await expect(page).toHaveURL(/challenge=191/);
-    await expect(page.getByText("Challenge 20-1 (#191):")).toBeVisible();
+    await expect(page.getByText("Batch 20-1 (#191)")).toBeVisible();
   });
 
   test("reading practice: forgot path returns to the start screen", async ({

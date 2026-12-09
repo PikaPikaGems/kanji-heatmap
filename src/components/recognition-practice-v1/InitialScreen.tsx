@@ -1,32 +1,46 @@
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { useEnterAction } from "@/hooks/use-enter-action";
 import {
   CHIME_SOUND,
   PracticeInitialScreen,
   SoundAfterAnswering,
+  sessionSummary,
   usePracticeDeck,
 } from "@/components/shared-practice";
 import type { PracticePageMeta } from "@/lib/pages/practice-pages";
 import type { DeckAnchor } from "@/components/shared-practice/use-practice-deck";
+import {
+  useRunStart,
+  type StartRun,
+} from "@/components/shared-practice/use-run-start";
+import type { PracticeActivityType } from "@/lib/practice/activity";
 import { DEFAULT_SETTINGS, SETTINGS_KEY } from "./constants";
-import { PracticeItem, RecognitionPracticeSettings } from "./types";
+import { RecognitionPracticeSettings } from "./types";
 
 export const InitialScreen = ({
   page,
   anchor,
+  activityType,
   onStart,
 }: {
   page: PracticePageMeta;
   anchor: DeckAnchor;
-  onStart: (deck: PracticeItem[]) => void;
+  activityType: PracticeActivityType;
+  onStart: StartRun;
 }) => {
   const [settings, setSetting] = useLocalStorage<RecognitionPracticeSettings>(
     SETTINGS_KEY,
     DEFAULT_SETTINGS
   );
   const { deck, loading, canStart } = usePracticeDeck(settings, anchor);
+  const sound = settings.sound ?? CHIME_SOUND;
 
-  useEnterAction(canStart ? () => onStart(deck) : null, canStart);
+  const { start, resume } = useRunStart({
+    activityType,
+    filters: settings,
+    deck,
+    canStart,
+    onStart,
+  });
 
   return (
     <PracticeInitialScreen
@@ -37,10 +51,15 @@ export const InitialScreen = ({
       deckSize={deck.length}
       loading={loading}
       canStart={canStart}
-      onStart={() => onStart(deck)}
+      onStart={start}
+      resume={resume}
+      sessionSummary={sessionSummary(sound, [
+        settings.randomizeOrder && "Random order",
+        settings.randomizeFont && "Random font",
+      ])}
       sessionOptions={
         <SoundAfterAnswering
-          sound={settings.sound ?? CHIME_SOUND}
+          sound={sound}
           onChange={(sound) => setSetting("sound", sound)}
         />
       }

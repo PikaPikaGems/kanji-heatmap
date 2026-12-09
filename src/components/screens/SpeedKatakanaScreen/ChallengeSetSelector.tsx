@@ -35,8 +35,8 @@ export const ChallengeSetSelector = ({
       level={levelOf(challengeSet)}
       position={positionInLevel(challengeSet)}
       onSelect={(level, pos) => onSelect(setFromLevelAndPos(level, pos))}
-      levelHeading="Select a Challenge Set"
-      itemHeading="Select a Challenge"
+      levelHeading="Challenge"
+      itemHeading="Batch"
       footnote="Lower challenges contain more common words."
       progressKnown={allStats != null || !loggedIn}
     />

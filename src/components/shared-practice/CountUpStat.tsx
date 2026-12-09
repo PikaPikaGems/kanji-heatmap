@@ -1,29 +1,4 @@
-import { useEffect, useState } from "react";
-
-const COUNT_UP_MS = 900;
-
-/** Animates from 0 up to `target` over COUNT_UP_MS once on mount. */
-const useCountUp = (target: number) => {
-  const [value, setValue] = useState(0);
-
-  // Effect needed: requestAnimationFrame loop driving the count-up,
-  // cancelled on unmount/target change.
-  useEffect(() => {
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / COUNT_UP_MS, 1);
-      // easeOutCubic
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(target * eased));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [target]);
-
-  return value;
-};
+import { useCountUp } from "./use-count-up";
 
 /** A single count-up stat tile (big number + optional unit + label). */
 export const Stat = ({

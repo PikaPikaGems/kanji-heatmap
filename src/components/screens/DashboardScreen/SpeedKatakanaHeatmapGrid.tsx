@@ -43,7 +43,7 @@ const SetDetail = ({
   return (
     <div className="space-y-1.5 text-xs">
       <div className="font-extrabold">
-        Challenge {level}-{position} (#{setNumber})
+        Batch {level}-{position} (#{setNumber})
       </div>
       {stats ? (
         <>
@@ -111,7 +111,7 @@ const ChallengeSetCell = ({
   const band = metricToBand(stats, metric, attemptShading);
   const level = levelOf(setNumber);
   const pos = positionInLevel(setNumber);
-  const challengeLabel = `Challenge ${level}-${pos} (#${setNumber})`;
+  const challengeLabel = `Batch ${level}-${pos} (#${setNumber})`;
 
   const label = `${challengeLabel}: ${metricValueText(stats, metric)}`;
 

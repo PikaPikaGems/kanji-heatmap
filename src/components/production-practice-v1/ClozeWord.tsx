@@ -6,11 +6,15 @@ import {
   blankCn,
 } from "@/components/screens/FillTheKanjiScreen/blank-cn";
 import type { PracticeWord } from "@/components/shared-practice";
+import { KanjiPopoverWord } from "@/components/shared-practice/KanjiPopoverWord";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 import type { PracticeItem } from "./types";
 
-/** One word with the target kanji as Fill in the Kanji's "?" blank, or shown once revealed. */
+/**
+ * One word with the target kanji as Fill in the Kanji's "?" blank, or shown
+ * once revealed. Its other kanji open their popover.
+ */
 const Cloze = ({
   word,
   kanji,
@@ -29,7 +33,7 @@ const Cloze = ({
 
   return (
     <span className="inline-flex items-center justify-center whitespace-nowrap">
-      {before}
+      <KanjiPopoverWord word={before} />
       {revealed ? (
         <span className="mx-[0.2em]">{kanji}</span>
       ) : (
@@ -40,7 +44,7 @@ const Cloze = ({
           <span className="text-[0.55em] font-extrabold">?</span>
         </span>
       )}
-      {after}
+      <KanjiPopoverWord word={after} />
     </span>
   );
 };
