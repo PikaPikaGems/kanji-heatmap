@@ -13,12 +13,11 @@ import { DefaultErrorFallback } from "@/components/error";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
 import { WordFrequencyTags } from "./WordFrequencyTags";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
-import { PrimaryDataSources } from "@/components/common/PrimaryDataSources";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { useKanjiReadingDetails } from "@/providers/kanji-reading-category-hooks";
 import {
   kandracPaperUrl,
-  readingFrequencySourceLinks,
+  piyushConverterUrl,
 } from "@/lib/freq/freq-source-info";
 import {
   frequencyColors,
@@ -119,8 +118,9 @@ export const ReadingFrequencyCategory = ({ kanji }: { kanji: string }) => {
           This data comes from Dr. Patrick {`Kandrac's`} research on reading
           frequency in common vocabulary.
           <ExternalTextLink text="View full paper." href={kandracPaperUrl} />
+          Contributed by
+          <ExternalTextLink text="@piyush" href={piyushConverterUrl} />
         </p>
-        <PrimaryDataSources links={readingFrequencySourceLinks} />
       </div>
     </div>
   );
