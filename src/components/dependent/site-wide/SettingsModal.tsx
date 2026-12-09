@@ -38,6 +38,28 @@ import { StrokeAnimationSettingsFields } from "@/components/common/StrokeAnimati
 import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
+import {
+  ItemSettings,
+  TILE_CORNERS_ARR,
+  TILE_STYLE_ARR,
+} from "@/lib/settings/settings";
+import {
+  useItemSettings,
+  useItemSettingsDispatch,
+} from "@/providers/item-settings-hooks";
+import {
+  TILE_CORNERS_LABELS,
+  TILE_STYLE_LABELS,
+  useItemBtnCn,
+} from "@/components/sections/KanjiHoverItem/kanji-item-button-hooks";
+import {
+  closeUserPreferences,
+  useUserPreferencesSection,
+  type UserPreferencesSection,
+} from "@/lib/settings/user-preferences-dialog";
+import { ItemTypeSwitch } from "@/components/common/ItemTypeSwitch";
+import { ExpandedBtnContent } from "@/components/sections/KanjiHoverItem/ExpandedBtnContent";
+import { TILE_SIZE } from "@/components/screens/ListScreen/KanjiList/useVirtualDims";
 
 // Names line up with the active `:root` block in src/JFonts.css (jap-font-0..14).
 const FONT_NAMES = [
@@ -100,6 +122,131 @@ const FontGrid = () => {
         </PracticeButton>
       ))}
     </div>
+  );
+};
+
+const PREVIEW_KANJI = "漢";
+
+/**
+ * A real kanji tile (same classes, card type and heatmap colors as the
+ * grid) drawn with one tile style or roundness; clicking it picks that.
+ */
+const TileChoice = ({
+  label,
+  selected,
+  onClick,
+  overrides,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+  overrides: Pick<ItemSettings, "tileStyle" | "tileCorners">;
+}) => {
+  const { cardType } = useItemSettings();
+  const btnCn = useItemBtnCn(PREVIEW_KANJI, overrides);
+
+  return (
+    <div
+      className="flex flex-col items-center gap-1.5"
+      style={{ width: TILE_SIZE[cardType === "compact" ? "sm" : "lg"].width }}
+    >
+      <div className="flex w-full pr-1">
+        <button
+          type="button"
+          aria-pressed={selected}
+          aria-label={label}
+          title={label}
+          onClick={onClick}
+          className={cn(
+            btnCn,
+            selected && "!border-lime-500 dark:!border-lime-400"
+          )}
+        >
+          {cardType === "compact" ? (
+            PREVIEW_KANJI
+          ) : (
+            <ExpandedBtnContent kanji={PREVIEW_KANJI} />
+          )}
+        </button>
+      </div>
+      <span
+        className={cn(
+          "text-xs",
+          selected ? "font-bold" : "text-muted-foreground"
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  );
+};
+
+const TileStyleGrid = () => {
+  const { tileStyle, tileCorners } = useItemSettings();
+  const setItemSetting = useItemSettingsDispatch();
+
+  return (
+    <div className="flex flex-wrap gap-x-1 gap-y-3">
+      {TILE_STYLE_ARR.map((style) => (
+        <TileChoice
+          key={style}
+          label={TILE_STYLE_LABELS[style]}
+          selected={tileStyle === style}
+          onClick={() => setItemSetting("tileStyle", style)}
+          overrides={{ tileStyle: style, tileCorners }}
+        />
+      ))}
+    </div>
+  );
+};
+
+const TileCornersGrid = () => {
+  const { tileStyle, tileCorners } = useItemSettings();
+  const setItemSetting = useItemSettingsDispatch();
+
+  return (
+    <div className="flex flex-wrap gap-x-1 gap-y-3">
+      {TILE_CORNERS_ARR.map((corners) => (
+        <TileChoice
+          key={corners}
+          label={TILE_CORNERS_LABELS[corners]}
+          selected={tileCorners === corners}
+          onClick={() => setItemSetting("tileCorners", corners)}
+          overrides={{ tileStyle, tileCorners: corners }}
+        />
+      ))}
+    </div>
+  );
+};
+
+const KanjiTilesSection = () => {
+  const { cardType } = useItemSettings();
+  const setItemSetting = useItemSettingsDispatch();
+
+  return (
+    <>
+      {/* Same switch as the Item Presentation popover. */}
+      <div className="mb-2 text-left">
+        <ItemTypeSwitch
+          value={cardType !== "compact"}
+          setValue={(v) =>
+            setItemSetting("cardType", v === false ? "compact" : "expanded")
+          }
+        />
+      </div>
+      {/* Keyed so the tiles fade in when the card type swaps them. */}
+      <div key={cardType} className="animate-fade-in-fast">
+        <div className="mb-4 text-left">
+          <span className="block mb-2 text-sm font-semibold">Style</span>
+          <TileStyleGrid />
+        </div>
+
+        <div className="mb-4 text-left">
+          <span className="block mb-2 text-sm font-semibold">Roundness</span>
+          <TileCornersGrid />
+        </div>
+      </div>
+    </>
   );
 };
 
@@ -295,6 +442,24 @@ const IndonesianGlossesRow = () => {
   );
 };
 
+/**
+ * The app-wide User Preferences dialog, mounted once in App and opened with
+ * `openUserPreferences(section)`.
+ */
+export const UserPreferencesDialog = () => {
+  const section = useUserPreferencesSection();
+
+  return (
+    <SettingsModal
+      open={section !== null}
+      onOpenChange={(open) => {
+        if (!open) closeUserPreferences();
+      }}
+      initialSection={section ?? "presentation"}
+    />
+  );
+};
+
 export const SettingsModalTrigger = forwardRef<
   HTMLButtonElement,
   ComponentProps<typeof Button>
@@ -315,9 +480,12 @@ SettingsModalTrigger.displayName = "SettingsModalTrigger";
 export const SettingsModal = ({
   open: openProp,
   onOpenChange,
+  initialSection = "presentation",
 }: {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** The section that starts open each time the dialog opens. */
+  initialSection?: UserPreferencesSection;
 } = {}) => {
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = openProp !== undefined;
@@ -334,10 +502,13 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, Japanese voice, stroke animation and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, stroke animation and preferred language preferences"
         titleClassName="text-left"
       >
-        <SimpleAccordion trigger="Presentation" defaultOpen>
+        <SimpleAccordion
+          trigger="Presentation"
+          defaultOpen={initialSection === "presentation"}
+        >
           <div className="mb-4 text-left">
             <span className="block mb-2 text-sm font-semibold">
               Japanese Font
@@ -353,6 +524,13 @@ export const SettingsModal = ({
           </div>
 
           <LightDarkRow />
+        </SimpleAccordion>
+
+        <SimpleAccordion
+          trigger="Kanji Tiles"
+          defaultOpen={initialSection === "kanji-tiles"}
+        >
+          <KanjiTilesSection />
         </SimpleAccordion>
 
         <JapaneseVoiceSection />

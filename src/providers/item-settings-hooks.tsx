@@ -5,6 +5,8 @@ import { ItemSettings } from "@/lib/settings/settings";
 export const defaultItemSettingsValue: ItemSettings = {
   cardType: "expanded",
   borderColorMeaning: "none",
+  tileStyle: "chunky",
+  tileCorners: "medium",
 };
 
 export const itemSettings = createContextComponents<ItemSettings>(

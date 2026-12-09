@@ -4,19 +4,89 @@ import { JouyouGradeListItems, toJouyouGrade } from "@/lib/jouyou-grade";
 import { freqCategoryCn, getFreqCategory } from "@/lib/freq/freq-category";
 import { freqMap } from "@/lib/options/options-label-maps";
 import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
-import { useDeferredItemSettings } from "@/providers/item-settings-hooks";
+import {
+  defaultItemSettingsValue,
+  useDeferredItemSettings,
+} from "@/providers/item-settings-hooks";
 import { useBgSrc } from "@/hooks/routing-hooks";
 import {
   useBookmarkedKanji,
   useReviewingKanji,
 } from "@/lib/engine/use-kanji-sets";
-import { BorderColorMeaning } from "@/lib/settings/settings";
+import {
+  BorderColorMeaning,
+  ItemSettings,
+  TileCorners,
+  TileStyle,
+} from "@/lib/settings/settings";
 import { JLTPTtypes } from "@/lib/jlpt";
 import { TileColorContext } from "./tile-color-context";
 import { cnHatched } from "@/lib/generic-cn";
 
-export const cn = `animate-fade-in-fast h-95 w-full p-1.5 rounded-lg text-2xl ml-1 border-4 bg-opacity-100 z-0 hover:border-neon-accent transition-all transition-discrete duration-500`;
-export const loadingCn = `${cn} animate-pulse duration-1000 h-full !bg-lime-400 !border-3 border-white dark:border-black`;
+// Corners and border widths come from the tile corners and style below.
+const baseCn = `animate-fade-in-fast h-95 w-full p-1.5 text-2xl ml-1 bg-opacity-100 z-0 hover:border-neon-accent transition-all transition-discrete duration-500`;
+export const loadingCn = `${baseCn} rounded-lg border-4 animate-pulse duration-1000 h-full !bg-lime-400 !border-3 border-white dark:border-black`;
+
+/**
+ * Each tile style's borders, per card type (User Preferences → Kanji Tiles → Style).
+ * Every style keeps a border, because its color can carry meaning (JLPT,
+ * grade, study status).
+ */
+export const TILE_STYLE_CN: Record<
+  TileStyle,
+  { compact: string; expanded: string }
+> = {
+  classic: { compact: "border-4", expanded: "border-8" },
+  // The practice buttons' thick bottom edge that presses in.
+  chunky: {
+    compact:
+      "border-[3px] border-b-[7px] active:translate-y-[4px] active:border-b-[3px] active:duration-75",
+    expanded:
+      "border-[5px] border-b-[10px] active:translate-y-[5px] active:border-b-[5px] active:duration-75",
+  },
+  // Only a bottom bar: the padding stands in for the missing top and side
+  // borders (base p-1.5 plus Classic's width), so it is Classic's size.
+  minimal: {
+    compact: "border-0 border-b-4 pt-2.5 px-2.5",
+    expanded: "border-0 border-b-8 pt-3.5 px-3.5",
+  },
+};
+
+export const TILE_STYLE_LABELS: Record<TileStyle, string> = {
+  classic: "Classic",
+  chunky: "Chunky",
+  minimal: "Minimal",
+};
+
+/** Corner roundness per card type (User Preferences → Kanji Tiles → Roundness). */
+export const TILE_CORNERS_CN: Record<
+  TileCorners,
+  { compact: string; expanded: string }
+> = {
+  small: { compact: "rounded-lg", expanded: "rounded-lg" },
+  medium: { compact: "rounded-xl", expanded: "rounded-2xl" },
+  large: { compact: "rounded-2xl", expanded: "rounded-[2rem]" },
+};
+
+/**
+ * Minimal's bottom corners: the roundness plus the bar's width (4px compact,
+ * 8px expanded), so the bar's top edge still curves like the tile's top.
+ */
+const MINIMAL_BOTTOM_CORNERS_CN: Record<
+  TileCorners,
+  { compact: string; expanded: string }
+> = {
+  small: { compact: "rounded-b-xl", expanded: "rounded-b-2xl" },
+  medium: { compact: "rounded-b-2xl", expanded: "rounded-b-3xl" },
+  large: { compact: "rounded-b-[20px]", expanded: "rounded-b-[40px]" },
+};
+
+export const TILE_CORNERS_LABELS: Record<TileCorners, string> = {
+  small: "Small",
+  medium: "Medium",
+  large: "Large",
+};
+
 export const ellipsisCn =
   "!text-ellipsis !text-nowrap !w-24 !overflow-hidden !whitespace-nowrap";
 
@@ -59,13 +129,23 @@ const getBorderCn = (
   return fallback;
 };
 
-export const useItemBtnCn = (kanji: string) => {
+/**
+ * `overrides` replace the saved settings: tiles that always show details,
+ * and the User Preferences tiles that preview a style or roundness.
+ */
+export const useItemBtnCn = (
+  kanji: string,
+  overrides?: Partial<
+    Pick<ItemSettings, "cardType" | "tileStyle" | "tileCorners">
+  >
+) => {
   const getInfo = useGetKanjiInfoFn();
   const bookmarks = useBookmarkedKanji();
   const reviewing = useReviewingKanji();
   const bgSrc = useBgSrc();
-  const itemType = useItemType();
-  const { borderColorMeaning } = useDeferredItemSettings();
+  const settings = { ...useDeferredItemSettings(), ...overrides };
+  const { borderColorMeaning, tileStyle, tileCorners } = settings;
+  const itemType = settings.cardType;
   const tileColor = useContext(TileColorContext)?.(kanji);
 
   const kanjiInfo = getInfo?.(kanji);
@@ -116,11 +196,19 @@ export const useItemBtnCn = (kanji: string) => {
   // Hatched: diagonal stripes over the fill, with muted text and 75%
   // opacity, so a kanji with nothing to color still reads as a tile.
   const hatchedCn = ` ${cnHatched} !text-muted-foreground opacity-75`;
-  const btnCnRaw = `${cn} ${border} ${bgColor} ${textColor}${tileColor?.dimmed ? hatchedCn : ""}`;
-  const btnCn =
-    itemType === "compact"
-      ? `${btnCnRaw} kanji-font`
-      : `${btnCnRaw} border-8 flex flex-col justify-center items-center`;
+  // A style saved before it was removed falls back to the default.
+  const styleCn = (TILE_STYLE_CN[tileStyle] ??
+    TILE_STYLE_CN[defaultItemSettingsValue.tileStyle])[itemType];
+  const cornersCn = (TILE_CORNERS_CN[tileCorners] ??
+    TILE_CORNERS_CN[defaultItemSettingsValue.tileCorners])[itemType];
+  const minimalCn =
+    tileStyle === "minimal"
+      ? ` ${(MINIMAL_BOTTOM_CORNERS_CN[tileCorners] ?? MINIMAL_BOTTOM_CORNERS_CN[defaultItemSettingsValue.tileCorners])[itemType]}`
+      : "";
+  const shapeCn = `${styleCn} ${cornersCn}${minimalCn}`;
+  const btnCnRaw = `${baseCn} ${shapeCn} ${border} ${bgColor} ${textColor}${tileColor?.dimmed ? hatchedCn : ""}`;
 
-  return btnCn;
+  return itemType === "compact"
+    ? `${btnCnRaw} kanji-font`
+    : `${btnCnRaw} flex flex-col justify-center items-center`;
 };

@@ -75,12 +75,12 @@ const KanjiItemSimpleButton = ({
   kanji: string;
   onClick: () => void;
 }) => {
-  const btnCn = useItemBtnCn(kanji);
+  const btnCn = useItemBtnCn(kanji, { cardType: "expanded" });
   const setKanji = useSetOpenedParam();
 
   return (
     <button
-      className={`${btnCn} flex flex-col justify-center items-center w-full !border-8`}
+      className={`${btnCn} w-full`}
       onClick={() => {
         onClick();
         setKanji(kanji);

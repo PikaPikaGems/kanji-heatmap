@@ -51,7 +51,19 @@ export type SearchSettings = {
 
 export type BorderColorMeaning = "jlpt" | "study-status" | "grade" | "none";
 
+export const TILE_STYLE_ARR = ["classic", "chunky", "minimal"] as const;
+
+/** How the kanji tiles on / and /mastery are drawn (User Preferences). */
+export type TileStyle = (typeof TILE_STYLE_ARR)[number];
+
+export const TILE_CORNERS_ARR = ["small", "medium", "large"] as const;
+
+/** How round the kanji tiles' corners are (User Preferences). */
+export type TileCorners = (typeof TILE_CORNERS_ARR)[number];
+
 export type ItemSettings = {
   cardType: "compact" | "expanded";
   borderColorMeaning: BorderColorMeaning;
+  tileStyle: TileStyle;
+  tileCorners: TileCorners;
 };

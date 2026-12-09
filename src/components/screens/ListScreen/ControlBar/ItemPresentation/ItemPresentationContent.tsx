@@ -20,6 +20,8 @@ import BasicSelect from "@/components/common/BasicSelect";
 import { isAccountUiHidden } from "@/lib/engine/account-ui";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
 import { BorderColorMeaning } from "@/lib/settings/settings";
+import { openUserPreferences } from "@/lib/settings/user-preferences-dialog";
+import { TextActionButton } from "@/components/common/AiActionButtons";
 
 export const H2 = ({ children }: { children: ReactNode }) => (
   <h2 className="mt-4 mb-2 font-bold border-b-2 border-dotted">{children}</h2>
@@ -88,6 +90,13 @@ export const CardStateSettings = () => {
           dispatch("cardType", v === false ? "compact" : "expanded");
         }}
       />
+      {/* Style and roundness live in User Preferences → Kanji Tiles. */}
+      <TextActionButton
+        className="-ml-1 text-xs text-muted-foreground"
+        onClick={() => openUserPreferences("kanji-tiles")}
+      >
+        Customize kanji tiles…
+      </TextActionButton>
       <H2>Border Color Meaning</H2>
       {/* mx-1.5: room for the select's focus ring, which the popover clips. */}
       <div className="mx-1.5">
