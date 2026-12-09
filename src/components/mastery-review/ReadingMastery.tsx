@@ -78,6 +78,7 @@ const ReadingMasteryPhase = ({
         saveFailures={session.saveFailures}
         cardType={cardType}
         moreDue={state.moreDue}
+        reviewed={state.reviewed}
         onMore={onStart}
         onDone={session.leave}
       />

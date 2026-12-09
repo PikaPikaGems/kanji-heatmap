@@ -70,6 +70,7 @@ export const ReadingPracticeGame = ({
             <InitialScreen
               page={page}
               anchor={anchor}
+              activityType={activityType}
               onStart={session.startGame}
             />
           </div>
@@ -100,6 +101,7 @@ export const ReadingPracticeGame = ({
               hasMore={hasMore}
               wordsCleared={session.deck.length}
               saveError={session.saveError}
+              progress={session.deckProgress}
               onNext={session.startNextSession}
               onEnd={session.goToInitial}
             />

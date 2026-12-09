@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSetOpenedParam } from "@/hooks/routing-hooks";
 import { useActivityRecorder } from "@/lib/engine/use-activity-recorder";
 import {
   practiceRoundRecord,
   type PracticeActivityType,
 } from "@/lib/practice/activity";
+import { writeSavedRun } from "./saved-run";
 import { PracticeItem } from "./types";
 
 export type PracticeSessionPhase = "initial" | "loading" | "playing" | "ended";
@@ -39,7 +40,10 @@ export const usePracticeSession = <
   const [phase, setPhase] = useState<PracticeSessionPhase>("initial");
   const [progress, setProgress] = useState(0);
   const [deck, setDeck] = useState<PracticeItem[]>([]);
-  const [cursor, setCursor] = useState(0);
+  // How many deck items have been dealt into rounds, now and when this round
+  // started (the progress bar counts up from one to the other).
+  const [dealt, setDealt] = useState({ cursor: 0, roundStart: 0 });
+  const { cursor } = dealt;
   const [sessionItems, setSessionItems] = useState<PracticeItem[]>([]);
   const [sessionKey, setSessionKey] = useState(0);
   const [results, setResults] = useState<TResult[] | null>(null);
@@ -47,6 +51,8 @@ export const usePracticeSession = <
   const [hasMore, setHasMore] = useState(true);
   const setOpenedKanji = useSetOpenedParam();
   const recorder = useActivityRecorder();
+  // The run's filters, for saving it; set when a run starts, never rendered.
+  const filtersKeyRef = useRef("");
 
   // Effect needed: syncs the external ?open= URL param — the kanji drawer is
   // only allowed on the end screen, and this also clears a stale param when
@@ -63,12 +69,13 @@ export const usePracticeSession = <
   const play = (
     items: PracticeItem[],
     nextCursor: number,
+    roundStart: number,
     builtDeck?: PracticeItem[]
   ) => {
     recorder.startRound();
     if (builtDeck) setDeck(builtDeck);
     setSessionItems(items);
-    setCursor(nextCursor);
+    setDealt({ cursor: nextCursor, roundStart });
     setSessionKey((k) => k + 1);
     setProgress(0);
     setResults(null);
@@ -85,18 +92,29 @@ export const usePracticeSession = <
     setRunResults([]);
     setHasMore(true);
     setDeck([]);
-    setCursor(0);
+    setDealt({ cursor: 0, roundStart: 0 });
     setSessionItems([]);
     onGoToInitial?.();
     setPhase("initial");
   };
 
-  const startGame = (builtDeck: PracticeItem[]) => {
+  /**
+   * Starts a run on `builtDeck`, from its first item or, when continuing a
+   * saved run, from `startAt`.
+   */
+  const startGame = (
+    builtDeck: PracticeItem[],
+    filtersKey: string,
+    startAt = 0
+  ) => {
     onSessionStart?.();
     setRunResults([]);
     setHasMore(true);
-    const chunk = builtDeck.slice(0, sessionSize);
-    play(chunk, chunk.length, builtDeck);
+    filtersKeyRef.current = filtersKey;
+    const kanji = builtDeck.map((item) => item.kanji);
+    writeSavedRun(activityType, { filtersKey, kanji, cursor: startAt });
+    const chunk = builtDeck.slice(startAt, startAt + sessionSize);
+    play(chunk, startAt + chunk.length, startAt, builtDeck);
   };
 
   const finishSession = (sessionResults: TResult[]) => {
@@ -108,6 +126,16 @@ export const usePracticeSession = <
     setResults(sessionResults);
     setHasMore(moreLeft);
     if (!moreLeft) setProgress(100);
+    writeSavedRun(
+      activityType,
+      moreLeft
+        ? {
+            filtersKey: filtersKeyRef.current,
+            kanji: deck.map((item) => item.kanji),
+            cursor,
+          }
+        : null
+    );
     setPhase("ended");
   };
 
@@ -149,7 +177,7 @@ export const usePracticeSession = <
 
     const chunk = pool.slice(0, sessionSize);
     const fromRemaining = Math.max(0, chunk.length - forgottens.length);
-    play(chunk, cursor + fromRemaining);
+    play(chunk, cursor + fromRemaining, cursor);
   };
 
   return {
@@ -159,6 +187,11 @@ export const usePracticeSession = <
     setProgress,
     deck,
     cursor,
+    deckProgress: {
+      seen: cursor,
+      seenBefore: dealt.roundStart,
+      total: deck.length,
+    },
     sessionItems,
     sessionKey,
     results,
