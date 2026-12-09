@@ -1,19 +1,13 @@
-import LinkOutIcon from "@/components/common/LinkOutIcon";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
-import { CONTACT_ITEMS } from "./contact-items";
+import { LinksOutItems } from "@/components/common/LinksOutItems";
 
-/** The X, Discord, Instagram and email icon links, centered in a row. */
+/**
+ * The GitHub, Discord, X, Instagram and email icon links, centered in a row:
+ * the same five, in the same order, as everywhere else.
+ */
 export const ContactIcons = () => (
   <div className="flex flex-wrap items-center justify-center gap-1.5">
-    {CONTACT_ITEMS.map((item) => (
-      <LinkOutIcon
-        key={item.href}
-        href={item.href}
-        hoverText={item.text}
-        srOnlyText={item.text}
-        icon={item.icon}
-      />
-    ))}
+    <LinksOutItems />
   </div>
 );
 

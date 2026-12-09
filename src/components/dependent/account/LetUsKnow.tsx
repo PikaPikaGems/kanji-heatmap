@@ -5,7 +5,7 @@ import { ContactIcons, EmojiLink } from "./ContactIcons";
 
 /**
  * An underlined "let us know" that opens a small pop-up: "Message us on X,
- * Instagram or Discord" with the contact icons. `modal` inside a dialog or drawer, or
+ * Instagram or Discord, or report a bug on GitHub" with the contact icons. `modal` inside a dialog or drawer, or
  * the pop-up can't be clicked.
  */
 export const LetUsKnowAction = ({ modal = false }: { modal?: boolean }) => (
@@ -26,8 +26,10 @@ export const LetUsKnowAction = ({ modal = false }: { modal?: boolean }) => (
           Message us on{" "}
           <EmojiLink emoji="🐦" href={outLinks.twitter} text="X/Twitter" />,{" "}
           <EmojiLink emoji="📷" href={outLinks.instagram} text="Instagram" /> or{" "}
-          <EmojiLink emoji="💬" href={outLinks.discord} text="Discord" />, and
-          we&apos;ll do our best to help!
+          <EmojiLink emoji="💬" href={outLinks.discord} text="Discord" />, or
+          report a bug on{" "}
+          <EmojiLink emoji="🐛" href={outLinks.githubIssue} text="GitHub" />,
+          and we&apos;ll do our best to help!
         </p>
         <ContactIcons />
       </div>
