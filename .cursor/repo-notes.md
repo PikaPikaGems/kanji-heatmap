@@ -22,6 +22,6 @@ Kanji Heatmap is a client-side React + Vite single-page app (no backend of its o
 
 ### Checks
 
-- Lint/typecheck/test/build commands are in `package.json` (`lint`, `typecheck`, `test`, `build`). CI (`.github/workflows/ci.yml`) additionally runs `pnpm format:check`.
+- Lint/typecheck/test/build commands are in `package.json` (`lint`, `typecheck`, `test`, `build`). CI (`.github/workflows/ci.yml`) additionally runs `pnpm format:check` and `pnpm check:agents` (fails when `AGENTS.md` is out of date).
 - The production build must be run with `CF_PAGES=1 pnpm build` (matching CI); this env var disables the Cloudflare vite plugin so the build matches the real Cloudflare Pages environment.
 - E2E tests (`pnpm test:e2e`) need Chromium: run `pnpm exec playwright install chromium` first (browser binaries are not installed by `pnpm install`).
