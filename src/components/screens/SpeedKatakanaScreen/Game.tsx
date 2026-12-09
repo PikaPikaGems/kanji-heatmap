@@ -57,7 +57,7 @@ export const Game = ({
   if (status === "error") {
     return (
       <div className="flex items-center justify-center w-full h-full">
-        <DefaultErrorFallback message="Couldn't load this challenge set." />
+        <DefaultErrorFallback message="Couldn't load this batch." />
       </div>
     );
   }

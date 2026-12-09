@@ -55,7 +55,7 @@ const SetStats = ({
   return (
     <div className="flex flex-wrap gap-2 px-4 py-3 text-xs font-bold text-left rounded-xl bg-muted/50 min-h-10">
       <div>
-        Challenge {level}-{pos} (#{challengeSet}):
+        Batch {level}-{pos} (#{challengeSet}):
       </div>
       <div>
         {stats.timesTaken} {stats.timesTaken === 1 ? "attempt" : "attempts"}
