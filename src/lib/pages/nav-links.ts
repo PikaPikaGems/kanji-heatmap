@@ -165,7 +165,7 @@ export const practiceFabColumns: NavLinkSection[] = [
 /** Primary destinations in the header drawer. */
 export const headerNavSections: NavLinkSection[] = [
   {
-    heading: "Explore & Track",
+    heading: "Explore & Insights",
     links: [
       { ...exploreKanjiPageMeta, Icon: SearchIcon },
       { ...dashboardPageMeta, Icon: LayoutDashboard },

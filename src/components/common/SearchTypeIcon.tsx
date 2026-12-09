@@ -1,7 +1,7 @@
-import { Puzzle, SquaresIntersect } from "lucide-react";
+import { LayoutFreeform, SquaresIntersect } from "lucide-react";
 
 export const RadicalSearchIcon = ({ size = 24 }: { size?: number }) => (
-  <Puzzle size={size} />
+  <LayoutFreeform size={size} />
 );
 
 export const ComponentSearchIcon = ({ size = 24 }: { size?: number }) => (
