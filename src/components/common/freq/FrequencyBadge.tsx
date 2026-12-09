@@ -33,7 +33,9 @@ export const FrequencyBadge = ({
           title={label}
           className={cn(
             badgeCnOutline,
-            "relative h-6 m-1 px-2 overflow-hidden text-nowrap border-foreground/20 hover:ring-2 hover:ring-neon-accent"
+            "relative h-6 m-1 px-2 overflow-hidden text-nowrap border-foreground/20 hover:ring-2 hover:ring-neon-accent",
+            // The rarest ranks have no fill, so a dashed outline marks them.
+            category === 0 && "border-dashed border-foreground/40"
           )}
         >
           <span className={cn("absolute inset-0", freqCategoryCn[category])} />

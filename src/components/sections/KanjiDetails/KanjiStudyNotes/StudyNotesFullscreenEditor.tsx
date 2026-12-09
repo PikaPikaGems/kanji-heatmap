@@ -32,7 +32,7 @@ export const StudyNotesFullscreenEditor = ({
     title={
       <>
         <span className="text-2xl leading-none kanji-font">{kanji}</span>
-        <span>Study Notes</span>
+        <span>Memory Notes</span>
       </>
     }
     description={`Write your memory notes for ${kanji}.`}
