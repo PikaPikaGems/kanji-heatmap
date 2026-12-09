@@ -6,3 +6,5 @@ alwaysApply: true
 # Plans are Markdown
 
 Write implementation plans, design notes and handoffs as Markdown (`.md`), not HTML pages. Use HTML only for visual mockups.
+
+A visual mockup is one plain, self-contained `.html` file (inline CSS, plain JS only if it needs to be clickable) saved in the repo or the scratchpad and sent to the user as a file. Do not build mockups as design-canvas artifacts (`.dc.html` boards, `canvas.json`): they cost more tokens and are harder to review.
