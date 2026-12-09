@@ -53,7 +53,7 @@ const SetStats = ({
       };
 
   return (
-    <div className="flex flex-wrap gap-2 text-xs font-bold text-left min-h-10">
+    <div className="flex flex-wrap gap-2 px-4 py-3 text-xs font-bold text-left rounded-xl bg-muted/50 min-h-10">
       <div>
         Challenge {level}-{pos} (#{challengeSet}):
       </div>
@@ -92,12 +92,15 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
   return (
     <div className="relative flex flex-col w-full h-full animate-fade-in">
       <LeavePractice />
-      <div className="flex-1 min-h-0 pl-4 pr-2 overflow-auto">
-        <div className="flex flex-col w-full max-w-lg gap-6 px-1 py-6 mx-auto">
+      <div className="flex-1 min-h-0 px-4 overflow-auto">
+        <div className="flex flex-col w-full max-w-md gap-8 py-6 mx-auto">
           <div className="flex flex-col items-center gap-1 px-6">
-            <h1 className="pt-4 text-lg font-bold text-center">
+            <h1 className="pt-4 text-2xl font-bold text-center">
               {speedKatakanaPageMeta.heading}
             </h1>
+            <p className="text-sm text-center text-muted-foreground">
+              {speedKatakanaPageMeta.description}
+            </p>
             <SpeedKatakanaStatsSummary
               completed={summary.completed}
               averageCpm={summary.averageCpm}

@@ -9,6 +9,7 @@ import { BookmarkedOnlyToggle } from "./BookmarkedOnlyToggle";
 import { LeavePractice } from "./EndSessionButton";
 import { PracticeBottomBar } from "./PracticeBottomBar";
 import { SessionOptions } from "./SessionOptions";
+import { cnSectionHeading } from "@/lib/generic-cn";
 import { ToggleRow } from "./ToggleRow";
 import { DeckFilterSettings } from "./types";
 
@@ -51,18 +52,16 @@ export const PracticeInitialScreen = ({
   <div className="relative flex flex-col h-full">
     <LeavePractice />
     <div className="flex-1 min-h-0 overflow-auto">
-      <div className="flex flex-col max-w-md gap-6 px-4 py-6 mx-auto">
+      <div className="flex flex-col max-w-md gap-8 px-4 py-6 mx-auto">
         <div className="text-left">
-          <h1 className="pt-4 text-xl font-bold text-center">{heading}</h1>
+          <h1 className="pt-4 text-2xl font-bold text-center">{heading}</h1>
           <p className="mt-1 text-sm text-center text-muted-foreground">
             {description}
           </p>
         </div>
 
         <section className="flex flex-col text-left">
-          <h2 className="text-xs font-bold tracking-wide uppercase text-muted-foreground">
-            Kanji to include
-          </h2>
+          <h2 className={cnSectionHeading}>Kanji to include</h2>
           <div className="pt-2 pb-6">
             <div className="flex flex-col gap-3">
               <JLPTSelector

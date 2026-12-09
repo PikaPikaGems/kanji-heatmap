@@ -1,5 +1,6 @@
 import { ReactNode, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { cnSectionHeading } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,7 +24,7 @@ export const SessionOptions = ({
         onClick={() => setOpen((v) => !v)}
         className="flex flex-col gap-0.5 py-3 text-left rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="flex items-center gap-1 text-xs font-bold tracking-wide uppercase text-muted-foreground">
+        <span className={cn("flex items-center gap-1", cnSectionHeading)}>
           Session options
           <ChevronRight
             aria-hidden

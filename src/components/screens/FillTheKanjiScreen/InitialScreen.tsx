@@ -8,6 +8,7 @@ import {
   sessionSummary,
 } from "@/components/shared-practice";
 import { LeavePractice } from "@/components/shared-practice/EndSessionButton";
+import { cnSectionHeading } from "@/lib/generic-cn";
 import { LevelGridSelector } from "@/components/shared-practice/LevelGridSelector";
 import { useEnterAction } from "@/hooks/use-enter-action";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
@@ -62,7 +63,8 @@ const SetSelect = ({
   onSelect: (setId: FillTheKanjiSetId) => void;
 }) => (
   <ResponsiveSelect
-    label="Select a Challenge Set"
+    label="Challenge Set"
+    isLabelSrOnly
     value={selected}
     onChange={(v) => {
       if (isFillTheKanjiSetId(v)) onSelect(v);
@@ -92,7 +94,7 @@ const BatchSummary = ({
   const [start, end] = batchRowRange(setId, batch);
   const stats = setStats?.[batch];
   return (
-    <div className="flex flex-col gap-1 text-xs font-bold text-left min-h-10">
+    <div className="flex flex-col gap-1 px-4 py-3 text-xs font-bold text-left rounded-xl bg-muted/50 min-h-10">
       <div>
         Batch {batchLabel(batch)} (#{batch}) · Items {start + 1}–{end} of{" "}
         {setRowCount(setId).toLocaleString()}
@@ -199,12 +201,15 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
   return (
     <div className="relative flex flex-col w-full h-full animate-fade-in">
       <LeavePractice />
-      <div className="flex-1 min-h-0 pl-4 pr-2 overflow-auto">
-        <div className="flex flex-col w-full max-w-lg gap-6 px-1 py-6 mx-auto">
+      <div className="flex-1 min-h-0 px-4 overflow-auto">
+        <div className="flex flex-col w-full max-w-md gap-8 py-6 mx-auto">
           <div className="flex flex-col items-center gap-1 px-6">
-            <h1 className="pt-4 text-lg font-bold text-center">
+            <h1 className="pt-4 text-2xl font-bold text-center">
               {fillTheKanjiPageMeta.heading}
             </h1>
+            <p className="text-sm text-center text-muted-foreground">
+              {fillTheKanjiPageMeta.description}
+            </p>
             {allStats && (
               <p className="text-xs font-bold text-muted-foreground tabular-nums">
                 {countAllPlayedBatches(allStats)} of {totalBatchCount()} batches
@@ -213,7 +218,8 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
             )}
           </div>
 
-          <div className="text-left">
+          <div className="flex flex-col gap-2 text-left">
+            <h2 className={cnSectionHeading}>Challenge Set</h2>
             <SetSelect
               selected={setId}
               allStats={allStats}
@@ -233,8 +239,8 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
               selectBatch(setId, batchFromLevelAndPos(level, pos))
             }
             progressKnown={allStats != null || !loggedIn}
-            levelHeading="Select a Challenge"
-            itemHeading="Select a Batch"
+            levelHeading="Challenge"
+            itemHeading="Batch"
           />
           <BatchSummary setId={setId} batch={batch} setStats={setStats} />
 

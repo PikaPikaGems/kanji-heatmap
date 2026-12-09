@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { FreqCategory, freqCategoryCn } from "@/lib/freq/freq-category";
+import { cnSectionHeading } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,7 +23,7 @@ const GridButton = ({
     type="button"
     onClick={onClick}
     className={cn(
-      "py-1 text-xs font-bold transition-colors border-2 rounded-md hover:opacity-80",
+      "py-1 text-xs font-bold transition-colors border-2 rounded-lg hover:opacity-80",
       fillCn,
       selected && "border-primary"
     )}
@@ -87,11 +88,11 @@ export const LevelGridSelector = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 pt-4">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <Label className="text-sm">{levelHeading}</Label>
+        <Label className={cnSectionHeading}>{levelHeading}</Label>
         {progressKnown && (
-          <span className="text-sm font-semibold tabular-nums animate-fade-in-fast">
+          <span className="text-xs font-bold tabular-nums animate-fade-in-fast">
             {Math.round((doneInLevel(currentLevel) / currentLevelSize) * 100)}%
             done
           </span>
@@ -117,7 +118,9 @@ export const LevelGridSelector = ({
           );
         })}
       </div>
-      <Label className="pt-3 text-sm text-left">{itemHeading}</Label>
+      <Label className={cn("pt-3 text-left", cnSectionHeading)}>
+        {itemHeading}
+      </Label>
 
       <div className="grid grid-cols-10 gap-1">
         {Array.from({ length: currentLevelSize }, (_, i) => i + 1).map(
@@ -139,7 +142,9 @@ export const LevelGridSelector = ({
         )}
       </div>
 
-      {footnote && <p className="text-xs text-left">{footnote}</p>}
+      {footnote && (
+        <p className="text-xs text-left text-muted-foreground">{footnote}</p>
+      )}
     </div>
   );
 };
