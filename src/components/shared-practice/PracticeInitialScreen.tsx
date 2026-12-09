@@ -8,13 +8,14 @@ import { JOUYOU_GRADE_TYPE_ARR, JouyouGradeType } from "@/lib/jouyou-grade";
 import { BookmarkedOnlyToggle } from "./BookmarkedOnlyToggle";
 import { LeavePractice } from "./EndSessionButton";
 import { PracticeBottomBar } from "./PracticeBottomBar";
+import { SessionOptions } from "./SessionOptions";
 import { ToggleRow } from "./ToggleRow";
 import { DeckFilterSettings } from "./types";
 
 /**
  * Shared scaffold for the practice-mode start screens: heading, the
- * "Kanji to include" filters, shared session toggles (with mode-specific
- * options injected below them), and the sticky start footer.
+ * "Kanji to include" filters, the session options (closed by default, the
+ * mode-specific ones first), and the sticky start footer.
  */
 export const PracticeInitialScreen = ({
   heading,
@@ -22,6 +23,7 @@ export const PracticeInitialScreen = ({
   filters,
   onFilterChange,
   sessionOptions,
+  sessionSummary,
   showRandomizeFont = true,
   deckSize,
   loading,
@@ -35,8 +37,10 @@ export const PracticeInitialScreen = ({
     key: keyof DeckFilterSettings,
     value: DeckFilterSettings[keyof DeckFilterSettings]
   ) => void;
-  /** Mode-specific controls rendered below the shared session toggles. */
+  /** Mode-specific controls, first in the session options. */
   sessionOptions?: ReactNode;
+  /** The closed session options' one-line summary (see `sessionSummary`). */
+  sessionSummary: string;
   /** Reading practice keeps this; writing practice hides it. */
   showRandomizeFont?: boolean;
   deckSize: number;
@@ -80,12 +84,8 @@ export const PracticeInitialScreen = ({
           />
         </section>
 
-        <hr className="border-dashed" />
-
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xs font-bold tracking-wide text-left uppercase text-muted-foreground">
-            Session options
-          </h2>
+        <SessionOptions summary={sessionSummary}>
+          {sessionOptions}
           <ToggleRow
             id="randomize-order"
             label="Randomize order"
@@ -100,8 +100,7 @@ export const PracticeInitialScreen = ({
               onChange={(v) => onFilterChange("randomizeFont", v)}
             />
           )}
-          {sessionOptions}
-        </section>
+        </SessionOptions>
       </div>
     </div>
 

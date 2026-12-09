@@ -4,6 +4,7 @@ import {
   PracticeInitialScreen,
   SoundAfterAnswering,
   ToggleRow,
+  sessionSummary,
   usePracticeDeck,
 } from "@/components/shared-practice";
 import { productionPracticePageMeta } from "@/lib/pages/practice-pages";
@@ -35,6 +36,10 @@ export const InitialScreen = ({
       filters={settings}
       onFilterChange={setSetting}
       showRandomizeFont={false}
+      sessionSummary={sessionSummary(soundOf(settings), [
+        settings.hearPronunciationOnLoad && "Read aloud",
+        settings.randomizeOrder && "Random order",
+      ])}
       deckSize={deck.length}
       loading={loading}
       canStart={canStart}

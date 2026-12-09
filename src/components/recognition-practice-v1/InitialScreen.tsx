@@ -4,6 +4,7 @@ import {
   CHIME_SOUND,
   PracticeInitialScreen,
   SoundAfterAnswering,
+  sessionSummary,
   usePracticeDeck,
 } from "@/components/shared-practice";
 import type { PracticePageMeta } from "@/lib/pages/practice-pages";
@@ -25,6 +26,7 @@ export const InitialScreen = ({
     DEFAULT_SETTINGS
   );
   const { deck, loading, canStart } = usePracticeDeck(settings, anchor);
+  const sound = settings.sound ?? CHIME_SOUND;
 
   useEnterAction(canStart ? () => onStart(deck) : null, canStart);
 
@@ -38,9 +40,13 @@ export const InitialScreen = ({
       loading={loading}
       canStart={canStart}
       onStart={() => onStart(deck)}
+      sessionSummary={sessionSummary(sound, [
+        settings.randomizeOrder && "Random order",
+        settings.randomizeFont && "Random font",
+      ])}
       sessionOptions={
         <SoundAfterAnswering
-          sound={settings.sound ?? CHIME_SOUND}
+          sound={sound}
           onChange={(sound) => setSetting("sound", sound)}
         />
       }
