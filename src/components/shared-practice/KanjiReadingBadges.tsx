@@ -2,11 +2,11 @@ import { useState } from "react";
 import { badgeVariants } from "@/components/ui/badge-utils";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
-import type {
-  GeneralKanjiItem,
-  HoverItemReturnData,
-} from "@/lib/kanji/kanji-info-types";
-import { translateValue } from "@/lib/wanakana-adapter";
+import type { GeneralKanjiItem } from "@/lib/kanji/kanji-info-types";
+import {
+  cnPhoneticReading,
+  useIsPhoneticOnyomi,
+} from "@/hooks/use-is-phonetic-onyomi";
 import { cn } from "@/lib/utils";
 
 /** Readings shown before "· · ·"; three or fewer are all shown. */
@@ -39,8 +39,7 @@ const withoutRendaku = (readings: string[]) =>
 export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
   const general = useKanjiInfo(kanji, "general")
     .data as GeneralKanjiItem | null;
-  const hover = useKanjiInfo(kanji, "hover-card")
-    .data as HoverItemReturnData | null;
+  const isPhonetic = useIsPhoneticOnyomi(kanji);
 
   const [showAll, setShowAll] = useState(false);
 
@@ -55,9 +54,6 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
   const kunyomi = collapsed
     ? allKunyomi.slice(0, COLLAPSED_READINGS - onyomi.length)
     : allKunyomi;
-  const phoneticSounds = hover?.phonetic?.sound ?? [];
-  const isPhonetic = (on: string) =>
-    phoneticSounds.includes(translateValue(on, "hiragana"));
 
   if (onyomi.length === 0 && kunyomi.length === 0) return null;
 
@@ -76,7 +72,7 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
           kana={on}
           className={cn(
             "m-0.5 px-2 py-0.5 sm:py-0.5 text-base sm:text-base",
-            isPhonetic(on) && "border-2 border-lime-500 dark:border-lime-400"
+            isPhonetic(on) && cnPhoneticReading
           )}
         />
       ))}
