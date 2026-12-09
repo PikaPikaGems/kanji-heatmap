@@ -68,7 +68,7 @@ export const CardLoadingScreen = () => {
       <div className="flex justify-center flex-wrap border-t-2 border-dotted mt-1 mb-2 pt-1 px-2">
         <BadgeLoading text="n2" />
         <BadgeLoading text="W 200" />
-        <BadgeLoading text="X 1000" />
+        <BadgeLoading text="T 1000" />
         <BadgeLoading text="G 20" />
         <BadgeLoading text="N 200" />
       </div>

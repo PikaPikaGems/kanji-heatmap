@@ -6,7 +6,7 @@ import {
   GoogleIcon,
   NetflixIcon,
   WikipediaIcon,
-  XIcon,
+  TwitterIcon,
 } from "@/components/icons/FreqSourceIcons";
 
 export const FrequencyBadges = ({
@@ -42,7 +42,7 @@ export const FrequencyBadges = ({
       <FrequencyBadge
         rank={frequency.twitter}
         label="Twitter"
-        icon={<XIcon />}
+        icon={<TwitterIcon />}
         content={<FreqRankTypeInfo value={inverseFreqMap.twitter} />}
       />
     </>
