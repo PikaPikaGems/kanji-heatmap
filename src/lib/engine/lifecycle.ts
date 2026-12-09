@@ -50,6 +50,8 @@ const isActive = (snapshot: QuerySnapshot<AuthStatus>) =>
  * - Sync reports catch_up_required → catchUp() (host/guide/SYNC.md);
  *   requestSync() cannot resolve it. A failing catch-up is retried with
  *   exponential backoff (30s, 1m, 2m, … up to 30m), so it doesn't loop.
+ *   The backoff resets when sync is healthy again or the device comes back
+ *   online; nothing is tried while offline.
  * - Whenever who is logged in settles (startup, login, logout), delete the
  *   saved AI keys of accounts the engine has removed from this device.
  */
@@ -91,6 +93,10 @@ export const startEngineLifecycle = (api: EngineAPI) => {
   let catchingUp = false;
   let catchUpFailures = 0;
   let nextCatchUpAt = 0;
+  const resetCatchUpBackoff = () => {
+    catchUpFailures = 0;
+    nextCatchUpAt = 0;
+  };
   const runCatchUp = async () => {
     catchingUp = true;
     const ok = await api.sync.catchUp().then(
@@ -99,8 +105,7 @@ export const startEngineLifecycle = (api: EngineAPI) => {
     );
     catchingUp = false;
     if (ok) {
-      catchUpFailures = 0;
-      nextCatchUpAt = 0;
+      resetCatchUpBackoff();
       return;
     }
     catchUpFailures += 1;
@@ -111,6 +116,9 @@ export const startEngineLifecycle = (api: EngineAPI) => {
     if (snapshot.status !== "ready" || !snapshot.result.ok) return;
     const status = snapshot.result.value;
 
+    // Idle means the last sync worked (or the account changed), however it
+    // was fixed: a later catch_up_required starts the backoff over.
+    if (status.state === "idle") resetCatchUpBackoff();
     if (status.state === "idle" && status.pendingOperationsCount > 0) {
       schedulePush();
     }
@@ -118,10 +126,14 @@ export const startEngineLifecycle = (api: EngineAPI) => {
     const needsCatchUp =
       status.state === "failed" && status.error.code === "catch_up_required";
     const backingOff = Date.now() < nextCatchUpAt;
+    // Offline it can only fail, so it is not tried and does not count.
+    if (!navigator.onLine) return;
     if (needsCatchUp && !catchingUp && !backingOff) void runCatchUp();
   });
 
   window.addEventListener("online", () => {
+    // Failures while the connection was flaky say nothing about now.
+    resetCatchUpBackoff();
     if (active()) api.sync.requestSync();
   });
 
