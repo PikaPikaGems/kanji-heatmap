@@ -3,6 +3,9 @@ import { GenericPopover } from "@/components/common/GenericPopover";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
+import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
+import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 import {
   ANCHOR_RANK_BAR_MAX,
   ANCHOR_RANK_SOURCES,
@@ -62,6 +65,81 @@ const SourceDetails = ({
       <ExternalTextLink href={source.url} text="Visit the source" />
     </div>
   </div>
+);
+
+/** One reason in the "Why doesn't this ranking look right?" popover. */
+const Reason = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) => (
+  <li>
+    <strong>{title}</strong> {children}
+  </li>
+);
+
+/**
+ * Why a word everyone knows can rank low or be missing from some lists.
+ * Static text for every word; the examples are only text, not per-word data.
+ */
+const WhyRankingLooksOff = () => (
+  <GenericPopover
+    trigger={
+      <button
+        type="button"
+        className={cn(cnDottedUnderlineTrigger, "text-xs font-bold")}
+      >
+        Why doesn&apos;t this ranking look right?
+        <InfoIcon size={12} />
+      </button>
+    }
+    content={
+      <div className="flex flex-col gap-2 px-4 py-3 text-xs text-left w-80 text-pretty">
+        <p className="text-sm font-bold">
+          Why a common word can rank low (or not at all)
+        </p>
+        <p>
+          Each list counts words in its own texts, with its own tools. A word
+          you see everywhere can still rank low, or be missing from some lists,
+          because:
+        </p>
+        <ul className="flex flex-col gap-1.5 pl-4 list-disc">
+          <Reason title="Written with digits.">
+            Numbers and counters are usually written 8, 8つ, 8日, not 八, 八つ,
+            八日. Only the kanji spelling is counted, so 八つ looks rare.
+          </Reason>
+          <Reason title="Cut into pieces.">
+            Tools split text into words differently. One can count 八つ as 八 +
+            つ, so the whole word never gets counted.
+          </Reason>
+          <Reason title="Left out on purpose.">
+            Some lists skip numbers, names or grammar words. Slice-of-life anime
+            and Netflix (Dave Doebrick) have no bare numbers (一, 八, 十).
+          </Reason>
+          <Reason title="Written in kana.">
+            Words often written in kana (沢山 → たくさん) are counted under the
+            kana spelling.
+          </Reason>
+          <Reason title="The kind of text matters.">
+            Conversation, novels, the web and anime use different words. A word
+            common in anime can be rare on Wikipedia, and the reverse.
+          </Reason>
+          <Reason title="Small lists stop early.">
+            Conversations and Small talk only rank their top 11,000 and 9,000
+            words. A dotted bar means past the end of the list, not rare.
+          </Reason>
+        </ul>
+        <p className="text-muted-foreground">
+          That&apos;s why we show many lists side by side: look at how most of
+          them rank the word, not at one list. The tags (Genki, JLPT, WaniKani…)
+          show whether learners meet the word early. Each list&apos;s ⓘ shows
+          its source.
+        </p>
+      </div>
+    }
+  />
 );
 
 /**
@@ -131,6 +209,9 @@ export const AnchorWordFrequencyRanks = ({
           })}
         </TableBody>
       </Table>
+      <div className="px-1 pb-1">
+        <WhyRankingLooksOff />
+      </div>
     </div>
   );
 };
