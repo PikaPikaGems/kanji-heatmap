@@ -1,5 +1,5 @@
 import type { SyncStatus } from "engine-contract";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, CloudOff } from "lucide-react";
 import { Drawer as DrawerPrimitive } from "vaul";
 import { useNetworkState } from "@/hooks/use-network-state";
 import type { DataDownload } from "@/lib/engine/data-download";
@@ -15,7 +15,8 @@ import { syncChipLabel, syncDotClassName } from "./sync-display";
  * brackets. When something needs a look (data not downloaded, failed
  * changes, or a notice such as premium lapsed) the dot turns red and the
  * text bold yellow; an account that can't save says so instead of the sync
- * state (`problem`), the same first reason the bottom banner gives. It opens the sync details modal (design 5.7), on Needs
+ * state (`problem`), the same first reason the bottom banner gives. Offline,
+ * a cloud-off icon takes the dot's place (red when something needs a look). It opens the sync details modal (design 5.7), on Needs
  * attention when changes failed.
  */
 export const SyncStatusLine = ({
@@ -49,18 +50,29 @@ export const SyncStatusLine = ({
             ? cnWarningText
             : "font-semibold text-muted-foreground hover:text-foreground"
         )}
-        aria-label={`${label}${pending > 0 ? `, ${pending} pending` : ""}${needsAttention ? ", needs attention" : ""}. View sync details`}
+        title={online ? undefined : "Offline"}
+        aria-label={`${online ? "" : "Offline, "}${label}${pending > 0 ? `, ${pending} pending` : ""}${needsAttention ? ", needs attention" : ""}. View sync details`}
         onClick={() => openSyncOperations(failed > 0 ? "attention" : null)}
       >
-        <span
-          aria-hidden
-          className={cn(
-            "size-1.5 shrink-0 rounded-full",
-            needsAttention
-              ? "bg-red-500"
-              : syncDotClassName(sync, online, download)
-          )}
-        />
+        {online ? (
+          <span
+            aria-hidden
+            className={cn(
+              "size-1.5 shrink-0 rounded-full",
+              needsAttention
+                ? "bg-red-500"
+                : syncDotClassName(sync, online, download)
+            )}
+          />
+        ) : (
+          <CloudOff
+            aria-hidden
+            className={cn(
+              "size-2.5 shrink-0",
+              needsAttention && "text-red-500"
+            )}
+          />
+        )}
         <span className="truncate tabular-nums">{text}</span>
         <ChevronRight aria-hidden className="size-3 shrink-0 opacity-70" />
       </button>

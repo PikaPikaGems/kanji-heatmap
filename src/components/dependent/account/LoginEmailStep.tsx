@@ -91,7 +91,7 @@ export const LoginEmailStep = ({
           💝
         </p>
         <p className="text-sm text-center text-foreground text-pretty">
-          For premium features, message us on{" "}
+          For paid features (premium), message us on{" "}
           <EmojiLink emoji="💬" href={outLinks.discord} text="Discord" />,{" "}
           <EmojiLink emoji="🐦" href={outLinks.twitter} text="X/Twitter" /> or{" "}
           <EmojiLink emoji="📷" href={outLinks.instagram} text="Instagram" />.

@@ -188,7 +188,7 @@ export const MarkdownEditor = ({
         </pre>
         <textarea
           ref={textareaRef}
-          aria-label="Kanji study notes Markdown"
+          aria-label="Kanji memory notes Markdown"
           value={value}
           disabled={disabled}
           rows={8}

@@ -1,4 +1,3 @@
-import { NetworkStatusBadge } from "@/components/common/NetworkStatusBadge";
 import type { ReactNode } from "react";
 import { User } from "lucide-react";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
@@ -67,8 +66,8 @@ const Avatar = ({ initial }: { initial: string | null }) =>
  * (sync state, or "Not logged in") and an optional icon action on the right;
  * whatever belongs under that row (login button, sync problems, notices) as
  * children; then a dotted divider, the row of icon tools (App & Device Info,
- * User Preferences, FSRS settings, AI Study Tools) and the Online / Offline
- * chip on its own row under them.
+ * User Preferences, FSRS settings, AI Study Tools). Being offline shows in the
+ * status line (a cloud-off icon), not as a separate chip.
  * Logged in and logged out share it.
  */
 export const AccountCard = ({
@@ -103,9 +102,6 @@ export const AccountCard = ({
     <DottedSeparator />
     <div className="flex flex-wrap items-center justify-center gap-1.5">
       {tools}
-    </div>
-    <div className="flex justify-center">
-      <NetworkStatusBadge />
     </div>
   </div>
 );

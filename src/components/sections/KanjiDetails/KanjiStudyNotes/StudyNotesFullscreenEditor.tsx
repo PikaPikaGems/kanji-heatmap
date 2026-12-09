@@ -31,11 +31,12 @@ export const StudyNotesFullscreenEditor = ({
     onOpenChange={onOpenChange}
     title={
       <>
+        <span>My</span>
         <span className="text-2xl leading-none kanji-font">{kanji}</span>
-        <span>Study Notes</span>
+        <span>Memory Notes</span>
       </>
     }
-    description={`Write personal study notes for ${kanji}.`}
+    description={`Write your memory notes for ${kanji}.`}
     headerExtra={
       <StudyNotesTipsPopover contentClassName="z-[70] m-0 w-[calc(100vw-2rem)] max-w-sm p-0" />
     }

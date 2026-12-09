@@ -85,7 +85,7 @@ export const StudyNotesPanel = ({
         <div className="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
           <SegmentedTabsList
             value={mode}
-            label="Kanji study notes mode"
+            label="Kanji memory notes mode"
             className="mb-2"
             options={[
               { value: "edit", label: "Edit Mode" },
