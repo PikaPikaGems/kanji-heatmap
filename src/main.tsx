@@ -6,10 +6,12 @@ import { AppResetProvider } from "@/providers/app-reset-provider";
 import { startEngine } from "@/lib/engine/engine";
 import { removeLegacyStudyData } from "@/lib/engine/legacy-storage-cleanup";
 import { reloadOnStaleChunk } from "@/lib/reload-on-stale-chunk";
+import { startPwaInstallListeners } from "@/lib/pwa-install";
 
 reloadOnStaleChunk();
 removeLegacyStudyData();
 startEngine();
+startPwaInstallListeners();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

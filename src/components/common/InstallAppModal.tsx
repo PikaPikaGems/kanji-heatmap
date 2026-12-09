@@ -5,10 +5,11 @@ import {
   type ReactNode,
 } from "react";
 import { Download, UploadIcon } from "lucide-react";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { outLinks } from "@/lib/external-links";
+import { promptInstall, useInstallStatus } from "@/lib/pwa-install";
 
 const FIND_ADD_TO_HOME_SCREEN = (
   <>
@@ -74,7 +75,7 @@ const BrowserGuide = ({
 export const InstallAppModalTrigger = forwardRef<
   HTMLButtonElement,
   ComponentProps<"button">
->((props, ref) => (
+>(({ children = "Install on iOS Guide ♥️", ...props }, ref) => (
   <button
     ref={ref}
     type="button"
@@ -83,10 +84,38 @@ export const InstallAppModalTrigger = forwardRef<
     {...props}
   >
     <Download size={14} />
-    <strong>Install on iOS Guide ♥️</strong>
+    <strong>{children}</strong>
   </button>
 ));
 InstallAppModalTrigger.displayName = "InstallAppModalTrigger";
+
+/**
+ * The sidebar's and kanji drawer's install entry: "App installed 🥳" in the
+ * installed app, a one-tap install where the browser offers it (Android,
+ * desktop Chrome/Edge), and the iOS install guide everywhere else.
+ */
+export const InstallAppEntry = ({
+  onOpenGuide,
+}: {
+  onOpenGuide: () => void;
+}) => {
+  const status = useInstallStatus();
+  if (status === "installed") {
+    return (
+      <span className="text-xs leading-loose whitespace-nowrap">
+        <strong>App installed 🥳</strong>
+      </span>
+    );
+  }
+  if (status === "can-prompt") {
+    return (
+      <InstallAppModalTrigger onClick={promptInstall}>
+        Install App ♥️
+      </InstallAppModalTrigger>
+    );
+  }
+  return <InstallAppModalTrigger onClick={onOpenGuide} />;
+};
 
 export const InstallAppModal = ({
   open: openProp,
@@ -102,11 +131,7 @@ export const InstallAppModal = ({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {!isControlled && (
-        <DialogTrigger asChild>
-          <InstallAppModalTrigger />
-        </DialogTrigger>
-      )}
+      {!isControlled && <InstallAppEntry onOpenGuide={() => setOpen(true)} />}
       <ScrollableDialogContent
         size="md"
         title="Install Kanji Heatmap on iOS"
