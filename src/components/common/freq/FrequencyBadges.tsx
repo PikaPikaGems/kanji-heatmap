@@ -2,6 +2,12 @@ import { KanjiInfoFrequency } from "@/lib/kanji/kanji-worker-types";
 import { FreqRankTypeInfo } from "@/components/common/freq/FreqRankTypeInfo";
 import { FrequencyBadge } from "@/components/common/freq/FrequencyBadge";
 import { inverseFreqMap } from "@/lib/options/options-label-maps";
+import {
+  GoogleIcon,
+  NetflixIcon,
+  WikipediaIcon,
+  XIcon,
+} from "@/components/icons/FreqSourceIcons";
 
 export const FrequencyBadges = ({
   frequency,
@@ -16,23 +22,27 @@ export const FrequencyBadges = ({
     <>
       <FrequencyBadge
         rank={frequency.netflix}
-        text="Netflix"
+        label="Netflix"
+        icon={<NetflixIcon />}
         content={<FreqRankTypeInfo value={inverseFreqMap.netflix} />}
       />
       <FrequencyBadge
         rank={frequency.google}
-        text="Google"
+        label="Google"
+        icon={<GoogleIcon />}
         content={<FreqRankTypeInfo value={inverseFreqMap.google} />}
       />
       <FrequencyBadge
         rank={frequency.wkfr}
-        text="Wikipedia"
+        label="Wikipedia"
+        icon={<WikipediaIcon />}
         content={<FreqRankTypeInfo value={inverseFreqMap.wkfr} />}
       />
 
       <FrequencyBadge
         rank={frequency.twitter}
-        text="Twitter"
+        label="Twitter"
+        icon={<XIcon />}
         content={<FreqRankTypeInfo value={inverseFreqMap.twitter} />}
       />
     </>
