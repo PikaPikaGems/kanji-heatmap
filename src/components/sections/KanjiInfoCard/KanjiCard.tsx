@@ -17,8 +17,8 @@ import { OriginalKanjiComponentBreakdown } from "../KanjiDetails/OriginalCompone
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import type { AnchorWord } from "@/lib/kanji/anchor-words";
 import { HintChip } from "@/components/common/HintChip";
-import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
-import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
+import { useSpeakWithStatus } from "@/hooks/use-jp-speak";
+import { cn } from "@/lib/utils";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { useFlashHint } from "@/hooks/use-flash-hint";
 
@@ -93,29 +93,28 @@ export const KanjiCardBare = ({ kanji }: { kanji: string }) => {
 };
 
 /**
- * "🌱 高い (たかい)": one anchor word, kept on one line. The word and its
- * reading are dashed-underlined and open the word's popover.
+ * "🌱 高い (たかい)": one anchor word, kept on one line, with a muted dotted
+ * underline. A click (or tap) says the word out loud.
  */
 const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
   const reading = word.readings.join("・");
+  const { speak, status } = useSpeakWithStatus(word.word);
   return (
-    <span className="whitespace-nowrap">
-      {word.tier}{" "}
-      <ExampleWordPopover
-        word={word.word}
-        readingOverride={reading}
-        wordTranslationOverride={word.englishGloss || undefined}
-        optionalSection={<WordFrequencyTags word={word.word} />}
-        trigger={
-          <button
-            type="button"
-            className="px-0.5 rounded-md underline decoration-dashed decoration-foreground/40 underline-offset-4 hover:bg-neon-accent hover:text-black hover:decoration-black"
-          >
-            {word.word} ({reading})
-          </button>
-        }
-      />
-    </span>
+    <button
+      type="button"
+      onClick={speak}
+      aria-busy={status === "preparing"}
+      aria-label={`Say ${word.word} (${reading})`}
+      title="Say it out loud"
+      className={cn(
+        "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-4 transition-colors",
+        "hover:bg-neon-accent hover:text-black hover:decoration-black",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        status !== "idle" && "animate-pulse"
+      )}
+    >
+      {word.tier} {word.word} ({reading})
+    </button>
   );
 };
 
