@@ -43,6 +43,7 @@ export const PracticeInitialScreen = ({
   loading,
   canStart,
   onStart,
+  resume,
 }: {
   heading: string;
   description: string;
@@ -61,6 +62,8 @@ export const PracticeInitialScreen = ({
   loading: boolean;
   canStart: boolean;
   onStart: () => void;
+  /** A saved unfinished run to pick up again, if there is one. */
+  resume: { left: number; onContinue: () => void } | null;
 }) => (
   <div className="relative flex flex-col h-full">
     <LeavePractice />
@@ -128,9 +131,25 @@ export const PracticeInitialScreen = ({
           </>
         )}
       </p>
-      <PracticeButton size="lg" disabled={!canStart} onClick={onStart}>
-        Start
-      </PracticeButton>
+      {resume ? (
+        <>
+          <PracticeButton size="lg" onClick={resume.onContinue}>
+            Continue · {resume.left} kanji left
+          </PracticeButton>
+          <PracticeButton
+            size="md"
+            variant="ghost"
+            disabled={!canStart}
+            onClick={onStart}
+          >
+            Start a new run
+          </PracticeButton>
+        </>
+      ) : (
+        <PracticeButton size="lg" disabled={!canStart} onClick={onStart}>
+          Start
+        </PracticeButton>
+      )}
       <SaveProgressHint />
     </PracticeBottomBar>
   </div>

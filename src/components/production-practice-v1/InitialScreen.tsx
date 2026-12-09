@@ -1,5 +1,4 @@
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { useEnterAction } from "@/hooks/use-enter-action";
 import {
   PracticeInitialScreen,
   SoundAfterAnswering,
@@ -9,13 +8,13 @@ import {
 } from "@/components/shared-practice";
 import { productionPracticePageMeta } from "@/lib/pages/practice-pages";
 import { DEFAULT_SETTINGS, SETTINGS_KEY, soundOf } from "./constants";
-import { PracticeItem, ProductionPracticeSettings } from "./types";
+import { ProductionPracticeSettings } from "./types";
+import {
+  useRunStart,
+  type StartRun,
+} from "@/components/shared-practice/use-run-start";
 
-export const InitialScreen = ({
-  onStart,
-}: {
-  onStart: (deck: PracticeItem[]) => void;
-}) => {
+export const InitialScreen = ({ onStart }: { onStart: StartRun }) => {
   const [settings, setSetting] = useLocalStorage<ProductionPracticeSettings>(
     SETTINGS_KEY,
     DEFAULT_SETTINGS
@@ -27,7 +26,13 @@ export const InitialScreen = ({
     "main-and-secondary"
   );
 
-  useEnterAction(canStart ? () => onStart(deck) : null, canStart);
+  const { start, resume } = useRunStart({
+    activityType: "writing_practice",
+    filters: settings,
+    deck,
+    canStart,
+    onStart,
+  });
 
   return (
     <PracticeInitialScreen
@@ -43,7 +48,8 @@ export const InitialScreen = ({
       deckSize={deck.length}
       loading={loading}
       canStart={canStart}
-      onStart={() => onStart(deck)}
+      onStart={start}
+      resume={resume}
       sessionOptions={
         <SoundAfterAnswering
           sound={soundOf(settings)}

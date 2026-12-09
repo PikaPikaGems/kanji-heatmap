@@ -70,6 +70,7 @@ export const ReadingPracticeGame = ({
             <InitialScreen
               page={page}
               anchor={anchor}
+              activityType={activityType}
               onStart={session.startGame}
             />
           </div>
