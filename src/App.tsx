@@ -27,6 +27,7 @@ import { GlobalKeyboardShortcutProvider } from "./providers/global-keyboard-shor
 import { useAiVoiceStartup } from "@/hooks/use-ai-voice";
 import { LoginDialog } from "@/components/dependent/account/LoginDialog";
 import { DataDownloadDialog } from "@/components/dependent/account/DataDownloadDialog";
+import { UserPreferencesDialog } from "@/components/dependent/site-wide/SettingsModal";
 import { FsrsSettingsDialog } from "@/components/dependent/fsrs-settings/FsrsSettingsDialog";
 import { SyncOperationsDialog } from "@/components/dependent/sync-operations/SyncOperationsDialog";
 import { WriteBlockedDialog } from "@/components/dependent/account/WriteBlockedDialog";
@@ -191,6 +192,7 @@ const App = () => {
             <LogoutDialog />
             <LoggingOutScreen />
             <FsrsSettingsDialog />
+            <UserPreferencesDialog />
             <SyncOperationsDialog />
             <SyncNowDialog />
             <WriteBlockedDialog />
