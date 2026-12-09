@@ -4,10 +4,12 @@ type PillOption<V extends string> = {
   value: V;
   /** Full name, for screen readers ("Grade 1", "Not in JLPT"). */
   label: string;
-  /** What the pill shows ("1", "Other"). */
+  /** What the pill shows ("1", "~"). */
   shortLabel: string;
-  /** The level's color dot class, e.g. "bg-green-500". */
+  /** The level's background color class, e.g. "bg-green-500". */
   dotCn: string;
+  /** The level's border color class, e.g. "border-green-500". */
+  borderCn: string;
 };
 
 /**
@@ -40,8 +42,8 @@ export const FilterPills = <V extends string>({
   return (
     <fieldset className="flex flex-col gap-2 text-left">
       <legend className="pb-2 text-sm font-semibold">{label}</legend>
-      <div className="flex gap-1 p-1 border rounded-xl bg-muted/30 border-foreground/10">
-        {options.map(({ value, label: name, shortLabel, dotCn }) => {
+      <div className="flex gap-1">
+        {options.map(({ value, label: name, shortLabel, dotCn, borderCn }) => {
           const pressed = on.has(value);
           return (
             <button
@@ -51,20 +53,42 @@ export const FilterPills = <V extends string>({
               aria-label={name}
               onClick={() => toggle(value)}
               className={cn(
-                "flex items-center justify-center flex-auto gap-1.5 h-8 px-1.5 text-xs font-bold rounded-lg transition-colors",
+                "relative flex items-center justify-center flex-1 gap-1 px-2 py-1 text-xs font-bold border rounded-xl transition-colors",
                 pressed
-                  ? "bg-background text-foreground shadow-sm ring-1 ring-foreground/15"
-                  : "text-muted-foreground/70 hover:text-foreground"
+                  ? "text-foreground border-transparent"
+                  : "text-muted-foreground border-foreground/15 hover:text-foreground"
               )}
             >
+              {pressed && (
+                <>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute inset-0 opacity-15 rounded-[inherit]",
+                      dotCn
+                    )}
+                  />
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute -inset-px border opacity-60 rounded-[inherit]",
+                      borderCn
+                    )}
+                  />
+                </>
+              )}
               <span
                 aria-hidden
-                className={cn(
-                  "rounded-full size-2 shrink-0",
-                  pressed ? dotCn : "bg-muted-foreground/30"
-                )}
+                className={cn("relative rounded-full size-1.5 shrink-0", dotCn)}
               />
-              {shortLabel}
+              <span
+                className={cn(
+                  "relative",
+                  shortLabel === "~" && "text-sm font-black leading-none"
+                )}
+              >
+                {shortLabel}
+              </span>
             </button>
           );
         })}

@@ -12,19 +12,23 @@ import { cnSectionHeading } from "@/lib/generic-cn";
 import { ToggleRow } from "./ToggleRow";
 import { DeckFilterSettings } from "./types";
 
-const JLPT_PILLS = JLPTOptions.map(({ value, label, cn }) => ({
+const JLPT_PILLS = JLPTOptions.map(({ value, label, cn, cnBorder }) => ({
   value,
   label,
-  shortLabel: value === "none" ? "Other" : label,
+  shortLabel: value === "none" ? "~" : label,
   dotCn: cn,
+  borderCn: cnBorder,
 }));
 
-const JOUYOU_PILLS = JouyouGradeOptions.map(({ value, label, cn }) => ({
-  value,
-  label,
-  shortLabel: value === "none" ? "Other" : value,
-  dotCn: cn,
-}));
+const JOUYOU_PILLS = JouyouGradeOptions.map(
+  ({ value, label, cn, cnBorder }) => ({
+    value,
+    label,
+    shortLabel: value === "none" ? "~" : value,
+    dotCn: cn,
+    borderCn: cnBorder,
+  })
+);
 
 /**
  * Shared scaffold for the practice-mode start screens: heading, the
