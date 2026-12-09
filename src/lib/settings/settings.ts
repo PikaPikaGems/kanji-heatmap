@@ -51,12 +51,7 @@ export type SearchSettings = {
 
 export type BorderColorMeaning = "jlpt" | "study-status" | "grade" | "none";
 
-export const TILE_STYLE_ARR = [
-  "classic",
-  "chunky",
-  "chunkier",
-  "minimal",
-] as const;
+export const TILE_STYLE_ARR = ["classic", "chunky", "minimal"] as const;
 
 /** How the kanji tiles on / and /mastery are drawn (User Preferences). */
 export type TileStyle = (typeof TILE_STYLE_ARR)[number];

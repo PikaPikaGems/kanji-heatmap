@@ -41,12 +41,6 @@ export const TILE_STYLE_CN: Record<
     expanded:
       "border-[5px] border-b-[10px] active:translate-y-[5px] active:border-b-[5px] active:duration-75",
   },
-  chunkier: {
-    compact:
-      "border-4 border-b-[9px] active:translate-y-[5px] active:border-b-4 active:duration-75",
-    expanded:
-      "border-[7px] border-b-[13px] active:translate-y-[6px] active:border-b-[7px] active:duration-75",
-  },
   minimal: {
     compact: "border-0 border-b-4",
     expanded: "border-0 border-b-8",
@@ -56,7 +50,6 @@ export const TILE_STYLE_CN: Record<
 export const TILE_STYLE_LABELS: Record<TileStyle, string> = {
   classic: "Classic",
   chunky: "Chunky",
-  chunkier: "Chunkier",
   minimal: "Minimal",
 };
 

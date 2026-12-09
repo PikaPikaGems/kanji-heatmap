@@ -52,6 +52,7 @@ import {
   TILE_STYLE_LABELS,
   useItemBtnCn,
 } from "@/components/sections/KanjiHoverItem/kanji-item-button-hooks";
+import { ItemTypeSwitch } from "@/components/common/ItemTypeSwitch";
 import { ExpandedBtnContent } from "@/components/sections/KanjiHoverItem/ExpandedBtnContent";
 import { TILE_SIZE } from "@/components/screens/ListScreen/KanjiList/useVirtualDims";
 
@@ -211,6 +212,37 @@ const TileCornersGrid = () => {
         />
       ))}
     </div>
+  );
+};
+
+const KanjiTilesSection = () => {
+  const { cardType } = useItemSettings();
+  const setItemSetting = useItemSettingsDispatch();
+
+  return (
+    <>
+      {/* Same switch as the Item Presentation popover. */}
+      <div className="mb-2 text-left">
+        <ItemTypeSwitch
+          value={cardType !== "compact"}
+          setValue={(v) =>
+            setItemSetting("cardType", v === false ? "compact" : "expanded")
+          }
+        />
+      </div>
+      {/* Keyed so the tiles fade in when the card type swaps them. */}
+      <div key={cardType} className="animate-fade-in-fast">
+        <div className="mb-4 text-left">
+          <span className="block mb-2 text-sm font-semibold">Style</span>
+          <TileStyleGrid />
+        </div>
+
+        <div className="mb-4 text-left">
+          <span className="block mb-2 text-sm font-semibold">Roundness</span>
+          <TileCornersGrid />
+        </div>
+      </div>
+    </>
   );
 };
 
@@ -467,15 +499,7 @@ export const SettingsModal = ({
         </SimpleAccordion>
 
         <SimpleAccordion trigger="Kanji Tiles">
-          <div className="mb-4 text-left">
-            <span className="block mb-2 text-sm font-semibold">Style</span>
-            <TileStyleGrid />
-          </div>
-
-          <div className="mb-4 text-left">
-            <span className="block mb-2 text-sm font-semibold">Roundness</span>
-            <TileCornersGrid />
-          </div>
+          <KanjiTilesSection />
         </SimpleAccordion>
 
         <JapaneseVoiceSection />
