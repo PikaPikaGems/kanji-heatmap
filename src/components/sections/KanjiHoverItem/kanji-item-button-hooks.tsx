@@ -4,7 +4,10 @@ import { JouyouGradeListItems, toJouyouGrade } from "@/lib/jouyou-grade";
 import { freqCategoryCn, getFreqCategory } from "@/lib/freq/freq-category";
 import { freqMap } from "@/lib/options/options-label-maps";
 import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
-import { useDeferredItemSettings } from "@/providers/item-settings-hooks";
+import {
+  defaultItemSettingsValue,
+  useDeferredItemSettings,
+} from "@/providers/item-settings-hooks";
 import { useBgSrc } from "@/hooks/routing-hooks";
 import {
   useBookmarkedKanji,
@@ -194,13 +197,13 @@ export const useItemBtnCn = (
   // opacity, so a kanji with nothing to color still reads as a tile.
   const hatchedCn = ` ${cnHatched} !text-muted-foreground opacity-75`;
   // A style saved before it was removed falls back to the default.
-  const styleCn = (TILE_STYLE_CN[tileStyle] ?? TILE_STYLE_CN.classic)[itemType];
-  const cornersCn = (TILE_CORNERS_CN[tileCorners] ?? TILE_CORNERS_CN.small)[
-    itemType
-  ];
+  const styleCn = (TILE_STYLE_CN[tileStyle] ??
+    TILE_STYLE_CN[defaultItemSettingsValue.tileStyle])[itemType];
+  const cornersCn = (TILE_CORNERS_CN[tileCorners] ??
+    TILE_CORNERS_CN[defaultItemSettingsValue.tileCorners])[itemType];
   const minimalCn =
     tileStyle === "minimal"
-      ? ` ${(MINIMAL_BOTTOM_CORNERS_CN[tileCorners] ?? MINIMAL_BOTTOM_CORNERS_CN.small)[itemType]}`
+      ? ` ${(MINIMAL_BOTTOM_CORNERS_CN[tileCorners] ?? MINIMAL_BOTTOM_CORNERS_CN[defaultItemSettingsValue.tileCorners])[itemType]}`
       : "";
   const shapeCn = `${styleCn} ${cornersCn}${minimalCn}`;
   const btnCnRaw = `${baseCn} ${shapeCn} ${border} ${bgColor} ${textColor}${tileColor?.dimmed ? hatchedCn : ""}`;
