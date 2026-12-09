@@ -115,6 +115,7 @@ export const JishoBtn = ({ word }: { word: string }) => {
   return (
     <DictionaryPopoverShell
       icon={<BookUser />}
+      label="Jisho"
       contentClassName="p-4 overflow-y-scroll max-h-48 min-w-36 max-w-64"
     >
       <JishoContent word={word} />

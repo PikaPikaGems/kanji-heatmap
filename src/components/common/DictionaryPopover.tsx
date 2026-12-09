@@ -37,10 +37,13 @@ export const DictHeader = ({ label }: { label: string }) => (
  */
 export const DictionaryPopoverShell = ({
   icon,
+  label,
   contentClassName,
   children,
 }: {
   icon: ReactNode;
+  /** The dictionary's name, for the button's tooltip ("Look up in Jisho"). */
+  label: string;
   contentClassName: string;
   children: ReactNode;
 }) => (
@@ -49,7 +52,13 @@ export const DictionaryPopoverShell = ({
     // the radical dialog (RadicalDetailsDialog), so go above both.
     contentClassName="z-[90] w-auto p-0 m-0"
     trigger={
-      <Button variant="outline" size="iconXl" className="relative">
+      <Button
+        variant="outline"
+        size="iconXl"
+        className="relative"
+        aria-label={`Look up in ${label}`}
+        title={`Look up in ${label}`}
+      >
         {icon}
       </Button>
     }

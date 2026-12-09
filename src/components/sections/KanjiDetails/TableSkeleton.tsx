@@ -38,11 +38,12 @@ export const TableSkeleton = () => {
               <TableCell className="w-full">
                 <div className="w-full h-5 rounded-full bg-muted" />
               </TableCell>
-              <TableCell className="w-12">
-                <div className="w-8 h-8 rounded-xl bg-muted" />
-              </TableCell>
-              <TableCell className="w-12">
-                <div className="w-8 h-8 rounded-xl bg-muted" />
+              <TableCell>
+                <div className="flex justify-center gap-1">
+                  {Array.from({ length: 3 }).map((_, j) => (
+                    <div key={j} className="w-8 h-8 rounded-xl bg-muted" />
+                  ))}
+                </div>
               </TableCell>
             </TableRow>
           ))}

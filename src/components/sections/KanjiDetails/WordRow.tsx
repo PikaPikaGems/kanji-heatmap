@@ -3,10 +3,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { SpeakButton } from "@/components/common/SpeakButton";
-import { JishoBtn } from "@/components/common/JishoBtn";
-import { JotobaBtn } from "@/components/common/JotobaBtn";
-import { KanjiApiBtn } from "@/components/common/KanjiApiBtn";
-import { BugIconErrorBoundary } from "@/components/error";
+import { DictionaryButtons } from "@/components/common/DictionaryButtons";
 import { CommonWordEntry, splitList } from "@/lib/sample-vocabulary";
 import { WordTagBadges } from "./WordTagBadges";
 import { usePreferIndonesianGlosses } from "@/hooks/use-prefer-indonesian-glosses";
@@ -98,20 +95,10 @@ export const WordRow = ({ entry }: { entry: CommonWordEntry }) => {
             />
           </div>
         </TableCell>
-        <TableCell className="w-12">
-          <BugIconErrorBoundary>
-            <JotobaBtn word={entry.w} />
-          </BugIconErrorBoundary>
-        </TableCell>
-        <TableCell className="w-12">
-          <BugIconErrorBoundary>
-            <KanjiApiBtn word={entry.w} />
-          </BugIconErrorBoundary>
-        </TableCell>
-        <TableCell className="w-12">
-          <BugIconErrorBoundary>
-            <JishoBtn word={entry.w} />
-          </BugIconErrorBoundary>
+        <TableCell>
+          <div className="flex items-center justify-center gap-1">
+            <DictionaryButtons word={entry.w} />
+          </div>
         </TableCell>
       </TableRow>
     </>
