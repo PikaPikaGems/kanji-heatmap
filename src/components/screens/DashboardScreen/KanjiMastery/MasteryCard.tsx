@@ -43,7 +43,7 @@ export const MasteryCard = ({
             />
           ))}
           <MasteryBarRow
-            label="All"
+            label="All 🔥"
             title={`All · ${cardTitle}`}
             counts={tallies.all[metric][kind]}
             total={tallies.all.totals[kind]}
