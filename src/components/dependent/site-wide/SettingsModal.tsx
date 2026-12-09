@@ -445,7 +445,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, Japanese voice, stroke animation and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, stroke animation and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion trigger="Presentation" defaultOpen>
@@ -458,26 +458,24 @@ export const SettingsModal = ({
 
           <div className="mb-4 text-left">
             <span className="block mb-2 text-sm font-semibold">
-              Kanji Tiles
-            </span>
-            <TileStyleGrid />
-          </div>
-
-          <div className="mb-4 text-left">
-            <span className="block mb-2 text-sm font-semibold">
-              Tile Roundness
-            </span>
-            <TileCornersGrid />
-          </div>
-
-          <div className="mb-4 text-left">
-            <span className="block mb-2 text-sm font-semibold">
               Theme Color
             </span>
             <ColorGrid />
           </div>
 
           <LightDarkRow />
+        </SimpleAccordion>
+
+        <SimpleAccordion trigger="Kanji Tiles">
+          <div className="mb-4 text-left">
+            <span className="block mb-2 text-sm font-semibold">Style</span>
+            <TileStyleGrid />
+          </div>
+
+          <div className="mb-4 text-left">
+            <span className="block mb-2 text-sm font-semibold">Roundness</span>
+            <TileCornersGrid />
+          </div>
         </SimpleAccordion>
 
         <JapaneseVoiceSection />

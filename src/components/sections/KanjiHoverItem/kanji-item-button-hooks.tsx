@@ -25,7 +25,7 @@ const baseCn = `animate-fade-in-fast h-95 w-full p-1.5 text-2xl ml-1 bg-opacity-
 export const loadingCn = `${baseCn} rounded-lg border-4 animate-pulse duration-1000 h-full !bg-lime-400 !border-3 border-white dark:border-black`;
 
 /**
- * Each tile style's borders, per card type (User Preferences → Kanji Tiles).
+ * Each tile style's borders, per card type (User Preferences → Kanji Tiles → Style).
  * Every style keeps a border, because its color can carry meaning (JLPT,
  * grade, study status).
  */
@@ -49,7 +49,7 @@ export const TILE_STYLE_CN: Record<
   },
   minimal: {
     compact: "border-0 border-b-4",
-    expanded: "border-0 border-b-4",
+    expanded: "border-0 border-b-8",
   },
 };
 
@@ -60,7 +60,7 @@ export const TILE_STYLE_LABELS: Record<TileStyle, string> = {
   minimal: "Minimal",
 };
 
-/** Corner roundness per card type (User Preferences → Tile Roundness). */
+/** Corner roundness per card type (User Preferences → Kanji Tiles → Roundness). */
 export const TILE_CORNERS_CN: Record<
   TileCorners,
   { compact: string; expanded: string }
