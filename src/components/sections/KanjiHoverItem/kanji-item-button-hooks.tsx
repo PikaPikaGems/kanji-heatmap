@@ -65,6 +65,19 @@ export const TILE_CORNERS_CN: Record<
   large: { compact: "rounded-2xl", expanded: "rounded-[2rem]" },
 };
 
+/**
+ * Minimal's bottom corners: the roundness plus the bar's width (4px compact,
+ * 8px expanded), so the bar's top edge still curves like the tile's top.
+ */
+const MINIMAL_BOTTOM_CORNERS_CN: Record<
+  TileCorners,
+  { compact: string; expanded: string }
+> = {
+  small: { compact: "rounded-b-xl", expanded: "rounded-b-2xl" },
+  medium: { compact: "rounded-b-2xl", expanded: "rounded-b-3xl" },
+  large: { compact: "rounded-b-[20px]", expanded: "rounded-b-[40px]" },
+};
+
 export const TILE_CORNERS_LABELS: Record<TileCorners, string> = {
   small: "Small",
   medium: "Medium",
@@ -185,7 +198,11 @@ export const useItemBtnCn = (
   const cornersCn = (TILE_CORNERS_CN[tileCorners] ?? TILE_CORNERS_CN.small)[
     itemType
   ];
-  const shapeCn = `${styleCn} ${cornersCn}`;
+  const minimalCn =
+    tileStyle === "minimal"
+      ? ` ${(MINIMAL_BOTTOM_CORNERS_CN[tileCorners] ?? MINIMAL_BOTTOM_CORNERS_CN.small)[itemType]}`
+      : "";
+  const shapeCn = `${styleCn} ${cornersCn}${minimalCn}`;
   const btnCnRaw = `${baseCn} ${shapeCn} ${border} ${bgColor} ${textColor}${tileColor?.dimmed ? hatchedCn : ""}`;
 
   return itemType === "compact"

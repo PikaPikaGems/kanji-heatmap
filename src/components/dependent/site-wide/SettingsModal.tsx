@@ -154,8 +154,7 @@ const TileChoice = ({
           onClick={onClick}
           className={cn(
             btnCn,
-            selected &&
-              "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+            selected && "!border-lime-500 dark:!border-lime-400"
           )}
         >
           {cardType === "compact" ? (
