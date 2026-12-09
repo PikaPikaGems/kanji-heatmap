@@ -63,4 +63,4 @@ If you have questions about this Privacy Policy, feel free to reach out:
 
 - [privacy@pikapikagems.com](mailto:privacy@pikapikagems.com)
 - [Discord](https://discord.gg/Ash8ZrGb4s)
-- [GitHub](https://github.com/PikaPikaGems/kanji-heatmap/issues)
+- [GitHub](https://github.com/PikaPikaGems/user-feedback/issues/2)

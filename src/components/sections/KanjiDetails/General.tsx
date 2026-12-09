@@ -1,4 +1,6 @@
 import { GeneralKanjiItem } from "@/lib/kanji/kanji-info-types";
+import { useNetworkState } from "@/hooks/use-network-state";
+import { OfflineCard } from "@/components/error/OfflineCard";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
@@ -113,6 +115,13 @@ export const BareGeneral = ({ kanji }: { kanji: string }) => {
 export const General = ({ kanji }: { kanji: string }) => {
   const info = useKanjiInfo(kanji, "general");
   const [showIndonesianMeanings] = useShowIndonesianMeanings();
+  const { online } = useNetworkState();
+
+  if (info.error && !online) {
+    return (
+      <OfflineCard message={`Go online to see the details of ${kanji}.`} />
+    );
+  }
 
   if (info.error) {
     return (

@@ -53,7 +53,7 @@ const gridWidthPx = (columns: number) =>
 
 const SETTINGS_KEY = "fill-the-kanji-heatmap-settings";
 type HeatmapSettings = { compact: boolean };
-const DEFAULT_SETTINGS: HeatmapSettings = { compact: false };
+const DEFAULT_SETTINGS: HeatmapSettings = { compact: true };
 
 /** Sums a set's attempt counts across its batches. */
 const totalAttempts = (stats: SetBatchStats) =>

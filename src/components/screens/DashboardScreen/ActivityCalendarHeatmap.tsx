@@ -6,6 +6,7 @@ import {
   buildCalendarWeeks,
   buildMonthHalfColumns,
   DateRange,
+  durationOptionLabel,
   getDurationRange,
   maxDayTotalInRange,
   monthLabelsForWeeks,
@@ -32,11 +33,7 @@ import { DashboardPanel } from "./DashboardPanel";
 import { isQueryFailed } from "./is-query-failed";
 import { QueryFallback } from "./QueryFallback";
 import { useLiveOrEmpty } from "./use-live-or-empty";
-import {
-  ItemsAddedCaption,
-  OverviewCaption,
-  OverviewCaptionSkeleton,
-} from "./ActivityStatCard";
+import { OverviewCaption, OverviewCaptionSkeleton } from "./ActivityStatCard";
 import { ReviewRatings } from "./ReviewRatings";
 import { formatRawCount } from "@/lib/format-count";
 
@@ -89,27 +86,31 @@ const PeriodSummary = ({
   stats,
   ratings,
   filters,
+  periodLabel,
 }: {
   stats: ActivityStats;
   ratings: DayRatings;
   filters: ActivityKindFilters;
+  /** e.g. "last 365 days" or "2025", after Items added. */
+  periodLabel: string;
 }) => (
   <>
     <ActivityCountsGrid stats={stats} />
-    <div className="flex flex-col justify-center w-full gap-2 mt-4 sm:flex-row">
+    <div className="mt-4">
       <OverviewCaption
         Icon={CalendarDays}
         label="Days active"
         value={formatRawCount(stats.daysActive)}
       />
-      {filters.newKanji && (
-        <>
-          <div className="hidden sm:flex">·</div>
-          <ItemsAddedCaption count={stats.kinds.newKanji.count} />
-        </>
-      )}
     </div>
-    <ReviewRatings ratings={ratings} />
+    <ReviewRatings
+      ratings={ratings}
+      itemsAdded={
+        filters.newKanji
+          ? { count: stats.kinds.newKanji.count, period: periodLabel }
+          : undefined
+      }
+    />
   </>
 );
 
@@ -189,6 +190,7 @@ const ActivityCalendarHeatmapBody = () => {
               stats={summarizeActivityInRange(byDay, range, filters)}
               ratings={ratingsInRange(ratingsByDay, range)}
               filters={filters}
+              periodLabel={durationOptionLabel(duration).toLowerCase()}
             />
           ) : (
             <PeriodSummarySkeleton />

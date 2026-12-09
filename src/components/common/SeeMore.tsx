@@ -8,7 +8,8 @@ export const SeeMore = ({
   maxLen?: number;
 }) => {
   const [showMore, setShowMore] = useState(false);
-  const canSeeAll = definition.length <= maxLen;
+  // Hiding fewer characters than the "See more" label itself saves no room, so show everything.
+  const canSeeAll = definition.length <= maxLen + "See more".length;
 
   return (
     <div className="px-3 py-2 text-xs text-center">

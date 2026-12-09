@@ -25,7 +25,9 @@ export const MasteryCard = ({
 }) => {
   const cardTitle = `${KIND_TITLES[kind]} ${MASTERY_METRIC_TITLES[metric]}`;
   return (
-    <section className="min-w-0 px-2 py-3 text-left border rounded-xl border-foreground/5 bg-muted/10">
+    <section
+      className={`min-w-0 px-2 py-3 text-left border rounded-xl bg-muted/10 ${kind === "combined" ? "border-lime-500 dark:border-lime-400" : "border-foreground/5"}`}
+    >
       <h3 className="px-2 mb-1 text-sm font-bold">{cardTitle}</h3>
       <Table>
         <TableBody>

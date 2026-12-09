@@ -209,9 +209,8 @@ export const externalLinks: { name: string; url: (x: string) => string }[] = [
 
 export const outLinks = {
   site: "https://kanjiheatmap.com",
-  githubIssue: "https://github.com/PikaPikaGems/kanji-heatmap/issues/241",
-  githubContentIssue:
-    "https://github.com/PikaPikaGems/kanji-heatmap-data/issues/27",
+  githubIssue: "https://github.com/PikaPikaGems/user-feedback/issues/2",
+  githubContentIssue: "https://github.com/PikaPikaGems/user-feedback/issues/4",
   discord: "https://discord.gg/Ash8ZrGb4s",
   ririkku: `https://ririkku.com/?utm_source=kanjiheatmap`,
   twitter: "https://x.com/pikapikagemsJP",

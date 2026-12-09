@@ -338,7 +338,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, Indonesian meanings and glosses, Japanese voice and stroke animation preferences"
+        description="Presentation, Japanese voice, stroke animation and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion trigger="Presentation" defaultOpen>
@@ -357,8 +357,6 @@ export const SettingsModal = ({
           </div>
 
           <LightDarkRow />
-          <IndonesianKanjiMeaningsRow />
-          <IndonesianGlossesRow />
         </SimpleAccordion>
 
         <JapaneseVoiceSection />
@@ -368,6 +366,11 @@ export const SettingsModal = ({
             Used for kanji details, writing practice, and production practice.
           </p>
           <StrokeAnimationSettingsFields />
+        </SimpleAccordion>
+
+        <SimpleAccordion trigger="Preferred Languages">
+          <IndonesianKanjiMeaningsRow />
+          <IndonesianGlossesRow />
         </SimpleAccordion>
       </ScrollableDialogContent>
     </Dialog>

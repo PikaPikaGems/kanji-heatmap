@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { ApologyCard } from "@/components/error/ApologyCard";
+import { OfflineCard } from "@/components/error/OfflineCard";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { useTextFetch } from "@/hooks/use-json";
 import { useNetworkState } from "@/hooks/use-network-state";
@@ -26,15 +27,7 @@ const DocLoadFailed = ({ onRetry }: { onRetry: () => void }) => {
   const { online } = useNetworkState();
 
   if (!online) {
-    return (
-      <div role="alert" className="py-8">
-        <ApologyCard title="You're offline" showCta={false}>
-          <p className="max-w-sm -mt-2 text-sm leading-relaxed text-muted-foreground">
-            Go online to read this page.
-          </p>
-        </ApologyCard>
-      </div>
-    );
+    return <OfflineCard message="Go online to read this page." />;
   }
   return (
     <div role="alert" className="py-8">

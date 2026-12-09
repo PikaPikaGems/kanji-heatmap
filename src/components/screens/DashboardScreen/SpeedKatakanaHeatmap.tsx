@@ -15,7 +15,7 @@ import { useLiveOrEmpty } from "./use-live-or-empty";
 
 const SETTINGS_KEY = "speed-katakana-heatmap-settings";
 type HeatmapSettings = { compact: boolean };
-const DEFAULT_SETTINGS: HeatmapSettings = { compact: false };
+const DEFAULT_SETTINGS: HeatmapSettings = { compact: true };
 
 const SpeedKatakanaHeatmapBody = () => {
   const devicePointer: PointerType = useCoarsePointer() ? "coarse" : "fine";
