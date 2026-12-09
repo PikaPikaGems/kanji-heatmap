@@ -51,7 +51,11 @@ export type MasteryState =
       status: "ended";
       /** Cards of this type still due right now. */
       moreDue: number;
+      /** Cards reviewed since the start screen, now and before this round. */
+      reviewed: ReviewedCount;
     };
+
+type ReviewedCount = { now: number; before: number };
 
 /**
  * One review round of a mastery game (host/guide/REVIEWS.md walkthrough):
@@ -87,6 +91,8 @@ export const useMasterySession = ({
   // is dropped (and its handle cancelled) instead of showing a stale card.
   const runRef = useRef(0);
   const closedRef = useRef(false);
+  // Read when a round ends, never rendered from directly.
+  const reviewedRef = useRef<ReviewedCount>({ now: 0, before: 0 });
 
   // Effect needed: cancels the open review handle when the screen unmounts
   // (navigation), where no event handler runs.
@@ -142,13 +148,20 @@ export const useMasterySession = ({
     if (run !== runRef.current) return;
     const left = await engine.reviews.getDueCount(cardType);
     if (run !== runRef.current) return;
-    setState({ status: "ended", moreDue: left.ok ? left.value : 0 });
+    setState({
+      status: "ended",
+      moreDue: left.ok ? left.value : 0,
+      reviewed: { ...reviewedRef.current },
+    });
   };
 
   const start = async () => {
     if (!api || closedRef.current) return;
     runRef.current += 1;
     const run = runRef.current;
+    // "More" carries the count on; from the start screen it starts over.
+    const reviewed = state.status === "ended" ? reviewedRef.current.now : 0;
+    reviewedRef.current = { now: reviewed, before: reviewed };
     setResults([]);
     setSaveError(null);
     setSaveFailures([]);
@@ -180,6 +193,7 @@ export const useMasterySession = ({
       // The header dot and start screen shouldn't wait for the next poll.
       refreshDueCounts();
       if (result.ok) {
+        reviewedRef.current.now += 1;
         setResults((prev) => [...prev, answered]);
         return;
       }
@@ -187,6 +201,7 @@ export const useMasterySession = ({
       void api.reviews.cancel(handleId);
       // stale_version: the card changed elsewhere, skip it silently.
       if (result.error.code === "stale_version") return;
+      reviewedRef.current.now += 1;
       setResults((prev) => [...prev, answered]);
       setSaveError(copyForCode(result.error.code));
       setSaveFailures((prev) => [
