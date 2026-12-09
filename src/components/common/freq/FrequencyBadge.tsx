@@ -5,8 +5,8 @@ import { badgeCnOutline } from "@/components/ui/badge-utils";
 import { cn } from "@/lib/utils";
 
 /**
- * One frequency source: its logo and rank on a chip filled with the rank's
- * heatmap color. The source's name is in the label, tooltip and popover.
+ * One frequency source: a small logo and its rank on a chip filled with the
+ * rank's heatmap color. The source's name is in the label, tooltip and popover.
  */
 export const FrequencyBadge = ({
   label,
@@ -33,7 +33,7 @@ export const FrequencyBadge = ({
           title={label}
           className={cn(
             badgeCnOutline,
-            "relative h-6 m-1 px-2 overflow-hidden text-nowrap border-foreground/20 hover:ring-2 hover:ring-neon-accent",
+            "relative h-6 m-1 pl-[7px] pr-2 overflow-hidden text-nowrap border-foreground/15 hover:ring-2 hover:ring-neon-accent",
             // The rarest ranks have no fill, so a dashed outline marks them.
             category === 0 && "border-dashed border-foreground/40"
           )}
@@ -41,12 +41,13 @@ export const FrequencyBadge = ({
           <span className={cn("absolute inset-0", freqCategoryCn[category])} />
           <span
             className={cn(
-              "relative flex items-center gap-1.5",
+              // A small, dimmed logo: the rank is what the badge is for.
+              "relative flex items-center gap-1 [&_svg]:size-2.5 [&_svg]:opacity-75",
               category >= 3 ? "text-white" : "text-foreground"
             )}
           >
             {icon}
-            <span className="font-medium tabular-nums !text-xs">{rank}</span>
+            <span className="font-bold tabular-nums !text-xs">{rank}</span>
           </span>
         </button>
       }
