@@ -19,6 +19,8 @@ import { GenericPopover } from "@/components/common/GenericPopover";
 import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
 import { useResolvedComponent } from "./use-resolved-component";
 import { TableCellFixed } from "./TableCellFixed";
+import { Accordion } from "@/components/ui/accordion";
+import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 
 const TableCellGrow = ({ children }: { children: ReactNode }) => (
   <TableCell>{children}</TableCell>
@@ -31,107 +33,121 @@ const SimilarKanjiLink = ({ kanji }: { kanji: string }) => {
   return <GlobalKanjiLink kanji={kanji} keyword={resolved?.keyword ?? "..."} />;
 };
 
-// A kanji button that opens a popover with its kanji link.
+/** Five per row at most, so the grid is 5 × 2 at most. */
+const MAX_SIMILAR_KANJI = 10;
+
+// A big kanji button that opens a popover with its kanji link.
 const KanjiPopoverButton = ({ kanji }: { kanji: string }) => (
-  <div className="shrink-0">
-    <GenericPopover
-      trigger={
-        <button className="flex flex-col p-2 my-1 text-3xl border-2 border-dotted kanji-font rounded-2xl hover:border-solid hover:border-neon-accent">
-          {kanji}
-        </button>
-      }
-      content={
-        <div className="p-2">
-          <SimilarKanjiLink kanji={kanji} />
-        </div>
-      }
-    />
-  </div>
+  <GenericPopover
+    trigger={
+      <button
+        type="button"
+        className="flex items-center justify-center text-5xl transition-colors border-2 border-dotted size-[4.5rem] kanji-font rounded-2xl hover:border-solid hover:border-neon-accent"
+      >
+        {kanji}
+      </button>
+    }
+    content={
+      <div className="p-2">
+        <SimilarKanjiLink kanji={kanji} />
+      </div>
+    }
+  />
 );
 
-const SimilarKanjis = ({ kanji }: { kanji: string }) => {
-  const similar = useSimilarKanjis(kanji);
-  const similars = similar.data ?? [];
-  const showEmpty = similar.status !== "loading" && similars.length === 0;
+/** Up to ten look-alikes, five per row, fewer on narrow screens. */
+const SimilarKanjis = ({ similars }: { similars: string[] }) => (
+  <>
+    <div className="flex flex-wrap gap-2 py-2 max-w-[25rem] animate-fade-in">
+      {similars.map((similarKanji) => (
+        <KanjiPopoverButton key={similarKanji} kanji={similarKanji} />
+      ))}
+    </div>
+    <PrimaryDataSources links={similarKanjiSourceLinks} />
+  </>
+);
 
-  if (showEmpty || similars.length === 0) return null;
-  return (
-    <>
-      <div className="text-left animate-fade-in">
-        <h3 className="pt-3 pb-1 pl-3 mb-4 text-sm font-bold text-left uppercase border-b border-dashed text-foreground/50">
-          Visually Similar Kanji
-        </h3>
-        <div className="flex items-center min-w-0 space-x-2 overflow-x-auto overflow-y-hidden">
-          {dedupe(similars).map((similarKanji) => (
-            <KanjiPopoverButton key={similarKanji} kanji={similarKanji} />
-          ))}
-        </div>
-      </div>
-      <PrimaryDataSources links={similarKanjiSourceLinks} />
-    </>
-  );
-};
+const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
+  <>
+    <Table key={kanji} className="border-b animate-fade-in">
+      <TableBody>
+        <TableRow className="text-left">
+          <TableCellFixed className="text-[10px] text-muted-foreground">
+            (kanjium)
+          </TableCellFixed>
+          <TableCellGrow>
+            <KanjiStructuralDataKanjium kanji={kanji} />
+          </TableCellGrow>
+        </TableRow>
+        <TableRow className="text-left">
+          <TableCellFixed className="text-[10px] text-muted-foreground">
+            (hlorenzi)
+          </TableCellFixed>
+          <TableCellGrow>
+            <KanjiStructuralDataLorenzi kanji={kanji} />
+          </TableCellGrow>
+        </TableRow>
+        <TableRow className="text-left">
+          <TableCellFixed className="text-[10px] text-muted-foreground">
+            (yagays)
+          </TableCellFixed>
+          <TableCellGrow>
+            <KanjiStructuralDataYagays kanji={kanji} />
+          </TableCellGrow>
+        </TableRow>
+        <TableRow className="text-left">
+          <TableCellFixed className="text-[10px] text-muted-foreground">
+            (ScottOglesby)
+          </TableCellFixed>
+          <TableCellGrow>
+            <KanjiStructuralDataScott kanji={kanji} />
+          </TableCellGrow>
+        </TableRow>
+        <TableRow className="text-left">
+          <TableCellFixed className="text-[10px] text-muted-foreground">
+            (TopoKanji)
+          </TableCellFixed>
+          <TableCellGrow>
+            <div className="flex w-full text-left justify-left">
+              <OriginalKanjiComponentBreakdown
+                kanji={kanji}
+                showNotAvailable={true}
+              />
+            </div>
+          </TableCellGrow>
+        </TableRow>
+      </TableBody>
+    </Table>
+    <PrimaryDataSources links={structureSourceLinks} />
+  </>
+);
 
+const COMPONENT_BREAKDOWN = "Component Breakdown";
+const VISUALLY_SIMILAR = "Visually Similar Kanji";
+
+/**
+ * Component Breakdown and Visually Similar Kanji (only when the kanji has
+ * look-alikes), each its own collapsible part like the dashboard's
+ * subsections. Both start open.
+ */
 export const StructureInfo = ({ kanji }: { kanji: string }) => {
+  const similar = useSimilarKanjis(kanji);
+  const similars = dedupe(similar.data ?? []).slice(0, MAX_SIMILAR_KANJI);
+
   return (
-    <>
-      <h3 className="pt-3 pb-1 pl-3 text-sm font-bold text-left uppercase border-b border-dashed text-foreground/50">
-        Component Breakdown
-      </h3>
-      <Table key={kanji} className="border-b animate-fade-in ">
-        <TableBody>
-          <TableRow className="text-left">
-            <TableCellFixed className="text-[10px] text-muted-foreground">
-              (kanjium)
-            </TableCellFixed>
-            <TableCellGrow>
-              <KanjiStructuralDataKanjium kanji={kanji} />
-            </TableCellGrow>
-          </TableRow>
-          <TableRow className="text-left">
-            <TableCellFixed className="text-[10px] text-muted-foreground">
-              (hlorenzi)
-            </TableCellFixed>
-            <TableCellGrow>
-              <KanjiStructuralDataLorenzi kanji={kanji} />
-            </TableCellGrow>
-          </TableRow>
-          <TableRow className="text-left">
-            <TableCellFixed className="text-[10px] text-muted-foreground">
-              (yagays)
-            </TableCellFixed>
-            <TableCellGrow>
-              <KanjiStructuralDataYagays kanji={kanji} />
-            </TableCellGrow>
-          </TableRow>
-
-          <TableRow className="text-left">
-            <TableCellFixed className="text-[10px] text-muted-foreground">
-              (ScottOglesby)
-            </TableCellFixed>
-            <TableCellGrow>
-              <KanjiStructuralDataScott kanji={kanji} />
-            </TableCellGrow>
-          </TableRow>
-          <TableRow className="text-left">
-            <TableCellFixed className="text-[10px] text-muted-foreground">
-              (TopoKanji)
-            </TableCellFixed>
-            <TableCellGrow>
-              <div className="flex w-full text-left justify-left">
-                <OriginalKanjiComponentBreakdown
-                  kanji={kanji}
-                  showNotAvailable={true}
-                />
-              </div>
-            </TableCellGrow>
-          </TableRow>
-        </TableBody>
-      </Table>
-
-      <PrimaryDataSources links={structureSourceLinks} />
-
-      <SimilarKanjis kanji={kanji} />
-    </>
+    <Accordion
+      type="multiple"
+      defaultValue={[COMPONENT_BREAKDOWN, VISUALLY_SIMILAR]}
+      className="px-1 text-left"
+    >
+      <SubsectionAccordionItem title={COMPONENT_BREAKDOWN}>
+        <ComponentBreakdown kanji={kanji} />
+      </SubsectionAccordionItem>
+      {similars.length > 0 && (
+        <SubsectionAccordionItem title={VISUALLY_SIMILAR}>
+          <SimilarKanjis key={kanji} similars={similars} />
+        </SubsectionAccordionItem>
+      )}
+    </Accordion>
   );
 };
