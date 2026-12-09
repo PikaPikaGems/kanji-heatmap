@@ -12,8 +12,16 @@ import { deleteRemovedAccountKeys } from "./removed-account-keys";
 const PUSH_DEBOUNCE_MS = 1500;
 /** While writes stay pending (offline, failed attempt), retry this often. */
 const RETRY_INTERVAL_MS = 60_000;
-/** A failed catchUp() is not retried automatically sooner than this. */
-const CATCH_UP_COOLDOWN_MS = 30_000;
+/**
+ * After a failed catchUp(), the automatic retry waits this long, doubling with
+ * each failure in a row up to the max; a success resets it.
+ */
+const CATCH_UP_BASE_DELAY_MS = 30_000;
+const CATCH_UP_MAX_DELAY_MS = 30 * 60_000;
+
+/** How long to wait after `failures` failed catch-ups in a row. */
+const catchUpDelayMs = (failures: number) =>
+  Math.min(CATCH_UP_BASE_DELAY_MS * 2 ** (failures - 1), CATCH_UP_MAX_DELAY_MS);
 
 /** Who is logged in (user id, or the guest); undefined while unknown. */
 const ownerIdOf = (snapshot: QuerySnapshot<AuthStatus>) => {
@@ -40,8 +48,8 @@ const isActive = (snapshot: QuerySnapshot<AuthStatus>) =>
  * - Back online / tab visible again → requestSync(); visible also refreshes
  *   the session with me() (host/guide/AUTH.md).
  * - Sync reports catch_up_required → catchUp() (host/guide/SYNC.md);
- *   requestSync() cannot resolve it. At most once per cooldown, so a failing
- *   catch-up doesn't loop.
+ *   requestSync() cannot resolve it. A failing catch-up is retried with
+ *   exponential backoff (30s, 1m, 2m, … up to 30m), so it doesn't loop.
  * - Whenever who is logged in settles (startup, login, logout), delete the
  *   saved AI keys of accounts the engine has removed from this device.
  */
@@ -81,7 +89,23 @@ export const startEngineLifecycle = (api: EngineAPI) => {
   checkRemovedAccountKeys();
 
   let catchingUp = false;
-  let lastCatchUpAt = 0;
+  let catchUpFailures = 0;
+  let nextCatchUpAt = 0;
+  const runCatchUp = async () => {
+    catchingUp = true;
+    const ok = await api.sync.catchUp().then(
+      (result) => result.ok,
+      () => false
+    );
+    catchingUp = false;
+    if (ok) {
+      catchUpFailures = 0;
+      nextCatchUpAt = 0;
+      return;
+    }
+    catchUpFailures += 1;
+    nextCatchUpAt = Date.now() + catchUpDelayMs(catchUpFailures);
+  };
   sync.subscribe(() => {
     const snapshot = sync.getSnapshot();
     if (snapshot.status !== "ready" || !snapshot.result.ok) return;
@@ -93,14 +117,8 @@ export const startEngineLifecycle = (api: EngineAPI) => {
 
     const needsCatchUp =
       status.state === "failed" && status.error.code === "catch_up_required";
-    const coolingDown = Date.now() - lastCatchUpAt < CATCH_UP_COOLDOWN_MS;
-    if (needsCatchUp && !catchingUp && !coolingDown) {
-      catchingUp = true;
-      lastCatchUpAt = Date.now();
-      void api.sync.catchUp().finally(() => {
-        catchingUp = false;
-      });
-    }
+    const backingOff = Date.now() < nextCatchUpAt;
+    if (needsCatchUp && !catchingUp && !backingOff) void runCatchUp();
   });
 
   window.addEventListener("online", () => {
