@@ -261,20 +261,24 @@ const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
   const { word, readings, englishGloss, ranks } = anchor;
 
   return (
-    <Accordion type="multiple" defaultValue={[GENERAL]} className="px-1">
-      <SubsectionAccordionItem title={GENERAL}>
+    <Accordion
+      type="multiple"
+      defaultValue={[GENERAL]}
+      className="flex flex-col gap-2"
+    >
+      <SubsectionAccordionItem variant="card" title={GENERAL}>
         <AnchorWordGeneral anchor={anchor} />
       </SubsectionAccordionItem>
       {hasAnchorRanks(ranks) && (
-        <SubsectionAccordionItem title="Frequency Ranks">
+        <SubsectionAccordionItem variant="card" title="Frequency Ranks">
           <AnchorWordFrequencyRanks word={word} ranks={ranks} />
         </SubsectionAccordionItem>
       )}
-      <SubsectionAccordionItem title="Vocabulary Details">
+      <SubsectionAccordionItem variant="card" title="Vocabulary Details">
         <VocabDetailsComingSoon />
       </SubsectionAccordionItem>
       {isAiToolReady(aiSettings, "anchorWord") && (
-        <SubsectionAccordionItem title="AI Explain">
+        <SubsectionAccordionItem variant="card" title="AI Explain">
           <Suspense fallback={<SectionLoading label="Loading AI controls" />}>
             <AnchorWordDetails
               word={word}
@@ -317,7 +321,7 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
           value={shown}
           onValueChange={(value) => setTab(value as AnchorTab)}
         >
-          <div className="flex justify-start px-2">
+          <div className="flex justify-start">
             <SegmentedTabsList
               value={shown}
               label="Anchor words"
@@ -340,7 +344,7 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
       ) : (
         <AnchorWordPanel anchor={main} />
       )}
-      <div className="pt-16 pl-2 text-left">
+      <div className="pt-6 pl-2 text-left">
         <WhatIsARepresentativeStudyWord />
       </div>
     </div>

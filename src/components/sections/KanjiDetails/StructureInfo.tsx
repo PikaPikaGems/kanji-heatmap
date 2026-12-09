@@ -138,13 +138,13 @@ export const StructureInfo = ({ kanji }: { kanji: string }) => {
     <Accordion
       type="multiple"
       defaultValue={[COMPONENT_BREAKDOWN, VISUALLY_SIMILAR]}
-      className="px-1 text-left"
+      className="flex flex-col gap-2 py-2 text-left"
     >
-      <SubsectionAccordionItem title={COMPONENT_BREAKDOWN}>
+      <SubsectionAccordionItem variant="card" title={COMPONENT_BREAKDOWN}>
         <ComponentBreakdown kanji={kanji} />
       </SubsectionAccordionItem>
       {similars.length > 0 && (
-        <SubsectionAccordionItem title={VISUALLY_SIMILAR}>
+        <SubsectionAccordionItem variant="card" title={VISUALLY_SIMILAR}>
           <SimilarKanjis key={kanji} similars={similars} />
         </SubsectionAccordionItem>
       )}
