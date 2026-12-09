@@ -184,26 +184,6 @@ button {
   }
 }
 
-/*
- * Genkō tile style: the dashed center cross of writing-practice paper, in the
- * tile's own text color so it reads on every heatmap fill.
- */
-.tile-genko-guides {
-  --guide: color-mix(in srgb, currentColor 22%, transparent);
-  background-image:
-    repeating-linear-gradient(
-      to bottom,
-      var(--guide) 0 3px,
-      transparent 3px 6px
-    ),
-    repeating-linear-gradient(to right, var(--guide) 0 3px, transparent 3px 6px);
-  background-size:
-    1px 100%,
-    100% 1px;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
 .animate-fade-in {
   animation: fade-in 0.5s ease-out;
 }

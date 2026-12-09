@@ -6,6 +6,7 @@ export const defaultItemSettingsValue: ItemSettings = {
   cardType: "expanded",
   borderColorMeaning: "none",
   tileStyle: "classic",
+  tileCorners: "small",
 };
 
 export const itemSettings = createContextComponents<ItemSettings>(

@@ -38,12 +38,18 @@ import { StrokeAnimationSettingsFields } from "@/components/common/StrokeAnimati
 import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
-import { TILE_STYLE_ARR } from "@/lib/settings/settings";
+import {
+  ItemSettings,
+  TILE_CORNERS_ARR,
+  TILE_STYLE_ARR,
+} from "@/lib/settings/settings";
 import {
   useItemSettings,
   useItemSettingsDispatch,
 } from "@/providers/item-settings-hooks";
 import {
+  TILE_CORNERS_CN,
+  TILE_CORNERS_LABELS,
   TILE_STYLE_CN,
   TILE_STYLE_LABELS,
 } from "@/components/sections/KanjiHoverItem/kanji-item-button-hooks";
@@ -133,8 +139,25 @@ const FontGrid = () => {
   );
 };
 
+/** A small kanji tile, drawn with a tile style and corners. */
+const TilePreview = ({
+  tileStyle,
+  tileCorners,
+}: Pick<ItemSettings, "tileStyle" | "tileCorners">) => (
+  <span
+    aria-hidden
+    className={cn(
+      "flex items-center justify-center w-10 h-11 text-xl font-normal kanji-font bg-background text-foreground border-foreground/30",
+      (TILE_STYLE_CN[tileStyle] ?? TILE_STYLE_CN.classic).compact,
+      (TILE_CORNERS_CN[tileCorners] ?? TILE_CORNERS_CN.small).compact
+    )}
+  >
+    漢
+  </span>
+);
+
 const TileStyleGrid = () => {
-  const { tileStyle } = useItemSettings();
+  const { tileStyle, tileCorners } = useItemSettings();
   const setItemSetting = useItemSettingsDispatch();
 
   return (
@@ -146,17 +169,27 @@ const TileStyleGrid = () => {
           selected={tileStyle === style}
           onClick={() => setItemSetting("tileStyle", style)}
         >
-          {/* A small kanji tile drawn in this style. */}
-          <span
-            aria-hidden
-            className={cn(
-              "flex items-center justify-center w-10 h-11 text-xl font-normal kanji-font bg-background text-foreground border-foreground/30",
-              TILE_STYLE_CN[style].compact,
-              style === "genko" && "tile-genko-guides"
-            )}
-          >
-            漢
-          </span>
+          <TilePreview tileStyle={style} tileCorners={tileCorners} />
+        </ChoiceTile>
+      ))}
+    </div>
+  );
+};
+
+const TileCornersGrid = () => {
+  const { tileStyle, tileCorners } = useItemSettings();
+  const setItemSetting = useItemSettingsDispatch();
+
+  return (
+    <div className="grid grid-cols-5 gap-2">
+      {TILE_CORNERS_ARR.map((corners) => (
+        <ChoiceTile
+          key={corners}
+          label={TILE_CORNERS_LABELS[corners]}
+          selected={tileCorners === corners}
+          onClick={() => setItemSetting("tileCorners", corners)}
+        >
+          <TilePreview tileStyle={tileStyle} tileCorners={corners} />
         </ChoiceTile>
       ))}
     </div>
@@ -410,6 +443,13 @@ export const SettingsModal = ({
               Kanji Tiles
             </span>
             <TileStyleGrid />
+          </div>
+
+          <div className="mb-4 text-left">
+            <span className="block mb-2 text-sm font-semibold">
+              Tile Roundness
+            </span>
+            <TileCornersGrid />
           </div>
 
           <div className="mb-4 text-left">
