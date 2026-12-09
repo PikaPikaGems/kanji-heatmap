@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
-import { LogIn } from "lucide-react";
+import { CloudOff, LogIn } from "lucide-react";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { NetworkStatusBadge } from "@/components/common/NetworkStatusBadge";
+import { useNetworkState } from "@/hooks/use-network-state";
 import { UPDATE_BROWSER_COPY } from "@/lib/engine/engine-copy";
 import { openRecoveryDialog } from "@/lib/engine/recovery-dialog";
 import {
@@ -53,6 +54,20 @@ const NoCardNotice = ({ status }: { status: AccountStatus }) => {
 /** Dialogs the account area opens; the sidebar closes for them, then returns. */
 export type AccountDialog = "login" | "fsrs" | "ai-tools";
 
+/** "Not logged in", with the sync chip's cloud-off icon when offline. */
+const GuestStatusLine = () => {
+  const { online } = useNetworkState();
+  return (
+    <span
+      className="flex items-center gap-1 text-xs text-muted-foreground"
+      title={online ? undefined : "Offline"}
+    >
+      Not logged in
+      {!online && <CloudOff aria-label="Offline" className="size-2.5" />}
+    </span>
+  );
+};
+
 const AccountBody = ({
   status,
   tools,
@@ -68,9 +83,7 @@ const AccountBody = ({
     return (
       <AccountCard
         name="Guest"
-        status={
-          <span className="text-xs text-muted-foreground">Not logged in</span>
-        }
+        status={<GuestStatusLine />}
         tools={
           <>
             {tools}
