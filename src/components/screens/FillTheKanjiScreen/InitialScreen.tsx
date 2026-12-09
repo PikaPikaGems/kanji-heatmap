@@ -3,8 +3,9 @@ import { ResponsiveSelect } from "@/components/common/ResponsiveSelect";
 import {
   PracticeBottomBar,
   RadioRow,
+  SessionOptions,
   SoundAfterAnswering,
-  ToggleRow,
+  sessionSummary,
 } from "@/components/shared-practice";
 import { LeavePractice } from "@/components/shared-practice/EndSessionButton";
 import { LevelGridSelector } from "@/components/shared-practice/LevelGridSelector";
@@ -46,6 +47,8 @@ import {
 } from "@/lib/fill-the-kanji/puzzle";
 import { formatLastAttemptedDay } from "@/lib/fill-the-kanji/format";
 import { useFillTheKanjiSettings } from "./use-fill-the-kanji-settings";
+import { modeOf } from "./constants";
+import { FillTheKanjiMode } from "./types";
 
 /** Same select as the Sorting and Filtering modal: options with descriptions. */
 const SetSelect = ({
@@ -136,6 +139,43 @@ const TileCountPicker = ({
   </fieldset>
 );
 
+const MODES: { value: FillTheKanjiMode; label: string; description: string }[] =
+  [
+    {
+      value: "listening",
+      label: "🎧 Listening",
+      description: "Reads each sentence aloud · English starts blurred",
+    },
+    {
+      value: "translating",
+      label: "📖 Translating",
+      description: "Tap the speaker to hear it · English shown",
+    },
+  ];
+
+const ModePicker = ({
+  current,
+  onChange,
+}: {
+  current: FillTheKanjiMode;
+  onChange: (mode: FillTheKanjiMode) => void;
+}) => (
+  <fieldset className="flex flex-col gap-2 text-left">
+    <legend className="pb-2 text-sm">Mode:</legend>
+    {MODES.map(({ value, label, description }) => (
+      <RadioRow
+        key={value}
+        name="fill-the-kanji-mode"
+        value={value}
+        current={current}
+        label={label}
+        description={description}
+        onChange={onChange}
+      />
+    ))}
+  </fieldset>
+);
+
 const Key = ({ children }: { children: string }) => (
   <kbd className="px-1.5 py-0.5 font-mono text-[11px] border rounded bg-muted">
     {children}
@@ -151,6 +191,10 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
 
   useEnterAction(onStart);
   const isCoarsePointer = useCoarsePointer();
+  const mode = modeOf(settings);
+  const tileCount = isTileCount(settings.tileCount)
+    ? settings.tileCount
+    : DEFAULT_TILE_COUNT;
 
   return (
     <div className="relative flex flex-col w-full h-full animate-fade-in">
@@ -168,28 +212,6 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
               </p>
             )}
           </div>
-
-          <SoundAfterAnswering
-            sound={settings.sound}
-            onChange={(sound) => setSetting("sound", sound)}
-            childrenSpeak={settings.readAloudOnShow ?? false}
-          >
-            <ToggleRow
-              id="read-aloud-on-show"
-              label="Read each sentence aloud when it appears"
-              checked={settings.readAloudOnShow ?? false}
-              onChange={(v) => setSetting("readAloudOnShow", v)}
-            />
-          </SoundAfterAnswering>
-
-          <TileCountPicker
-            current={
-              isTileCount(settings.tileCount)
-                ? settings.tileCount
-                : DEFAULT_TILE_COUNT
-            }
-            onChange={(count) => setSetting("tileCount", count)}
-          />
 
           <div className="text-left">
             <SetSelect
@@ -215,6 +237,33 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
             itemHeading="Select a Batch"
           />
           <BatchSummary setId={setId} batch={batch} setStats={setStats} />
+
+          <SessionOptions
+            summary={[
+              mode === "listening" ? "Listening" : "Translating",
+              sessionSummary(settings.sound, [`${tileCount} choices`]),
+            ].join(" · ")}
+          >
+            <ModePicker
+              current={mode}
+              onChange={(next) => setSetting("mode", next)}
+            />
+            <SoundAfterAnswering
+              sound={settings.sound}
+              onChange={(sound) => setSetting("sound", sound)}
+              childrenSpeak={mode === "listening"}
+            />
+            <TileCountPicker
+              current={tileCount}
+              onChange={(count) => setSetting("tileCount", count)}
+            />
+            {!isCoarsePointer && (
+              <p className="text-xs text-left text-muted-foreground">
+                Tip: during a batch, press <Key>!</Key> to hear the sentence, or{" "}
+                <Key>@</Key> to hear it slowly.
+              </p>
+            )}
+          </SessionOptions>
         </div>
       </div>
 
@@ -223,12 +272,6 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
           Start
         </PracticeButton>
         <SaveProgressHint />
-        {!isCoarsePointer && (
-          <p className="text-xs text-center text-muted-foreground">
-            Tip: during a batch, press <Key>!</Key> to hear the sentence, or{" "}
-            <Key>@</Key> to hear it slowly.
-          </p>
-        )}
       </PracticeBottomBar>
     </div>
   );

@@ -4,6 +4,7 @@ import { NOT_CACHED_OFFLINE_MESSAGE } from "@/components/error/DefaultOfflineFal
 import KaomojiAnimation from "@/components/common/KaomojiLoading";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { GameHeader } from "@/components/shared-practice/GameHeader";
+import { BlurredGloss } from "@/components/shared-practice/BlurredGloss";
 import { useNetworkState } from "@/hooks/use-network-state";
 import { useTapGuard } from "@/hooks/use-tap-guard";
 import {
@@ -37,6 +38,7 @@ import { AnswerDrawer } from "./AnswerDrawer";
 import { SpeakButtons } from "./SpeakButtons";
 import { GameCard, useFillTheKanjiGame } from "./use-fill-the-kanji-game";
 import { FillTheKanjiSettings, ItemResult } from "./types";
+import { modeOf } from "./constants";
 
 /** The batch's rows: its slice of the chunk, numbered in file order. */
 const batchRows = (
@@ -252,6 +254,7 @@ export const Game = ({
   onEnd: () => void;
 }) => {
   const { load, retry } = useBatchLoad(setId, batch);
+  const listening = modeOf(settings) === "listening";
   const tileCount = isTileCount(settings.tileCount)
     ? settings.tileCount
     : DEFAULT_TILE_COUNT;
@@ -274,7 +277,7 @@ export const Game = ({
   const game = useFillTheKanjiGame({
     cards,
     sound: settings.sound,
-    readAloudOnShow: settings.readAloudOnShow ?? false,
+    readAloudOnShow: listening,
     onProgress,
     onComplete,
   });
@@ -328,9 +331,14 @@ export const Game = ({
 
           <div className="flex items-center justify-center gap-2 px-2">
             <SpeakButtons speech={game.speech} />
-            <p className="max-w-md text-xs font-bold tracking-wide text-left">
-              {item.en}
-            </p>
+            {/* Listening starts the English blurred, until tapped or answered. */}
+            <BlurredGloss
+              text={item.en}
+              resetKey={game.index}
+              blurrable={listening}
+              forceReveal={revealed}
+              className="max-w-md px-0 text-left focus:outline-none"
+            />
           </div>
         </div>
       </div>
