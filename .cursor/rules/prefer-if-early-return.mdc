@@ -1,7 +1,7 @@
 ---
-description: Prefer if/else with early exits; avoid switch/case
+description: "When writing TS/JS control flow: if / else with early exits, no switch / case"
 globs: **/*.{ts,tsx,js,mjs}
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Prefer if / else and early exits; avoid switch

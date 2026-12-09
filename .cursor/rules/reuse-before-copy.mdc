@@ -1,6 +1,6 @@
 ---
-description: Reuse or extend existing components instead of copying them
-alwaysApply: true
+description: "When writing a new component: reuse or extend an existing one instead of copying it"
+alwaysApply: false
 ---
 
 # Reuse before copy

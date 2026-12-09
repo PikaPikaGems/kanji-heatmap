@@ -17,6 +17,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      # AGENTS.md is generated from .cursor/rules/*.mdc and .cursor/repo-notes.md.
+      - run: pnpm check:agents
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

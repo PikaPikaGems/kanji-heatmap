@@ -1,0 +1,19 @@
+---
+description: One PR per piece of work, split into phases by commit prefixes
+alwaysApply: true
+---
+
+# One PR, phased commits
+
+Do not suggest splitting a piece of work into several PRs. Put it all in **one PR** and split it into **phases** with commit-message prefixes instead:
+
+    (Phase 1): Add the shared SessionOptions section
+    (Phase 1): Use SessionOptions on the practice start screens
+    (Phase 1 - COMPLETED): Move Fill in the Kanji options below the batch picker
+    (Phase 2): Add kanji popovers to Writing Practice words
+
+- Number phases from 1, in the order they are built.
+- Every commit starts with its phase: `(Phase N): …`.
+- A phase's last commit says so: `(Phase N - COMPLETED): …`.
+- When planning, list the phases (not separate PRs), and mirror them in the PR description.
+- Separate pieces of work (e.g. agent-rule changes vs. a feature) still get separate PRs.

@@ -1,6 +1,6 @@
 ---
-description: Exclusive overlay/status actions are one onAction, not parallel handlers
-alwaysApply: true
+description: "When passing callbacks for overlays or a status union: one onAction, not parallel onOpenX / onClose props"
+alwaysApply: false
 ---
 
 # No duplicate action props

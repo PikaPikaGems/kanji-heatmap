@@ -1,8 +1,10 @@
 ---
-description: Write implementation plans as Markdown
-alwaysApply: true
+description: "When writing a plan, design note, handoff or mockup: plans in Markdown, mockups as a screenshot or one plain HTML file"
+alwaysApply: false
 ---
 
 # Plans are Markdown
 
 Write implementation plans, design notes and handoffs as Markdown (`.md`), not HTML pages. Use HTML only for visual mockups.
+
+Make a visual mockup the cheapest way that shows it: a screenshot (PNG) or one plain, self-contained `.html` file (inline CSS, plain JS only if it must be clickable), sent to the user as a file. Never build mockups as design-canvas artifacts (`.dc.html` boards, `canvas.json`): they cost more tokens and are harder to review.

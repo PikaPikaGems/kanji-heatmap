@@ -21,7 +21,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "copy-yomiage-files": "node scripts/copy-yomiage-files.mjs",
-    "build:font-tiles": "node scripts/build-font-tiles.mjs"
+    "build:font-tiles": "node scripts/build-font-tiles.mjs",
+    "gen:agents": "node scripts/gen-agents.mjs",
+    "check:agents": "node scripts/gen-agents.mjs --check"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",

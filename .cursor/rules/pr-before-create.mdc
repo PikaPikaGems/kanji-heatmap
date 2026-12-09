@@ -1,6 +1,6 @@
 ---
-description: Run Prettier and commit before opening a pull request
-alwaysApply: true
+description: "When creating a PR: run Prettier, commit, fill in the PR template, then push"
+alwaysApply: false
 ---
 
 # Prettier + commit before PRs

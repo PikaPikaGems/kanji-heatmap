@@ -1,6 +1,6 @@
 ---
-description: Split components by state use; merge exclusive flags into one status
-alwaysApply: true
+description: "When adding or changing React state: split components by state use, exclusive flags become one status, few states per component"
+alwaysApply: false
 ---
 
 # React state: extract & unify

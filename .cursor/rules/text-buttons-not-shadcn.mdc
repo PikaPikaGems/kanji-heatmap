@@ -1,6 +1,6 @@
 ---
-description: Buttons with text never use the default shadcn Button; pick one of the site's button styles
-alwaysApply: true
+description: "When adding a button with text: PracticeButton, TextActionButton, NoticeAction or a pill, never the shadcn Button"
+alwaysApply: false
 ---
 
 # Text buttons never use the default shadcn `Button`

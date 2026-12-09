@@ -1,7 +1,7 @@
 ---
-description: useEffect is last resort; also avoid needless useMemo, useCallback, forwardRef
+description: "When writing React hooks (useEffect, useMemo, useCallback, forwardRef): effects are a last resort, and avoid needless memoization and forwardRef"
 globs: **/*.{ts,tsx}
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Avoid unnecessary React hooks and forwardRef
