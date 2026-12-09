@@ -7,6 +7,7 @@ import type { GetBasicKanjiInfo } from "@/lib/kanji/kanji-worker-types";
 import { cn } from "@/lib/utils";
 import { useState, type CSSProperties } from "react";
 import { Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
 import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
@@ -19,8 +20,8 @@ type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
 /**
  * A kanji in running text that opens a popover with its level badges, it
  * enlarged, its keyword, its readings, its frequency badges, then "Practice
- * writing now" (the stroke-order practice modal). An eye button in the
- * corner opens a modal of its words and parts, with no links out.
+ * writing" (the stroke-order practice modal), then an eye button that opens
+ * a modal of its words and parts, with no links out.
  */
 export const KanjiPopover = ({
   kanji,
@@ -60,16 +61,7 @@ export const KanjiPopover = ({
         }
         contentClassName="w-auto min-w-28 max-w-[min(17rem,calc(100vw-1.5rem))] p-0"
         content={
-          <div className="relative flex flex-col items-center gap-1 px-1 py-3 text-center">
-            <button
-              type="button"
-              aria-label={`More about ${kanji}`}
-              title="More information"
-              className="absolute flex items-center justify-center transition-colors border border-dashed rounded-full top-2 right-2 size-7 text-muted-foreground border-foreground/20 hover:text-black hover:bg-neon-accent hover:border-solid hover:border-neon-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => setView("info")}
-            >
-              <Eye className="size-4" aria-hidden />
-            </button>
+          <div className="flex flex-col items-center gap-1 px-1 py-3 text-center">
             {/* Same badges as the kanji drawer's general information. */}
             <div className="flex flex-wrap justify-center">
               {jlpt && <JLPTBadge jlpt={jlpt} />}
@@ -85,13 +77,27 @@ export const KanjiPopover = ({
             <div className="flex flex-wrap justify-center pb-3 border-b border-dotted">
               <FrequencyBadges frequency={frequency} />
             </div>
-            <button
-              type="button"
-              className="my-3 text-xs underline text-muted-foreground decoration-dotted underline-offset-4 hover:text-foreground"
-              onClick={() => setView("practice")}
-            >
-              Practice writing now
-            </button>
+            <div className="flex items-center justify-center gap-2 my-2">
+              <button
+                type="button"
+                className="text-xs underline text-muted-foreground decoration-dotted underline-offset-4 hover:text-foreground"
+                onClick={() => setView("practice")}
+              >
+                Practice writing
+              </button>
+              <span aria-hidden className="text-xs text-muted-foreground">
+                ·
+              </span>
+              <Button
+                variant="outline"
+                size="iconXl"
+                aria-label={`More about ${kanji}`}
+                title="More information"
+                onClick={() => setView("info")}
+              >
+                <Eye />
+              </Button>
+            </div>
           </div>
         }
       />
