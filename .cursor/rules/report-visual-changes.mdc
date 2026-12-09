@@ -13,9 +13,30 @@ Any change that can alter what users see (styles, markup, swapping one component
 2. Screenshot each of those screens **before** and **after** the change (Playwright against `pnpm run dev`), in dark and light mode when colors or borders change.
 3. Compare them. In your reply (and in the PR's "Visual changes" section), list every visual difference, including ones you think are harmless or that the plan asked for. Say "No visual changes" only after you compared screenshots.
 4. If a difference was not asked for, fix it or ask the user before finishing.
+5. Put the before and after screenshots in the PR's "Visual changes" section (see below).
+
+## Screenshots in the PR
+
+Screenshots live on one shared branch, `pr-screenshots`: an orphan branch that holds only images. It is never merged and never deleted, so old PRs keep their images.
+
+- Put each PR's images in their own folder, `<pr-branch>/` (e.g. `claude/foo/notice-iphone-before.png`), named to match the PR's before/after table.
+- Shrink them first: about 360 px wide for phones and 720 px for large screens, compressed (aim for well under 100 KB each).
+- Commit on `pr-screenshots` from a separate worktree, so the PR branch is untouched:
+  ```bash
+  git fetch origin pr-screenshots
+  git worktree add /tmp/pr-shots pr-screenshots
+  # If the branch doesn't exist yet: git worktree add --detach /tmp/pr-shots,
+  # then in it: git checkout --orphan pr-screenshots && git rm -rfq .
+  ```
+  Then push. If the push is refused because someone else pushed first, `git pull --no-edit` and push again (folders never clash); never force-push.
+- Link the images by commit, so links never move: `https://raw.githubusercontent.com/<owner>/<repo>/<commit-sha>/<path>`, e.g. in a `| Before | After |` table with `<img src="…" width="260">`.
+- Agents may always push to `pr-screenshots` for this, even when told to push only to their own branch.
+- If pushing to `pr-screenshots` is refused anyway, still write the "Visual changes" text, say in the PR that the images couldn't be attached, send the screenshots in chat and ask the user what to do.
 
 ## Do not
 
 - Assume a refactor or a switch to a shared component "looks the same" without screenshots.
 - Leave out a visual change because it was a side effect of other work.
 - Add screenshot or visual-regression tests for this. Checking is done by hand with screenshots; never add tests.
+- Commit screenshots to the PR's branch or to `main`, even temporarily (merge commits keep them in history forever), or host them anywhere other than `pr-screenshots` without asking.
+- Ask the user to drag images into the PR themselves.
