@@ -1,6 +1,6 @@
 ---
-description: Write implementation plans as Markdown
-alwaysApply: true
+description: "When writing a plan, design note, handoff or mockup: plans in Markdown, mockups as a screenshot or one plain HTML file"
+alwaysApply: false
 ---
 
 # Plans are Markdown

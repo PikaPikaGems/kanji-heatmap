@@ -1,6 +1,6 @@
 ---
-description: Every dialog lays out its buttons the same way with DialogActions
-alwaysApply: true
+description: "When building or changing a dialog: lay out its buttons with DialogActions"
+alwaysApply: false
 ---
 
 # Dialog buttons: one layout everywhere

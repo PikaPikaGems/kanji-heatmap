@@ -1,6 +1,6 @@
 ---
-description: Screenshot affected screens before and after UI changes and report every visual difference
-alwaysApply: true
+description: "When a change can alter what users see: screenshot before and after, report every difference, PR screenshots on the pr-screenshots branch"
+alwaysApply: false
 ---
 
 # Report visual changes

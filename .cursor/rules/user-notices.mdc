@@ -1,6 +1,6 @@
 ---
-description: Notices the user must read use UserNotice / LoginNotice - emoji, normal text color, inline underlined actions
-alwaysApply: true
+description: "When showing a notice the user must read (logged out, read-only, unsaved): UserNotice / LoginNotice"
+alwaysApply: false
 ---
 
 # Notices: readable text with inline actions

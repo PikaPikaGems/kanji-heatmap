@@ -1,6 +1,6 @@
 ---
-description: Colocate Tailwind className strings; do not extract _CN unless reused
-alwaysApply: true
+description: "When writing Tailwind classes: keep className strings inline, no _CN constants unless reused"
+alwaysApply: false
 ---
 
 # Inline Tailwind classes

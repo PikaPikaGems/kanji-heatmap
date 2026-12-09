@@ -1,6 +1,6 @@
 ---
-description: Run Prettier on edited files so agent output matches repo formatting
-alwaysApply: true
+description: "When editing source files and before finishing a change: run Prettier on the edited files and the repo-wide check"
+alwaysApply: false
 ---
 
 # Prettier formatting

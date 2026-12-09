@@ -1,6 +1,6 @@
 ---
-description: Fade in content that appears or swaps in response to a toggle, tab or switch
-alwaysApply: true
+description: "When a toggle, tab or switch reveals or swaps content: fade the new content in"
+alwaysApply: false
 ---
 
 # Fade in swapped content

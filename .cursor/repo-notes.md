@@ -2,6 +2,8 @@
 
 - Every rule is one file in `.cursor/rules/*.mdc` (the folder name is historical; Cursor loads it directly). That is the only place to write or change a rule.
 - This `AGENTS.md` is generated from those files and `.cursor/repo-notes.md` by `pnpm run gen:agents`. Never edit `AGENTS.md` by hand: edit the sources, run `pnpm run gen:agents`, and commit both. CI fails when `AGENTS.md` is out of date.
+- A rule with `alwaysApply: true` applies to every task and is copied here in full. Keep those few and short.
+- Every other rule has `alwaysApply: false` and a `description` that starts with "When …" (the situation it applies to). Only that line is listed here, and agents read the file when the situation comes up.
 - Claude Code reads this file through `CLAUDE.md`; Codex, Copilot and other agents read it directly.
 
 ## Running and checking the app

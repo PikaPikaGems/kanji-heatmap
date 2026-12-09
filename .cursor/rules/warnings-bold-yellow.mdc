@@ -1,6 +1,6 @@
 ---
-description: Warning and error messages are bold yellow text, never thin red text
-alwaysApply: true
+description: "When showing warning or error text: bold yellow via cnWarningText, never thin red"
+alwaysApply: false
 ---
 
 # Warnings are bold yellow, never thin red

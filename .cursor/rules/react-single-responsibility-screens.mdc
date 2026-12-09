@@ -1,5 +1,5 @@
 ---
-description: Separate screen components; route phases with early returns
+description: "When writing screen components or phase routing: one screen per component, linear early-return chains"
 globs: "**/*.{tsx,jsx}"
 alwaysApply: false
 ---
