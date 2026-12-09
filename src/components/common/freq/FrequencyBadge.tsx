@@ -1,9 +1,13 @@
 import { ReactNode } from "react";
-import { getFreqCnByRank } from "@/lib/freq/freq-category";
+import { freqCategoryCn, getFreqCategory } from "@/lib/freq/freq-category";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { badgeCnOutline } from "@/components/ui/badge-utils";
 import { cn } from "@/lib/utils";
 
+/**
+ * One frequency source: its logo and rank on a chip filled with the rank's
+ * heatmap color. The source's name is in the label, tooltip and popover.
+ */
 export const FrequencyBadge = ({
   label,
   icon,
@@ -19,6 +23,8 @@ export const FrequencyBadge = ({
     return null;
   }
 
+  const category = getFreqCategory(rank);
+
   return (
     <GenericPopover
       trigger={
@@ -27,14 +33,19 @@ export const FrequencyBadge = ({
           title={label}
           className={cn(
             badgeCnOutline,
-            "h-6 justify-center gap-1 px-2 text-nowrap m-1 text-xs hover:bg-neon-accent hover:text-black"
+            "relative h-6 m-1 px-2 overflow-hidden text-nowrap border-foreground/20 hover:ring-2 hover:ring-neon-accent"
           )}
         >
+          <span className={cn("absolute inset-0", freqCategoryCn[category])} />
           <span
-            className={`block h-2.5 w-2.5 rounded-[3px] ${getFreqCnByRank(rank)}`}
-          />
-          {icon}
-          <span className="font-medium tabular-nums !text-xs">{rank}</span>
+            className={cn(
+              "relative flex items-center gap-1.5",
+              category >= 3 ? "text-white" : "text-foreground"
+            )}
+          >
+            {icon}
+            <span className="font-medium tabular-nums !text-xs">{rank}</span>
+          </span>
         </button>
       }
       content={

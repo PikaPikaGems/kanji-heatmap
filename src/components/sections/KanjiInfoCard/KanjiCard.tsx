@@ -115,7 +115,17 @@ const RepWordKanji = ({ kanji }: { kanji: string }) => {
   );
 };
 
-export const KanjiCard = ({ kanji }: { kanji: string }) => {
+/**
+ * `showJlpt` is off in the kanji drawer, whose General Information already
+ * shows the JLPT level; the hover card keeps it.
+ */
+export const KanjiCard = ({
+  kanji,
+  showJlpt = true,
+}: {
+  kanji: string;
+  showJlpt?: boolean;
+}) => {
   const data = useKanjiInfo(kanji, "hover-card");
   const ready = useIsKanjiWorkerReady();
 
@@ -153,7 +163,7 @@ export const KanjiCard = ({ kanji }: { kanji: string }) => {
       }
       badges={
         <>
-          <JLPTBadge jlpt={info.jlpt} />
+          {showJlpt && <JLPTBadge jlpt={info.jlpt} />}
           <FrequencyBadges frequency={info.frequency} />
         </>
       }
