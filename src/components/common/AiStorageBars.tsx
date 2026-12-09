@@ -3,8 +3,8 @@ import type { AiStorageUsage } from "@/lib/ai-explain/storage-budgets";
 import { StorageUsageBar } from "./StorageUsageBar";
 
 /**
- * Saved AI text, MP3s and images against their limits. In App & Device Info
- * and in AI Study Tools (Usage & Saved).
+ * Saved AI text, MP3s and images against their limits, in AI Study Tools
+ * (Usage & Saved). App & Device Info shows only their total.
  */
 export const AiStorageBars = ({ usage }: { usage: AiStorageUsage }) => (
   <>

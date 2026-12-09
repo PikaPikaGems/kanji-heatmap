@@ -15,9 +15,7 @@ export const VocabularyTableHeader = () => {
         )}
         <TableHead className="w-48 text-center">English Gloss</TableHead>
         <TableHead className="w-48 text-center">Tags</TableHead>
-        <TableHead className="w-24 text-left">Jotoba.de</TableHead>
-        <TableHead className="w-24 text-left">KanjiAPI.dev</TableHead>
-        <TableHead className="w-24 text-left">Jisho.org</TableHead>
+        <TableHead className="text-center">Look up</TableHead>
       </TableRow>
     </TableHeader>
   );

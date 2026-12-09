@@ -28,7 +28,7 @@ const CopyableBigKanji = ({ kanji }: { kanji: string }) => {
   return (
     <span className="relative inline-block">
       <span
-        className="text-[140px] leading-none kanji-font select-none cursor-copy"
+        className="inline-block px-3 -mx-3 text-[140px] leading-none kanji-font select-none cursor-copy rounded-[2.5rem] transition-colors duration-200 hover:bg-foreground/10"
         title="Double-click to copy"
         onDoubleClick={(e) => {
           void copy(kanji, e);

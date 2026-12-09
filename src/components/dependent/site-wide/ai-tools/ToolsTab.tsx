@@ -1,11 +1,7 @@
 import BasicSelect from "@/components/common/BasicSelect";
 import { NoticeAction, UserNotice } from "@/components/common/UserNotice";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Accordion } from "@/components/ui/accordion";
+import { AiToolsAccordionItem } from "./AiToolsAccordionItem";
 import { useAiExplainSettings } from "@/hooks/use-ai-explain";
 import {
   hasValidKey,
@@ -138,38 +134,34 @@ const ToolItem = ({ tool }: { tool: AiTool }) => {
   const choice = resolveAiTool(settings, tool);
   const model = modelFor(choice.provider, info.kind, choice.model);
   return (
-    <AccordionItem value={tool} className="border-b border-dotted">
-      <AccordionTrigger className="py-3 text-left hover:no-underline">
-        <span className="flex flex-col">
-          <span className="text-sm font-semibold">{info.label}</span>
-          <span className="text-xs font-normal text-muted-foreground">
-            {choice.ready
-              ? [providerLabel(choice.provider), model]
-                  .filter(Boolean)
-                  .join(" · ")
-              : "Needs a key"}
-          </span>
+    <AiToolsAccordionItem
+      value={tool}
+      title={info.label}
+      summary={
+        <span className="text-muted-foreground">
+          {choice.ready
+            ? [providerLabel(choice.provider), model]
+                .filter(Boolean)
+                .join(" · ")
+            : "Needs a key"}
         </span>
-      </AccordionTrigger>
-      <AccordionContent className="pt-1.5 pb-4 pl-3 pr-1.5 border-l-2 border-dotted">
-        <p className="mb-3 text-xs text-muted-foreground">
-          {info.description}.
-        </p>
-        {info.capped && (
-          <UserNotice icon="📏" className="mb-3 text-xs">
-            <strong>
-              Hard limit: {ESSAY_CHARACTER_LIMIT.toLocaleString("en-US")}{" "}
-              characters per essay.
-            </strong>{" "}
-            The app adds this rule to every request, after your prompt and any
-            &quot;What should change?&quot; instructions, and you can&apos;t
-            turn it off or raise it by editing the prompt. It keeps every essay
-            short enough for Read Aloud to read in one go.
-          </UserNotice>
-        )}
-        <ToolFields tool={tool} />
-      </AccordionContent>
-    </AccordionItem>
+      }
+    >
+      <p className="mb-3 text-xs text-muted-foreground">{info.description}.</p>
+      {info.capped && (
+        <UserNotice icon="📏" className="mb-3 text-xs">
+          <strong>
+            Hard limit: {ESSAY_CHARACTER_LIMIT.toLocaleString("en-US")}{" "}
+            characters per essay.
+          </strong>{" "}
+          The app adds this rule to every request, after your prompt and any
+          &quot;What should change?&quot; instructions, and you can&apos;t turn
+          it off or raise it by editing the prompt. It keeps every essay short
+          enough for Read Aloud to read in one go.
+        </UserNotice>
+      )}
+      <ToolFields tool={tool} />
+    </AiToolsAccordionItem>
   );
 };
 

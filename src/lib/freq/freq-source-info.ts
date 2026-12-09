@@ -227,15 +227,6 @@ export const FREQ_RANK_SOURCES_INFO: Record<
 
 export const kandracPaperUrl =
   "https://www.researchgate.net/publication/357163811_Joyo_Kanji_Readings_ver_11";
-// Source links for reading frequency data
-export const readingFrequencySourceLinks = [
-  {
-    text: "Dr Patrick Kandrac's Research Paper",
-
-    url: kandracPaperUrl,
-  },
-  {
-    text: "Piyush's Reading Excel Sheet to JSON Converter",
-    url: "https://github.com/piyush8512/Kanji-Readings-Converter",
-  },
-];
+/** Piyush's converter that turned the paper's Excel sheet into our JSON. */
+export const piyushConverterUrl =
+  "https://github.com/piyush8512/Kanji-Readings-Converter";

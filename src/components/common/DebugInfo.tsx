@@ -6,7 +6,7 @@ import { useDebugReport } from "@/hooks/use-debug-report";
 import { Copy, CheckCircle } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { TextActionButton } from "@/components/common/AiActionButtons";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import {
   forwardRef,
@@ -17,7 +17,9 @@ import {
 import { type AiStorageUsageState } from "@/hooks/use-ai-storage-usage";
 import { initAiVoice, type AiVoiceState } from "@/lib/ai-voice/engine";
 import { StorageUsageBar } from "./StorageUsageBar";
-import { AiStorageBars } from "./AiStorageBars";
+import { aiStorageTotals } from "@/lib/ai-explain/storage-budgets";
+import { formatMegabytes } from "@/lib/format-bytes";
+import { openAiStudyTools } from "@/lib/ai-explain/ai-tools-dialog";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import {
   voiceModelStatus,
@@ -81,7 +83,10 @@ const CopyDebugButton = ({ text }: { text: string }) => {
   );
 };
 
-/** What this site keeps on the device, per kind, against our own limits. */
+/**
+ * What this site keeps on the device: AI content as one line (the breakdown
+ * is in AI Study Tools → Usage & Saved), the offline voice, and everything.
+ */
 const StorageUsage = ({
   state,
   voice,
@@ -94,10 +99,24 @@ const StorageUsage = ({
   if (state.status === "error")
     return <p className="text-destructive">Couldn&apos;t read storage.</p>;
   const { usage, estimate } = state;
+  const ai = aiStorageTotals(usage);
   return (
     <div className="space-y-4">
-      <AiStorageBars usage={usage} />
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 pt-3 text-xs border-t border-dotted">
+      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-xs">
+        <DebugRow label="AI content saved">
+          <span className="inline-flex flex-wrap items-center justify-end gap-x-1">
+            {formatMegabytes(ai.used)} of {formatMegabytes(ai.limit)}
+            {/* Closes this dialog first: the two shouldn't stack. */}
+            <DialogClose asChild>
+              <TextActionButton
+                className="text-xs"
+                onClick={() => openAiStudyTools("usage")}
+              >
+                See details
+              </TextActionButton>
+            </DialogClose>
+          </span>
+        </DebugRow>
         <DebugRow label="Offline Japanese voice">
           {voiceModelStatus(voice)}
         </DebugRow>

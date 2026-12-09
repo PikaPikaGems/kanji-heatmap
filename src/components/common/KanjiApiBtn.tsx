@@ -76,6 +76,7 @@ export const KanjiApiBtn = ({ word }: { word: string }) => {
   return (
     <DictionaryPopoverShell
       icon={<BookA />}
+      label="KanjiAPI"
       contentClassName="p-4 overflow-y-scroll max-h-48 min-w-36 max-w-64"
     >
       <KanjiApiContent word={word} />

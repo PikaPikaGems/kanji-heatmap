@@ -4,35 +4,67 @@ import { PikaPikaLinks } from "@/components/common/PikaPikaLinks";
 import { DotIcon } from "@/components/icons";
 import { DebugInfo } from "@/components/common/DebugInfo";
 import { RefreshPageBtn } from "@/components/common/RefreshPageBtn";
+import { NetworkStatusBadge } from "@/components/common/NetworkStatusBadge";
 import { SettingsModal } from "@/components/dependent/site-wide/SettingsModal";
 import { AiStudyToolsTrigger } from "@/components/dependent/site-wide/ai-tools/AiStudyToolsDialog";
+import { FsrsSettingsItem } from "@/components/dependent/account/FsrsSettingsItem";
 import { openAiStudyTools } from "@/lib/ai-explain/ai-tools-dialog";
+import { openFsrsSettings } from "@/lib/engine/fsrs-settings-dialog";
+import { useAccountStatus } from "@/lib/engine/use-account-status";
+import { cn } from "@/lib/utils";
 
+/**
+ * A page's footer, one line each:
+ * 1. Tools, as in the sidebar's account row (App & Device Info, User
+ *    Preferences, FSRS settings, AI Study Tools), then Refresh and `toolNode`.
+ * 2. The contact icons and the Online / Offline badge.
+ * 3. A dotted line, then Ririkku and `footerNode`.
+ */
 export const BottomBar = ({
-  includeNode,
+  toolNode,
+  footerNode,
   justify = "start",
 }: {
-  includeNode?: ReactNode;
+  toolNode?: ReactNode;
+  footerNode?: ReactNode;
   justify?: "start" | "center";
 }) => {
+  // FSRS settings show where the sidebar shows them: with an account card.
+  const accountKind = useAccountStatus().kind;
+  const showFsrs = accountKind === "signed-out" || accountKind === "active";
+  const rowCn = cn(
+    "flex flex-wrap items-center gap-x-1 gap-y-2 w-full",
+    justify === "center" && "justify-center"
+  );
+
   return (
-    <>
-      <div
-        className={`flex flex-wrap items-center gap-x-1 gap-y-2 justify-${justify} w-full mt-4`}
-      >
-        <LinksOutItems />
-        <DotIcon className="w-2 m-0" />
-        <RefreshPageBtn />
+    <div className="flex flex-col w-full gap-3 mt-4 mb-12">
+      <div className={rowCn}>
         <DebugInfo />
         <SettingsModal />
+        {showFsrs && <FsrsSettingsItem onClick={openFsrsSettings} />}
         <AiStudyToolsTrigger onClick={() => openAiStudyTools()} />
-        {includeNode}
+        <DotIcon className="w-2 m-0" />
+        <RefreshPageBtn />
+        {toolNode}
+      </div>
+      <div className={rowCn}>
+        <LinksOutItems />
+        <span className="ml-1.5">
+          <NetworkStatusBadge />
+        </span>
       </div>
       <div
-        className={`mt-4 mb-8 w-fit ${justify === "center" ? "mx-auto" : ""}`}
+        className={cn(
+          "flex flex-col gap-3 pt-4 mt-1 border-t border-dashed",
+          justify === "center" ? "items-center" : "items-start"
+        )}
       >
-        <PikaPikaLinks />
+        <div className="w-fit">
+          <PikaPikaLinks />
+        </div>
+        {footerNode}
       </div>
-    </>
+    </div>
   );
 };

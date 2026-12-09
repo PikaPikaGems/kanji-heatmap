@@ -108,6 +108,7 @@ export const JotobaBtn = ({ word }: { word: string }) => {
   return (
     <DictionaryPopoverShell
       icon={<BookType />}
+      label="Jotoba"
       contentClassName="px-4 py-2 overflow-y-scroll max-w-64 min-w-36 max-h-48"
     >
       <JotobaContent word={word} />

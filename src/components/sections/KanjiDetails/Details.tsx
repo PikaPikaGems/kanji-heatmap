@@ -24,7 +24,6 @@ import { StudyNotesAccordion } from "./StudyNotesAccordion";
 import { YourProgressAccordion } from "./YourProgressAccordion";
 import { StrokeAnimationLoadingScreen } from "./StrokeAnimationLoadingScreen";
 import { InstallAppModal } from "@/components/common/InstallAppModal";
-import { NetworkStatusBadge } from "@/components/common/NetworkStatusBadge";
 import { useAiExplainSettings } from "@/hooks/use-ai-explain";
 import { hasStarterAiKey, isAiToolReady } from "@/lib/ai-explain/preferences";
 import { NoticeAction } from "@/components/common/UserNotice";
@@ -110,11 +109,10 @@ export const KanjiDetailsBottom = ({ kanji }: { kanji: string }) => {
         </NoteRow>
       </NoteCard>
 
-      <BottomBar includeNode={<KanjiKeyboardShortcuts kanji={kanji} />} />
-      <div className="flex flex-col items-start w-full gap-2 pt-2 mt-6 mb-12 border-t border-dashed">
-        <InstallAppModal />
-        <NetworkStatusBadge />
-      </div>
+      <BottomBar
+        toolNode={<KanjiKeyboardShortcuts kanji={kanji} />}
+        footerNode={<InstallAppModal />}
+      />
     </div>
   );
 };
