@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { RotateCcw } from "lucide-react";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { SaveProgressHint } from "@/components/dependent/account/SaveProgressHint";
 import { JLPTOptions } from "@/lib/jlpt";
@@ -146,7 +147,8 @@ export const PracticeInitialScreen = ({
             disabled={!canStart}
             onClick={onStart}
           >
-            Start a new run
+            <RotateCcw aria-hidden className="size-4" strokeWidth={2.5} />
+            Start over
           </PracticeButton>
         </>
       ) : (
