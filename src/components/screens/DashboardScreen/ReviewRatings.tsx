@@ -13,6 +13,7 @@ import {
   totalRatings,
 } from "@/lib/activity";
 import { formatRawCount, formatShare } from "@/lib/format-count";
+import { ItemsAddedCaption } from "./ActivityStatCard";
 
 /** Forgot / Hard / Good / Easy as one StackedBar; empty when nothing was rated. */
 export const RatingsBar = ({ ratings }: { ratings: ReviewSummary }) => (
@@ -93,11 +94,11 @@ const RatingsRow = ({
   const title = `${label} review ratings`;
 
   return (
-    <div className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-2 text-xs">
+    <div className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-2 text-xs">
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 font-extrabold text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex items-center gap-1 font-extrabold text-left rounded-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {label}
         <InfoIcon
@@ -131,8 +132,16 @@ const RatingsRow = ({
 /**
  * How mastery reviews were rated: a row each for Writing, Reading I,
  * Reading II and Combined (all three), whatever the activity filters show.
+ * Under a dotted line, how many items were added over the same period.
  */
-export const ReviewRatings = ({ ratings }: { ratings: DayRatings }) => (
+export const ReviewRatings = ({
+  ratings,
+  itemsAdded,
+}: {
+  ratings: DayRatings;
+  /** Left out when the activity filters hide new items. */
+  itemsAdded?: { count: number; period: string };
+}) => (
   <section className="w-full px-4 py-3 mt-4 border rounded-xl border-foreground/5 bg-muted/10">
     <h3 className="mb-1 text-xs font-bold text-center uppercase text-muted-foreground">
       Kanji mastery ⭐️ review ratings
@@ -144,6 +153,14 @@ export const ReviewRatings = ({ ratings }: { ratings: DayRatings }) => (
         ratings={ratings[cardType]}
       />
     ))}
-    <RatingsRow label="Combined" ratings={combinedRatings(ratings)} />
+    <RatingsRow label="Combined 🔥" ratings={combinedRatings(ratings)} />
+    {itemsAdded && (
+      <div className="pt-3 mt-2 border-t border-dotted border-foreground/20">
+        <ItemsAddedCaption
+          count={itemsAdded.count}
+          period={itemsAdded.period}
+        />
+      </div>
+    )}
   </section>
 );

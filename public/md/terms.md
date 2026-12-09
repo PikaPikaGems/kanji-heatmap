@@ -40,4 +40,4 @@ Questions? Reach out at:
 
 - [admin@pikapikagems.com](mailto:admin@pikapikagems.com)
 - [Discord](https://discord.gg/Ash8ZrGb4s)
-- [GitHub](https://github.com/PikaPikaGems/kanji-heatmap/issues)
+- [GitHub](https://github.com/PikaPikaGems/user-feedback/issues/2)

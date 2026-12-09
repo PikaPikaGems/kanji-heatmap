@@ -271,11 +271,7 @@ const IndonesianKanjiMeaningsRow = () => {
       setChecked={setShowMeanings}
       download={downloadIndonesianMeanings}
       failedText="Couldn't download Indonesian kanji meanings. Check your connection and try again."
-      note={
-        <>
-          Shown in the kanji details. <IndonesianMeaningsCredit />
-        </>
-      }
+      note={<>Shown in the kanji details.</>}
     />
   );
 };
@@ -292,7 +288,7 @@ const IndonesianGlossesRow = () => {
       note={
         <>
           Shows a word&apos;s Indonesian gloss instead of the English one when
-          there is one. <IndonesianMeaningsCredit />
+          there is one.
         </>
       }
     />
@@ -338,7 +334,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, Indonesian meanings and glosses, Japanese voice and stroke animation preferences"
+        description="Presentation, Japanese voice, stroke animation and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion trigger="Presentation" defaultOpen>
@@ -357,8 +353,6 @@ export const SettingsModal = ({
           </div>
 
           <LightDarkRow />
-          <IndonesianKanjiMeaningsRow />
-          <IndonesianGlossesRow />
         </SimpleAccordion>
 
         <JapaneseVoiceSection />
@@ -368,6 +362,17 @@ export const SettingsModal = ({
             Used for kanji details, writing practice, and production practice.
           </p>
           <StrokeAnimationSettingsFields />
+        </SimpleAccordion>
+
+        <SimpleAccordion trigger="Preferred Languages">
+          <p className="mb-3 text-xs text-left text-muted-foreground">
+            English is used by default.
+          </p>
+          <IndonesianKanjiMeaningsRow />
+          <IndonesianGlossesRow />
+          <p className="mt-3 text-xs text-left text-muted-foreground">
+            <IndonesianMeaningsCredit />
+          </p>
         </SimpleAccordion>
       </ScrollableDialogContent>
     </Dialog>

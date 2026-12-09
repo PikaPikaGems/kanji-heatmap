@@ -62,11 +62,14 @@ export const OverviewCaption = ({
   Icon,
   label,
   value,
+  note,
   info,
 }: {
   Icon: LucideIcon;
   label: string;
   value: string;
+  /** Muted text after the value, e.g. the period it covers. */
+  note?: string;
   /** What the number means, behind an ⓘ after the value. */
   info?: ReactNode;
 }) => (
@@ -74,6 +77,7 @@ export const OverviewCaption = ({
     <Icon className="size-4 shrink-0" aria-hidden />
     <span>
       {label}: <span className="font-bold text-foreground">{value}</span>
+      {note && <> ({note})</>}
     </span>
     {info && (
       <GenericPopover
@@ -94,12 +98,19 @@ export const OverviewCaption = ({
   </div>
 );
 
-/** "Items added" with its ⓘ: what counts as an addition. */
-export const ItemsAddedCaption = ({ count }: { count: number }) => (
+/** "Items added" over a period, with its ⓘ: what counts as an addition. */
+export const ItemsAddedCaption = ({
+  count,
+  period,
+}: {
+  count: number;
+  period: string;
+}) => (
   <OverviewCaption
     Icon={SquarePlus}
     label="Items added"
     value={formatRawCount(count)}
+    note={period}
     info="Each time a kanji goes into your review pile with its words. Removing a kanji and adding it back counts as 2."
   />
 );

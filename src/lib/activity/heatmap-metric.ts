@@ -15,10 +15,10 @@ export const DEFAULT_HEATMAP_CELL_METRIC: HeatmapCellMetric = "bestSpeed";
 
 export const HEATMAP_CELL_METRICS: HeatmapCellMetric[] = [
   "bestSpeed",
-  "attemptCount",
   "bestAccuracy",
-  "currentAccuracy",
   "currentSpeed",
+  "currentAccuracy",
+  "attemptCount",
 ];
 
 export const HEATMAP_METRIC_LABELS: Record<HeatmapCellMetric, string> = {

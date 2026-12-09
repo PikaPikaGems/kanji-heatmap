@@ -64,7 +64,7 @@ const aboutPage = {
 };
 
 const creditsPage = {
-  href: "/credit",
+  href: "/credits",
   title: "Credits",
   Component: CreditsScreen,
 };

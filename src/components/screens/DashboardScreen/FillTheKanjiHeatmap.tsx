@@ -39,6 +39,7 @@ import { HeatmapCell } from "./HeatmapGrid";
 import { heatmapFillCn } from "./heatmap-fill";
 import { AttemptCountScaleOptions } from "./AttemptCountScaleOptions";
 import { FillTheKanjiSetProgress } from "./FillTheKanjiSetProgress";
+import { defaultCompact } from "./default-compact";
 import { HeatmapLegendRow } from "./HeatmapLegendRow";
 import { useLiveOrEmpty } from "./use-live-or-empty";
 
@@ -53,7 +54,6 @@ const gridWidthPx = (columns: number) =>
 
 const SETTINGS_KEY = "fill-the-kanji-heatmap-settings";
 type HeatmapSettings = { compact: boolean };
-const DEFAULT_SETTINGS: HeatmapSettings = { compact: false };
 
 /** Sums a set's attempt counts across its batches. */
 const totalAttempts = (stats: SetBatchStats) =>
@@ -221,7 +221,7 @@ const FillTheKanjiHeatmapBody = () => {
   const statsById = useLiveOrEmpty(useAllSetBatchStats(), new Map());
   const [settings, setSetting] = useLocalStorage<HeatmapSettings>(
     SETTINGS_KEY,
-    DEFAULT_SETTINGS
+    { compact: defaultCompact() }
   );
   const compact = settings.compact === true;
   const [scale] = useAttemptCountScale();

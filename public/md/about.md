@@ -184,4 +184,4 @@ Then the words are sorted by score:
 
 The data published on kanjiheatmap.com by PikaPikaGems is licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
-See [Credits](/credit) for the data sources and projects Kanji Heatmap builds on.
+See [Credits](/credits) for the data sources and projects Kanji Heatmap builds on.

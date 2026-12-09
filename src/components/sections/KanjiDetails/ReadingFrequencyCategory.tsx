@@ -1,3 +1,5 @@
+import { useNetworkState } from "@/hooks/use-network-state";
+import { OfflineCard } from "@/components/error/OfflineCard";
 import {
   Table,
   TableBody,
@@ -68,8 +70,15 @@ const ReadingRow = ({ entry }: { entry: KanjiReadingEntry }) => (
 
 export const ReadingFrequencyCategory = ({ kanji }: { kanji: string }) => {
   const { status, kanjiReadingData } = useKanjiReadingDetails(kanji);
+  const { online } = useNetworkState();
 
   if (status === "idle" || status === "pending") return <TableSkeleton />;
+
+  if (status === "error" && !online) {
+    return (
+      <OfflineCard message={`Go online to see the readings of ${kanji}.`} />
+    );
+  }
 
   if (status === "error") {
     return (

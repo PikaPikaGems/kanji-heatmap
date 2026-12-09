@@ -10,12 +10,12 @@ import { SpeedKatakanaHeatmapGrid } from "./SpeedKatakanaHeatmapGrid";
 import { SpeedKatakanaMetricOptions } from "./SpeedKatakanaMetricOptions";
 import { SpeedKatakanaInputOptions } from "./SpeedKatakanaInputOptions";
 import type { PointerType } from "@/lib/speed-katakana/stats";
+import { defaultCompact } from "./default-compact";
 import { HeatmapLegendRow } from "./HeatmapLegendRow";
 import { useLiveOrEmpty } from "./use-live-or-empty";
 
 const SETTINGS_KEY = "speed-katakana-heatmap-settings";
 type HeatmapSettings = { compact: boolean };
-const DEFAULT_SETTINGS: HeatmapSettings = { compact: false };
 
 const SpeedKatakanaHeatmapBody = () => {
   const devicePointer: PointerType = useCoarsePointer() ? "coarse" : "fine";
@@ -30,7 +30,7 @@ const SpeedKatakanaHeatmapBody = () => {
   const gradientLabels = HEATMAP_METRIC_GRADIENT_LABELS[metric];
   const [settings, setSetting] = useLocalStorage<HeatmapSettings>(
     SETTINGS_KEY,
-    DEFAULT_SETTINGS
+    { compact: defaultCompact() }
   );
   const compact = settings.compact === true;
 
