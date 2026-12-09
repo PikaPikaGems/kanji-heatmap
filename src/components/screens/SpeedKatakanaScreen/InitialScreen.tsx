@@ -3,9 +3,13 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   PracticeBottomBar,
+  SessionOptions,
   SoundAfterAnswering,
   ToggleRow,
+  sessionSummary,
 } from "@/components/shared-practice";
+import { cnWarningText } from "@/lib/generic-cn";
+import { cn } from "@/lib/utils";
 import { LeavePractice } from "@/components/shared-practice/EndSessionButton";
 import { SaveProgressHint } from "@/components/dependent/account/SaveProgressHint";
 import { useEnterAction } from "@/hooks/use-enter-action";
@@ -81,6 +85,8 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
   const allStats = useSpeedKatakanaStats();
   const summary = summarizeChallengeSetStats(allStats);
 
+  const fullSession = settings.wordCount === 48;
+
   useEnterAction(onStart);
 
   return (
@@ -98,7 +104,25 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
             />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <ChallengeSetSelector
+            challengeSet={settings.challengeSet}
+            allStats={allStats}
+            onSelect={selectChallengeSet}
+          />
+
+          <SetStats challengeSet={settings.challengeSet} allStats={allStats} />
+
+          <SessionOptions
+            summary={[
+              fullSession ? "48 words" : "24 words (not recorded)",
+              sessionSummary(settings.sound, [
+                settings.readAloudOnShow && "Read aloud",
+                settings.randomizeFont && "Random font",
+                settings.randomizeOrder && "Random order",
+                settings.displayEnglish && "English gloss",
+              ]),
+            ].join(" · ")}
+          >
             <SoundAfterAnswering
               sound={settings.sound}
               onChange={(sound) => setSetting("sound", sound)}
@@ -129,37 +153,32 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
               checked={settings.displayEnglish}
               onChange={(v) => setSetting("displayEnglish", v)}
             />
-
-            <div className="flex flex-col">
-              <div className="flex items-center justify-between gap-4">
-                <Label className="text-sm">Full Session (48 words)</Label>
-                <Switch
-                  aria-label="Words per round"
-                  checked={settings.wordCount === 48}
-                  onCheckedChange={(checked) =>
-                    setSetting("wordCount", (checked ? 48 : 24) as WordCount)
-                  }
-                />
-              </div>
-              {settings.wordCount !== 48 && (
-                <p className="w-full text-xs text-left animate-fade-in-fast">
-                  ⚠️ Practice sessions (24 words) will not be recorded.
-                </p>
-              )}
+            <div className="flex items-center justify-between gap-4">
+              <Label className="text-sm">Full Session (48 words)</Label>
+              <Switch
+                aria-label="Words per round"
+                checked={fullSession}
+                onCheckedChange={(checked) =>
+                  setSetting("wordCount", (checked ? 48 : 24) as WordCount)
+                }
+              />
             </div>
-
-            <ChallengeSetSelector
-              challengeSet={settings.challengeSet}
-              allStats={allStats}
-              onSelect={selectChallengeSet}
-            />
-          </div>
-
-          <SetStats challengeSet={settings.challengeSet} allStats={allStats} />
+          </SessionOptions>
         </div>
       </div>
 
       <PracticeBottomBar>
+        {!fullSession && (
+          // Outside the session options, so it shows while they're closed.
+          <p
+            className={cn(
+              "w-full text-sm text-left animate-fade-in-fast",
+              cnWarningText
+            )}
+          >
+            ⚠️ Practice sessions (24 words) will not be recorded.
+          </p>
+        )}
         <PracticeButton size="lg" onClick={onStart}>
           Start
         </PracticeButton>
