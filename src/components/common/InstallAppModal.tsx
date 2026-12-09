@@ -144,13 +144,18 @@ export const InstallAppModal = ({
           App Store needed. Need help? Message us on{" "}
           <ExternalTextLink
             href={outLinks.discord}
-            text="Discord"
+            text="Discord,"
+            className="px-0.5 py-0"
+          />{" "}
+          <ExternalTextLink
+            href={outLinks.instagram}
+            text="Instagram"
             className="px-0.5 py-0"
           />{" "}
           or{" "}
           <ExternalTextLink
-            href={outLinks.githubIssue}
-            text="GitHub."
+            href={outLinks.twitter}
+            text="X/Twitter."
             className="px-0.5 py-0"
           />
         </p>
