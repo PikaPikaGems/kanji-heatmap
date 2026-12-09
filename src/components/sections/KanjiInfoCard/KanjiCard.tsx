@@ -17,6 +17,8 @@ import { OriginalKanjiComponentBreakdown } from "../KanjiDetails/OriginalCompone
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import type { AnchorWord } from "@/lib/kanji/anchor-words";
 import { HintChip } from "@/components/common/HintChip";
+import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
+import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { useFlashHint } from "@/hooks/use-flash-hint";
 
@@ -90,12 +92,32 @@ export const KanjiCardBare = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** "🌱 高い (たかい)": one anchor word, kept on one line. */
-const AnchorWordLine = ({ word }: { word: AnchorWord }) => (
-  <span className="whitespace-nowrap">
-    {word.tier} {word.word} ({word.readings.join("・")})
-  </span>
-);
+/**
+ * "🌱 高い (たかい)": one anchor word, kept on one line. The word and its
+ * reading are dashed-underlined and open the word's popover.
+ */
+const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
+  const reading = word.readings.join("・");
+  return (
+    <span className="whitespace-nowrap">
+      {word.tier}{" "}
+      <ExampleWordPopover
+        word={word.word}
+        readingOverride={reading}
+        wordTranslationOverride={word.englishGloss || undefined}
+        optionalSection={<WordFrequencyTags word={word.word} />}
+        trigger={
+          <button
+            type="button"
+            className="px-0.5 rounded-md underline decoration-dashed decoration-foreground/40 underline-offset-4 hover:bg-neon-accent hover:text-black hover:decoration-black"
+          >
+            {word.word} ({reading})
+          </button>
+        }
+      />
+    </span>
+  );
+};
 
 /** The kanji's anchor words, "🌱 高い (たかい) · 🌱 最高 (さいこう)". */
 const RepWordKanji = ({ kanji }: { kanji: string }) => {
