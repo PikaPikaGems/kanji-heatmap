@@ -1,7 +1,7 @@
 import wanakana from "@/lib/wanakana-adapter";
 import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
 import { useKanjiRepresentativeWord } from "@/providers/kanji-representative-word-hooks";
-import { ellipsisCn, loadingCn } from "./kanji-item-button-hooks";
+import { ellipsisCn, loadingCn, useTileStyle } from "./kanji-item-button-hooks";
 import { isKanji } from "@/lib/utils";
 const RepWordKanji = ({ kanji }: { kanji: string }) => {
   const repWord = useKanjiRepresentativeWord(kanji);
@@ -24,6 +24,7 @@ const RepWordKanji = ({ kanji }: { kanji: string }) => {
 
 export const ExpandedBtnContent = ({ kanji }: { kanji: string }) => {
   const getInfo = useGetKanjiInfoFn();
+  const tileStyle = useTileStyle();
   const kanjiInfo = getInfo?.(kanji);
 
   if (kanjiInfo == null && isKanji(kanji) === false) {
@@ -49,7 +50,14 @@ export const ExpandedBtnContent = ({ kanji }: { kanji: string }) => {
       <span className={`${ellipsisCn} block text-sm kanji-font`}>
         {on.length > 0 || kun.length > 0 ? `${on}${dot}${kun}` : " • "}
       </span>
-      <span className="block text-5xl kanji-font">{kanji}</span>
+      {tileStyle === "genko" ? (
+        // A practice-paper cell behind the kanji (the tile's border is thin).
+        <span className="flex items-center justify-center mx-auto text-5xl leading-none border rounded-sm size-14 kanji-font tile-genko-guides border-[color-mix(in_srgb,currentColor_22%,transparent)]">
+          {kanji}
+        </span>
+      ) : (
+        <span className="block text-5xl kanji-font">{kanji}</span>
+      )}
       <span
         className={`${ellipsisCn} block text-xs font-extrabold uppercase mt-1 romaji-font`}
       >

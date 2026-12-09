@@ -38,6 +38,15 @@ import { StrokeAnimationSettingsFields } from "@/components/common/StrokeAnimati
 import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
+import { TILE_STYLE_ARR } from "@/lib/settings/settings";
+import {
+  useItemSettings,
+  useItemSettingsDispatch,
+} from "@/providers/item-settings-hooks";
+import {
+  TILE_STYLE_CN,
+  TILE_STYLE_LABELS,
+} from "@/components/sections/KanjiHoverItem/kanji-item-button-hooks";
 
 // Names line up with the active `:root` block in src/JFonts.css (jap-font-0..14).
 const FONT_NAMES = [
@@ -62,21 +71,50 @@ const FONT_NAMES = [
 const fontTileSlug = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
+/** One choice in a preference grid: a preview with its name under it. */
+const ChoiceTile = ({
+  label,
+  selected,
+  onClick,
+  children,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) => (
+  // Same tiles as the writing-practice / Fill in the Kanji kanji pickers.
+  <PracticeButton
+    size="icon"
+    variant={selected ? "primary" : "secondary"}
+    onClick={onClick}
+    aria-pressed={selected}
+    title={label}
+    className="flex-col w-full h-auto gap-1 p-2 rounded-xl"
+  >
+    {children}
+    <span
+      className={cn(
+        "w-full truncate text-center text-[10px] font-normal tracking-normal",
+        selected ? "opacity-80" : "text-muted-foreground"
+      )}
+    >
+      {label}
+    </span>
+  </PracticeButton>
+);
+
 const FontGrid = () => {
   const [fontIndex, setFont] = useCurrentFont();
 
   return (
     <div className="grid grid-cols-5 gap-2">
       {FONT_NAMES.map((name, i) => (
-        // Same tiles as the writing-practice / Fill in the Kanji kanji pickers.
-        <PracticeButton
+        <ChoiceTile
           key={i}
-          size="icon"
-          variant={fontIndex === i ? "primary" : "secondary"}
+          label={name}
+          selected={fontIndex === i}
           onClick={() => setFont(i)}
-          aria-pressed={fontIndex === i}
-          title={name}
-          className="flex-col w-full h-auto gap-1 p-2 rounded-xl"
         >
           {/* A drawing of 字体 in this font (scripts/build-font-tiles.mjs),
               not live text: live text would download all 15 fonts. The
@@ -89,15 +127,37 @@ const FontGrid = () => {
               mask: `url(/svg/font-tiles/${fontTileSlug(name)}.svg) center / contain no-repeat`,
             }}
           />
+        </ChoiceTile>
+      ))}
+    </div>
+  );
+};
+
+const TileStyleGrid = () => {
+  const { tileStyle } = useItemSettings();
+  const setItemSetting = useItemSettingsDispatch();
+
+  return (
+    <div className="grid grid-cols-5 gap-2">
+      {TILE_STYLE_ARR.map((style) => (
+        <ChoiceTile
+          key={style}
+          label={TILE_STYLE_LABELS[style]}
+          selected={tileStyle === style}
+          onClick={() => setItemSetting("tileStyle", style)}
+        >
+          {/* A small kanji tile drawn in this style. */}
           <span
+            aria-hidden
             className={cn(
-              "w-full truncate text-center text-[10px] font-normal tracking-normal",
-              fontIndex === i ? "opacity-80" : "text-muted-foreground"
+              "flex items-center justify-center w-10 h-11 text-xl font-normal kanji-font bg-background text-foreground border-foreground/30",
+              TILE_STYLE_CN[style].compact,
+              style === "genko" && "tile-genko-guides"
             )}
           >
-            {name}
+            漢
           </span>
-        </PracticeButton>
+        </ChoiceTile>
       ))}
     </div>
   );
@@ -343,6 +403,13 @@ export const SettingsModal = ({
               Japanese Font
             </span>
             <FontGrid />
+          </div>
+
+          <div className="mb-4 text-left">
+            <span className="block mb-2 text-sm font-semibold">
+              Kanji Tiles
+            </span>
+            <TileStyleGrid />
           </div>
 
           <div className="mb-4 text-left">
