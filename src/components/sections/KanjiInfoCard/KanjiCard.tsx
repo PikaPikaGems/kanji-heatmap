@@ -17,6 +17,7 @@ import { OriginalKanjiComponentBreakdown } from "../KanjiDetails/OriginalCompone
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import type { AnchorWord } from "@/lib/kanji/anchor-words";
 import { HintChip } from "@/components/common/HintChip";
+import { useSpeakWithStatus } from "@/hooks/use-jp-speak";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
 import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
 import { cn } from "@/lib/utils";
@@ -96,10 +97,11 @@ export const KanjiCardBare = ({ kanji }: { kanji: string }) => {
 /**
  * "🌱 高い (たかい)": one anchor word, kept on one line. The word and its
  * reading (not the tier emoji) have a muted dotted underline; a click (or
- * tap) opens the word's vocab popover.
+ * tap) opens the word's vocab popover and says the word out loud.
  */
 const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
   const reading = word.readings.join("・");
+  const { speak, status } = useSpeakWithStatus(word.word);
   return (
     <span className="whitespace-nowrap">
       {word.tier}{" "}
@@ -112,11 +114,17 @@ const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
           <button
             type="button"
             aria-label={`${word.word} (${reading})`}
+            aria-busy={status === "preparing"}
+            onClick={(e) => {
+              // Runs before the popover toggles: still "closed" means opening.
+              if (e.currentTarget.dataset.state !== "open") speak();
+            }}
             className={cn(
               "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-[7px] transition-colors",
               "hover:bg-neon-accent hover:text-black hover:decoration-black",
               "data-[state=open]:bg-neon-accent data-[state=open]:text-black data-[state=open]:decoration-black",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              status !== "idle" && "animate-pulse"
             )}
           >
             {word.word} ({reading})
