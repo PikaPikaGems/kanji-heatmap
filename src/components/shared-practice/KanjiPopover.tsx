@@ -6,7 +6,7 @@ import type { GetBasicKanjiInfo } from "@/lib/kanji/kanji-worker-types";
 import { cn } from "@/lib/utils";
 import { useState, type CSSProperties } from "react";
 import { Brush, Eye } from "lucide-react";
-import { badgeCnOutlineButton } from "@/components/ui/badge-utils";
+import { TextActionButton } from "@/components/common/AiActionButtons";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
 import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
@@ -31,9 +31,9 @@ type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
 
 /**
  * A kanji in running text that opens a popover with its level badges, it
- * enlarged, its keyword and its readings. Below a dotted rule, one row of
- * badges like the readings: its parts (tap for their meanings), an eye for a
- * modal of its words and parts, and a brush for stroke-order practice.
+ * enlarged, its keyword and its readings. Below a dotted rule: its parts with
+ * their keywords, then "More info" (a modal of its words and parts) and
+ * "Practice writing" (stroke-order practice).
  */
 export const KanjiPopover = ({
   kanji,
@@ -79,37 +79,12 @@ export const KanjiPopover = ({
               {jlpt && <JLPTBadge jlpt={jlpt} />}
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
             </div>
-            {/* The kanji centred, with more information and writing practice
-                in a column just left of it (the right column stays empty). */}
-            <div className="grid items-center w-full mt-2 grid-cols-[1fr_auto_1fr]">
-              <div className="flex flex-col items-end mr-3">
-                <button
-                  type="button"
-                  className={badgeCnOutlineButton}
-                  aria-label={`More about ${kanji}`}
-                  title="More information"
-                  onClick={() => setView("info")}
-                >
-                  {/* my-1: as tall as a line of reading text. */}
-                  <Eye className="my-1 size-4" />
-                </button>
-                <button
-                  type="button"
-                  className={badgeCnOutlineButton}
-                  aria-label={`Practice writing ${kanji}`}
-                  title="Practice writing"
-                  onClick={() => setView("practice")}
-                >
-                  <Brush className="my-1 size-4" />
-                </button>
-              </div>
-              <span
-                className="leading-none text-7xl kanji-font text-foreground"
-                lang="ja"
-              >
-                {kanji}
-              </span>
-            </div>
+            <span
+              className="mt-2 leading-none text-7xl kanji-font text-foreground"
+              lang="ja"
+            >
+              {kanji}
+            </span>
             <span className="mt-3 text-sm font-bold text-foreground">
               {keyword}
             </span>
@@ -119,6 +94,21 @@ export const KanjiPopover = ({
             {/* The parts, each with its keyword. */}
             <div className="w-full pt-3 mt-3 border-t border-dotted">
               <PopoverBreakdown kanji={kanji} />
+            </div>
+            {/* Low-key text actions, like the answer drawer's "View notes". */}
+            <div className="flex flex-wrap justify-center mt-3 gap-x-3">
+              <TextActionButton
+                icon={<Eye size={14} />}
+                onClick={() => setView("info")}
+              >
+                More info
+              </TextActionButton>
+              <TextActionButton
+                icon={<Brush size={14} />}
+                onClick={() => setView("practice")}
+              >
+                Practice writing
+              </TextActionButton>
             </div>
           </div>
         }
