@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
 import { Tabs } from "@/components/ui/tabs";
+import { DottedSeparator } from "@/components/ui/dotted-separator";
 import {
   SegmentedTabsList,
   type SegmentedTabOption,
@@ -64,10 +64,10 @@ const TilesPreview = () => {
 
   return (
     <div className="p-3 mb-4 border rounded-2xl bg-muted/40">
-      <div className="flex justify-between mb-2 text-xs text-muted-foreground">
-        <span>Preview</span>
-        <span>Press a tile to try it</span>
+      <div className="text-xs font-semibold tracking-widest text-center uppercase text-muted-foreground">
+        Preview
       </div>
+      <DottedSeparator className="my-2" />
       <div
         key={cardType}
         className="flex flex-wrap justify-center animate-fade-in-fast"
@@ -127,17 +127,12 @@ const AccentEdgePicker = () => {
             aria-pressed={selected}
             onClick={() => pick(edge)}
             className={cn(
-              "relative flex flex-col items-center gap-1.5 px-1 pt-3 pb-2 border-2 rounded-2xl transition-colors",
+              "flex flex-col items-center gap-1.5 px-1 pt-3 pb-2 border-2 rounded-2xl transition-colors",
               selected
                 ? "border-lime-500 dark:border-lime-400 bg-lime-500/10"
                 : "border-border hover:border-muted-foreground"
             )}
           >
-            {selected && (
-              <span className="absolute flex items-center justify-center w-4 h-4 rounded-full top-1.5 right-1.5 bg-lime-500 dark:bg-lime-400 text-black">
-                <Check size={11} strokeWidth={3} />
-              </span>
-            )}
             <PreviewTile
               kanji="漢"
               overrides={{
