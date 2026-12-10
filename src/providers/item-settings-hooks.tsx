@@ -8,7 +8,7 @@ export const defaultItemSettingsValue: ItemSettings = {
   tileEdge: "bottom",
   tileEvenWidth: "medium",
   tileAccentWidth: "medium",
-  tileOtherWidth: "thin",
+  tileOtherWidth: "medium",
   tileCorners: "medium",
 };
 

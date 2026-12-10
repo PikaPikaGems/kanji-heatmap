@@ -92,10 +92,10 @@ const TilesPreview = () => {
   );
 };
 
-const EDGE_CHOICES: { edge: TileEdge; name: string; note: string }[] = [
-  { edge: "even", name: "Even", note: "Same on every side" },
-  { edge: "bottom", name: "Bottom", note: "Thick base, presses in" },
-  { edge: "left", name: "Left", note: "Thick bar on the left" },
+const EDGE_CHOICES: { edge: TileEdge; name: string }[] = [
+  { edge: "even", name: "Even" },
+  { edge: "bottom", name: "Bottom" },
+  { edge: "left", name: "Left" },
 ];
 
 /**
@@ -122,7 +122,7 @@ const AccentEdgePicker = () => {
 
   return (
     <div className="grid grid-cols-3 gap-2">
-      {EDGE_CHOICES.map(({ edge, name, note }) => {
+      {EDGE_CHOICES.map(({ edge, name }) => {
         const selected = tileEdge === edge;
         return (
           <button
@@ -131,7 +131,7 @@ const AccentEdgePicker = () => {
             aria-pressed={selected}
             onClick={() => pick(edge)}
             className={cn(
-              "flex flex-col items-center gap-1.5 px-1 pt-3 pb-2 border-2 rounded-2xl transition-colors",
+              "flex flex-col items-center gap-1.5 px-1 py-3 border-2 rounded-2xl transition-colors",
               selected
                 ? "border-lime-500 dark:border-lime-400 bg-lime-500/10"
                 : "border-border hover:border-muted-foreground"
@@ -149,9 +149,6 @@ const AccentEdgePicker = () => {
               className="pointer-events-none"
             />
             <span className="text-sm font-bold">{name}</span>
-            <span className="text-[11px] leading-tight text-center text-muted-foreground">
-              {note}
-            </span>
           </button>
         );
       })}
