@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { translateValue } from "@/lib/wanakana-adapter";
 import type { FsrsRating } from "engine-contract";
 import { Input } from "@/components/ui/input";
@@ -35,6 +35,7 @@ export const Game = ({
   onComplete,
   onEnd,
   position,
+  notice,
 }: {
   sessionItems: PracticeItem[];
   sound: { enabled: true; type: SoundMode } | { enabled: false };
@@ -48,6 +49,8 @@ export const Game = ({
    * a time); otherwise the place in `sessionItems`.
    */
   position?: GamePosition;
+  /** Mastery game only: a note under the answer (e.g. a retired word). */
+  notice?: ReactNode;
 }) => {
   const [index, setIndex] = useState(0);
   const [inputValue, setInputValue] = useState("");
@@ -251,6 +254,7 @@ export const Game = ({
             onNext={advanceFromFeedback}
           />
         )}
+        {notice}
       </div>
 
       {/*

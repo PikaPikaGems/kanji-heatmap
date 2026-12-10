@@ -22,6 +22,7 @@ import { MasteryGateScreen } from "./MasteryGateScreen";
 import { MasteryLoading } from "./MasteryLoading";
 import { MasteryStartScreen } from "./MasteryStartScreen";
 import { NoReadingCard } from "./NoReadingCard";
+import { RetiredWordNote } from "@/components/dependent/review-pile/RetiredWordNote";
 import { useMasteryItemLookup } from "./use-mastery-item-lookup";
 import { useMasterySession } from "./use-mastery-session";
 
@@ -90,14 +91,21 @@ const ReadingMasteryPhase = ({
 
   if (state.status !== "card") return <MasteryLoading />;
 
+  const { card } = state;
   const position = { index: state.position - 1, total: state.total };
-  if (state.card.kind === "no-reading") {
+  if (card.kind === "no-reading") {
     return (
       <div key={state.review.handleId} className="h-full animate-fade-in">
         <NoReadingCard
-          item={state.card.item}
+          item={card.item}
           position={position}
-          notice={null}
+          notice={
+            <RetiredWordNote
+              retired={[card.retired]}
+              variant="no-reading"
+              onSwitched={onSkip}
+            />
+          }
           onSkip={onSkip}
           onEnd={session.leave}
         />
@@ -108,13 +116,22 @@ const ReadingMasteryPhase = ({
   return (
     <div key={state.review.handleId} className="h-full animate-fade-in">
       <Game
-        sessionItems={[state.card.item]}
+        sessionItems={[card.item]}
         sound={settings.sound ?? { enabled: true, type: "correct" }}
         grading={{ intervals: state.intervals, onGrade: session.grade }}
         onProgress={ignoreProgress}
         onComplete={onNext}
         onEnd={session.leave}
         position={position}
+        notice={
+          card.retired && (
+            <RetiredWordNote
+              retired={[card.retired]}
+              variant="review"
+              onSwitched={onSkip}
+            />
+          )
+        }
       />
     </div>
   );
