@@ -94,9 +94,8 @@ export const KanjiBreakdown = ({
           aria-label="What do the parts mean?"
           title="What do the parts mean?"
           className={cn(
-            // A sharp-cornered muted dotted box: quieter than the rounded
-            // reading badges above it.
-            "px-4 py-1 text-lg leading-relaxed transition-colors border border-dotted border-muted-foreground/50 hover:bg-neon-accent hover:text-black hover:border-black data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            // Plain text, no border: quieter than the reading badges above it.
+            "px-4 py-1 text-lg leading-relaxed transition-colors hover:bg-neon-accent hover:text-black data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             className
           )}
         >
