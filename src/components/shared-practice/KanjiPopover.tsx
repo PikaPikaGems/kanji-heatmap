@@ -10,6 +10,24 @@ import { Button } from "@/components/ui/button";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
 import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
+import { KanjiBreakdown } from "@/components/common/KanjiBreakdown";
+import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
+import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
+
+/** Its parts, once the worker has them; nothing while it looks them up. */
+const PopoverBreakdown = ({ kanji }: { kanji: string }) => {
+  const hover = useKanjiInfo(kanji, "hover-card");
+  const info = hover.data as HoverItemReturnData | null;
+  if (!info) return null;
+  return (
+    <KanjiBreakdown
+      kanji={kanji}
+      info={info}
+      layout="stacked"
+      className="py-2 animate-fade-in-fast"
+    />
+  );
+};
 
 type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
 
@@ -72,6 +90,7 @@ export const KanjiPopover = ({
             <span className="pt-1 text-sm font-bold text-foreground">
               {keyword}
             </span>
+            <PopoverBreakdown kanji={kanji} />
             <div className="w-full pb-3 border-b border-dotted">
               <KanjiReadingBadges kanji={kanji} />
             </div>

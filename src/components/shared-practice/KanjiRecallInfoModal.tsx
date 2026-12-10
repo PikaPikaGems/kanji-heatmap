@@ -10,6 +10,8 @@ import type {
 } from "@/lib/kanji/kanji-info-types";
 import { cnSectionHeading } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
+import { KanjiBreakdown } from "@/components/common/KanjiBreakdown";
+import { toBreakdownPieces } from "@/lib/kanji/kanji-breakdown";
 
 /*
  * A quiet look at a kanji from inside a game: its sample words, anchor words
@@ -101,29 +103,6 @@ const AnchorWords = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** One part as a plain tile; the sound component gets the lime border. */
-const PartTile = ({
-  part,
-  keyword,
-  isPhonetic = false,
-}: {
-  part: string;
-  keyword: string;
-  isPhonetic?: boolean;
-}) => (
-  <div
-    className={cn(
-      "flex flex-col items-center min-w-20 max-w-32 gap-0.5 px-3 py-2 border-2 rounded-2xl",
-      isPhonetic ? "border-lime-400" : "border-dotted"
-    )}
-  >
-    <span className="text-3xl kanji-font" lang="ja">
-      {part}
-    </span>
-    <span className="text-xs font-bold text-center">{keyword}</span>
-  </div>
-);
-
 const CharacterStructure = ({
   kanji,
   info,
@@ -131,32 +110,15 @@ const CharacterStructure = ({
   kanji: string;
   info: HoverItemReturnData;
 }) => {
-  const { phonetic } = info;
-  const parts = info.parts.filter(
-    ({ part }) => part !== kanji && part !== phonetic?.phonetic
-  );
-  if (parts.length === 0 && phonetic == null) return null;
-
+  if (toBreakdownPieces(kanji, info).length === 0) return null;
   return (
     <Section title="Character Structure">
-      <div className="flex flex-wrap gap-2">
-        {parts.map(({ part, keyword }) => (
-          <PartTile key={part} part={part} keyword={keyword} />
-        ))}
-        {phonetic && (
-          <PartTile
-            part={phonetic.phonetic}
-            keyword={phonetic.keyword}
-            isPhonetic
-          />
-        )}
-      </div>
-      {phonetic && (
-        <p className="text-xs text-muted-foreground">
-          🔊 The lime part hints at the sound: kanji with it are often read{" "}
-          <span className="kanji-font">{phonetic.sound.join("・")}</span>.
-        </p>
-      )}
+      <KanjiBreakdown
+        kanji={kanji}
+        info={info}
+        layout="inline"
+        className="justify-start py-1"
+      />
     </Section>
   );
 };
