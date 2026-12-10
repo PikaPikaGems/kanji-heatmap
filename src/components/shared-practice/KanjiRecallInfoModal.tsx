@@ -69,7 +69,7 @@ const ExampleWords = ({
   }
   if (words.length === 0) return <span>-</span>;
   return (
-    <div className="flex flex-wrap gap-2 text-3xl">
+    <div className="flex flex-wrap gap-2 text-4xl">
       {words.slice(0, MAX_EXAMPLES).map((w) => (
         <PracticeWordPopover key={w.word} word={w} readingPrefix={w.anchor} />
       ))}
