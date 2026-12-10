@@ -22,7 +22,7 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
 const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
   <span
     className={cn(
-      "grid items-start gap-x-4 gap-y-3",
+      "grid items-start gap-x-5 gap-y-5",
       pieces.length === 1 && "grid-cols-1",
       pieces.length === 2 && "grid-cols-[repeat(2,auto)]",
       pieces.length >= 3 && "grid-cols-[repeat(3,auto)]"
@@ -68,7 +68,7 @@ export const KanjiPartsPopover = ({
   <GenericPopover
     focusOnOpen={false}
     trigger={trigger}
-    contentClassName="w-auto px-4 py-3"
+    contentClassName="w-auto p-6"
     content={<PartsList pieces={pieces} />}
   />
 );
