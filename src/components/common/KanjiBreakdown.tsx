@@ -3,12 +3,20 @@ import type { ReactNode } from "react";
 import type { BreakdownPiece } from "@/lib/kanji/kanji-breakdown";
 import { cn } from "@/lib/utils";
 
+const isMultiCharacter = (piece: BreakdownPiece) => [...piece.part].length > 1;
+
 /**
  * SMALL UPPERCASE KEYWORD, then on its own line the sound part's reading at
  * a legible size.
  */
 const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
-  <span className="flex flex-col items-center max-w-16 text-[10px] font-normal leading-tight tracking-wide text-center uppercase text-muted-foreground">
+  <span
+    className={cn(
+      "flex flex-col items-center text-[10px] font-normal leading-tight tracking-wide text-center uppercase text-muted-foreground",
+      // A multi-character part has a row of its own: no need to wrap.
+      !isMultiCharacter(piece) && "max-w-16"
+    )}
+  >
     {piece.keyword}
     {piece.sound && (
       <span className="text-xs normal-case kanji-font" lang="ja">
@@ -17,8 +25,6 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
     )}
   </span>
 );
-
-const isMultiCharacter = (piece: BreakdownPiece) => [...piece.part].length > 1;
 
 /**
  * The parts wrapping in rows (about three a row), each above its keyword.
@@ -72,7 +78,7 @@ export const KanjiPartsPopover = ({
   <GenericPopover
     focusOnOpen={false}
     trigger={trigger}
-    contentClassName="w-auto p-6"
+    contentClassName="w-auto p-4"
     content={<PartsList pieces={pieces} />}
   />
 );
