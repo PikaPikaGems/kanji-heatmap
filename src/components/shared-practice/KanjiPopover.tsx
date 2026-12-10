@@ -10,7 +10,7 @@ import { badgeCnOutlineButton } from "@/components/ui/badge-utils";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
 import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
-import { KanjiBreakdown } from "@/components/common/KanjiBreakdown";
+import { KanjiPartsRow } from "@/components/common/KanjiBreakdown";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
@@ -20,11 +20,7 @@ const PopoverBreakdown = ({ kanji }: { kanji: string }) => {
   const info = hover.data as HoverItemReturnData | null;
   if (!info) return null;
   return (
-    <KanjiBreakdown
-      kanji={kanji}
-      info={info}
-      className="animate-fade-in-fast"
-    />
+    <KanjiPartsRow kanji={kanji} info={info} className="animate-fade-in-fast" />
   );
 };
 
@@ -78,27 +74,10 @@ export const KanjiPopover = ({
         contentClassName="w-auto min-w-28 max-w-[min(17rem,calc(100vw-1.5rem))] p-0"
         content={
           <div className="flex flex-col items-center p-4 text-center">
-            {/* Same badges as the kanji drawer's general information. */}
-            <div className="flex flex-wrap justify-center">
-              {jlpt && <JLPTBadge jlpt={jlpt} />}
-              {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
-            </div>
-            <span
-              className="mt-2 leading-none text-8xl kanji-font text-foreground"
-              lang="ja"
-            >
-              {kanji}
-            </span>
-            <span className="mt-3 text-sm font-bold text-foreground">
-              {keyword}
-            </span>
-            <div className="w-full mt-3">
-              <KanjiReadingBadges kanji={kanji} />
-            </div>
-            {/* The parts (tap for their meanings), more about the kanji and
-                writing practice: one row of badges like the readings. */}
-            <div className="flex flex-wrap items-center justify-center w-full pt-3 mt-3 border-t border-dotted">
-              <PopoverBreakdown kanji={kanji} />
+            {/* More information, writing practice, then the level badges.
+                The buttons sit up here so they show even when a short
+                screen scrolls the popover. */}
+            <div className="flex flex-wrap items-center justify-center">
               <button
                 type="button"
                 className={badgeCnOutlineButton}
@@ -118,6 +97,25 @@ export const KanjiPopover = ({
               >
                 <Brush className="my-1 size-4" />
               </button>
+              {/* Same badges as the kanji drawer's general information. */}
+              {jlpt && <JLPTBadge jlpt={jlpt} />}
+              {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
+            </div>
+            <span
+              className="mt-2 leading-none text-7xl kanji-font text-foreground"
+              lang="ja"
+            >
+              {kanji}
+            </span>
+            <span className="mt-3 text-sm font-bold text-foreground">
+              {keyword}
+            </span>
+            <div className="w-full mt-3">
+              <KanjiReadingBadges kanji={kanji} />
+            </div>
+            {/* The parts, each with its keyword. */}
+            <div className="w-full pt-3 mt-3 border-t border-dotted">
+              <PopoverBreakdown kanji={kanji} />
             </div>
           </div>
         }

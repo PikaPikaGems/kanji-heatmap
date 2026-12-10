@@ -48,6 +48,50 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
 );
 
 /**
+ * The parts side by side, each with its keyword under it (and the sound
+ * part's reading), wrapping onto a second line when there are many.
+ */
+export const KanjiPartsRow = ({
+  kanji,
+  info,
+  className,
+}: {
+  kanji: string;
+  info: HoverItemReturnData;
+  className?: string;
+}) => {
+  const pieces = toBreakdownPieces(kanji, info);
+  if (pieces.length === 0) return null;
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-start justify-center gap-x-4 gap-y-2",
+        className
+      )}
+    >
+      {pieces.map((piece) => (
+        <div
+          key={piece.part}
+          className="flex flex-col items-center max-w-20"
+          title={
+            piece.sound
+              ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
+              : undefined
+          }
+        >
+          <span className="text-2xl leading-tight kanji-font" lang="ja">
+            {piece.part}
+          </span>
+          <span className="leading-tight text-center">
+            <Keyword piece={piece} />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/**
  * Just the parts as plain text, 日 · 門, the sound part last, with real
  * spaces around the dots.
  */
