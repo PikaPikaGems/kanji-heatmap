@@ -117,12 +117,17 @@ export const BareGeneral = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** `showActions={false}` leaves out the Actions row (hear, copy, share…). */
+/**
+ * `examples` adds an Examples row after Onyomi (the info modal's words);
+ * `showActions={false}` leaves out the Actions row (hear, copy, share…).
+ */
 export const General = ({
   kanji,
+  examples,
   showActions = true,
 }: {
   kanji: string;
+  examples?: ReactNode;
   showActions?: boolean;
 }) => {
   const info = useKanjiInfo(kanji, "general");
@@ -228,6 +233,13 @@ export const General = ({
       )),
     },
   ];
+  if (examples != null) {
+    readingRows.push({
+      label: "Examples",
+      description: "Words that use this kanji, its anchor words first.",
+      items: [<div key="examples">{examples}</div>],
+    });
+  }
   if (showActions) {
     readingRows.push({
       label: "Actions",

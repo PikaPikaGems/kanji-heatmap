@@ -295,34 +295,20 @@ type AnchorTab = "main" | "secondary";
 
 type KanjiAnchors = { main: AnchorWord; secondary: AnchorWord | null };
 
-/**
- * One panel, or Main / Secondary tabs when there is a secondary word.
- * `aside` sits at the right end of the tab row.
- */
-const AnchorWordTabs = ({
-  anchors,
-  aside,
-}: {
-  anchors: KanjiAnchors;
-  aside?: ReactNode;
-}) => {
+/** One panel, or Main / Secondary tabs when there is a secondary word. */
+const AnchorWordTabs = ({ anchors }: { anchors: KanjiAnchors }) => {
   const [tab, setTab] = useState<AnchorTab>("main");
   const { main, secondary } = anchors;
   // Arrowing to a kanji without a secondary word falls back to the main one.
   const shown: AnchorTab = secondary ? tab : "main";
 
   if (!secondary) {
-    return (
-      <>
-        {aside && <div className="flex justify-end">{aside}</div>}
-        <AnchorWordPanel anchor={main} />
-      </>
-    );
+    return <AnchorWordPanel anchor={main} />;
   }
 
   return (
     <Tabs value={shown} onValueChange={(value) => setTab(value as AnchorTab)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex justify-start">
         <SegmentedTabsList
           value={shown}
           label="Anchor words"
@@ -334,7 +320,6 @@ const AnchorWordTabs = ({
             },
           ]}
         />
-        {aside}
       </div>
       <div key={shown} className="pt-2 animate-fade-in-fast">
         <AnchorWordPanel anchor={shown === "main" ? main : secondary} />
@@ -380,8 +365,8 @@ const AnchorWordsModal = ({
 );
 
 /**
- * The kanji's anchor words, with a "View in modal" button that shows the
- * same thing in a modal.
+ * The kanji's anchor words; below them "View in modal" (the same thing in a
+ * modal) and "What is an Anchor Word?".
  */
 export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
   const anchors = useKanjiAnchorWords(kanji);
@@ -397,18 +382,14 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
 
   return (
     <div className="py-3 space-y-3 text-left">
-      <AnchorWordTabs
-        anchors={anchors}
-        aside={
-          <TextActionButton
-            icon={<Maximize2 size={14} />}
-            onClick={() => setModalOpen(true)}
-          >
-            View in modal
-          </TextActionButton>
-        }
-      />
-      <div className="pt-6 pl-2 text-left">
+      <AnchorWordTabs anchors={anchors} />
+      <div className="flex flex-col items-start gap-2 pt-6 pl-2 text-left">
+        <TextActionButton
+          icon={<Maximize2 size={14} />}
+          onClick={() => setModalOpen(true)}
+        >
+          View in modal
+        </TextActionButton>
         <WhatIsARepresentativeStudyWord />
       </div>
       <AnchorWordsModal

@@ -20,17 +20,18 @@ import type {
  * Component Breakdown and Frequency Ranks.
  */
 
-/** Most words Selected Examples shows. */
+/** Most words the Examples row shows. */
 const MAX_EXAMPLES = 4;
 
 const sampleWordReading = (details: KanjiWordDetails) =>
   details.wordPartDetails.map(([part, kana]) => kana ?? part).join("");
 
 /**
- * Up to four words as dashed pills, each opening its word popover: the
- * anchor words first, then the sample words they don't already cover.
+ * General Information's Examples row: up to four words as dashed pills,
+ * each opening its word popover, the anchor words first, then the sample
+ * words they don't already cover.
  */
-const SelectedExamples = ({
+const ExampleWords = ({
   kanji,
   info,
 }: {
@@ -60,9 +61,9 @@ const SelectedExamples = ({
       });
     }
   }
-  if (words.length === 0) return <p className="py-2 text-sm">-</p>;
+  if (words.length === 0) return <span>-</span>;
   return (
-    <div className="flex flex-wrap gap-3 py-2 text-xl">
+    <div className="flex flex-wrap gap-2 text-xl">
       {words.slice(0, MAX_EXAMPLES).map((w) => (
         <PracticeWordPopover key={w.word} word={w} />
       ))}
@@ -71,7 +72,6 @@ const SelectedExamples = ({
 };
 
 const GENERAL = "General Information";
-const EXAMPLES = "Selected Examples";
 const BREAKDOWN = "Component Breakdown";
 const FREQUENCY = "Frequency Ranks";
 
@@ -82,16 +82,17 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
   return (
     <Accordion
       type="multiple"
-      defaultValue={[GENERAL, EXAMPLES]}
+      defaultValue={[GENERAL]}
       className="text-left animate-fade-in-fast"
     >
       <SubsectionAccordionItem title={GENERAL}>
         <div className="-mt-4">
-          <General kanji={kanji} showActions={false} />
+          <General
+            kanji={kanji}
+            showActions={false}
+            examples={<ExampleWords kanji={kanji} info={info} />}
+          />
         </div>
-      </SubsectionAccordionItem>
-      <SubsectionAccordionItem title={EXAMPLES}>
-        <SelectedExamples kanji={kanji} info={info} />
       </SubsectionAccordionItem>
       <SubsectionAccordionItem title={BREAKDOWN}>
         <ComponentBreakdown kanji={kanji} />
