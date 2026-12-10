@@ -5,7 +5,10 @@ import { ItemSettings } from "@/lib/settings/settings";
 export const defaultItemSettingsValue: ItemSettings = {
   cardType: "expanded",
   borderColorMeaning: "none",
-  tileStyle: "chunky",
+  tileEdge: "bottom",
+  tileEvenWidth: "medium",
+  tileAccentWidth: "medium",
+  tileOtherWidth: "thin",
   tileCorners: "medium",
 };
 
