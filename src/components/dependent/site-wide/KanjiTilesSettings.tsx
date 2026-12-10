@@ -99,8 +99,8 @@ const EDGE_CHOICES: { edge: TileEdge; name: string }[] = [
 ];
 
 /**
- * One card per accent edge. Its tile exaggerates the edge so the three read
- * at a glance; picking one applies that edge's best-looking widths.
+ * One card per accent edge. The picked card's tile is the current settings;
+ * the others show the widths picking them applies (TILE_EDGE_DEFAULTS).
  */
 const AccentEdgePicker = () => {
   const { tileEdge } = useItemSettings();
@@ -139,13 +139,15 @@ const AccentEdgePicker = () => {
           >
             <PreviewTile
               kanji="漢"
-              overrides={{
-                cardType: "compact",
-                tileEdge: edge,
-                tileEvenWidth: "thick",
-                tileAccentWidth: "thick",
-                tileOtherWidth: "hairline",
-              }}
+              overrides={
+                selected
+                  ? { cardType: "compact" }
+                  : {
+                      cardType: "compact",
+                      tileEdge: edge,
+                      ...TILE_EDGE_DEFAULTS[edge],
+                    }
+              }
               className="pointer-events-none"
             />
             <span className="text-sm font-bold">{name}</span>
