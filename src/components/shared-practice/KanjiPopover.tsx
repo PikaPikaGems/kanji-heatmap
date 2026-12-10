@@ -5,23 +5,37 @@ import { toJouyouGrade } from "@/lib/jouyou-grade";
 import type { GetBasicKanjiInfo } from "@/lib/kanji/kanji-worker-types";
 import { cn } from "@/lib/utils";
 import { useState, type CSSProperties } from "react";
-import { Brush, Eye } from "lucide-react";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { Brush, Eye, Puzzle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
 import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
-import { KanjiPartsRow } from "@/components/common/KanjiBreakdown";
+import { KanjiPartsPopover } from "@/components/common/KanjiBreakdown";
+import { toBreakdownPieces } from "@/lib/kanji/kanji-breakdown";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
-/** Its parts, once the worker has them; nothing while it looks them up. */
-const PopoverBreakdown = ({ kanji }: { kanji: string }) => {
+/**
+ * Opens a popover of its parts once the worker has them; disabled while it
+ * looks them up and for a kanji without parts.
+ */
+const PartsButton = ({ kanji }: { kanji: string }) => {
   const hover = useKanjiInfo(kanji, "hover-card");
   const info = hover.data as HoverItemReturnData | null;
-  if (!info) return null;
-  return (
-    <KanjiPartsRow kanji={kanji} info={info} className="animate-fade-in-fast" />
+  const pieces = info ? toBreakdownPieces(kanji, info) : [];
+  const button = (
+    <Button
+      variant="outline"
+      size="iconXl"
+      aria-label={`Parts of ${kanji}`}
+      title="Parts"
+      disabled={pieces.length === 0}
+    >
+      <Puzzle />
+    </Button>
   );
+  if (pieces.length === 0) return button;
+  return <KanjiPartsPopover pieces={pieces} trigger={button} />;
 };
 
 type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
@@ -31,9 +45,9 @@ type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
 
 /**
  * A kanji in running text that opens a popover with its level badges, it
- * enlarged, its keyword and its readings. Below a dotted rule: its parts with
- * their keywords, then "More info" (a modal of its words and parts) and
- * "Practice writing" (stroke-order practice).
+ * enlarged, its keyword and its readings. Below a dotted rule, one row of
+ * outline icon buttons: an eye for a modal of its words and parts, a brush
+ * for stroke-order practice, and a puzzle piece for a popover of its parts.
  */
 export const KanjiPopover = ({
   kanji,
@@ -91,24 +105,27 @@ export const KanjiPopover = ({
             <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
-            {/* The parts, each with its keyword. */}
-            <div className="w-full pt-3 mt-3 border-t border-dotted">
-              <PopoverBreakdown kanji={kanji} />
-            </div>
-            {/* Low-key text actions, like the answer drawer's "View notes". */}
-            <div className="flex flex-wrap justify-center mt-3 gap-x-3">
-              <TextActionButton
-                icon={<Eye size={14} />}
+            {/* More information, writing practice and the parts. */}
+            <div className="flex items-center justify-center gap-2 pt-4 mt-3 border-t border-dotted w-full">
+              <Button
+                variant="outline"
+                size="iconXl"
+                aria-label={`More about ${kanji}`}
+                title="More information"
                 onClick={() => setView("info")}
               >
-                More info
-              </TextActionButton>
-              <TextActionButton
-                icon={<Brush size={14} />}
+                <Eye />
+              </Button>
+              <Button
+                variant="outline"
+                size="iconXl"
+                aria-label={`Practice writing ${kanji}`}
+                title="Practice writing"
                 onClick={() => setView("practice")}
               >
-                Practice writing
-              </TextActionButton>
+                <Brush />
+              </Button>
+              <PartsButton kanji={kanji} />
             </div>
           </div>
         }

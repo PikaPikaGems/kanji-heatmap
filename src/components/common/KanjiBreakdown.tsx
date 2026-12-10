@@ -1,11 +1,6 @@
 import { GenericPopover } from "@/components/common/GenericPopover";
-import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
-import {
-  toBreakdownPieces,
-  type BreakdownPiece,
-} from "@/lib/kanji/kanji-breakdown";
-import { cn } from "@/lib/utils";
-import { badgeCnOutlineButton } from "@/components/ui/badge-utils";
+import type { ReactNode } from "react";
+import type { BreakdownPiece } from "@/lib/kanji/kanji-breakdown";
 
 /**
  * SMALL UPPERCASE KEYWORD, then the sound part's reading at a legible size.
@@ -50,108 +45,20 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
 );
 
 /**
- * The parts side by side, each with its keyword under it (and the sound
- * part's reading), wrapping onto a second line when there are many.
+ * Opens a popover of a kanji's parts, one per row with its keyword (the
+ * sound part last, with the reading it hints at).
  */
-export const KanjiPartsRow = ({
-  kanji,
-  info,
-  className,
+export const KanjiPartsPopover = ({
+  pieces,
+  trigger,
 }: {
-  kanji: string;
-  info: HoverItemReturnData;
-  className?: string;
-}) => {
-  const pieces = toBreakdownPieces(kanji, info);
-  if (pieces.length === 0) return null;
-  return (
-    <div
-      className={cn(
-        "flex flex-wrap items-start justify-center gap-x-4 gap-y-2",
-        className
-      )}
-    >
-      {pieces.map((piece) => (
-        <div
-          key={piece.part}
-          className="flex flex-col items-center max-w-20"
-          title={
-            piece.sound
-              ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
-              : undefined
-          }
-        >
-          <span className="text-2xl leading-tight kanji-font" lang="ja">
-            {piece.part}
-          </span>
-          <span className="leading-tight text-center">
-            <Keyword piece={piece} />
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-/**
- * Just the parts as plain text, 日 · 門, the sound part last, with real
- * spaces around the dots.
- */
-const PartsLine = ({ pieces }: { pieces: BreakdownPiece[] }) => (
-  <span className="kanji-font whitespace-pre" lang="ja">
-    {pieces.map((piece, i) => (
-      <span key={piece.part}>
-        {i > 0 && (
-          <>
-            {" "}
-            <span aria-hidden className="text-muted-foreground">
-              ·
-            </span>{" "}
-          </>
-        )}
-        {piece.part}
-      </span>
-    ))}
-  </span>
+  pieces: BreakdownPiece[];
+  trigger: ReactNode;
+}) => (
+  <GenericPopover
+    focusOnOpen={false}
+    trigger={trigger}
+    contentClassName="w-auto px-4 py-3"
+    content={<PartsList pieces={pieces} />}
+  />
 );
-
-/**
- * A kanji's parts as a short line, 日 · 門 (the sound part last). Clicking it
- * opens a popover with each part's keyword, and the reading the sound part
- * hints at.
- */
-export const KanjiBreakdown = ({
-  kanji,
-  info,
-  className,
-}: {
-  kanji: string;
-  info: HoverItemReturnData;
-  className?: string;
-}) => {
-  const pieces = toBreakdownPieces(kanji, info);
-  if (pieces.length === 0) return null;
-
-  return (
-    <GenericPopover
-      focusOnOpen={false}
-      trigger={
-        <button
-          type="button"
-          aria-label="What do the parts mean?"
-          title="What do the parts mean?"
-          className={cn(
-            // Same badge as the readings above it.
-            badgeCnOutlineButton,
-            "data-[state=open]:bg-foreground/10",
-            className
-          )}
-        >
-          <PartsLine pieces={pieces} />
-        </button>
-      }
-      contentClassName="w-auto px-4 py-3"
-      content={<PartsList pieces={pieces} />}
-    />
-  );
-};

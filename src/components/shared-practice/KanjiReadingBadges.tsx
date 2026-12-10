@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { badgeCnOutlineButton } from "@/components/ui/badge-utils";
+import { badgeVariants } from "@/components/ui/badge-utils";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import type { GeneralKanjiItem } from "@/lib/kanji/kanji-info-types";
@@ -86,7 +86,10 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
       {collapsed && (
         <button
           type="button"
-          className={badgeCnOutlineButton}
+          className={cn(
+            badgeVariants({ variant: "outline" }),
+            "m-0.5 px-2 py-0.5 text-base cursor-pointer whitespace-nowrap hover:bg-neon-accent hover:text-black"
+          )}
           aria-label="Show all readings"
           onClick={() => setShowAll(true)}
         >
