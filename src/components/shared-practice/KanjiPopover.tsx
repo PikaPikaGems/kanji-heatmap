@@ -22,8 +22,8 @@ const PopoverBreakdown = ({ kanji }: { kanji: string }) => {
     <KanjiBreakdown
       kanji={kanji}
       info={info}
-      layout="stacked"
-      className="w-full py-3 border-b border-dotted animate-fade-in-fast"
+      layout="list"
+      className="mx-auto animate-fade-in-fast"
     />
   );
 };
@@ -77,36 +77,42 @@ export const KanjiPopover = ({
         }
         contentClassName="w-auto min-w-28 max-w-[min(17rem,calc(100vw-1.5rem))] p-0"
         content={
-          <div className="flex flex-col items-center gap-1 px-1 py-3 text-center">
+          <div className="flex flex-col items-center px-4 pt-4 pb-3 text-center">
             {/* Same badges as the kanji drawer's general information. */}
             <div className="flex flex-wrap justify-center">
               {jlpt && <JLPTBadge jlpt={jlpt} />}
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
             </div>
-            <span className="text-8xl kanji-font text-foreground" lang="ja">
+            <span
+              className="mt-2 leading-none text-8xl kanji-font text-foreground"
+              lang="ja"
+            >
               {kanji}
             </span>
             {/* Padding on both sides keeps the keyword centered under the
                 kanji, with room for the ? on its right. */}
-            <span className="relative px-7 pt-1 text-sm font-bold text-foreground">
+            <span className="relative mt-3 text-sm font-bold px-7 text-foreground">
               {keyword}
               <button
                 type="button"
                 aria-label={`More about ${kanji}`}
                 title="More information"
                 onClick={() => setView("info")}
-                className="absolute right-0 p-1 transition-colors -translate-y-1/2 rounded-full top-[calc(50%+2px)] text-muted-foreground hover:text-foreground hover:bg-foreground/10"
+                className="absolute right-0 p-1 transition-colors -translate-y-1/2 rounded-full top-1/2 text-muted-foreground hover:text-foreground hover:bg-foreground/10"
               >
                 <CircleHelp className="size-4" />
               </button>
             </span>
-            <div className="w-full pt-2 pb-3 border-b border-dotted">
+            {/* Readings, then parts, each its own band between dotted rules. */}
+            <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
-            <PopoverBreakdown kanji={kanji} />
+            <div className="w-full py-3 mt-3 border-y border-dotted empty:hidden">
+              <PopoverBreakdown kanji={kanji} />
+            </div>
             <button
               type="button"
-              className="mt-2 text-xs underline text-muted-foreground decoration-dotted underline-offset-4 hover:text-foreground"
+              className="mt-3 text-xs underline text-muted-foreground decoration-dotted underline-offset-4 hover:text-foreground"
               onClick={() => setView("practice")}
             >
               Practice writing

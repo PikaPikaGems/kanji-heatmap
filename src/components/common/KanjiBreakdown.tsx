@@ -5,13 +5,14 @@ import {
 } from "@/lib/kanji/kanji-breakdown";
 import { cn } from "@/lib/utils";
 
+/** SMALL UPPERCASE KEYWORD, then the sound part's reading at a legible size. */
 const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
   <span className="text-[10px] font-normal uppercase tracking-wide text-muted-foreground">
     {piece.keyword}
     {piece.sound && (
       <>
         {" · "}
-        <span className="normal-case kanji-font" lang="ja">
+        <span className="text-xs normal-case kanji-font" lang="ja">
           {piece.sound}
         </span>
       </>
@@ -19,11 +20,17 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
   </span>
 );
 
+const soundTitle = (piece: BreakdownPiece) =>
+  piece.sound
+    ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
+    : undefined;
+
 /**
- * A kanji's parts as a short sum, e.g. 日 DAY + 門 GATE · かん. The sound
- * part comes last with the reading it hints at. "stacked" puts each keyword
- * under its part (narrow spots, like a popover); "inline" puts it beside the
- * part on one line (wider spots, like a modal).
+ * A kanji's parts, the sound part last with the reading it hints at.
+ * "list": one part per row, the parts in one column and their keywords
+ * left-aligned beside them, so long keywords never push things around
+ * (narrow spots, like a popover). "inline": one line, 日 DAY + 門 GATE · かん
+ * (wide spots).
  */
 export const KanjiBreakdown = ({
   kanji,
@@ -33,18 +40,39 @@ export const KanjiBreakdown = ({
 }: {
   kanji: string;
   info: HoverItemReturnData;
-  layout: "stacked" | "inline";
+  layout: "list" | "inline";
   className?: string;
 }) => {
   const pieces = toBreakdownPieces(kanji, info);
   if (pieces.length === 0) return null;
 
-  const stacked = layout === "stacked";
+  if (layout === "list") {
+    return (
+      <ul
+        className={cn(
+          "grid grid-cols-[auto_auto] items-center gap-x-3 gap-y-1.5 w-fit text-left",
+          className
+        )}
+      >
+        {pieces.map((piece) => (
+          <li key={piece.part} className="contents" title={soundTitle(piece)}>
+            <span
+              className="text-2xl leading-tight text-center kanji-font"
+              lang="ja"
+            >
+              {piece.part}
+            </span>
+            <Keyword piece={piece} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-center",
-        "gap-x-2 gap-y-1",
+        "flex flex-wrap items-center justify-center gap-x-2 gap-y-1",
         className
       )}
     >
@@ -56,24 +84,8 @@ export const KanjiBreakdown = ({
               +
             </span>
           )}
-          <span
-            className={cn(
-              "flex items-center",
-              stacked ? "flex-col" : "gap-1.5"
-            )}
-            title={
-              piece.sound
-                ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
-                : undefined
-            }
-          >
-            <span
-              className={cn(
-                "kanji-font leading-none",
-                stacked ? "text-2xl" : "text-3xl"
-              )}
-              lang="ja"
-            >
+          <span className="flex items-center gap-1.5" title={soundTitle(piece)}>
+            <span className="text-3xl leading-none kanji-font" lang="ja">
               {piece.part}
             </span>
             <Keyword piece={piece} />
