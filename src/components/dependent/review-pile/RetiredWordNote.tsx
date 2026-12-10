@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowLeftRight, History, Loader2 } from "lucide-react";
+import { ArrowLeftRight, CircleSlash, History, Loader2 } from "lucide-react";
 import { DialogActions } from "@/components/common/DialogActions";
 import { NoteCard, NoteRow } from "@/components/common/NoteCard";
 import { NoticeAction } from "@/components/common/UserNotice";
@@ -113,6 +113,43 @@ const ConfirmSwitch = ({
   );
 };
 
+/**
+ * "Switch 高 to its new anchor words?": asks first, then removes the kanji
+ * and adds it back with `newWords`. The caller owns the trigger.
+ */
+export const SwitchWordsDialog = ({
+  kanji,
+  newWords,
+  open,
+  onOpenChange,
+  onSwitched,
+}: {
+  kanji: string;
+  newWords: PileWords;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSwitched: () => void;
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <ScrollableDialogContent
+      size="md"
+      title={`Switch ${kanji} to its new anchor words?`}
+      description={`Switching deletes the review history of ${kanji}`}
+      titleClassName="text-left"
+    >
+      <ConfirmSwitch
+        kanji={kanji}
+        newWords={newWords}
+        onCancel={() => onOpenChange(false)}
+        onSwitched={() => {
+          onOpenChange(false);
+          onSwitched();
+        }}
+      />
+    </ScrollableDialogContent>
+  </Dialog>
+);
+
 /** "switch to the new words" inside a note, and the dialog that asks first. */
 const SwitchWordsAction = ({
   kanji,
@@ -134,24 +171,13 @@ const SwitchWordsAction = ({
       <NoticeAction disabled={disabled} onClick={() => setOpen(true)}>
         {children}
       </NoticeAction>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <ScrollableDialogContent
-          size="md"
-          title={`Switch ${kanji} to its new anchor words?`}
-          description={`Switching deletes the review history of ${kanji}`}
-          titleClassName="text-left"
-        >
-          <ConfirmSwitch
-            kanji={kanji}
-            newWords={newWords}
-            onCancel={() => setOpen(false)}
-            onSwitched={() => {
-              setOpen(false);
-              onSwitched();
-            }}
-          />
-        </ScrollableDialogContent>
-      </Dialog>
+      <SwitchWordsDialog
+        kanji={kanji}
+        newWords={newWords}
+        open={open}
+        onOpenChange={setOpen}
+        onSwitched={onSwitched}
+      />
     </>
   );
 };
@@ -162,7 +188,8 @@ const SwitchWordsAction = ({
  * `retired` lists the item's retired words, all of the same kanji.
  *
  * - `review`: on a review card that grades as usual.
- * - `no-reading`: on a reading card that can't be checked (Skip is beside it).
+ * - `no-reading`: on a reading card that can't be checked; its Skip and
+ *   Switch buttons sit below the note.
  * - `progress`: in the kanji drawer's Your progress.
  */
 export const RetiredWordNote = ({
@@ -201,10 +228,7 @@ export const RetiredWordNote = ({
       <NoteRow icon={History}>
         <WordList words={words} />{" "}
         {several ? "are no longer anchor words" : "is no longer an anchor word"}{" "}
-        of <Ja>{kanji}</Ja>
-        {variant === "no-reading"
-          ? ", and we no longer have its reading, so this card can't be checked."
-          : "."}
+        of <Ja>{kanji}</Ja>.
         {newWords && (
           <>
             {" "}
@@ -212,35 +236,21 @@ export const RetiredWordNote = ({
           </>
         )}
       </NoteRow>
-      {variant === "review" && (
-        <NoteRow icon={ArrowLeftRight}>
-          {newWords ? (
-            <>
-              You can keep reviewing it, or{" "}
-              {switchAction("switch to the new words")}. Switching starts all of{" "}
-              <Ja>{kanji}</Ja>&apos;s cards over.
-            </>
-          ) : (
-            "You can keep reviewing it."
-          )}
+      {variant === "no-reading" && (
+        <NoteRow icon={CircleSlash}>
+          We no longer have its reading, so this card can&apos;t be checked.
         </NoteRow>
       )}
-      {variant === "no-reading" && (
+      {variant === "review" && newWords && (
         <NoteRow icon={ArrowLeftRight}>
-          {newWords && (
-            <>
-              {switchAction("Switch to the new words")} to keep reviewing{" "}
-              <Ja>{kanji}</Ja>. All of its cards start over.{" "}
-            </>
-          )}
-          Skip leaves this card due for later.
+          Keep reviewing it, or {switchAction("switch to the new words")} and
+          start <Ja>{kanji}</Ja> over.
         </NoteRow>
       )}
       {variant === "progress" && newWords && (
         <NoteRow icon={ArrowLeftRight}>
-          Its cards still ask about the {several ? "old words" : "old word"}.{" "}
-          {switchAction("Switch to the new words")} to review those instead. All
-          of <Ja>{kanji}</Ja>&apos;s cards start over.
+          {switchAction("Switch to the new words")} to start <Ja>{kanji}</Ja>{" "}
+          over with them.
         </NoteRow>
       )}
     </NoteCard>

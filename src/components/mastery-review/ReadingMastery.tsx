@@ -98,14 +98,8 @@ const ReadingMasteryPhase = ({
       <div key={state.review.handleId} className="h-full animate-fade-in">
         <NoReadingCard
           item={card.item}
+          retired={card.retired}
           position={position}
-          notice={
-            <RetiredWordNote
-              retired={[card.retired]}
-              variant="no-reading"
-              onSwitched={onSkip}
-            />
-          }
           onSkip={onSkip}
           onEnd={session.leave}
         />
