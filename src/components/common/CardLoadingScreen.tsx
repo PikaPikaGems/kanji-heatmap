@@ -2,40 +2,42 @@ import { KanjiCardLayout } from "@/components/sections/KanjiInfoCard/CardLayout"
 import { cn } from "@/lib/utils";
 
 /**
- * One placeholder, pulsing in step with the others: a grey fill, or a dashed
- * outline (for the parts and badges, which are outlined when loaded too).
+ * One placeholder, pulsing in step with the others: a soft grey fill, with a
+ * dotted outline where the loaded item has one (word buttons, parts).
  */
 const Bone = ({
   className,
-  outline = false,
+  dotted = false,
 }: {
   className: string;
-  outline?: boolean;
+  dotted?: boolean;
 }) => (
   <span
     className={cn(
-      "block animate-pulse",
-      outline
-        ? "border-2 border-dashed border-foreground/25"
-        : "bg-foreground/10",
+      "block animate-pulse bg-foreground/10",
+      dotted && "border-2 border-dotted border-foreground/30",
       className
     )}
     aria-hidden
   />
 );
 
-/** A sample word slot: its kana, then the word button. */
+/** A sample word slot: its reading (kana + highlighted pill), then the word. */
 const WordBones = () => (
   <div className="flex flex-col items-center gap-2 px-1 py-1">
-    <Bone className="w-16 h-5 rounded-full" />
-    <Bone className="h-14 w-28 rounded-2xl" />
+    <div className="flex items-center gap-1.5">
+      <Bone className="w-5 h-4 rounded-full" />
+      <Bone className="h-8 rounded-full w-14" />
+    </div>
+    <Bone dotted className="h-14 w-28 rounded-2xl" />
   </div>
 );
 
 /**
  * The reference card while its data loads, in the loaded card's own layout
  * so nothing jumps. The kanji is already known, so it shows at once and
- * bobs gently; the unknown parts pulse softly, all in neutral grey.
+ * bobs gently; the unknown parts pulse softly in neutral grey, shaped like
+ * what replaces them.
  */
 export const CardLoadingScreen = ({ kanji }: { kanji: string }) => (
   <div role="status" aria-label={`Loading ${kanji}`}>
@@ -53,16 +55,16 @@ export const CardLoadingScreen = ({ kanji }: { kanji: string }) => (
       secondWord={<WordBones />}
       componentBreakdown={
         <div className="flex gap-2 my-1">
-          <Bone outline className="w-12 h-14 rounded-2xl" />
-          <Bone outline className="w-12 h-14 rounded-2xl" />
+          <Bone dotted className="w-12 h-14 rounded-2xl" />
+          <Bone dotted className="w-12 h-14 rounded-2xl" />
         </div>
       }
       badges={
         <div className="flex gap-1.5">
-          <Bone outline className="w-12 h-6 rounded-full" />
-          <Bone outline className="w-12 h-6 rounded-full" />
-          <Bone outline className="w-12 h-6 rounded-full" />
-          <Bone outline className="w-12 h-6 rounded-full" />
+          <Bone className="w-12 h-6 rounded-full" />
+          <Bone className="w-12 h-6 rounded-full" />
+          <Bone className="w-12 h-6 rounded-full" />
+          <Bone className="w-12 h-6 rounded-full" />
         </div>
       }
     />
