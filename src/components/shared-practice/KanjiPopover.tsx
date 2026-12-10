@@ -13,27 +13,18 @@ import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
 import { KanjiBreakdown } from "@/components/common/KanjiBreakdown";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
-import { toBreakdownPieces } from "@/lib/kanji/kanji-breakdown";
 
-/**
- * Its parts and a "·" before the buttons, once the worker has them; nothing
- * while it looks them up or when the kanji has no parts.
- */
+/** Its parts, once the worker has them; nothing while it looks them up. */
 const PopoverBreakdown = ({ kanji }: { kanji: string }) => {
   const hover = useKanjiInfo(kanji, "hover-card");
   const info = hover.data as HoverItemReturnData | null;
-  if (!info || toBreakdownPieces(kanji, info).length === 0) return null;
+  if (!info) return null;
   return (
-    <>
-      <KanjiBreakdown
-        kanji={kanji}
-        info={info}
-        className="animate-fade-in-fast"
-      />
-      <span aria-hidden className="text-muted-foreground">
-        ·
-      </span>
-    </>
+    <KanjiBreakdown
+      kanji={kanji}
+      info={info}
+      className="animate-fade-in-fast"
+    />
   );
 };
 
@@ -44,9 +35,9 @@ type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
 
 /**
  * A kanji in running text that opens a popover with its level badges, it
- * enlarged, its keyword and its readings. Below a dotted rule, one row: its
- * parts (tap for their meanings), an eye button for a modal of its words
- * and parts, and a brush button for stroke-order practice.
+ * enlarged, its keyword and its readings. Below a dotted rule: its parts
+ * (tap for their meanings), then an eye button for a modal of its words and
+ * parts, and a brush button for stroke-order practice.
  */
 export const KanjiPopover = ({
   kanji,
@@ -104,11 +95,11 @@ export const KanjiPopover = ({
             <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
-            {/* The parts (tap for their meanings), then more about the
-                kanji and writing practice. */}
-            <div className="flex items-center justify-center w-full gap-2 pt-3 mt-3 border-t border-dotted">
+            {/* The parts (tap for their meanings), then a row with more
+                about the kanji and writing practice. */}
+            <div className="flex flex-col items-center w-full gap-3 pt-4 mt-3 border-t border-dotted">
               <PopoverBreakdown kanji={kanji} />
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <Button
                   variant="outline"
                   size="iconXl"
