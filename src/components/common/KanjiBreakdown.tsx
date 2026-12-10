@@ -33,7 +33,7 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
         }
       >
         <span
-          className="text-2xl leading-tight text-center kanji-font"
+          className="text-4xl leading-tight text-center kanji-font"
           lang="ja"
         >
           {piece.part}
