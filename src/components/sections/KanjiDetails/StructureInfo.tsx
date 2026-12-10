@@ -67,7 +67,8 @@ const SimilarKanjis = ({ similars }: { similars: string[] }) => (
   </>
 );
 
-const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
+/** The kanji's parts as each of the five sources breaks it down. */
+export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
   <>
     <Table key={kanji} className="border-b animate-fade-in">
       <TableBody>

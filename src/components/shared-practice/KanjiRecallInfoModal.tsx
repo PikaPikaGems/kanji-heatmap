@@ -10,14 +10,13 @@ import type {
 } from "@/lib/kanji/kanji-info-types";
 import { cnSectionHeading } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
-import { KanjiBreakdown } from "@/components/common/KanjiBreakdown";
-import { toBreakdownPieces } from "@/lib/kanji/kanji-breakdown";
+import { ComponentBreakdown } from "@/components/sections/KanjiDetails/StructureInfo";
 
 /*
  * A quiet look at a kanji from inside a game: its sample words, anchor words
- * and parts, to nudge recall. On purpose nothing here links anywhere (no
- * kanji drawer, no word popovers, no dictionary links), so a player can't
- * wander off mid-round. Only the tag badges open their short explanations.
+ * and component breakdown, to nudge recall. The words link nowhere (no word
+ * popovers, no dictionary links); the breakdown is the kanji drawer's own
+ * table, so its parts link like they do there.
  */
 
 const Section = ({
@@ -103,25 +102,12 @@ const AnchorWords = ({ kanji }: { kanji: string }) => {
   );
 };
 
-const CharacterStructure = ({
-  kanji,
-  info,
-}: {
-  kanji: string;
-  info: HoverItemReturnData;
-}) => {
-  if (toBreakdownPieces(kanji, info).length === 0) return null;
-  return (
-    <Section title="Character Structure">
-      <KanjiBreakdown
-        kanji={kanji}
-        info={info}
-        layout="inline"
-        className="justify-start py-1"
-      />
-    </Section>
-  );
-};
+/** The same five-source table as the kanji drawer's Character Structure. */
+const ComponentBreakdownSection = ({ kanji }: { kanji: string }) => (
+  <Section title="Component Breakdown">
+    <ComponentBreakdown kanji={kanji} />
+  </Section>
+);
 
 const RecallInfo = ({ kanji }: { kanji: string }) => {
   const hover = useKanjiInfo(kanji, "hover-card");
@@ -131,7 +117,7 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
     <div className="flex flex-col gap-6 pb-4 animate-fade-in-fast">
       {info && <SampleWords info={info} />}
       <AnchorWords kanji={kanji} />
-      {info && <CharacterStructure kanji={kanji} info={info} />}
+      <ComponentBreakdownSection kanji={kanji} />
     </div>
   );
 };
@@ -152,8 +138,9 @@ export const KanjiRecallInfoModal = ({
   keyword: string;
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
+    {/* Wide enough for the five-source breakdown table. */}
     <ScrollableDialogContent
-      size="md"
+      className="max-w-2xl"
       title={
         <span className="flex items-baseline gap-3">
           <span className="text-3xl kanji-font" lang="ja">
