@@ -48,8 +48,8 @@ const EVEN_CN: Record<TileWidth, Record<CardType, string>> = {
 /** The accent edge's width, as --tile-accent. */
 const ACCENT_WIDTH_CN: Record<TileWidth, Record<CardType, string>> = {
   thin: { compact: "[--tile-accent:5px]", expanded: "[--tile-accent:8px]" },
-  medium: { compact: "[--tile-accent:7px]", expanded: "[--tile-accent:10px]" },
-  thick: { compact: "[--tile-accent:9px]", expanded: "[--tile-accent:13px]" },
+  medium: { compact: "[--tile-accent:8px]", expanded: "[--tile-accent:11px]" },
+  thick: { compact: "[--tile-accent:10px]", expanded: "[--tile-accent:14px]" },
 };
 
 /** The other edges' width, as --tile-other. Always thinner than the accent. */
