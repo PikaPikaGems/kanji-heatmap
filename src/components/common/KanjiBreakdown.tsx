@@ -42,7 +42,7 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
         <span
           className={cn(
             "leading-none whitespace-nowrap kanji-font",
-            [...piece.part].length > 1 ? "text-3xl" : "text-5xl"
+            [...piece.part].length > 1 ? "text-3xl" : "text-4xl"
           )}
           lang="ja"
         >
