@@ -5,6 +5,8 @@ import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFreque
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
 import { useState } from "react";
+import { Accordion } from "@/components/ui/accordion";
+import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { positionText, useRadicalSummary } from "./use-radical-summary";
 import {
   useGetKanjiInfoFn,
@@ -22,9 +24,6 @@ import {
 // dialog goes above it, and popovers opened inside the dialog above that.
 const DIALOG_Z = "z-[70]";
 const INNER_POPOVER_CN = "z-[80] w-auto p-0 m-0";
-
-const sectionHeadingCn =
-  "mb-2 border-b-2 border-dotted text-xs font-extrabold uppercase tracking-widest text-muted-foreground text-left";
 
 const SITE_NAMES: Record<string, string> = {
   "en.wiktionary.org": "Wiktionary",
@@ -178,6 +177,16 @@ const ExamplesFootnote = () => (
   </p>
 );
 
+const JAPANESE_NAME = "🇯🇵 Japanese Name";
+const CHINESE_MEANING = "🇨🇳 Chinese Meaning";
+const OTHER_FORMS = "🧩 Other Forms";
+const REFERENCES = "📚 References";
+
+/**
+ * Each part is a collapsible section, as in the kanji and anchor word
+ * dialogs. The names, the meaning and the hints start open; other forms and
+ * the references start closed.
+ */
 const RadicalDetailsBody = ({
   radical,
   onSelectForm,
@@ -192,11 +201,18 @@ const RadicalDetailsBody = ({
   const english = info?.cn;
   const { forms, names } = familyParts(radical, radicals);
   const sources = refsBySite(text);
+  const meaningTitle = `🧠 Meaning Hint: ${english}*`;
+  const soundTitle = `🔊 Sound Hint: ${(text.sounds ?? []).join("・")}*`;
   return (
-    <div className="space-y-5 text-sm text-left">
+    <Accordion
+      // A new radical (another form) starts with its own sections open.
+      key={radical}
+      type="multiple"
+      defaultValue={[JAPANESE_NAME, CHINESE_MEANING, meaningTitle, soundTitle]}
+      className="text-sm text-left"
+    >
       {info && (
-        <section>
-          <h3 className={sectionHeadingCn}>🇯🇵 Japanese name</h3>
+        <SubsectionAccordionItem title={JAPANESE_NAME}>
           <p className="font-bold">
             {[name, position].filter(Boolean).join(" · ")}
           </p>
@@ -216,21 +232,19 @@ const RadicalDetailsBody = ({
               )}
             </p>
           ))}
-        </section>
+        </SubsectionAccordionItem>
       )}
       {(text.cn || text.cnNote) && (
-        <section>
-          <h3 className={sectionHeadingCn}>🇨🇳 Chinese meaning</h3>
+        <SubsectionAccordionItem title={CHINESE_MEANING}>
           <p className="font-bold">{english}</p>
           {text.cn && <p className="text-muted-foreground">{text.cn}</p>}
           {text.cnNote && (
             <p className="text-muted-foreground">{text.cnNote}</p>
           )}
-        </section>
+        </SubsectionAccordionItem>
       )}
       {(text.semantic ?? []).length > 0 && (
-        <section>
-          <h3 className={sectionHeadingCn}>🧠 Meaning hint: {english}*</h3>
+        <SubsectionAccordionItem title={meaningTitle}>
           <ul className="space-y-2">
             {text.semantic?.map((example) => (
               <li key={example.kanji} className="flex items-center gap-3">
@@ -244,13 +258,10 @@ const RadicalDetailsBody = ({
             ))}
           </ul>
           <ExamplesFootnote />
-        </section>
+        </SubsectionAccordionItem>
       )}
       {text.sounds != null && (text.sound ?? []).length > 0 && (
-        <section>
-          <h3 className={sectionHeadingCn}>
-            🔊 Sound hint: {text.sounds.join("・")}*
-          </h3>
+        <SubsectionAccordionItem title={soundTitle}>
           <ul className="space-y-2">
             {text.sound?.map((example) => (
               <li key={example.kanji} className="flex items-center gap-3">
@@ -275,21 +286,19 @@ const RadicalDetailsBody = ({
             ))}
           </ul>
           <ExamplesFootnote />
-        </section>
+        </SubsectionAccordionItem>
       )}
       {forms.length > 0 && (
-        <section>
-          <h3 className={sectionHeadingCn}>🧩 Other forms</h3>
+        <SubsectionAccordionItem title={OTHER_FORMS}>
           <RadicalForms forms={forms} onSelect={onSelectForm} />
-        </section>
+        </SubsectionAccordionItem>
       )}
       {sources.size > 0 && (
-        <section>
-          <h3 className={sectionHeadingCn}>📚 References</h3>
+        <SubsectionAccordionItem title={REFERENCES}>
           <RadicalSources bySite={sources} />
-        </section>
+        </SubsectionAccordionItem>
       )}
-    </div>
+    </Accordion>
   );
 };
 

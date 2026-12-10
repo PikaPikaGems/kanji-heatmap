@@ -23,7 +23,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 
 const TableCellGrow = ({ children }: { children: ReactNode }) => (
-  <TableCell>{children}</TableCell>
+  <TableCell className="pl-3">{children}</TableCell>
 );
 
 // Every similar kanji is a kanji, even one outside the main set (which
@@ -73,7 +73,7 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
     <Table key={kanji} className="border-b animate-fade-in">
       <TableBody>
         <TableRow className="text-left">
-          <TableCellFixed className="text-[10px] text-muted-foreground">
+          <TableCellFixed className="w-px sm:w-px pr-0 whitespace-nowrap text-[10px] text-muted-foreground">
             (kanjium)
           </TableCellFixed>
           <TableCellGrow>
@@ -81,7 +81,7 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
           </TableCellGrow>
         </TableRow>
         <TableRow className="text-left">
-          <TableCellFixed className="text-[10px] text-muted-foreground">
+          <TableCellFixed className="w-px sm:w-px pr-0 whitespace-nowrap text-[10px] text-muted-foreground">
             (hlorenzi)
           </TableCellFixed>
           <TableCellGrow>
@@ -89,7 +89,7 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
           </TableCellGrow>
         </TableRow>
         <TableRow className="text-left">
-          <TableCellFixed className="text-[10px] text-muted-foreground">
+          <TableCellFixed className="w-px sm:w-px pr-0 whitespace-nowrap text-[10px] text-muted-foreground">
             (yagays)
           </TableCellFixed>
           <TableCellGrow>
@@ -97,7 +97,7 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
           </TableCellGrow>
         </TableRow>
         <TableRow className="text-left">
-          <TableCellFixed className="text-[10px] text-muted-foreground">
+          <TableCellFixed className="w-px sm:w-px pr-0 whitespace-nowrap text-[10px] text-muted-foreground">
             (ScottOglesby)
           </TableCellFixed>
           <TableCellGrow>
@@ -105,7 +105,7 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
           </TableCellGrow>
         </TableRow>
         <TableRow className="text-left">
-          <TableCellFixed className="text-[10px] text-muted-foreground">
+          <TableCellFixed className="w-px sm:w-px pr-0 whitespace-nowrap text-[10px] text-muted-foreground">
             (TopoKanji)
           </TableCellFixed>
           <TableCellGrow>

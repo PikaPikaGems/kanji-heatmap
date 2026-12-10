@@ -1,52 +1,72 @@
 import { GenericPopover } from "@/components/common/GenericPopover";
 import type { ReactNode } from "react";
 import type { BreakdownPiece } from "@/lib/kanji/kanji-breakdown";
+import { cn } from "@/lib/utils";
+
+const isMultiCharacter = (piece: BreakdownPiece) => [...piece.part].length > 1;
 
 /**
- * SMALL UPPERCASE KEYWORD, then the sound part's reading at a legible size.
+ * SMALL UPPERCASE KEYWORD, then on its own line the sound part's reading at
+ * a legible size.
  */
 const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
-  <span className="text-[10px] font-normal uppercase tracking-wide text-muted-foreground">
+  <span
+    className={cn(
+      "flex flex-col items-center text-[10px] font-normal leading-tight tracking-wide text-center uppercase text-muted-foreground",
+      // A multi-character part has a row of its own: no need to wrap.
+      !isMultiCharacter(piece) && "max-w-16"
+    )}
+  >
     {piece.keyword}
     {piece.sound && (
-      <>
-        {" · "}
-        <span className="text-xs normal-case kanji-font" lang="ja">
-          {piece.sound}
-        </span>
-      </>
+      <span className="text-xs normal-case kanji-font" lang="ja">
+        {piece.sound}
+      </span>
     )}
   </span>
 );
 
-/** One part per row: the parts in one column, their keywords beside them. */
-const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
-  <span className="grid grid-cols-[auto_auto] items-center gap-x-3 gap-y-1.5 text-left">
-    {pieces.map((piece) => (
-      <span
-        key={piece.part}
-        className="contents"
-        title={
-          piece.sound
-            ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
-            : undefined
-        }
-      >
+/**
+ * The parts wrapping in rows (about three a row), each above its keyword.
+ * A part of several characters (寝's sound part ヨ冖又) goes last, on a row
+ * of its own.
+ */
+const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
+  const ordered = [
+    ...pieces.filter((piece) => !isMultiCharacter(piece)),
+    ...pieces.filter(isMultiCharacter),
+  ];
+  return (
+    <span className="flex flex-wrap items-start justify-center gap-x-2 gap-y-4 max-w-56">
+      {ordered.map((piece) => (
         <span
-          className="text-2xl leading-tight text-center kanji-font"
-          lang="ja"
+          key={piece.part}
+          className={cn(
+            "flex flex-col items-center gap-1.5 min-w-16",
+            isMultiCharacter(piece) && "basis-full"
+          )}
+          title={
+            piece.sound
+              ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
+              : undefined
+          }
         >
-          {piece.part}
+          <span
+            className="text-4xl leading-none whitespace-nowrap kanji-font"
+            lang="ja"
+          >
+            {piece.part}
+          </span>
+          <Keyword piece={piece} />
         </span>
-        <Keyword piece={piece} />
-      </span>
-    ))}
-  </span>
-);
+      ))}
+    </span>
+  );
+};
 
 /**
- * Opens a popover of a kanji's parts, one per row with its keyword (the
- * sound part last, with the reading it hints at).
+ * Opens a popover of a kanji's parts, wrapping in rows, each above its
+ * keyword (the sound part last, with the reading it hints at).
  */
 export const KanjiPartsPopover = ({
   pieces,
@@ -58,7 +78,7 @@ export const KanjiPartsPopover = ({
   <GenericPopover
     focusOnOpen={false}
     trigger={trigger}
-    contentClassName="w-auto px-4 py-3"
+    contentClassName="w-auto p-4"
     content={<PartsList pieces={pieces} />}
   />
 );
