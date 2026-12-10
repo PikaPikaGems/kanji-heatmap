@@ -47,8 +47,8 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
 );
 
 /**
- * Just the parts as plain text, 日 · 門, the sound part last. Real spaces
- * around the dots, not margins, so the underline runs unbroken.
+ * Just the parts as plain text, 日 · 門, the sound part last, with real
+ * spaces around the dots.
  */
 const PartsLine = ({ pieces }: { pieces: BreakdownPiece[] }) => (
   <span className="kanji-font whitespace-pre" lang="ja">
@@ -94,9 +94,9 @@ export const KanjiBreakdown = ({
           aria-label="What do the parts mean?"
           title="What do the parts mean?"
           className={cn(
-            // Plain text with a thin muted underline: quieter than the
+            // A sharp-cornered muted dotted box: quieter than the rounded
             // reading badges above it.
-            "px-1.5 text-lg leading-relaxed transition-colors rounded-lg underline decoration-1 decoration-foreground/30 underline-offset-[9px] [text-decoration-skip-ink:none] hover:bg-neon-accent hover:text-black hover:decoration-black data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "px-4 py-1 text-lg leading-relaxed transition-colors border border-dotted border-muted-foreground/50 hover:bg-neon-accent hover:text-black hover:border-black data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             className
           )}
         >

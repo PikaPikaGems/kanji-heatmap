@@ -73,7 +73,7 @@ export const OverviewCaption = ({
   note?: string;
   /** What the number means, behind an ⓘ after the value. */
   info?: ReactNode;
-  /** Replaces the default size and muted color, e.g. "text-xs text-foreground". */
+  /** Overrides the default size or color, e.g. "text-xs". */
   className?: string;
 }) => (
   <div
@@ -119,7 +119,7 @@ export const ItemsAddedCaption = ({
     label="Items added"
     value={formatRawCount(count)}
     note={period}
-    className="text-xs text-foreground"
+    className="text-xs"
     info="Each time a kanji goes into your review pile with its words. Removing a kanji and adding it back counts as 2."
   />
 );
