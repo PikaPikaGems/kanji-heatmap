@@ -46,7 +46,7 @@ Before doing any of the work below, open the rule file and follow it. Read each 
 - When writing screen components or phase routing: one screen per component, linear early-return chains → `.cursor/rules/react-single-responsibility-screens.mdc`
 - When adding or changing React state: split components by state use, exclusive flags become one status, few states per component → `.cursor/rules/react-state-colocation.mdc`
 - When a change can alter what users see: screenshot before and after, report every difference, PR screenshots on the pr-screenshots branch → `.cursor/rules/report-visual-changes.mdc`
-- When writing a new component: reuse or extend an existing one instead of copying it → `.cursor/rules/reuse-before-copy.mdc`
+- When adding or styling any UI element, or writing a new component: reuse the app's existing one, and extract a pattern the second time it is written → `.cursor/rules/reuse-before-copy.mdc`
 - When adding a button with text: PracticeButton, TextActionButton, NoticeAction or a pill, never the shadcn Button → `.cursor/rules/text-buttons-not-shadcn.mdc`
 - When showing a notice the user must read (logged out, read-only, unsaved): UserNotice / LoginNotice → `.cursor/rules/user-notices.mdc`
 - When showing warning or error text: bold yellow via cnWarningText, never thin red → `.cursor/rules/warnings-bold-yellow.mdc`
