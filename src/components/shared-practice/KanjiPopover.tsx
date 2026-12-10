@@ -22,7 +22,6 @@ const PopoverBreakdown = ({ kanji }: { kanji: string }) => {
     <KanjiBreakdown
       kanji={kanji}
       info={info}
-      layout="list"
       className="mx-auto animate-fade-in-fast"
     />
   );

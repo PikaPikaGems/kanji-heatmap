@@ -1,3 +1,4 @@
+import { GenericPopover } from "@/components/common/GenericPopover";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 import {
   toBreakdownPieces,
@@ -20,78 +21,84 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
   </span>
 );
 
-const soundTitle = (piece: BreakdownPiece) =>
-  piece.sound
-    ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
-    : undefined;
+/** One part per row: the parts in one column, their keywords beside them. */
+const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
+  <span className="grid grid-cols-[auto_auto] items-center gap-x-3 gap-y-1.5 text-left">
+    {pieces.map((piece) => (
+      <span
+        key={piece.part}
+        className="contents"
+        title={
+          piece.sound
+            ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
+            : undefined
+        }
+      >
+        <span
+          className="text-2xl leading-tight text-center kanji-font"
+          lang="ja"
+        >
+          {piece.part}
+        </span>
+        <Keyword piece={piece} />
+      </span>
+    ))}
+  </span>
+);
+
+/** Just the parts, 日 · 門, the sound part last. */
+const PartsLine = ({ pieces }: { pieces: BreakdownPiece[] }) => (
+  <span className="flex items-center gap-2 border-b-2 border-dotted border-foreground/30">
+    {pieces.map((piece, i) => (
+      <span key={piece.part} className="flex items-center gap-2">
+        {i > 0 && (
+          <span aria-hidden className="text-muted-foreground">
+            ·
+          </span>
+        )}
+        <span className="text-2xl leading-tight kanji-font" lang="ja">
+          {piece.part}
+        </span>
+      </span>
+    ))}
+  </span>
+);
 
 /**
- * A kanji's parts, the sound part last with the reading it hints at.
- * "list": one part per row, the parts in one column and their keywords
- * left-aligned beside them, so long keywords never push things around
- * (narrow spots, like a popover). "inline": one line, 日 DAY + 門 GATE · かん
- * (wide spots).
+ * A kanji's parts as a short line, 日 · 門 (the sound part last). Clicking it
+ * opens a popover with each part's keyword, and the reading the sound part
+ * hints at.
  */
 export const KanjiBreakdown = ({
   kanji,
   info,
-  layout,
   className,
 }: {
   kanji: string;
   info: HoverItemReturnData;
-  layout: "list" | "inline";
   className?: string;
 }) => {
   const pieces = toBreakdownPieces(kanji, info);
   if (pieces.length === 0) return null;
 
-  if (layout === "list") {
-    return (
-      <ul
-        className={cn(
-          "grid grid-cols-[auto_auto] items-center gap-x-3 gap-y-1.5 w-fit text-left",
-          className
-        )}
-      >
-        {pieces.map((piece) => (
-          <li key={piece.part} className="contents" title={soundTitle(piece)}>
-            <span
-              className="text-2xl leading-tight text-center kanji-font"
-              lang="ja"
-            >
-              {piece.part}
-            </span>
-            <Keyword piece={piece} />
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center justify-center gap-x-2 gap-y-1",
-        className
-      )}
-    >
-      {pieces.map((piece, i) => (
-        // The "+" wraps with the part after it, so no line ends on a "+".
-        <span key={piece.part} className="flex items-center gap-x-2">
-          {i > 0 && (
-            <span aria-hidden className="text-sm text-muted-foreground">
-              +
-            </span>
+    <GenericPopover
+      focusOnOpen={false}
+      trigger={
+        <button
+          type="button"
+          aria-label="What do the parts mean?"
+          title="What do the parts mean?"
+          className={cn(
+            "px-3 py-1 transition-colors rounded-xl hover:bg-foreground/10 data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            className
           )}
-          <span className="flex items-center gap-1.5" title={soundTitle(piece)}>
-            <span className="text-3xl leading-none kanji-font" lang="ja">
-              {piece.part}
-            </span>
-            <Keyword piece={piece} />
-          </span>
-        </span>
-      ))}
-    </div>
+        >
+          <PartsLine pieces={pieces} />
+        </button>
+      }
+      contentClassName="w-auto px-4 py-3"
+      content={<PartsList pieces={pieces} />}
+    />
   );
 };
