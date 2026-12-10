@@ -1,5 +1,4 @@
 import { GenericPopover } from "@/components/common/GenericPopover";
-import { FrequencyBadges } from "@/components/common/freq/FrequencyBadges";
 import { JLPTBadge } from "@/components/common/jlpt/JLPTBadge";
 import { JouyouGradeBadge } from "@/components/common/JouyouGradeBadge";
 import { toJouyouGrade } from "@/lib/jouyou-grade";
@@ -19,7 +18,7 @@ type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
 
 /**
  * A kanji in running text that opens a popover with its level badges, it
- * enlarged, its keyword, its readings, its frequency badges, then "Practice
+ * enlarged, its keyword, its readings, then "Practice
  * writing" (the stroke-order practice modal), then an eye button that opens
  * a modal of its words and parts, with no links out.
  */
@@ -34,7 +33,7 @@ export const KanjiPopover = ({
   className?: string;
   style?: CSSProperties;
 }) => {
-  const { keyword, jlpt, jouyouGrade, frequency } = info;
+  const { keyword, jlpt, jouyouGrade } = info;
   const hasJouyou = toJouyouGrade(jouyouGrade) !== -1;
   const [view, setView] = useState<KanjiPopoverView>("closed");
   return (
@@ -73,9 +72,8 @@ export const KanjiPopover = ({
             <span className="pt-1 text-sm font-bold text-foreground">
               {keyword}
             </span>
-            <KanjiReadingBadges kanji={kanji} />
-            <div className="flex flex-wrap justify-center pb-3 border-b border-dotted">
-              <FrequencyBadges frequency={frequency} />
+            <div className="w-full pb-3 border-b border-dotted">
+              <KanjiReadingBadges kanji={kanji} />
             </div>
             <div className="flex items-center justify-center gap-2 my-2">
               <button

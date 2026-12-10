@@ -107,7 +107,7 @@ const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
       aria-label={`Say ${word.word} (${reading})`}
       title="Say it out loud"
       className={cn(
-        "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-4 transition-colors",
+        "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-[7px] transition-colors",
         "hover:bg-neon-accent hover:text-black hover:decoration-black",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         status !== "idle" && "animate-pulse"
@@ -155,7 +155,7 @@ export const KanjiCard = ({
   }
 
   if (!ready || data.status === "loading" || data.data == null) {
-    return <CardLoadingScreen />;
+    return <CardLoadingScreen kanji={kanji} />;
   }
 
   const info = data.data as HoverItemReturnData;
