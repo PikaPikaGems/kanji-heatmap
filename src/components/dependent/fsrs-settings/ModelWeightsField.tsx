@@ -1,6 +1,9 @@
 import { useState } from "react";
-import { Pencil, RotateCcw } from "lucide-react";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { Pencil } from "lucide-react";
+import {
+  ResetToDefaultsButton,
+  TextActionButton,
+} from "@/components/common/AiActionButtons";
 import { DialogActions } from "@/components/common/DialogActions";
 import { UserNotice } from "@/components/common/UserNotice";
 import { Dialog } from "@/components/ui/dialog";
@@ -64,16 +67,13 @@ const WeightsDialog = ({
             }}
           />
           <FieldError message={error} />
-          <TextActionButton
-            icon={<RotateCcw size={14} />}
+          <ResetToDefaultsButton
             className="self-start -ml-1"
             onClick={() => {
               setText(formatWeights(defaultWeights));
               setError(undefined);
             }}
-          >
-            Reset to defaults
-          </TextActionButton>
+          />
           <DialogActions className="pt-3">
             <PracticeButton variant="ghost" onClick={onClose}>
               Cancel

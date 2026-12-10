@@ -1,5 +1,4 @@
-import { RotateCcw } from "lucide-react";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { ResetToDefaultsButton } from "@/components/common/AiActionButtons";
 import {
   useCallback,
   useEffect,
@@ -556,9 +555,8 @@ const AiVoiceTuning = ({ mod, ready }: { mod: Yomiage; ready: boolean }) => {
         <CustomizationSection title="Delivery Customization">
           {sliders("delivery")}
           {/* Unset fields mean yomiage's defaults. */}
-          <TextActionButton
+          <ResetToDefaultsButton
             className="flex mx-auto mt-2"
-            icon={<RotateCcw size={14} />}
             disabled={
               settings.speed === undefined &&
               settings.expressiveness === undefined &&
@@ -571,9 +569,7 @@ const AiVoiceTuning = ({ mod, ready }: { mod: Yomiage; ready: boolean }) => {
                 rhythmVariation: undefined,
               })
             }
-          >
-            Reset to defaults
-          </TextActionButton>
+          />
         </CustomizationSection>
       )}
     </div>

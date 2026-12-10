@@ -1,5 +1,4 @@
-import { RotateCcw } from "lucide-react";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { ResetToDefaultsButton } from "@/components/common/AiActionButtons";
 import { useId, type ReactNode } from "react";
 import { PlayCircle, Snail } from "@/components/icons";
 import { Label } from "@/components/ui/label";
@@ -114,15 +113,12 @@ export const StrokeAnimationSettingsFields = () => {
         onChange={(value) => setSetting("fastSpeed", value)}
       />
 
-      <TextActionButton
+      <ResetToDefaultsButton
         // Closer to the slider above than the section's space-y-6.
         className="flex mx-auto -mt-6"
-        icon={<RotateCcw size={14} />}
         disabled={isDefault}
         onClick={reset}
-      >
-        Reset to defaults
-      </TextActionButton>
+      />
     </div>
   );
 };
