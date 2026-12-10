@@ -1,6 +1,7 @@
 import { GenericPopover } from "@/components/common/GenericPopover";
 import type { ReactNode } from "react";
 import type { BreakdownPiece } from "@/lib/kanji/kanji-breakdown";
+import { cn } from "@/lib/utils";
 
 /**
  * SMALL UPPERCASE KEYWORD, then on its own line the sound part's reading at
@@ -17,31 +18,45 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
   </span>
 );
 
-/** The parts wrapping in rows (about three a row), each above its keyword. */
-const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
-  <span className="flex flex-wrap items-start justify-center gap-5 max-w-72">
-    {pieces.map((piece) => (
-      <span
-        key={piece.part}
-        className="flex flex-col items-center gap-1 min-w-20"
-        title={
-          piece.sound
-            ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
-            : undefined
-        }
-      >
-        {/* A sound part can be several characters (ヨ冖又): one line. */}
+const isMultiCharacter = (piece: BreakdownPiece) => [...piece.part].length > 1;
+
+/**
+ * The parts wrapping in rows (about three a row), each above its keyword.
+ * A part of several characters (寝's sound part ヨ冖又) goes last, on a row
+ * of its own.
+ */
+const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
+  const ordered = [
+    ...pieces.filter((piece) => !isMultiCharacter(piece)),
+    ...pieces.filter(isMultiCharacter),
+  ];
+  return (
+    <span className="flex flex-wrap items-start justify-center gap-x-3 gap-y-4 max-w-72">
+      {ordered.map((piece) => (
         <span
-          className="text-4xl leading-none whitespace-nowrap kanji-font"
-          lang="ja"
+          key={piece.part}
+          className={cn(
+            "flex flex-col items-center gap-1 min-w-20",
+            isMultiCharacter(piece) && "basis-full"
+          )}
+          title={
+            piece.sound
+              ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
+              : undefined
+          }
         >
-          {piece.part}
+          <span
+            className="text-4xl leading-none whitespace-nowrap kanji-font"
+            lang="ja"
+          >
+            {piece.part}
+          </span>
+          <Keyword piece={piece} />
         </span>
-        <Keyword piece={piece} />
-      </span>
-    ))}
-  </span>
-);
+      ))}
+    </span>
+  );
+};
 
 /**
  * Opens a popover of a kanji's parts, wrapping in rows, each above its
