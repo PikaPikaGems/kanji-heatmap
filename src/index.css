@@ -455,3 +455,24 @@ button {
     transform: translateX(-12px);
   }
 }
+
+/* The loading card's big kanji bobbing gently in place. */
+.animate-kanji-bob {
+  animation: kanji-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes kanji-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kanji-bob {
+    animation: none;
+  }
+}

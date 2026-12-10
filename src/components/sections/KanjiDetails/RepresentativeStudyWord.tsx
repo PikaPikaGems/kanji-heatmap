@@ -2,6 +2,7 @@ import { SectionLoading } from "@/components/common/SectionLoading";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import {
   ANCHOR_TIER_LABELS,
+  hasAnchorRanks,
   toTagsWordEntry,
   type AnchorWord,
 } from "@/lib/kanji/anchor-words";
@@ -9,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { SegmentedTabsList } from "@/components/ui/segmented-tabs";
 import { Tabs } from "@/components/ui/tabs";
 import { AnchorWordFrequencyRanks } from "./AnchorWordFrequencyRanks";
+import { Accordion } from "@/components/ui/accordion";
+import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { WordTagBadges } from "./WordTagBadges";
 import { WordFrequencyTags } from "./WordFrequencyTags";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
@@ -18,7 +21,10 @@ import {
   vocabExternalLinks,
   vocabExternalLinksCore,
 } from "@/lib/external-links";
-import { InfoIcon } from "lucide-react";
+import { InfoIcon, Maximize2 } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
+import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
+import { TextActionButton } from "@/components/common/AiActionButtons";
 import { Table, TableBody, TableRow } from "@/components/ui/table";
 import { LabelCell, TableCellGrow } from "./General";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
@@ -30,7 +36,6 @@ import { VocabActions } from "@/components/common/VocabActions";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useAiExplainSettings } from "@/hooks/use-ai-explain";
 import { isAiToolReady } from "@/lib/ai-explain/preferences";
-import { useCurrentOwner } from "@/lib/engine/content-owner";
 
 const AnchorWordDetails = lazy(() => import("./AiContent/AnchorWordDetails"));
 
@@ -98,15 +103,11 @@ const AnchorWordLinks = ({ word }: { word: string }) => {
   );
 };
 
-const ViewVocabDetails = () => (
-  <GenericPopover
-    trigger={
-      <button className="flex p-1 text-base tracking-widest underline uppercase hover:text-foreground text-muted-foreground decoration-dashed underline-offset-8">
-        View Vocabulary Details
-      </button>
-    }
-    content={<div className="p-3 text-sm">Coming soon!</div>}
-  />
+/** Vocabulary Details' body until it ships. */
+const VocabDetailsComingSoon = () => (
+  <p className="py-3 text-sm text-left text-muted-foreground">
+    すみません 🙇 Vocabulary details are coming soon!
+  </p>
 );
 
 const WhatIsARepresentativeStudyWord = () => {
@@ -140,14 +141,9 @@ const WhatIsARepresentativeStudyWord = () => {
   );
 };
 
-/**
- * One anchor word's table, then its frequency ranks, then View Vocabulary
- * Details (or the AI controls).
- */
-const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
-  const [aiSettings] = useAiExplainSettings();
-  const owner = useCurrentOwner();
-  const { word, readings, englishGloss, tier, tags, ranks } = anchor;
+/** One anchor word's table: the word, readings, gloss, tags, tier, links. */
+const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
+  const { word, readings, englishGloss, tier, tags } = anchor;
   const reading = readings.join("・");
   // Null unless "Prefer Indonesian vocabulary glosses" is on and the word has one.
   const indonesianGloss = useIndonesianGloss(word);
@@ -235,54 +231,146 @@ const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
     ];
 
   return (
-    <div className="space-y-3">
-      <Table className="table-fixed">
-        <TableBody>
-          {rows.map(({ label, description, content }) => (
-            <TableRow key={label} className="text-left">
-              <LabelCell label={label} description={description} />
-              <TableCellGrow>
-                {content == null ? (
-                  <div> - </div>
-                ) : (
-                  <div className="flex flex-wrap items-center gap-1">
-                    {content}
-                  </div>
-                )}
-              </TableCellGrow>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <Table className="table-fixed">
+      <TableBody>
+        {rows.map(({ label, description, content }) => (
+          <TableRow key={label} className="text-left">
+            <LabelCell label={label} description={description} />
+            <TableCellGrow>
+              {content == null ? (
+                <div> - </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-1">
+                  {content}
+                </div>
+              )}
+            </TableCellGrow>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+};
 
-      <AnchorWordFrequencyRanks word={word} ranks={ranks} />
-      {owner.status === "known" && !isAiToolReady(aiSettings, "anchorWord") && (
-        <div className="flex flex-wrap items-center gap-1 pt-2">
-          <ViewVocabDetails />
-        </div>
+const GENERAL = "General";
+
+/**
+ * One anchor word in collapsible parts, like Character Structure: General
+ * (open at first), Frequency Ranks (when the word is in a list), Vocabulary
+ * Details, and AI Explain (only with AI study tools set up).
+ */
+const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
+  const [aiSettings] = useAiExplainSettings();
+  const { word, readings, englishGloss, ranks } = anchor;
+
+  return (
+    <Accordion type="multiple" defaultValue={[GENERAL]} className="pl-4">
+      <SubsectionAccordionItem title={GENERAL}>
+        <AnchorWordGeneral anchor={anchor} />
+      </SubsectionAccordionItem>
+      {hasAnchorRanks(ranks) && (
+        <SubsectionAccordionItem title="Frequency Ranks">
+          <AnchorWordFrequencyRanks word={word} ranks={ranks} />
+        </SubsectionAccordionItem>
       )}
+      <SubsectionAccordionItem title="Vocabulary Details">
+        <VocabDetailsComingSoon />
+      </SubsectionAccordionItem>
       {isAiToolReady(aiSettings, "anchorWord") && (
-        <Suspense fallback={<SectionLoading label="Loading AI controls" />}>
-          <AnchorWordDetails
-            word={word}
-            reading={reading}
-            englishGloss={englishGloss}
-          />
-        </Suspense>
+        <SubsectionAccordionItem title="AI Explain">
+          <Suspense fallback={<SectionLoading label="Loading AI controls" />}>
+            <AnchorWordDetails
+              word={word}
+              reading={readings.join("・")}
+              englishGloss={englishGloss}
+            />
+          </Suspense>
+        </SubsectionAccordionItem>
       )}
-    </div>
+    </Accordion>
   );
 };
 
 type AnchorTab = "main" | "secondary";
 
+type KanjiAnchors = { main: AnchorWord; secondary: AnchorWord | null };
+
+/** One panel, or Main / Secondary tabs when there is a secondary word. */
+const AnchorWordTabs = ({ anchors }: { anchors: KanjiAnchors }) => {
+  const [tab, setTab] = useState<AnchorTab>("main");
+  const { main, secondary } = anchors;
+  // Arrowing to a kanji without a secondary word falls back to the main one.
+  const shown: AnchorTab = secondary ? tab : "main";
+
+  if (!secondary) {
+    return <AnchorWordPanel anchor={main} />;
+  }
+
+  return (
+    <Tabs value={shown} onValueChange={(value) => setTab(value as AnchorTab)}>
+      <div className="flex justify-start">
+        <SegmentedTabsList
+          value={shown}
+          label="Anchor words"
+          options={[
+            { value: "main", label: <TabLabel name="Main" word={main.word} /> },
+            {
+              value: "secondary",
+              label: <TabLabel name="Secondary" word={secondary.word} />,
+            },
+          ]}
+        />
+      </div>
+      <div key={shown} className="pt-2 animate-fade-in-fast">
+        <AnchorWordPanel anchor={shown === "main" ? main : secondary} />
+      </div>
+    </Tabs>
+  );
+};
+
+/** The same anchor words, roomier, in a modal. */
+const AnchorWordsModal = ({
+  kanji,
+  anchors,
+  open,
+  onOpenChange,
+}: {
+  kanji: string;
+  anchors: KanjiAnchors;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <ScrollableDialogContent
+      className="max-w-3xl"
+      title={
+        <span className="flex items-baseline gap-3">
+          <span className="text-3xl kanji-font" lang="ja">
+            {kanji}
+          </span>
+          <span className="text-base font-bold">Anchor Words</span>
+        </span>
+      }
+      description={`The anchor words of ${kanji}`}
+      bodyClassName="px-6"
+    >
+      <div className="space-y-3 text-left">
+        <AnchorWordTabs anchors={anchors} />
+        <div className="pt-6 pl-2">
+          <WhatIsARepresentativeStudyWord />
+        </div>
+      </div>
+    </ScrollableDialogContent>
+  </Dialog>
+);
+
 /**
- * The kanji's anchor words: one panel, or Main / Secondary tabs when it has
- * a secondary word.
+ * The kanji's anchor words; below them "View in modal" (the same thing in a
+ * modal) and "What is an Anchor Word?".
  */
 export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
   const anchors = useKanjiAnchorWords(kanji);
-  const [tab, setTab] = useState<AnchorTab>("main");
+  const [modalOpen, setModalOpen] = useState(false);
 
   if (!anchors) {
     return (
@@ -292,43 +380,24 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
     );
   }
 
-  const { main, secondary } = anchors;
-  // Arrowing to a kanji without a secondary word falls back to the main one.
-  const shown: AnchorTab = secondary ? tab : "main";
-
   return (
     <div className="py-3 space-y-3 text-left">
-      {secondary ? (
-        <Tabs
-          value={shown}
-          onValueChange={(value) => setTab(value as AnchorTab)}
+      <AnchorWordTabs anchors={anchors} />
+      <div className="flex flex-col items-start gap-2 pt-6 pl-2 text-left">
+        <TextActionButton
+          icon={<Maximize2 size={14} />}
+          onClick={() => setModalOpen(true)}
         >
-          <div className="flex justify-start px-2">
-            <SegmentedTabsList
-              value={shown}
-              label="Anchor words"
-              options={[
-                {
-                  value: "main",
-                  label: <TabLabel name="Main" word={main.word} />,
-                },
-                {
-                  value: "secondary",
-                  label: <TabLabel name="Secondary" word={secondary.word} />,
-                },
-              ]}
-            />
-          </div>
-          <div key={shown} className="pt-2 animate-fade-in-fast">
-            <AnchorWordPanel anchor={shown === "main" ? main : secondary} />
-          </div>
-        </Tabs>
-      ) : (
-        <AnchorWordPanel anchor={main} />
-      )}
-      <div className="pt-16 pl-2 text-left">
+          View in modal
+        </TextActionButton>
         <WhatIsARepresentativeStudyWord />
       </div>
+      <AnchorWordsModal
+        kanji={kanji}
+        anchors={anchors}
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+      />
     </div>
   );
 };

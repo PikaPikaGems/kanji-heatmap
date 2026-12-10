@@ -306,3 +306,7 @@ export const anchorRankProgress = (rank: number) =>
   rank === -1
     ? 0
     : (Math.max(ANCHOR_RANK_BAR_MAX - rank, 0) * 100) / ANCHOR_RANK_BAR_MAX;
+
+/** Whether an anchor word is in at least one of the frequency lists. */
+export const hasAnchorRanks = (ranks: number[]) =>
+  ranks.some((rank) => rank !== -1);

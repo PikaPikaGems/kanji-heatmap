@@ -17,6 +17,8 @@ import { OriginalKanjiComponentBreakdown } from "../KanjiDetails/OriginalCompone
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import type { AnchorWord } from "@/lib/kanji/anchor-words";
 import { HintChip } from "@/components/common/HintChip";
+import { useSpeakWithStatus } from "@/hooks/use-jp-speak";
+import { cn } from "@/lib/utils";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { useFlashHint } from "@/hooks/use-flash-hint";
 
@@ -90,12 +92,35 @@ export const KanjiCardBare = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** "🌱 高い (たかい)": one anchor word, kept on one line. */
-const AnchorWordLine = ({ word }: { word: AnchorWord }) => (
-  <span className="whitespace-nowrap">
-    {word.tier} {word.word} ({word.readings.join("・")})
-  </span>
-);
+/**
+ * "🌱 高い (たかい)": one anchor word, kept on one line. The word and its
+ * reading (not the tier emoji) have a muted dotted underline; a click (or
+ * tap) says the word out loud.
+ */
+const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
+  const reading = word.readings.join("・");
+  const { speak, status } = useSpeakWithStatus(word.word);
+  return (
+    <span className="whitespace-nowrap">
+      {word.tier}{" "}
+      <button
+        type="button"
+        onClick={speak}
+        aria-busy={status === "preparing"}
+        aria-label={`Say ${word.word} (${reading})`}
+        title="Say it out loud"
+        className={cn(
+          "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-[7px] transition-colors",
+          "hover:bg-neon-accent hover:text-black hover:decoration-black",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          status !== "idle" && "animate-pulse"
+        )}
+      >
+        {word.word} ({reading})
+      </button>
+    </span>
+  );
+};
 
 /** The kanji's anchor words, "🌱 高い (たかい) · 🌱 最高 (さいこう)". */
 const RepWordKanji = ({ kanji }: { kanji: string }) => {
@@ -134,7 +159,7 @@ export const KanjiCard = ({
   }
 
   if (!ready || data.status === "loading" || data.data == null) {
-    return <CardLoadingScreen />;
+    return <CardLoadingScreen kanji={kanji} />;
   }
 
   const info = data.data as HoverItemReturnData;

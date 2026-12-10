@@ -29,6 +29,11 @@ import { TableCellFixed } from "./TableCellFixed";
 import { useIndonesianMeanings } from "@/providers/indonesian-meanings-hooks";
 import { useShowIndonesianMeanings } from "@/hooks/use-show-indonesian-meanings";
 import { IndonesianMeaningsCredit } from "@/components/common/IndonesianMeaningsCredit";
+import {
+  cnPhoneticReading,
+  useIsPhoneticOnyomi,
+} from "@/hooks/use-is-phonetic-onyomi";
+import { cn } from "@/lib/utils";
 
 const hasData = (data?: number) => data != null && data !== -1;
 
@@ -112,10 +117,23 @@ export const BareGeneral = ({ kanji }: { kanji: string }) => {
   );
 };
 
-export const General = ({ kanji }: { kanji: string }) => {
+/**
+ * `examples` adds an Examples row after Onyomi (the info modal's words);
+ * `showActions={false}` leaves out the Actions row (hear, copy, share…).
+ */
+export const General = ({
+  kanji,
+  examples,
+  showActions = true,
+}: {
+  kanji: string;
+  examples?: ReactNode;
+  showActions?: boolean;
+}) => {
   const info = useKanjiInfo(kanji, "general");
   const [showIndonesianMeanings] = useShowIndonesianMeanings();
   const { online } = useNetworkState();
+  const isPhonetic = useIsPhoneticOnyomi(kanji);
 
   if (info.error && !online) {
     return (
@@ -202,19 +220,33 @@ export const General = ({ kanji }: { kanji: string }) => {
         <>
           Sino-Japanese readings used in compound words. e.g., 山 →{" "}
           <strong>サン</strong> (san) as in 富士山, 水 → <strong>スイ</strong>{" "}
-          (sui) as in 水泳
+          (sui) as in 水泳. A lime border marks a reading the kanji&apos;s sound
+          component gives (間 → カン from 門).
         </>
       ),
       items: data.allOn.map((on) => (
-        <RomajiBadge key={on} className="text-lg" kana={on} />
+        <RomajiBadge
+          key={on}
+          className={cn("text-lg", isPhonetic(on) && cnPhoneticReading)}
+          kana={on}
+        />
       )),
     },
-    {
+  ];
+  if (examples != null) {
+    readingRows.push({
+      label: "Examples",
+      description: "Words that use this kanji, its anchor words first.",
+      items: [<div key="examples">{examples}</div>],
+    });
+  }
+  if (showActions) {
+    readingRows.push({
       label: "Actions",
       description: "Hear, copy, share, or search by this kanji",
       items: [<KanjiActions key={kanji} kanji={kanji} />],
-    },
-  ];
+    });
+  }
 
   return (
     <>

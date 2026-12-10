@@ -7,16 +7,25 @@ import { useWordTags } from "@/providers/kanji-representative-word-hooks";
  * words), for a word popover. Nothing for a word the file doesn't have.
  * Asked for when the popover opens.
  */
-export const WordFrequencyTags = ({ word }: { word: string }) => {
+export const WordFrequencyTags = ({
+  word,
+  maxVisible = 2,
+  className = "pb-2 justify-center",
+}: {
+  word: string;
+  maxVisible?: number;
+  /** The badges' row; centered under the word by default. */
+  className?: string;
+}) => {
   const found = useWordTags(word);
   if (found == null) return null;
   return (
-    <div className="pb-2 animate-fade-in-fast">
+    <div className="animate-fade-in-fast">
       <WordTagBadges
         entry={toTagsWordEntry(word, found.tags, found.tier)}
         isName={found.tags.includes("name")}
-        maxVisible={2}
-        className="justify-center"
+        maxVisible={maxVisible}
+        className={className}
       />
     </div>
   );
