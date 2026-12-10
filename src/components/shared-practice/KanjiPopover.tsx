@@ -5,7 +5,7 @@ import { toJouyouGrade } from "@/lib/jouyou-grade";
 import type { GetBasicKanjiInfo } from "@/lib/kanji/kanji-worker-types";
 import { cn } from "@/lib/utils";
 import { useState, type CSSProperties } from "react";
-import { Brush, Eye, Puzzle } from "lucide-react";
+import { Blocks, Brush, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
@@ -31,7 +31,7 @@ const PartsButton = ({ kanji }: { kanji: string }) => {
       title="Parts"
       disabled={pieces.length === 0}
     >
-      <Puzzle />
+      <Blocks />
     </Button>
   );
   if (pieces.length === 0) return button;
@@ -47,7 +47,7 @@ type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
  * A kanji in running text that opens a popover with its level badges, it
  * enlarged, its keyword and its readings. Below a dotted rule, one row of
  * outline icon buttons: an eye for a modal of its words and parts, a brush
- * for stroke-order practice, and a puzzle piece for a popover of its parts.
+ * for stroke-order practice, and blocks for a popover of its parts.
  */
 export const KanjiPopover = ({
   kanji,
