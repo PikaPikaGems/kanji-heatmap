@@ -1,0 +1,41 @@
+---
+description: "When building or restyling UI: match the screen's spacing, scale padding with content, and check spacing in the screenshots"
+alwaysApply: false
+---
+
+# Spacing and visual hierarchy
+
+Cramped or uneven padding and margins are the most common visual fault in agent-built UI: text against a popover's edge, a pill touching the kanji under it, a label column far wider than its labels. Treat spacing as part of the change, not a detail to leave for review.
+
+## Before writing classes
+
+- Read the padding and gaps used on the same screen, or by the nearest component like the one you're building, and match them. Don't keep whatever `p-1`, `gap-0` or `m-1` came with the code you started from.
+- Reuse the shared spacing of a component where one exists (e.g. `SubsectionAccordionItem` for collapsible sections) instead of new values.
+
+## While building
+
+- Scale the space with the content. Making text or kanji bigger means more padding around it and more gap between items. `text-5xl` parts inside `px-4 py-3` look cramped.
+- Keep the hierarchy: the space inside a box is smaller than the space between boxes, and related things (a keyword and its kanji) sit closer than unrelated ones.
+- Nothing touches an edge or its neighbour. A pill above a kanji, a label beside a value, and text inside a popover all get a visible gap.
+- Size columns to what's in them. A fixed-width label column wider than its labels leaves an empty strip.
+- The most important thing (usually the kanji or word) is the biggest and stands out; labels and keywords are smaller and quieter.
+
+## Checking
+
+- In the screenshots `report-visual-changes.mdc` asks for, zoom in and check each point above.
+- Check the fullest and longest cases, not only the typical one: the kanji with the most parts, the longest keyword, the longest word, a phone-width screen.
+- In your reply, name the spacing you chose (e.g. "`p-6` around the popover, `gap-5` between parts") so it can be judged without opening the code.
+
+```tsx
+// ❌ BAD — big kanji, leftover tight padding, pill touching the kanji
+<div className="flex flex-col p-1">
+  <Badge>{keyword}</Badge>
+  <span className="text-5xl">{part}</span>
+</div>
+
+// ✅ GOOD — padding and gaps sized for the content
+<div className="flex flex-col items-center gap-1 p-6">
+  <span className="text-4xl leading-none">{part}</span>
+  <span className="text-[10px] uppercase text-muted-foreground">{keyword}</span>
+</div>
+```

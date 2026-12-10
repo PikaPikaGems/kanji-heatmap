@@ -47,6 +47,7 @@ Before doing any of the work below, open the rule file and follow it. Read each 
 - When adding or changing React state: split components by state use, exclusive flags become one status, few states per component → `.cursor/rules/react-state-colocation.mdc`
 - When a change can alter what users see: screenshot before and after, report every difference, PR screenshots on the pr-screenshots branch → `.cursor/rules/report-visual-changes.mdc`
 - When writing a new component: reuse or extend an existing one instead of copying it → `.cursor/rules/reuse-before-copy.mdc`
+- When building or restyling UI: match the screen's spacing, scale padding with content, and check spacing in the screenshots → `.cursor/rules/spacing-and-hierarchy.mdc`
 - When adding a button with text: PracticeButton, TextActionButton, NoticeAction or a pill, never the shadcn Button → `.cursor/rules/text-buttons-not-shadcn.mdc`
 - When showing a notice the user must read (logged out, read-only, unsaved): UserNotice / LoginNotice → `.cursor/rules/user-notices.mdc`
 - When showing warning or error text: bold yellow via cnWarningText, never thin red → `.cursor/rules/warnings-bold-yellow.mdc`
