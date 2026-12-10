@@ -7,9 +7,19 @@ import {
 import { cn } from "@/lib/utils";
 import { badgeCnOutlineButton } from "@/components/ui/badge-utils";
 
-/** SMALL UPPERCASE KEYWORD, then the sound part's reading at a legible size. */
+/**
+ * SMALL UPPERCASE KEYWORD, then the sound part's reading at a legible size.
+ * The sound part's keyword starts with a lime dot, the lime of the phonetic
+ * readings.
+ */
 const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
   <span className="text-[10px] font-normal uppercase tracking-wide text-muted-foreground">
+    {piece.sound && (
+      <span
+        aria-hidden
+        className="inline-block mr-1 align-middle rounded-full size-1.5 bg-lime-500 dark:bg-lime-400"
+      />
+    )}
     {piece.keyword}
     {piece.sound && (
       <>

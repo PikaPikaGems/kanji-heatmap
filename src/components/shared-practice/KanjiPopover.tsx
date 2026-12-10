@@ -74,39 +74,42 @@ export const KanjiPopover = ({
         contentClassName="w-auto min-w-28 max-w-[min(17rem,calc(100vw-1.5rem))] p-0"
         content={
           <div className="flex flex-col items-center p-4 text-center">
-            {/* More information, writing practice, then the level badges.
-                The buttons sit up here so they show even when a short
-                screen scrolls the popover. */}
-            <div className="flex flex-wrap items-center justify-center">
-              <button
-                type="button"
-                className={badgeCnOutlineButton}
-                aria-label={`More about ${kanji}`}
-                title="More information"
-                onClick={() => setView("info")}
-              >
-                {/* my-1: as tall as a line of reading text. */}
-                <Eye className="my-1 size-4" />
-              </button>
-              <button
-                type="button"
-                className={badgeCnOutlineButton}
-                aria-label={`Practice writing ${kanji}`}
-                title="Practice writing"
-                onClick={() => setView("practice")}
-              >
-                <Brush className="my-1 size-4" />
-              </button>
-              {/* Same badges as the kanji drawer's general information. */}
+            {/* Same badges as the kanji drawer's general information. */}
+            <div className="flex flex-wrap justify-center">
               {jlpt && <JLPTBadge jlpt={jlpt} />}
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
             </div>
-            <span
-              className="mt-2 leading-none text-7xl kanji-font text-foreground"
-              lang="ja"
-            >
-              {kanji}
-            </span>
+            {/* The kanji centred, with more information and writing practice
+                in a column on its left (the right column stays empty). */}
+            <div className="grid items-center w-full mt-2 grid-cols-[1fr_auto_1fr]">
+              <div className="flex flex-col items-start">
+                <button
+                  type="button"
+                  className={badgeCnOutlineButton}
+                  aria-label={`More about ${kanji}`}
+                  title="More information"
+                  onClick={() => setView("info")}
+                >
+                  {/* my-1: as tall as a line of reading text. */}
+                  <Eye className="my-1 size-4" />
+                </button>
+                <button
+                  type="button"
+                  className={badgeCnOutlineButton}
+                  aria-label={`Practice writing ${kanji}`}
+                  title="Practice writing"
+                  onClick={() => setView("practice")}
+                >
+                  <Brush className="my-1 size-4" />
+                </button>
+              </div>
+              <span
+                className="leading-none text-7xl kanji-font text-foreground"
+                lang="ja"
+              >
+                {kanji}
+              </span>
+            </div>
             <span className="mt-3 text-sm font-bold text-foreground">
               {keyword}
             </span>
