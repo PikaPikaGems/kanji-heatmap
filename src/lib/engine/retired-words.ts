@@ -1,8 +1,7 @@
 import type { ReviewPileItemView } from "engine-contract";
-import {
-  findAnchorWord,
-  type AnchorWordBasics,
-  type KanjiAnchorWords,
+import type {
+  AnchorWordBasics,
+  KanjiAnchorWords,
 } from "@/lib/kanji/anchor-words";
 import type { PileWords } from "./use-review-pile-add";
 
@@ -26,14 +25,17 @@ export const toPileWords = (
   ...(anchors.secondary ? { secondaryWord: anchors.secondary.word } : {}),
 });
 
-/** `word` as a retired word of `kanji`, or null while it is an anchor word. */
+/**
+ * `word` as a retired word of `kanji`, or null while it is one of
+ * `current`, the kanji's anchor words now (null: it has none).
+ */
 export const retiredWord = (
   kanji: string,
   word: string,
-  anchors: KanjiAnchorWords<AnchorWordBasics> | null
+  current: PileWords | null
 ): RetiredWord | null => {
-  if (findAnchorWord(anchors, word) != null) return null;
-  return { kanji, word, newWords: anchors ? toPileWords(anchors) : null };
+  if (current?.word === word || current?.secondaryWord === word) return null;
+  return { kanji, word, newWords: current };
 };
 
 /** A pile item's words (main, then secondary). */
@@ -43,9 +45,9 @@ export const pileItemWords = (item: ReviewPileItemView): string[] =>
 /** The pile item's words that are no longer anchor words, main first. */
 export const retiredPileWords = (
   item: ReviewPileItemView,
-  anchors: KanjiAnchorWords<AnchorWordBasics> | null
+  current: PileWords | null
 ): RetiredWord[] =>
   pileItemWords(item).flatMap((word) => {
-    const retired = retiredWord(item.kanji, word, anchors);
+    const retired = retiredWord(item.kanji, word, current);
     return retired ? [retired] : [];
   });

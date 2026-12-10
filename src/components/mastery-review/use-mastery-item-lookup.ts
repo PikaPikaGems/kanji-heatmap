@@ -9,8 +9,9 @@ import {
 import KANJI_WORKER_SINGLETON from "@/kanji-worker/kanji-worker-promise-wrapper";
 import { cardWord } from "@/lib/engine/card-types";
 import {
-  pileItemWords,
+  retiredPileWords,
   retiredWord,
+  toPileWords,
   type RetiredWord,
 } from "@/lib/engine/retired-words";
 import { snapshotValue } from "@/lib/engine/store-cache";
@@ -50,12 +51,17 @@ export const useMasteryItemLookup = () => {
     useEngineQuery(REVIEW_PILE_ALL_KEY, (api) => api.reviews.pile.watchAll())
   );
 
+  /** The kanji's anchor words now, as a pile item would store them. */
+  const currentWords = (kanji: string) => {
+    const anchors = getAnchorWords?.(kanji);
+    return anchors ? toPileWords(anchors) : null;
+  };
   // Pile words that are no longer anchor words, looked up by the word itself.
   const oldWords =
     getAnchorWords && pile
       ? pile.flatMap((item) =>
-          pileItemWords(item).filter(
-            (word) => findAnchorWord(getAnchorWords(item.kanji), word) == null
+          retiredPileWords(item, currentWords(item.kanji)).map(
+            ({ word }) => word
           )
         )
       : null;
@@ -102,7 +108,7 @@ export const useMasteryItemLookup = () => {
       fontIndex: null,
       ...(secondary ? { secondary } : {}),
     };
-    const retired = retiredWord(kanji, word, getAnchorWords(kanji));
+    const retired = retiredWord(kanji, word, currentWords(kanji));
 
     // Writing asks for the kanji itself, so it never needs the reading.
     if (cardType === "writing" || basics.readings.length > 0) {
