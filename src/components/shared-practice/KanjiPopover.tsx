@@ -35,8 +35,8 @@ type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
 /**
  * A kanji in running text that opens a popover with its level badges, it
  * enlarged, its keyword, its readings, its parts,
- * then "Practice writing" (the stroke-order practice modal). A ? beside the
- * keyword opens a modal of its words and parts.
+ * then "Practice writing" (the stroke-order practice modal). A ? after the
+ * badges opens a modal of its words and parts.
  */
 export const KanjiPopover = ({
   kanji,
@@ -78,9 +78,18 @@ export const KanjiPopover = ({
         content={
           <div className="flex flex-col items-center px-4 pt-4 pb-3 text-center">
             {/* Same badges as the kanji drawer's general information. */}
-            <div className="flex flex-wrap justify-center">
+            <div className="flex flex-wrap items-center justify-center">
               {jlpt && <JLPTBadge jlpt={jlpt} />}
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
+              <button
+                type="button"
+                aria-label={`More about ${kanji}`}
+                title="More information"
+                onClick={() => setView("info")}
+                className="p-1 transition-colors rounded-full text-muted-foreground hover:text-foreground hover:bg-foreground/10"
+              >
+                <CircleHelp className="size-5" />
+              </button>
             </div>
             <span
               className="mt-2 leading-none text-8xl kanji-font text-foreground"
@@ -88,34 +97,25 @@ export const KanjiPopover = ({
             >
               {kanji}
             </span>
-            {/* Padding on both sides keeps the keyword centered under the
-                kanji, with room for the ? on its right. */}
-            <span className="relative mt-3 text-sm font-bold px-7 text-foreground">
+            <span className="mt-3 text-sm font-bold text-foreground">
               {keyword}
-              <button
-                type="button"
-                aria-label={`More about ${kanji}`}
-                title="More information"
-                onClick={() => setView("info")}
-                className="absolute right-0 p-1 transition-colors -translate-y-1/2 rounded-full top-1/2 text-muted-foreground hover:text-foreground hover:bg-foreground/10"
-              >
-                <CircleHelp className="size-4" />
-              </button>
             </span>
             {/* Readings, then parts, each its own band between dotted rules. */}
             <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
-            <div className="w-full py-3 mt-3 border-y border-dotted empty:hidden">
+            <div className="w-full pt-3 mt-3 border-t border-dotted empty:hidden">
               <PopoverBreakdown kanji={kanji} />
             </div>
-            <button
-              type="button"
-              className="mt-3 text-xs underline text-muted-foreground decoration-dotted underline-offset-4 hover:text-foreground"
-              onClick={() => setView("practice")}
-            >
-              Practice writing
-            </button>
+            <div className="w-full pt-3 mt-3 border-t border-dotted">
+              <button
+                type="button"
+                className="text-xs underline text-muted-foreground decoration-dotted underline-offset-4 hover:text-foreground"
+                onClick={() => setView("practice")}
+              >
+                Practice writing
+              </button>
+            </div>
           </div>
         }
       />
