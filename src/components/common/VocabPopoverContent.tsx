@@ -17,7 +17,7 @@ import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
  * "✨ AI Explain" on its own line between the gloss and the action icons,
  * when AI study tools are set up.
  */
-const WordAiExplain = ({
+export const WordAiExplain = ({
   word,
   english,
 }: {
