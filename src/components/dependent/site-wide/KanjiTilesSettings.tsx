@@ -27,8 +27,12 @@ import { cn } from "@/lib/utils";
 
 type TileOverrides = Parameters<typeof useItemBtnCn>[1];
 
-const COMPACT_PREVIEW = ["日", "本", "語", "学", "漢", "字"];
-const EXPANDED_PREVIEW = ["日", "本"];
+// Kanji from every JLPT level and from different school grades, so the
+// preview shows several border colors whichever border meaning is picked.
+// 日 N5 grade 1, 思 N4 grade 2, 様 N3 grade 3, 確 N2 grade 5, 貴 N1 grade 6,
+// 僕 N1 secondary school.
+const COMPACT_PREVIEW = ["日", "思", "様", "確", "貴", "僕"];
+const EXPANDED_PREVIEW = ["思", "確"];
 
 /**
  * A real kanji tile (same classes and heatmap colors as the grid), in a box
@@ -67,7 +71,7 @@ const TilesPreview = () => {
       <div className="text-xs font-semibold tracking-widest text-center uppercase text-muted-foreground">
         Preview
       </div>
-      <DottedSeparator className="my-2" />
+      <DottedSeparator className="mt-2 mb-4" />
       <div
         key={cardType}
         className="flex flex-wrap justify-center animate-fade-in-fast"
