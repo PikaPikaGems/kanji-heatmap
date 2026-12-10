@@ -37,12 +37,13 @@ export const TILE_STYLE_CN: Record<
   { compact: string; expanded: string }
 > = {
   classic: { compact: "border-4", expanded: "border-8" },
-  // The practice buttons' thick bottom edge that presses in.
+  // The practice buttons' thick bottom edge that presses in. The padding
+  // makes up the difference to Classic's borders, so it is Classic's size.
   chunky: {
     compact:
-      "border-[3px] border-b-[7px] active:translate-y-[4px] active:border-b-[3px] active:duration-75",
+      "border-[3px] border-b-[7px] pt-1 px-[7px] active:translate-y-[4px] active:border-b-[3px] active:duration-75",
     expanded:
-      "border-[5px] border-b-[10px] active:translate-y-[5px] active:border-b-[5px] active:duration-75",
+      "border-[5px] border-b-[10px] pt-[7px] px-[9px] active:translate-y-[5px] active:border-b-[5px] active:duration-75",
   },
   // Only a bottom bar: the padding stands in for the missing top and side
   // borders (base p-1.5 plus Classic's width), so it is Classic's size.
