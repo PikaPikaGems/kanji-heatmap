@@ -16,26 +16,30 @@ import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
 /**
- * Opens a popover of its parts once the worker has them; disabled while it
- * looks them up and for a kanji without parts.
+ * Opens a popover of its parts. Not shown for a kanji without parts, nor
+ * while the worker looks them up.
  */
 const PartsButton = ({ kanji }: { kanji: string }) => {
   const hover = useKanjiInfo(kanji, "hover-card");
   const info = hover.data as HoverItemReturnData | null;
   const pieces = info ? toBreakdownPieces(kanji, info) : [];
-  const button = (
-    <Button
-      variant="outline"
-      size="iconXl"
-      aria-label={`Parts of ${kanji}`}
-      title="Parts"
-      disabled={pieces.length === 0}
-    >
-      <Blocks />
-    </Button>
+  if (pieces.length === 0) return null;
+  return (
+    <KanjiPartsPopover
+      pieces={pieces}
+      trigger={
+        <Button
+          variant="outline"
+          size="iconXl"
+          aria-label={`Parts of ${kanji}`}
+          title="Parts"
+          className="animate-fade-in-fast"
+        >
+          <Blocks />
+        </Button>
+      }
+    />
   );
-  if (pieces.length === 0) return button;
-  return <KanjiPartsPopover pieces={pieces} trigger={button} />;
 };
 
 type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
