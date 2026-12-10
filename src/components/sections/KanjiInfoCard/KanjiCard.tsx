@@ -93,28 +93,32 @@ export const KanjiCardBare = ({ kanji }: { kanji: string }) => {
 };
 
 /**
- * "🌱 高い (たかい)": one anchor word, kept on one line, with a muted dotted
- * underline. A click (or tap) says the word out loud.
+ * "🌱 高い (たかい)": one anchor word, kept on one line. The word and its
+ * reading (not the tier emoji) have a muted dotted underline; a click (or
+ * tap) says the word out loud.
  */
 const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
   const reading = word.readings.join("・");
   const { speak, status } = useSpeakWithStatus(word.word);
   return (
-    <button
-      type="button"
-      onClick={speak}
-      aria-busy={status === "preparing"}
-      aria-label={`Say ${word.word} (${reading})`}
-      title="Say it out loud"
-      className={cn(
-        "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-[7px] transition-colors",
-        "hover:bg-neon-accent hover:text-black hover:decoration-black",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        status !== "idle" && "animate-pulse"
-      )}
-    >
-      {word.tier} {word.word} ({reading})
-    </button>
+    <span className="whitespace-nowrap">
+      {word.tier}{" "}
+      <button
+        type="button"
+        onClick={speak}
+        aria-busy={status === "preparing"}
+        aria-label={`Say ${word.word} (${reading})`}
+        title="Say it out loud"
+        className={cn(
+          "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-[7px] transition-colors",
+          "hover:bg-neon-accent hover:text-black hover:decoration-black",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          status !== "idle" && "animate-pulse"
+        )}
+      >
+        {word.word} ({reading})
+      </button>
+    </span>
   );
 };
 
