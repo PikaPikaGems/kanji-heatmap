@@ -36,7 +36,7 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
         <span
           key={piece.part}
           className={cn(
-            "flex flex-col items-center gap-1 min-w-20",
+            "flex flex-col items-center gap-1.5 min-w-20",
             isMultiCharacter(piece) && "basis-full"
           )}
           title={
