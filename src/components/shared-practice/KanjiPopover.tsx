@@ -80,9 +80,9 @@ export const KanjiPopover = ({
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
             </div>
             {/* The kanji centred, with more information and writing practice
-                in a column on its left (the right column stays empty). */}
+                in a column just left of it (the right column stays empty). */}
             <div className="grid items-center w-full mt-2 grid-cols-[1fr_auto_1fr]">
-              <div className="flex flex-col items-start">
+              <div className="flex flex-col items-end mr-3">
                 <button
                   type="button"
                   className={badgeCnOutlineButton}
