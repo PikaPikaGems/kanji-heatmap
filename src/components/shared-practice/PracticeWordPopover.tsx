@@ -14,11 +14,14 @@ import type { PracticeWord } from "./types";
 export const PracticeWordPopover = ({
   word,
   fallbackGloss,
+  readingPrefix,
   className,
 }: {
   word: PracticeWord;
   /** Shown when the word has no gloss of its own. */
   fallbackGloss?: string;
+  /** Put before the reading in the popover, e.g. ⚓⚓ for a main anchor word. */
+  readingPrefix?: string;
   className?: string;
 }) => {
   const gloss = word.englishGloss || fallbackGloss;
@@ -53,6 +56,7 @@ export const PracticeWordPopover = ({
             />
           }
           inPractice
+          readingPrefix={readingPrefix}
         />
       }
     />

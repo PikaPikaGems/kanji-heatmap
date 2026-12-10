@@ -39,16 +39,22 @@ const ExampleWords = ({
   info: HoverItemReturnData | null;
 }) => {
   const anchors = useKanjiAnchorWords(kanji);
-  const words: PracticeWord[] = [];
-  const add = (word: PracticeWord) => {
+  // `anchor`: ⚓⚓ for the main anchor word, ⚓ for the secondary one.
+  const words: (PracticeWord & { anchor?: string })[] = [];
+  const add = (word: PracticeWord & { anchor?: string }) => {
     if (!words.some((w) => w.word === word.word)) words.push(word);
   };
-  for (const a of [anchors?.main, anchors?.secondary]) {
+  const anchorWords = [
+    { a: anchors?.main, anchor: "⚓⚓" },
+    { a: anchors?.secondary, anchor: "⚓" },
+  ];
+  for (const { a, anchor } of anchorWords) {
     if (a) {
       add({
         word: a.word,
         reading: a.readings.join("・"),
         englishGloss: a.englishGloss,
+        anchor,
       });
     }
   }
@@ -65,7 +71,7 @@ const ExampleWords = ({
   return (
     <div className="flex flex-wrap gap-2 text-xl">
       {words.slice(0, MAX_EXAMPLES).map((w) => (
-        <PracticeWordPopover key={w.word} word={w} />
+        <PracticeWordPopover key={w.word} word={w} readingPrefix={w.anchor} />
       ))}
     </div>
   );

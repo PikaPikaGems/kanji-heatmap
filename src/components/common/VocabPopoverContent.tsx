@@ -100,6 +100,8 @@ interface VocabPopoverContentProps {
    * "Explore in the wild" list, so a player stays in the game.
    */
   inPractice?: boolean;
+  /** Put before the reading in the gloss line, e.g. ⚓⚓ for a main anchor word. */
+  readingPrefix?: string;
 }
 
 export const VocabPopoverContent = ({
@@ -110,6 +112,7 @@ export const VocabPopoverContent = ({
   optionalSection,
   definitionLoading: englishLoading = false,
   inPractice = false,
+  readingPrefix,
 }: VocabPopoverContentProps) => {
   // "Prefer Indonesian vocabulary glosses": the Indonesian gloss, when the
   // word has one, stands in for the English one in every word popover.
@@ -137,7 +140,7 @@ export const VocabPopoverContent = ({
             {definition && (
               <div className="animate-fade-in-fast">
                 <ExpandableGloss
-                  definition={`${kana ?? ""} ${kana ? "・" : ""} ${definition}`}
+                  definition={`${readingPrefix ? `${readingPrefix} ` : ""}${kana ?? ""} ${kana ? "・" : ""} ${definition}`}
                   maxLen={120}
                 />
               </div>
