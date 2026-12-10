@@ -117,7 +117,14 @@ export const BareGeneral = ({ kanji }: { kanji: string }) => {
   );
 };
 
-export const General = ({ kanji }: { kanji: string }) => {
+/** `showActions={false}` leaves out the Actions row (hear, copy, share…). */
+export const General = ({
+  kanji,
+  showActions = true,
+}: {
+  kanji: string;
+  showActions?: boolean;
+}) => {
   const info = useKanjiInfo(kanji, "general");
   const [showIndonesianMeanings] = useShowIndonesianMeanings();
   const { online } = useNetworkState();
@@ -220,12 +227,14 @@ export const General = ({ kanji }: { kanji: string }) => {
         />
       )),
     },
-    {
+  ];
+  if (showActions) {
+    readingRows.push({
       label: "Actions",
       description: "Hear, copy, share, or search by this kanji",
       items: [<KanjiActions key={kanji} kanji={kanji} />],
-    },
-  ];
+    });
+  }
 
   return (
     <>

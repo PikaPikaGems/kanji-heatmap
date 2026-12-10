@@ -21,7 +21,10 @@ import {
   vocabExternalLinks,
   vocabExternalLinksCore,
 } from "@/lib/external-links";
-import { InfoIcon } from "lucide-react";
+import { InfoIcon, Maximize2 } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
+import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
+import { TextActionButton } from "@/components/common/AiActionButtons";
 import { Table, TableBody, TableRow } from "@/components/ui/table";
 import { LabelCell, TableCellGrow } from "./General";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
@@ -290,13 +293,99 @@ const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
 
 type AnchorTab = "main" | "secondary";
 
+type KanjiAnchors = { main: AnchorWord; secondary: AnchorWord | null };
+
 /**
- * The kanji's anchor words: one panel, or Main / Secondary tabs when it has
- * a secondary word.
+ * One panel, or Main / Secondary tabs when there is a secondary word.
+ * `aside` sits at the right end of the tab row.
+ */
+const AnchorWordTabs = ({
+  anchors,
+  aside,
+}: {
+  anchors: KanjiAnchors;
+  aside?: ReactNode;
+}) => {
+  const [tab, setTab] = useState<AnchorTab>("main");
+  const { main, secondary } = anchors;
+  // Arrowing to a kanji without a secondary word falls back to the main one.
+  const shown: AnchorTab = secondary ? tab : "main";
+
+  if (!secondary) {
+    return (
+      <>
+        {aside && <div className="flex justify-end">{aside}</div>}
+        <AnchorWordPanel anchor={main} />
+      </>
+    );
+  }
+
+  return (
+    <Tabs value={shown} onValueChange={(value) => setTab(value as AnchorTab)}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SegmentedTabsList
+          value={shown}
+          label="Anchor words"
+          options={[
+            { value: "main", label: <TabLabel name="Main" word={main.word} /> },
+            {
+              value: "secondary",
+              label: <TabLabel name="Secondary" word={secondary.word} />,
+            },
+          ]}
+        />
+        {aside}
+      </div>
+      <div key={shown} className="pt-2 animate-fade-in-fast">
+        <AnchorWordPanel anchor={shown === "main" ? main : secondary} />
+      </div>
+    </Tabs>
+  );
+};
+
+/** The same anchor words, roomier, in a modal. */
+const AnchorWordsModal = ({
+  kanji,
+  anchors,
+  open,
+  onOpenChange,
+}: {
+  kanji: string;
+  anchors: KanjiAnchors;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <ScrollableDialogContent
+      className="max-w-3xl"
+      title={
+        <span className="flex items-baseline gap-3">
+          <span className="text-3xl kanji-font" lang="ja">
+            {kanji}
+          </span>
+          <span className="text-base font-bold">Anchor Words</span>
+        </span>
+      }
+      description={`The anchor words of ${kanji}`}
+      bodyClassName="px-6"
+    >
+      <div className="space-y-3 text-left">
+        <AnchorWordTabs anchors={anchors} />
+        <div className="pt-6 pl-2">
+          <WhatIsARepresentativeStudyWord />
+        </div>
+      </div>
+    </ScrollableDialogContent>
+  </Dialog>
+);
+
+/**
+ * The kanji's anchor words, with a "View in modal" button that shows the
+ * same thing in a modal.
  */
 export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
   const anchors = useKanjiAnchorWords(kanji);
-  const [tab, setTab] = useState<AnchorTab>("main");
+  const [modalOpen, setModalOpen] = useState(false);
 
   if (!anchors) {
     return (
@@ -306,43 +395,28 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
     );
   }
 
-  const { main, secondary } = anchors;
-  // Arrowing to a kanji without a secondary word falls back to the main one.
-  const shown: AnchorTab = secondary ? tab : "main";
-
   return (
     <div className="py-3 space-y-3 text-left">
-      {secondary ? (
-        <Tabs
-          value={shown}
-          onValueChange={(value) => setTab(value as AnchorTab)}
-        >
-          <div className="flex justify-start">
-            <SegmentedTabsList
-              value={shown}
-              label="Anchor words"
-              options={[
-                {
-                  value: "main",
-                  label: <TabLabel name="Main" word={main.word} />,
-                },
-                {
-                  value: "secondary",
-                  label: <TabLabel name="Secondary" word={secondary.word} />,
-                },
-              ]}
-            />
-          </div>
-          <div key={shown} className="pt-2 animate-fade-in-fast">
-            <AnchorWordPanel anchor={shown === "main" ? main : secondary} />
-          </div>
-        </Tabs>
-      ) : (
-        <AnchorWordPanel anchor={main} />
-      )}
+      <AnchorWordTabs
+        anchors={anchors}
+        aside={
+          <TextActionButton
+            icon={<Maximize2 size={14} />}
+            onClick={() => setModalOpen(true)}
+          >
+            View in modal
+          </TextActionButton>
+        }
+      />
       <div className="pt-6 pl-2 text-left">
         <WhatIsARepresentativeStudyWord />
       </div>
+      <AnchorWordsModal
+        kanji={kanji}
+        anchors={anchors}
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+      />
     </div>
   );
 };
