@@ -31,7 +31,7 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
     ...pieces.filter(isMultiCharacter),
   ];
   return (
-    <span className="flex flex-wrap items-start justify-center gap-x-2 gap-y-3 max-w-56">
+    <span className="flex flex-wrap items-start justify-center gap-x-2 gap-y-4 max-w-56">
       {ordered.map((piece) => (
         <span
           key={piece.part}
