@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowLeftRight, CircleSlash, History, Loader2 } from "lucide-react";
+import { ArrowLeftRight, History, Loader2 } from "lucide-react";
 import { DialogActions } from "@/components/common/DialogActions";
 import { NoteCard, NoteRow } from "@/components/common/NoteCard";
 import { NoticeAction } from "@/components/common/UserNotice";
@@ -188,8 +188,8 @@ const SwitchWordsAction = ({
  * `retired` lists the item's retired words, all of the same kanji.
  *
  * - `review`: on a review card that grades as usual.
- * - `no-reading`: on a reading card that can't be checked; its Skip and
- *   Switch buttons sit below the note.
+ * - `no-reading`: on a reading card that can't be checked; just what
+ *   changed, since its Skip and Switch buttons sit below the note.
  * - `progress`: in the kanji drawer's Your progress.
  */
 export const RetiredWordNote = ({
@@ -236,11 +236,6 @@ export const RetiredWordNote = ({
           </>
         )}
       </NoteRow>
-      {variant === "no-reading" && (
-        <NoteRow icon={CircleSlash}>
-          We no longer have its reading, so this card can&apos;t be checked.
-        </NoteRow>
-      )}
       {variant === "review" && newWords && (
         <NoteRow icon={ArrowLeftRight}>
           Keep reviewing it, or {switchAction("switch to the new words")} and
