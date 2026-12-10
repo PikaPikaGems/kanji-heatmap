@@ -93,7 +93,7 @@ type TileShape = Pick<
 /** What picking an accent edge sets: the best-looking widths for that edge. */
 export const TILE_EDGE_DEFAULTS: Record<TileEdge, Partial<TileShape>> = {
   even: { tileEvenWidth: "medium" },
-  bottom: { tileAccentWidth: "medium", tileOtherWidth: "medium" },
+  bottom: { tileAccentWidth: "thick", tileOtherWidth: "medium" },
   left: { tileAccentWidth: "thin", tileOtherWidth: "hairline" },
 };
 

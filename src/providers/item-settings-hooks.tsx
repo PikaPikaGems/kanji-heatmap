@@ -7,7 +7,7 @@ export const defaultItemSettingsValue: ItemSettings = {
   borderColorMeaning: "none",
   tileEdge: "bottom",
   tileEvenWidth: "medium",
-  tileAccentWidth: "medium",
+  tileAccentWidth: "thick",
   tileOtherWidth: "medium",
   tileCorners: "medium",
 };
