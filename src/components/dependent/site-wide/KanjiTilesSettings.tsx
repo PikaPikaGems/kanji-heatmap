@@ -5,7 +5,7 @@ import {
   SegmentedTabsList,
   type SegmentedTabOption,
 } from "@/components/ui/segmented-tabs";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { ResetToDefaultsButton } from "@/components/common/AiActionButtons";
 import { ItemTypeSwitch } from "@/components/common/ItemTypeSwitch";
 import { ExpandedBtnContent } from "@/components/sections/KanjiHoverItem/ExpandedBtnContent";
 import { useItemBtnCn } from "@/components/sections/KanjiHoverItem/kanji-item-button-hooks";
@@ -291,22 +291,30 @@ const EdgeWidthFields = () => {
   );
 };
 
+const TILE_SETTING_KEYS = [
+  "tileEdge",
+  "tileEvenWidth",
+  "tileAccentWidth",
+  "tileOtherWidth",
+  "tileCorners",
+] as const;
+
 const ResetTilesButton = () => {
+  const settings = useItemSettings();
   const setItemSetting = useItemSettingsDispatch();
   const defaults = defaultItemSettingsValue;
 
   return (
-    <TextActionButton
+    <ResetToDefaultsButton
+      // Centered under the controls, like Stroke Order's reset.
+      className="flex mx-auto"
+      disabled={TILE_SETTING_KEYS.every(
+        (key) => settings[key] === defaults[key]
+      )}
       onClick={() => {
-        setItemSetting("tileEdge", defaults.tileEdge);
-        setItemSetting("tileEvenWidth", defaults.tileEvenWidth);
-        setItemSetting("tileAccentWidth", defaults.tileAccentWidth);
-        setItemSetting("tileOtherWidth", defaults.tileOtherWidth);
-        setItemSetting("tileCorners", defaults.tileCorners);
+        TILE_SETTING_KEYS.forEach((key) => setItemSetting(key, defaults[key]));
       }}
-    >
-      Reset to default
-    </TextActionButton>
+    />
   );
 };
 
