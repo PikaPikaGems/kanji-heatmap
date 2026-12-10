@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * a legible size.
  */
 const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
-  <span className="flex flex-col items-center max-w-20 text-[10px] font-normal leading-tight tracking-wide text-center uppercase text-muted-foreground">
+  <span className="flex flex-col items-center max-w-16 text-[10px] font-normal leading-tight tracking-wide text-center uppercase text-muted-foreground">
     {piece.keyword}
     {piece.sound && (
       <span className="text-xs normal-case kanji-font" lang="ja">
@@ -31,12 +31,12 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
     ...pieces.filter(isMultiCharacter),
   ];
   return (
-    <span className="flex flex-wrap items-start justify-center gap-x-3 gap-y-4 max-w-72">
+    <span className="flex flex-wrap items-start justify-center gap-x-2 gap-y-3 max-w-56">
       {ordered.map((piece) => (
         <span
           key={piece.part}
           className={cn(
-            "flex flex-col items-center gap-1.5 min-w-20",
+            "flex flex-col items-center gap-1.5 min-w-16",
             isMultiCharacter(piece) && "basis-full"
           )}
           title={
