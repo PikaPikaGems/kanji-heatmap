@@ -75,7 +75,7 @@ type FontSize =
   | "text-9xl"
   | "text-10xl";
 
-const cnJPCard = "flex flex-col m-1 p-1 text-xl rounded-md";
+const cnJPCard = "flex flex-col gap-1 m-1 p-1 text-xl rounded-md";
 const cnJPCardLink = `${cnJPCard} hover:bg-foreground/5`;
 
 const JPCardInner = ({

@@ -36,7 +36,7 @@ export const PracticeWordPopover = ({
           type="button"
           lang="ja"
           className={cn(
-            "px-2 py-2 transition-colors border border-dashed rounded-2xl cursor-pointer kanji-font border-foreground/30 hover:bg-foreground/10 hover:border-foreground/60 active:bg-foreground/20",
+            "px-3.5 py-2.5 transition-colors border border-dashed rounded-2xl cursor-pointer kanji-font border-foreground/30 hover:bg-foreground/10 hover:border-foreground/60 active:bg-foreground/20",
             className
           )}
         >

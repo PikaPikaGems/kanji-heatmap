@@ -2,10 +2,10 @@ import { CheckCircle, Copy } from "@/components/icons";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { useId, useState, type ReactNode } from "react";
 import { Switch } from "@/components/ui/switch";
-import { RotateCcw } from "lucide-react";
 import { ResponsiveTextarea } from "@/components/common/ResponsiveTextarea";
 import {
   DownloadMarkdownButton,
+  ResetToDefaultsButton,
   TextActionButton,
 } from "@/components/common/AiActionButtons";
 import BasicSelect from "@/components/common/BasicSelect";
@@ -56,13 +56,12 @@ const PromptEditor = ({
       />
       {/* Under the editor, left-aligned: reset · copy. */}
       <div className="flex flex-wrap items-center gap-1">
-        <TextActionButton
-          icon={<RotateCcw size={14} />}
+        <ResetToDefaultsButton
           onClick={() => onChange(undefined)}
           disabled={value === undefined}
         >
           Reset to default
-        </TextActionButton>
+        </ResetToDefaultsButton>
         <span aria-hidden className="text-muted-foreground">
           ·
         </span>

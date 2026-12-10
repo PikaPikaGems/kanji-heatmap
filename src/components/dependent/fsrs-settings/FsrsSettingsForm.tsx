@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { EngineAPI, ReviewSettings } from "engine-contract";
-import { Loader2, RotateCcw } from "lucide-react";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { Loader2 } from "lucide-react";
+import { ResetToDefaultsButton } from "@/components/common/AiActionButtons";
 import { DialogActions } from "@/components/common/DialogActions";
 import { NoticeCard, NoticeCardButton } from "@/components/common/NoticeCard";
 import { UserNotice } from "@/components/common/UserNotice";
@@ -262,14 +262,13 @@ export const FsrsSettingsForm = ({
           </SettingsSection>
         </Accordion>
         <div className="flex flex-col items-start gap-2 px-2 pt-4">
-          <TextActionButton
-            icon={<RotateCcw size={14} />}
+          <ResetToDefaultsButton
             className="-ml-1"
             disabled={busy}
             onClick={() => edit(fitIntervalToSlider(defaults))}
           >
             Restore all defaults
-          </TextActionButton>
+          </ResetToDefaultsButton>
           <p className="text-xs text-muted-foreground">
             Saving settings does not immediately move existing due dates.
             Changes normally apply when you next review a card. A full data

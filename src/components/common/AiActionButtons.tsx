@@ -54,6 +54,26 @@ export const RegenerateButton = ({
   </TextActionButton>
 );
 
+/**
+ * The one "Reset to defaults" action: a TextActionButton with the reset icon.
+ * Use it for every reset, so they all look and read the same.
+ */
+export const ResetToDefaultsButton = ({
+  onClick,
+  children = "Reset to defaults",
+  ...props
+}: Omit<ComponentProps<typeof TextActionButton>, "icon" | "onClick"> & {
+  onClick: () => void;
+}) => (
+  <TextActionButton
+    icon={<RotateCcw size={14} />}
+    onClick={() => onClick()}
+    {...props}
+  >
+    {children}
+  </TextActionButton>
+);
+
 export const DownloadButton = ({
   children,
   ...props
