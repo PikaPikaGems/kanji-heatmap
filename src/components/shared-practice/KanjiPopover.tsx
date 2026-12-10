@@ -94,7 +94,7 @@ export const KanjiPopover = ({
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
             </div>
             <span
-              className="mt-2 leading-none text-7xl kanji-font text-foreground"
+              className="mt-2 leading-none text-8xl kanji-font text-foreground"
               lang="ja"
             >
               {kanji}
