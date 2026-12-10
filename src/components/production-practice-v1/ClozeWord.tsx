@@ -52,13 +52,17 @@ const Cloze = ({
 /** The word's reading badges (tap for romaji), a size smaller than elsewhere. */
 const ReadingBadges = ({ word }: { word: PracticeWord }) => (
   <span className="flex flex-wrap items-center justify-center">
-    {word.reading.split("・").map((reading) => (
-      <RomajiBadge
-        key={reading}
-        kana={reading}
-        className="m-0.5 px-2.5 py-0.5 sm:py-1 text-base sm:text-lg"
-      />
-    ))}
+    {/* A review-pile word that is no longer an anchor word may have none. */}
+    {word.reading
+      .split("・")
+      .filter((reading) => reading !== "")
+      .map((reading) => (
+        <RomajiBadge
+          key={reading}
+          kana={reading}
+          className="m-0.5 px-2.5 py-0.5 sm:py-1 text-base sm:text-lg"
+        />
+      ))}
   </span>
 );
 

@@ -6,12 +6,12 @@ import type {
   EngineAPI,
   FsrsRating,
 } from "engine-contract";
-import type { PracticeItem } from "@/components/shared-practice";
 import { PRACTICE_SESSION_SIZE } from "@/components/shared-practice/constants";
 import { copyForCode } from "@/lib/engine/engine-copy";
 import { ratingIntervalLabels } from "@/lib/engine/format-interval";
 import { refreshDueCounts } from "@/lib/engine/use-due-count";
 import { useEngineApi } from "@/lib/engine/use-engine-query";
+import type { MasteryCard } from "./use-mastery-item-lookup";
 
 /** A card the user answered this round, with the rating it got. */
 export type MasteryResult = {
@@ -40,7 +40,7 @@ export type MasteryState =
   | {
       status: "card";
       review: ActiveReview;
-      item: PracticeItem;
+      card: MasteryCard;
       /** Frozen interval label per rating, from the review's previews. */
       intervals: Record<FsrsRating, string>;
       /** 1-based place of this card in the round. */
@@ -58,18 +58,37 @@ export type MasteryState =
 type ReviewedCount = { now: number; before: number };
 
 /**
+ * Due cards fetched per round, to pick the round's cards from. More than one
+ * round, so cards that can't be graded (their word has no reading any more)
+ * go to the back instead of filling every round. The pile holds at most one
+ * card of a type per kanji (2,426 kanji), so this is all of them.
+ */
+const DUE_CANDIDATES_LIMIT = 3000;
+
+/** 0: a card to grade, 1: one that can only be skipped, 2: can't be shown. */
+const cardRank = (card: MasteryCard | null) => {
+  if (card == null) return 2;
+  return card.kind === "review" ? 0 : 1;
+};
+
+/**
  * One review round of a mastery game (host/guide/REVIEWS.md walkthrough):
  * `getDue` → per card `beginReview` → the game UI → `grade` → next card.
- * Cards that went stale are skipped silently; an open handle is cancelled
- * when the user leaves the card or the screen.
+ * Cards that went stale or can't be shown are skipped silently; an open
+ * handle is cancelled when the user leaves or skips the card or the screen.
  */
 export const useMasterySession = ({
   cardType,
-  getItem,
+  getCard,
+  wordFor,
 }: {
   cardType: CardType;
-  /** Practice item for a kanji (null: no usable word, the card is skipped). */
-  getItem: ((kanji: string, word: string) => PracticeItem | null) | null;
+  /** The card to show for a kanji's word (null: none, it is skipped). */
+  getCard:
+    | ((kanji: string, cardType: CardType, word: string) => MasteryCard | null)
+    | null;
+  /** The word a kanji's card asks about, from the pile (to order the round). */
+  wordFor: ((kanji: string, cardType: CardType) => string | null) | null;
 }) => {
   const api = useEngineApi();
   const [state, setState] = useState<MasteryState>({ status: "start" });
@@ -82,7 +101,7 @@ export const useMasterySession = ({
     next: 0,
   });
   // The card on screen, until it is graded or cancelled.
-  const openCardRef = useRef<{ handleId: string; item: PracticeItem } | null>(
+  const openCardRef = useRef<{ handleId: string; card: MasteryCard } | null>(
     null
   );
   // The grade call of the card just answered; the next card waits for it.
@@ -113,7 +132,7 @@ export const useMasterySession = ({
       const card = queue.cards[queue.next];
       queue.next += 1;
 
-      if (!getItem) continue;
+      if (!getCard) continue;
 
       const opened = await engine.reviews.beginReview({
         kanji: card.kanji,
@@ -127,18 +146,17 @@ export const useMasterySession = ({
         void engine.reviews.cancel(opened.value.handleId);
         return;
       }
-      // The card asks about the word it was added with; skip it when that
-      // word is no longer one of the kanji's anchor words.
-      const item = getItem(card.kanji, opened.value.word);
-      if (!item) {
+      // The card asks about the word it was added with.
+      const shown = getCard(card.kanji, cardType, opened.value.word);
+      if (!shown) {
         void engine.reviews.cancel(opened.value.handleId);
         continue;
       }
-      openCardRef.current = { handleId: opened.value.handleId, item };
+      openCardRef.current = { handleId: opened.value.handleId, card: shown };
       setState({
         status: "card",
         review: opened.value,
-        item,
+        card: shown,
         intervals: ratingIntervalLabels(opened.value),
         position: queue.next,
         total: queue.cards.length,
@@ -155,6 +173,26 @@ export const useMasterySession = ({
     });
   };
 
+  /**
+   * The round's cards, soonest due first: cards to grade, then cards that can
+   * only be skipped. Cards that can't be shown at all are left out.
+   */
+  const pickRound = (due: DueCard[]): DueCard[] => {
+    if (!getCard || !wordFor) return due.slice(0, PRACTICE_SESSION_SIZE);
+    return due
+      .map((card) => {
+        const word = wordFor(card.kanji, cardType);
+        // Not in the pile snapshot yet: beginReview will tell.
+        const rank =
+          word == null ? 0 : cardRank(getCard(card.kanji, cardType, word));
+        return { card, rank };
+      })
+      .filter(({ rank }) => rank < 2)
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, PRACTICE_SESSION_SIZE)
+      .map(({ card }) => card);
+  };
+
   const start = async () => {
     if (!api || closedRef.current) return;
     runRef.current += 1;
@@ -169,14 +207,14 @@ export const useMasterySession = ({
 
     const due = await api.reviews.getDue({
       cardType,
-      limit: PRACTICE_SESSION_SIZE,
+      limit: DUE_CANDIDATES_LIMIT,
     });
     if (run !== runRef.current) return;
     if (!due.ok) {
       setState({ status: "start", error: copyForCode(due.error.code) });
       return;
     }
-    queueRef.current = { cards: due.value, next: 0 };
+    queueRef.current = { cards: pickRound(due.value), next: 0 };
     await openNext(api, run);
   };
 
@@ -185,7 +223,8 @@ export const useMasterySession = ({
     const open = openCardRef.current;
     if (!api || !open) return;
     openCardRef.current = null;
-    const { handleId, item } = open;
+    const { handleId } = open;
+    const { item } = open.card;
     const answered = { kanji: item.kanji, keyword: item.keyword, rating };
 
     gradeRef.current = (async () => {
@@ -221,6 +260,15 @@ export const useMasterySession = ({
     await openNext(api, run);
   };
 
+  /** Moves on without grading the card on screen (its handle is cancelled). */
+  const skip = async () => {
+    if (!api || closedRef.current) return;
+    const open = openCardRef.current;
+    openCardRef.current = null;
+    if (open) void api.reviews.cancel(open.handleId);
+    await next();
+  };
+
   /** Back to the start screen, cancelling the open card. */
   const leave = () => {
     runRef.current += 1;
@@ -247,6 +295,7 @@ export const useMasterySession = ({
     start,
     grade,
     next,
+    skip,
     leave,
     markPreparing,
   };

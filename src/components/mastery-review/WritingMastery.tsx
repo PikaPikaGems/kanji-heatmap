@@ -160,7 +160,7 @@ const WritingMasteryPhase = ({
   return (
     <div key={state.review.handleId} className="h-full animate-fade-in">
       <WritingMasteryCard
-        item={state.item}
+        item={state.card.item}
         position={{ index: state.position - 1, total: state.total }}
         settings={settings}
         gradingEnabled={handwriting.gradingEnabled}
@@ -174,8 +174,12 @@ const WritingMasteryPhase = ({
 };
 
 const WritingMasteryRun = ({ blocker }: { blocker: string | null }) => {
-  const { getItem } = useMasteryItemLookup();
-  const session = useMasterySession({ cardType: "writing", getItem });
+  const { getCard, wordFor } = useMasteryItemLookup();
+  const session = useMasterySession({
+    cardType: "writing",
+    getCard,
+    wordFor,
+  });
   const handwriting = useHandwritingBackend();
 
   // Warm the handwriting recognizer first (a confirm screen if it falls
@@ -207,7 +211,7 @@ const WritingMasteryRun = ({ blocker }: { blocker: string | null }) => {
         <WritingMasteryPhase
           session={session}
           handwriting={handwriting}
-          ready={getItem != null}
+          ready={getCard != null}
           blocker={blocker}
           onStart={start}
           onChooseBackend={chooseBackend}

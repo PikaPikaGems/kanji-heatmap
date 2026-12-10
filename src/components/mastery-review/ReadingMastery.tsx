@@ -21,6 +21,7 @@ import { MasteryEndScreen } from "./MasteryEndScreen";
 import { MasteryGateScreen } from "./MasteryGateScreen";
 import { MasteryLoading } from "./MasteryLoading";
 import { MasteryStartScreen } from "./MasteryStartScreen";
+import { NoReadingCard } from "./NoReadingCard";
 import { useMasteryItemLookup } from "./use-mastery-item-lookup";
 import { useMasterySession } from "./use-mastery-session";
 
@@ -39,6 +40,7 @@ const ReadingMasteryPhase = ({
   blocker,
   onStart,
   onNext,
+  onSkip,
 }: {
   page: PracticePageMeta;
   cardType: ReadingCardType;
@@ -47,6 +49,7 @@ const ReadingMasteryPhase = ({
   blocker: string | null;
   onStart: () => void;
   onNext: () => void;
+  onSkip: () => void;
 }) => {
   const [settings] = useLocalStorage<RecognitionPracticeSettings>(
     SETTINGS_KEY,
@@ -87,16 +90,31 @@ const ReadingMasteryPhase = ({
 
   if (state.status !== "card") return <MasteryLoading />;
 
+  const position = { index: state.position - 1, total: state.total };
+  if (state.card.kind === "no-reading") {
+    return (
+      <div key={state.review.handleId} className="h-full animate-fade-in">
+        <NoReadingCard
+          item={state.card.item}
+          position={position}
+          notice={null}
+          onSkip={onSkip}
+          onEnd={session.leave}
+        />
+      </div>
+    );
+  }
+
   return (
     <div key={state.review.handleId} className="h-full animate-fade-in">
       <Game
-        sessionItems={[state.item]}
+        sessionItems={[state.card.item]}
         sound={settings.sound ?? { enabled: true, type: "correct" }}
         grading={{ intervals: state.intervals, onGrade: session.grade }}
         onProgress={ignoreProgress}
         onComplete={onNext}
         onEnd={session.leave}
-        position={{ index: state.position - 1, total: state.total }}
+        position={position}
       />
     </div>
   );
@@ -111,8 +129,8 @@ const ReadingMasteryRun = ({
   cardType: ReadingCardType;
   blocker: string | null;
 }) => {
-  const { getItem } = useMasteryItemLookup();
-  const session = useMasterySession({ cardType, getItem });
+  const { getCard, wordFor } = useMasteryItemLookup();
+  const session = useMasterySession({ cardType, getCard, wordFor });
   const primerRef = useRef<HTMLInputElement | null>(null);
 
   useLockVisualViewportScroll();
@@ -125,11 +143,18 @@ const ReadingMasteryRun = ({
   };
   // After the round's last card the end screen has no input, so the
   // keyboard must not be kept open for it.
-  const next = () => {
+  const keepKeyboardOpen = () => {
     const { state } = session;
     const isLast = state.status === "card" && state.position >= state.total;
     if (!isLast) primerRef.current?.focus();
+  };
+  const next = () => {
+    keepKeyboardOpen();
     void session.next();
+  };
+  const skip = () => {
+    keepKeyboardOpen();
+    void session.skip();
   };
 
   return (
@@ -146,10 +171,11 @@ const ReadingMasteryRun = ({
           page={page}
           cardType={cardType}
           session={session}
-          ready={getItem != null}
+          ready={getCard != null}
           blocker={blocker}
           onStart={start}
           onNext={next}
+          onSkip={skip}
         />
       </PracticeShell>
 
