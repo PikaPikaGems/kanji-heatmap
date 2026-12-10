@@ -123,8 +123,7 @@ const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
               "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-[7px] transition-colors",
               "hover:bg-neon-accent hover:text-black hover:decoration-black",
               "data-[state=open]:bg-neon-accent data-[state=open]:text-black data-[state=open]:decoration-black",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              status !== "idle" && "animate-pulse"
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             )}
           >
             {word.word} ({reading})
