@@ -48,7 +48,7 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
 
 /** Just the parts, 日 · 門, the sound part last. */
 const PartsLine = ({ pieces }: { pieces: BreakdownPiece[] }) => (
-  <span className="flex items-center gap-2 border-b-2 border-dotted border-foreground/30">
+  <span className="flex items-center gap-1.5">
     {pieces.map((piece, i) => (
       <span key={piece.part} className="flex items-center gap-2">
         {i > 0 && (
@@ -56,7 +56,7 @@ const PartsLine = ({ pieces }: { pieces: BreakdownPiece[] }) => (
             ·
           </span>
         )}
-        <span className="text-2xl leading-tight kanji-font" lang="ja">
+        <span className="text-xl leading-none kanji-font" lang="ja">
           {piece.part}
         </span>
       </span>
@@ -90,7 +90,7 @@ export const KanjiBreakdown = ({
           aria-label="What do the parts mean?"
           title="What do the parts mean?"
           className={cn(
-            "px-3 py-1 transition-colors rounded-xl hover:bg-foreground/10 data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex items-center h-8 px-2.5 transition-colors border border-dotted rounded-xl border-foreground/40 hover:bg-foreground/10 data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             className
           )}
         >
