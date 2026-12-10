@@ -6,7 +6,7 @@ import type { GetBasicKanjiInfo } from "@/lib/kanji/kanji-worker-types";
 import { cn } from "@/lib/utils";
 import { useState, type CSSProperties } from "react";
 import { Brush, Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { badgeCnOutlineButton } from "@/components/ui/badge-utils";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
 import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
@@ -35,9 +35,9 @@ type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
 
 /**
  * A kanji in running text that opens a popover with its level badges, it
- * enlarged, its keyword and its readings. Below a dotted rule: its parts
- * (tap for their meanings), then an eye button for a modal of its words and
- * parts, and a brush button for stroke-order practice.
+ * enlarged, its keyword and its readings. Below a dotted rule, one row of
+ * badges like the readings: its parts (tap for their meanings), an eye for a
+ * modal of its words and parts, and a brush for stroke-order practice.
  */
 export const KanjiPopover = ({
   kanji,
@@ -95,30 +95,29 @@ export const KanjiPopover = ({
             <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
-            {/* The parts (tap for their meanings), then a row with more
-                about the kanji and writing practice. */}
-            <div className="flex flex-col items-center w-full gap-3 pt-4 mt-3 border-t border-dotted">
+            {/* The parts (tap for their meanings), more about the kanji and
+                writing practice: one row of badges like the readings. */}
+            <div className="flex flex-wrap items-center justify-center w-full pt-3 mt-3 border-t border-dotted">
               <PopoverBreakdown kanji={kanji} />
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="iconXl"
-                  aria-label={`More about ${kanji}`}
-                  title="More information"
-                  onClick={() => setView("info")}
-                >
-                  <Eye />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="iconXl"
-                  aria-label={`Practice writing ${kanji}`}
-                  title="Practice writing"
-                  onClick={() => setView("practice")}
-                >
-                  <Brush />
-                </Button>
-              </div>
+              <button
+                type="button"
+                className={badgeCnOutlineButton}
+                aria-label={`More about ${kanji}`}
+                title="More information"
+                onClick={() => setView("info")}
+              >
+                {/* my-1: as tall as a line of reading text. */}
+                <Eye className="my-1 size-4" />
+              </button>
+              <button
+                type="button"
+                className={badgeCnOutlineButton}
+                aria-label={`Practice writing ${kanji}`}
+                title="Practice writing"
+                onClick={() => setView("practice")}
+              >
+                <Brush className="my-1 size-4" />
+              </button>
             </div>
           </div>
         }

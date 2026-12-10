@@ -25,4 +25,14 @@ const badgeVariants = cva(
 const badgeCn = cn(badgeVariants({ variant: "default" }));
 const badgeCnOutline = cn(badgeVariants({ variant: "outline" }));
 
-export { badgeVariants, badgeCn, badgeCnOutline };
+/**
+ * An outline badge you can tap, sized like the kanji popover's readings:
+ * its "· · ·", parts and buttons.
+ */
+const badgeCnOutlineButton = cn(
+  badgeCnOutline,
+  "m-0.5 px-2 py-0.5 text-base cursor-pointer whitespace-nowrap hover:bg-neon-accent hover:text-black",
+  "focus:ring-0 focus:ring-offset-0 focus-visible:ring-2 focus-visible:ring-offset-2"
+);
+
+export { badgeVariants, badgeCn, badgeCnOutline, badgeCnOutlineButton };

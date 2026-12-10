@@ -5,6 +5,7 @@ import {
   type BreakdownPiece,
 } from "@/lib/kanji/kanji-breakdown";
 import { cn } from "@/lib/utils";
+import { badgeCnOutlineButton } from "@/components/ui/badge-utils";
 
 /** SMALL UPPERCASE KEYWORD, then the sound part's reading at a legible size. */
 const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
@@ -94,8 +95,9 @@ export const KanjiBreakdown = ({
           aria-label="What do the parts mean?"
           title="What do the parts mean?"
           className={cn(
-            // Plain text, no border: quieter than the reading badges above it.
-            "px-4 py-1 text-lg leading-relaxed transition-colors hover:bg-neon-accent hover:text-black data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            // Same badge as the readings above it.
+            badgeCnOutlineButton,
+            "data-[state=open]:bg-foreground/10",
             className
           )}
         >
