@@ -455,3 +455,53 @@ button {
     transform: translateX(-12px);
   }
 }
+
+/* Skeleton block with a soft light sweep (reference card loading screen).
+   Neutral grey in both themes; the sweep runs on transform only. */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: hsl(var(--foreground) / 0.08);
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--foreground) / 0.1),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* The loading card's big kanji bobbing gently in place. */
+.animate-kanji-bob {
+  animation: kanji-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes kanji-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after,
+  .animate-kanji-bob {
+    animation: none;
+  }
+}
