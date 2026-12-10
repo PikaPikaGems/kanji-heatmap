@@ -116,7 +116,7 @@ const WhatIsARepresentativeStudyWord = () => {
       <GenericPopover
         trigger={
           <span className={cnDottedUnderlineTrigger}>
-            <strong>What is an Anchor Word? (Experimental Feature)</strong>
+            <strong>What is an Anchor Word? (Experimental)</strong>
             <InfoIcon size={14} />
           </span>
         }
