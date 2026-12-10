@@ -201,7 +201,7 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
           retired={retired}
           variant="progress"
           disabled={blocker != null}
-          className="mx-1 mt-2"
+          className="mx-1 mt-2 mb-3"
         />
       )}
       {retired.length === 0 && missingSecondary && (
