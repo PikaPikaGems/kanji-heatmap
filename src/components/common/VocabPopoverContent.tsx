@@ -1,7 +1,10 @@
 import { ReactNode, useState } from "react";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
-import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
+import {
+  GlobalKanjiLink,
+  KanjiKeywordCard,
+} from "@/components/dependent/routing/global-links";
 import { VocabActions as WordActionIcons } from "@/components/common/VocabActions";
 import { SeeMore as ExpandableGloss } from "@/components/common/SeeMore";
 import { vocabExternalLinks } from "@/lib/external-links";
@@ -17,7 +20,7 @@ import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
  * "✨ AI Explain" on its own line between the gloss and the action icons,
  * when AI study tools are set up.
  */
-export const WordAiExplain = ({
+const WordAiExplain = ({
   word,
   english,
 }: {
@@ -45,19 +48,25 @@ export const WordAiExplain = ({
   );
 };
 
-/** Each kanji in the word, as a link with its keyword. */
+/** Each kanji in the word with its keyword: links, or plain cards in games. */
 const WordKanjiLinks = ({
   wordKanjis,
+  linked,
 }: {
   wordKanjis: VocabPopoverContentProps["wordKanjis"];
+  linked: boolean;
 }) => {
   if (wordKanjis.length === 0) return null;
 
   return (
     <div className="flex flex-wrap justify-center p-1">
-      {wordKanjis.map(({ kanji, keyword }) => (
-        <GlobalKanjiLink kanji={kanji} keyword={keyword} key={kanji} />
-      ))}
+      {wordKanjis.map(({ kanji, keyword }) =>
+        linked ? (
+          <GlobalKanjiLink kanji={kanji} keyword={keyword} key={kanji} />
+        ) : (
+          <KanjiKeywordCard kanji={kanji} keyword={keyword} key={kanji} />
+        )
+      )}
     </div>
   );
 };
@@ -86,6 +95,11 @@ interface VocabPopoverContentProps {
   optionalSection?: ReactNode;
   /** The meaning is still on its way; show a skeleton in its place. */
   definitionLoading?: boolean;
+  /**
+   * Inside a game: the kanji are plain cards, not links, and there is no
+   * "Explore in the wild" list, so a player stays in the game.
+   */
+  inPractice?: boolean;
 }
 
 export const VocabPopoverContent = ({
@@ -95,6 +109,7 @@ export const VocabPopoverContent = ({
   definition: englishDefinition,
   optionalSection,
   definitionLoading: englishLoading = false,
+  inPractice = false,
 }: VocabPopoverContentProps) => {
   // "Prefer Indonesian vocabulary glosses": the Indonesian gloss, when the
   // word has one, stands in for the English one in every word popover.
@@ -111,7 +126,7 @@ export const VocabPopoverContent = ({
 
   return (
     <div className="p-2 w-72">
-      <WordKanjiLinks wordKanjis={wordKanjis} />
+      <WordKanjiLinks wordKanjis={wordKanjis} linked={!inPractice} />
 
       {(definition || optionalSection || definitionLoading) && (
         <>
@@ -134,28 +149,32 @@ export const VocabPopoverContent = ({
       <DottedSeparator />
       <WordActionIcons kana={kana ?? ""} word={word} />
 
-      <div className="flex flex-wrap justify-center pt-2 text-xs font-bold">
-        🧐 Explore {word} in the wild ↓
-      </div>
-      <div className="flex flex-wrap justify-center px-2 pb-2 text-xs">
-        {visibleLinks.map((item) => (
-          <ExternalTextLink
-            key={item.name}
-            href={item.url(word)}
-            text={item.name}
-          />
-        ))}
-        {!canSeeAllLinks && (
-          <button
-            className="px-1 py-1 mx-1 font-bold underline rounded-lg hover:bg-neon-accent hover:text-black"
-            onClick={() => {
-              setShowAllLinks((prev) => !prev);
-            }}
-          >
-            {showAllLinks ? <>See less</> : <>See more</>}
-          </button>
-        )}
-      </div>
+      {!inPractice && (
+        <>
+          <div className="flex flex-wrap justify-center pt-2 text-xs font-bold">
+            🧐 Explore {word} in the wild ↓
+          </div>
+          <div className="flex flex-wrap justify-center px-2 pb-2 text-xs">
+            {visibleLinks.map((item) => (
+              <ExternalTextLink
+                key={item.name}
+                href={item.url(word)}
+                text={item.name}
+              />
+            ))}
+            {!canSeeAllLinks && (
+              <button
+                className="px-1 py-1 mx-1 font-bold underline rounded-lg hover:bg-neon-accent hover:text-black"
+                onClick={() => {
+                  setShowAllLinks((prev) => !prev);
+                }}
+              >
+                {showAllLinks ? <>See less</> : <>See more</>}
+              </button>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };

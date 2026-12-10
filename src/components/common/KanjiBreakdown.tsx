@@ -46,19 +46,23 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => (
   </span>
 );
 
-/** Just the parts, 日 · 門, the sound part last. */
+/**
+ * Just the parts as plain text, 日 · 門, the sound part last. Real spaces
+ * around the dots, not margins, so the underline runs unbroken.
+ */
 const PartsLine = ({ pieces }: { pieces: BreakdownPiece[] }) => (
-  <span className="flex items-center gap-2">
+  <span className="kanji-font whitespace-pre" lang="ja">
     {pieces.map((piece, i) => (
-      <span key={piece.part} className="flex items-center gap-2">
+      <span key={piece.part}>
         {i > 0 && (
-          <span aria-hidden className="text-muted-foreground">
-            ·
-          </span>
+          <>
+            {" "}
+            <span aria-hidden className="text-muted-foreground">
+              ·
+            </span>{" "}
+          </>
         )}
-        <span className="text-2xl leading-none kanji-font" lang="ja">
-          {piece.part}
-        </span>
+        {piece.part}
       </span>
     ))}
   </span>
@@ -90,7 +94,9 @@ export const KanjiBreakdown = ({
           aria-label="What do the parts mean?"
           title="What do the parts mean?"
           className={cn(
-            "flex items-center h-11 px-4 transition-colors border border-dotted rounded-2xl border-foreground/40 hover:bg-foreground/10 data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            // Plain text with a muted dotted underline, like the app's other
+            // tap targets: quieter than the reading badges above it.
+            "px-1.5 text-lg leading-relaxed transition-colors rounded-lg underline decoration-dotted decoration-foreground/40 underline-offset-[6px] [text-decoration-skip-ink:none] hover:bg-neon-accent hover:text-black hover:decoration-black data-[state=open]:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             className
           )}
         >

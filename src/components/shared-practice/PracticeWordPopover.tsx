@@ -1,38 +1,15 @@
 import { GenericPopover } from "@/components/common/GenericPopover";
-import { SpeakButton } from "@/components/common/SpeakButton";
-import { WordAiExplain } from "@/components/common/VocabPopoverContent";
-import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
-import { KanjiKeywordCard } from "@/components/dependent/routing/global-links";
-import { DottedSeparator } from "@/components/ui/dotted-separator";
+import { VocabPopoverContent } from "@/components/common/VocabPopoverContent";
 import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
-import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
+import { useWordKanjis } from "@/kanji-worker/kanji-worker-hooks";
 import { cn } from "@/lib/utils";
 import type { PracticeWord } from "./types";
 
-/** Each kanji of the word as the vocab popover's kanji cards, not clickable. */
-const WordKanjiCards = ({ word }: { word: string }) => {
-  const getKanjiInfo = useGetKanjiInfoFn();
-  const cards = [...new Set(word)].flatMap((char) => {
-    const keyword = getKanjiInfo?.(char)?.keyword;
-    return keyword ? [{ char, keyword }] : [];
-  });
-  if (cards.length === 0) return null;
-
-  return (
-    <div className="flex flex-wrap justify-center">
-      {cards.map(({ char, keyword }) => (
-        <KanjiKeywordCard key={char} kanji={char} keyword={keyword} />
-      ))}
-    </div>
-  );
-};
-
 /**
  * A word in a dashed pill, for games and their info modal. Tapping it opens
- * the word: its readings and speak button, its gloss then the word itself,
- * its tags; below a dotted rule, each of its kanji with the kanji's keyword;
- * then "✨ AI Explain" when AI study tools are set up. The kanji don't link
- * anywhere, so a player stays in the game.
+ * the regular vocab popover (kanji with keywords, tags, reading and gloss,
+ * AI Explain when set up, word actions) in its game form: the kanji aren't
+ * links and there is no "Explore in the wild" list.
  */
 export const PracticeWordPopover = ({
   word,
@@ -45,6 +22,7 @@ export const PracticeWordPopover = ({
   className?: string;
 }) => {
   const gloss = word.englishGloss || fallbackGloss;
+  const wordKanjis = useWordKanjis(word.word);
   return (
     <GenericPopover
       // Inside a drawer or dialog: modal, or the popover can't be clicked.
@@ -62,34 +40,20 @@ export const PracticeWordPopover = ({
           {word.word}
         </button>
       }
-      contentClassName="w-72 max-w-[calc(100vw-1.5rem)] p-0"
       content={
-        <div className="flex flex-col items-center px-3 pt-3 pb-2 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-1">
-            {word.reading.split("・").map((reading) => (
-              <RomajiBadge key={reading} kana={reading} />
-            ))}
-            <span aria-hidden className="text-muted-foreground">
-              ·
-            </span>
-            <SpeakButton word={word.word} iconType="volume-2" />
-          </div>
-          {gloss && (
-            <p className="px-2 pt-1 text-xs font-bold text-muted-foreground text-pretty">
-              {gloss}
-              <span aria-hidden> · </span>
-              <span lang="ja" className="kanji-font whitespace-nowrap">
-                {word.word}
-              </span>
-            </p>
-          )}
-          <WordFrequencyTags word={word.word} className="justify-center pt-2" />
-          <DottedSeparator className="w-full my-2 border-foreground/20" />
-          <WordKanjiCards word={word.word} />
-          <div className="w-full mt-2">
-            <WordAiExplain word={word.word} english={word.englishGloss} />
-          </div>
-        </div>
+        <VocabPopoverContent
+          word={word.word}
+          kana={word.reading}
+          wordKanjis={wordKanjis}
+          definition={gloss}
+          optionalSection={
+            <WordFrequencyTags
+              word={word.word}
+              className="justify-center pb-2"
+            />
+          }
+          inPractice
+        />
       }
     />
   );
