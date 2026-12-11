@@ -34,8 +34,8 @@ type CardType = ItemSettings["cardType"];
 /*
  * Every combination keeps one outer size: border plus padding is 10px a side
  * on compact tiles and 14px on expanded ones (Classic: p-1.5 and border-4 or
- * border-8). The accent edge's side has 6px of padding (p-1.5); the side
- * opposite it takes up the rest.
+ * border-8). A bottom accent has 6px of padding (p-1.5) above it, and the
+ * side opposite it takes up the rest (a left accent: see ACCENT_EDGE_CN).
  */
 
 /** Edge widths when every edge is the same ("even"). */
@@ -52,16 +52,38 @@ const ACCENT_WIDTH_CN: Record<TileWidth, Record<CardType, string>> = {
   thick: { compact: "[--tile-accent:10px]", expanded: "[--tile-accent:14px]" },
 };
 
-/** The other edges' width, as --tile-other. Always thinner than the accent. */
-const OTHER_WIDTH_CN: Record<TileOtherWidth, Record<CardType, string>> = {
-  hairline: { compact: "[--tile-other:1px]", expanded: "[--tile-other:1px]" },
-  thin: { compact: "[--tile-other:3px]", expanded: "[--tile-other:4px]" },
-  medium: { compact: "[--tile-other:4px]", expanded: "[--tile-other:6px]" },
+/**
+ * The other edges' width, as --tile-other, per accent width. Thin is about a
+ * third of the accent and Medium about half, so the accent always stands out.
+ * Whole pixels, and accent plus other edge stays within the tile's padding
+ * (compact Thick can't go past 3 / 4).
+ */
+const OTHER_WIDTH_CN: Record<
+  TileWidth,
+  Record<TileOtherWidth, Record<CardType, string>>
+> = {
+  thin: {
+    hairline: { compact: "[--tile-other:1px]", expanded: "[--tile-other:1px]" },
+    thin: { compact: "[--tile-other:2px]", expanded: "[--tile-other:3px]" },
+    medium: { compact: "[--tile-other:3px]", expanded: "[--tile-other:4px]" },
+  },
+  medium: {
+    hairline: { compact: "[--tile-other:1px]", expanded: "[--tile-other:1px]" },
+    thin: { compact: "[--tile-other:3px]", expanded: "[--tile-other:4px]" },
+    medium: { compact: "[--tile-other:4px]", expanded: "[--tile-other:6px]" },
+  },
+  thick: {
+    hairline: { compact: "[--tile-other:1px]", expanded: "[--tile-other:1px]" },
+    thin: { compact: "[--tile-other:3px]", expanded: "[--tile-other:5px]" },
+    medium: { compact: "[--tile-other:4px]", expanded: "[--tile-other:7px]" },
+  },
 };
 
 /**
  * Borders and padding per accent edge, from --tile-accent and --tile-other.
  * A bottom edge presses in like the practice buttons; the others shrink.
+ * A left edge keeps the content centered: the padding beside it (--tile-pl,
+ * at least 2px) shrinks as the accent grows, and the right side takes the rest.
  */
 const ACCENT_EDGE_CN: Record<
   Exclude<TileEdge, "even">,
@@ -75,9 +97,9 @@ const ACCENT_EDGE_CN: Record<
   },
   left: {
     compact:
-      "border-[length:var(--tile-other)] border-l-[length:var(--tile-accent)] py-[calc(10px_-_var(--tile-other))] pl-1.5 pr-[calc(14px_-_var(--tile-other)_-_var(--tile-accent))] active:scale-95 active:duration-75",
+      "border-[length:var(--tile-other)] border-l-[length:var(--tile-accent)] py-[calc(10px_-_var(--tile-other))] [--tile-pl:max(2px,calc(10px_-_var(--tile-accent)))] pl-[var(--tile-pl)] pr-[calc(20px_-_var(--tile-accent)_-_var(--tile-other)_-_var(--tile-pl))] active:scale-95 active:duration-75",
     expanded:
-      "border-[length:var(--tile-other)] border-l-[length:var(--tile-accent)] py-[calc(14px_-_var(--tile-other))] pl-1.5 pr-[calc(22px_-_var(--tile-other)_-_var(--tile-accent))] active:scale-95 active:duration-75",
+      "border-[length:var(--tile-other)] border-l-[length:var(--tile-accent)] py-[calc(14px_-_var(--tile-other))] [--tile-pl:max(2px,calc(14px_-_var(--tile-accent)))] pl-[var(--tile-pl)] pr-[calc(28px_-_var(--tile-accent)_-_var(--tile-other)_-_var(--tile-pl))] active:scale-95 active:duration-75",
   },
 };
 
@@ -104,7 +126,12 @@ const getShapeBorderCn = (
   return [
     pick(ACCENT_EDGE_CN, edge, "bottom"),
     pick(ACCENT_WIDTH_CN, settings.tileAccentWidth, defaults.tileAccentWidth),
-    pick(OTHER_WIDTH_CN, settings.tileOtherWidth, defaults.tileOtherWidth),
+    pick(
+      OTHER_WIDTH_CN[settings.tileAccentWidth] ??
+        OTHER_WIDTH_CN[defaults.tileAccentWidth],
+      settings.tileOtherWidth,
+      defaults.tileOtherWidth
+    ),
   ].join(" ");
 };
 
