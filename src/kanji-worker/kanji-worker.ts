@@ -506,6 +506,20 @@ const handleKanjiAnchorWords = requirePayload(
   }
 );
 
+/** Readings and glosses of these words; words in neither file are left out. */
+const handleWordBasics = requirePayload(async (words: string[]) => {
+  const [readings, meanings] = await Promise.all([
+    loadWordReadings(),
+    loadWordMeanings(),
+  ]);
+  const found: Record<string, AnchorWordBasics> = {};
+  for (const word of words) {
+    if (readings[word] == null && meanings[word] == null) continue;
+    found[word] = toAnchorWordBasics(word, readings[word], meanings[word]);
+  }
+  return found;
+});
+
 /** One word's tags and tier (anchor and sample words); null when it has none. */
 const handleWordTags = requirePayload(async (word: string) => {
   const entry = (await loadWordTags())[word];
@@ -606,6 +620,7 @@ const HANDLERS: {
   "anchor-words-details": () => loadAnchorWordsDetails(),
   "kanji-anchor-words": handleKanjiAnchorWords,
   "word-tags": handleWordTags,
+  "word-basics": handleWordBasics,
   "similar-map": () => loadSimilar(),
   "kanji-structure": handleKanjiStructure,
   "kanji-reading-details": handleKanjiReadingDetails,

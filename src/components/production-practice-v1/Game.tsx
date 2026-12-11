@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Rocket } from "lucide-react";
 import { DrawingPad } from "@/components/dependent/DrawingPad";
 import type { DrawingSubmitPayload, Stroke } from "@/lib/stroke-types";
@@ -68,6 +68,7 @@ export const Game = ({
   onComplete,
   onEnd,
   position,
+  notice,
 }: {
   sessionItems: PracticeItem[];
   settings: ProductionPracticeSettings;
@@ -88,6 +89,8 @@ export const Game = ({
    * a time); otherwise the place in `sessionItems`.
    */
   position?: GamePosition;
+  /** Mastery game only: a note under the drawing pad (e.g. a retired word). */
+  notice?: ReactNode;
 }) => {
   const [index, setIndex] = useState(0);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
@@ -373,6 +376,15 @@ export const Game = ({
             </div>
           )}
         </div>
+
+        {notice && (
+          <div
+            className="w-full mx-auto mt-6 shrink-0"
+            style={{ maxWidth: padSize + 32 }}
+          >
+            {notice}
+          </div>
+        )}
       </div>
 
       <SelectSimilarKanjiDrawer
