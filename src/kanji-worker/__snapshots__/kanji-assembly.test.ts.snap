@@ -15,6 +15,13 @@ exports[`extractKanjiGeneralData (characterization against real data) > 五: pin
   "meanings": [
     "five",
   ],
+  "officialKun": [
+    "いつ",
+    "いつ。つ",
+  ],
+  "officialOn": [
+    "ゴ",
+  ],
   "rtk": 5,
   "strokes": 4,
   "topoTwitterIndex": 419,
@@ -40,6 +47,12 @@ exports[`extractKanjiGeneralData (characterization against real data) > 朝: all
     "epoch",
     "period",
     "(north) korea",
+  ],
+  "officialKun": [
+    "あさ",
+  ],
+  "officialOn": [
+    "チョウ",
   ],
   "rtk": 53,
   "strokes": 12,
