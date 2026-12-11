@@ -4,6 +4,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { General } from "@/components/sections/KanjiDetails/General";
 import { ComponentBreakdown } from "@/components/sections/KanjiDetails/StructureInfo";
+import { PopoverActionsContext } from "@/components/dependent/routing/popover-actions-context";
 import { FrequencyInfo } from "@/components/sections/KanjiDetails/FrequencyInfo";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import { PracticeWordPopover } from "./PracticeWordPopover";
@@ -101,7 +102,11 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
         </div>
       </SubsectionAccordionItem>
       <SubsectionAccordionItem title={BREAKDOWN}>
-        <ComponentBreakdown kanji={kanji} />
+        {/* Its part popovers say what a part is, with no actions that
+            lead elsewhere in the app, so a player stays in the round. */}
+        <PopoverActionsContext.Provider value={false}>
+          <ComponentBreakdown kanji={kanji} />
+        </PopoverActionsContext.Provider>
       </SubsectionAccordionItem>
       <SubsectionAccordionItem title={FREQUENCY}>
         <FrequencyInfo kanji={kanji} freqRankInfo={info?.frequency} />
