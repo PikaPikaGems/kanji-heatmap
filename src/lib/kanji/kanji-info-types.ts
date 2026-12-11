@@ -32,6 +32,9 @@ export type KanjiWordDetails = {
 export type GeneralKanjiItem = {
   allOn: string[];
   allKun: string[];
+  /** The readings of allOn and allKun that the jōyō table lists, spelled the same. */
+  officialOn: string[];
+  officialKun: string[];
   meanings: string[];
   jouyouGrade: number;
   wk: number;

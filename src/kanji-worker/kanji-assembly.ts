@@ -123,13 +123,17 @@ export const extractKanjiGeneralData = (
   main: KanjiMainInfo,
   generalInfo: KanjiGeneralInfo
 ) => {
-  const { allKun, allOn, meanings } = generalInfo;
+  const { allKun, allOn, officialOn, officialKun, meanings } = generalInfo;
   const { jouyouGrade, wk, rtk, strokes, kklcIndex, topoTwitterIndex, jlpt } =
     main;
 
   return {
     allKun: Array.from(allKun),
     allOn: Array.from(allOn).map((item) => wanakana.toKatakana(item)),
+    officialOn: Array.from(officialOn ?? []).map((item) =>
+      wanakana.toKatakana(item)
+    ),
+    officialKun: Array.from(officialKun ?? []),
     meanings,
     jouyouGrade,
     wk,

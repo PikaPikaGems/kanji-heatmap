@@ -73,6 +73,9 @@ export type KanjiGeneralInfo = {
   allKun: Set<string>;
   // allKun with okurigana markers stripped, so a typed reading matches.
   allKunStripped: Set<string>;
+  /** The readings of allOn and allKun that the jōyō table lists. */
+  officialOn?: Set<string>;
+  officialKun?: Set<string>;
 };
 
 /** The kanji's parts and sound part (kanji_parts.json), for the hover card. */
@@ -94,7 +97,15 @@ export type ComponentsMap = Record<string, ComponentInfo>;
 
 export type GeneralInfoResponseType = Record<
   string,
-  [meanings: string[], allOn: string[], allKun: string[]]
+  [
+    meanings: string[],
+    allOn: string[],
+    allKun: string[],
+    // The readings of allOn and allKun that the jōyō table (常用漢字表)
+    // lists for the kanji, spelled the same. Absent in data built before them.
+    officialOn?: string[],
+    officialKun?: string[],
+  ]
 >;
 
 export type KanjiPartsResponseType = Record<

@@ -10,7 +10,7 @@ import { DottedSeparator } from "@/components/ui/dotted-separator";
 
 import { BasicLoading } from "@/components/common/BasicLoading";
 
-import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
+import { KanjiReadingBadge } from "@/components/dependent/kana/KanjiReadingBadge";
 import { ReactNode } from "react";
 import { JLPTBadge } from "@/components/common/jlpt/JLPTBadge";
 import { JouyouGradeBadge } from "@/components/common/JouyouGradeBadge";
@@ -29,11 +29,7 @@ import { TableCellFixed } from "./TableCellFixed";
 import { useIndonesianMeanings } from "@/providers/indonesian-meanings-hooks";
 import { useShowIndonesianMeanings } from "@/hooks/use-show-indonesian-meanings";
 import { IndonesianMeaningsCredit } from "@/components/common/IndonesianMeaningsCredit";
-import {
-  cnPhoneticReading,
-  useIsPhoneticOnyomi,
-} from "@/hooks/use-is-phonetic-onyomi";
-import { cn } from "@/lib/utils";
+import { useIsPhoneticOnyomi } from "@/hooks/use-is-phonetic-onyomi";
 
 const hasData = (data?: number) => data != null && data !== -1;
 
@@ -184,6 +180,15 @@ export const General = ({
     },
   ];
 
+  // Both reading rows' ⓘ popovers end with what the borders mean.
+  const officialReadingNote = (
+    <p>
+      <strong>Solid:</strong> official (常用漢字表)
+      <br />
+      <strong>Dashed:</strong> not official
+    </p>
+  );
+
   const readingRows: {
     label: string;
     description: ReactNode;
@@ -205,30 +210,45 @@ export const General = ({
     {
       label: "Kunyomi",
       description: (
-        <>
-          Native Japanese readings used in Japanese-origin words. e.g., 山 →{" "}
-          <strong>やま</strong> (yama), 水 → <strong>みず</strong> (mizu)
-        </>
+        <div className="space-y-2">
+          <p>
+            Native Japanese readings
+            <br />山 → やま
+          </p>
+          {officialReadingNote}
+        </div>
       ),
       items: data.allKun.map((kun) => (
-        <RomajiBadge key={kun} kana={kun} className="text-lg" />
+        <KanjiReadingBadge
+          key={kun}
+          kana={kun}
+          official={data.officialKun.includes(kun)}
+          className="text-lg"
+        />
       )),
     },
     {
       label: "Onyomi",
       description: (
-        <>
-          Sino-Japanese readings used in compound words. e.g., 山 →{" "}
-          <strong>サン</strong> (san) as in 富士山, 水 → <strong>スイ</strong>{" "}
-          (sui) as in 水泳. A lime border marks a reading the kanji&apos;s sound
-          component gives (間 → カン from 門).
-        </>
+        <div className="space-y-2">
+          <p>
+            Chinese-based readings
+            <br />山 → サン (富士山)
+          </p>
+          <p>
+            <strong>Lime:</strong> from the sound part
+            <br />間 → カン (from 門)
+          </p>
+          {officialReadingNote}
+        </div>
       ),
       items: data.allOn.map((on) => (
-        <RomajiBadge
+        <KanjiReadingBadge
           key={on}
-          className={cn("text-lg", isPhonetic(on) && cnPhoneticReading)}
           kana={on}
+          official={data.officialOn.includes(on)}
+          phonetic={isPhonetic(on)}
+          className="text-lg"
         />
       )),
     },
