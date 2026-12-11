@@ -305,7 +305,7 @@ export const Game = ({
           covers this button anyway. A retry round isn't recorded. */}
       <GameHeader
         position={{ index: game.index, total: cards.length }}
-        recorded={onlyJp == null}
+        leaveNote={onlyJp == null ? "not-saved" : "none"}
         escapeEnabled={!revealed}
         onLeave={onEnd}
       />

@@ -39,7 +39,7 @@ export const NoReadingCard = ({
 
   return (
     <div className="relative flex flex-col w-full h-full gap-5 [@media(pointer:fine)]:justify-center [@media(pointer:fine)]:gap-8">
-      <GameHeader position={position} recorded={false} onLeave={onEnd} />
+      <GameHeader position={position} leaveNote="none" onLeave={onEnd} />
       <div className="flex flex-col items-center px-4 pt-8 text-center shrink-0">
         <PromptWord item={item} answered highlightKanji={item.kanji} />
         {item.englishGloss && (

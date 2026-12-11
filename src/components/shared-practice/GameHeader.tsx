@@ -9,21 +9,36 @@ import { EndSession } from "./EndSessionButton";
 /** 0-based place of the current item, and how many the round has. */
 export type GamePosition = { index: number; total: number };
 
-const NOT_SAVED_LINE = "Your session will not be saved.";
-
 /**
- * "Are you sure you want to leave?" before leaving a game mid-round. The
- * not-saved line only shows when finishing would have saved the round (a
- * logged-in player on a round that is recorded).
+ * What leaving mid-round costs, for the leave dialog's line:
+ * - "not-saved": finishing records the round and nothing saves a place in
+ *   it (Fill in the Kanji, Speed Katakana). Told to logged-in players only.
+ * - "continue-later": the run's place is kept, so Continue picks up at the
+ *   start of this round (Reading and Writing Practice).
+ * - "none": nothing is lost (mastery saves each grade as it goes, a retry
+ *   or short round isn't recorded).
  */
+export type LeaveNote = "not-saved" | "continue-later" | "none";
+
+/** The leave dialog's line, if leaving costs something worth saying. */
+const leaveLine = (note: LeaveNote, loggedIn: boolean) => {
+  if (note === "continue-later") {
+    return "You can continue later from the start of this round.";
+  }
+  if (note === "not-saved" && loggedIn)
+    return "Your session will not be saved.";
+  return null;
+};
+
+/** "Are you sure you want to leave?" before leaving a game mid-round. */
 const LeaveDialog = ({
   open,
-  warnNotSaved,
+  line,
   onCancel,
   onLeave,
 }: {
   open: boolean;
-  warnNotSaved: boolean;
+  line: string | null;
   onCancel: () => void;
   onLeave: () => void;
 }) => (
@@ -31,11 +46,11 @@ const LeaveDialog = ({
     <ScrollableDialogContent
       size="md"
       title="Are you sure you want to leave?"
-      description={warnNotSaved ? NOT_SAVED_LINE : undefined}
+      description={line ?? undefined}
       titleClassName="text-left"
     >
       <div className="flex flex-col gap-5 px-2 pt-2 text-left">
-        {warnNotSaved && <p className="text-sm">{NOT_SAVED_LINE}</p>}
+        {line && <p className="text-sm">{line}</p>}
         <DialogActions>
           <PracticeButton variant="ghost" onClick={onCancel}>
             Cancel
@@ -52,23 +67,23 @@ const LeaveDialog = ({
 /**
  * The top row of every game while a round is in progress: the back button on
  * the left (it, and Escape, ask before leaving) and "3 / 25" on the right.
- * `recorded`: finishing this round saves it to the account, so a logged-in
- * player is told leaving won't. `escapeEnabled`: false while something else
+ * `leaveNote`: what the leave dialog says leaving costs. `escapeEnabled`: false while something else
  * on screen owns Escape (an answer drawer).
  */
 export const GameHeader = ({
   position,
-  recorded,
+  leaveNote,
   escapeEnabled = true,
   onLeave,
 }: {
   position: GamePosition;
-  recorded: boolean;
+  leaveNote: LeaveNote;
   escapeEnabled?: boolean;
   onLeave: () => void;
 }) => {
   const [confirming, setConfirming] = useState(false);
   const account = useAccountStatus();
+  const line = leaveLine(leaveNote, account.kind === "active");
 
   return (
     <>
@@ -85,7 +100,7 @@ export const GameHeader = ({
       </p>
       <LeaveDialog
         open={confirming}
-        warnNotSaved={recorded && account.kind === "active"}
+        line={line}
         onCancel={() => setConfirming(false)}
         onLeave={onLeave}
       />
