@@ -20,6 +20,7 @@ import { useRadicalSummary } from "@/components/dependent/site-wide/use-radical-
 import { resolveRadicalForSearch } from "@/lib/radicals";
 import { componentSearchHref, radicalSearchHref } from "@/lib/search-hrefs";
 import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
+import { usePopoverActions } from "./popover-actions-context";
 
 export const ComponentLink = ({
   component,
@@ -207,6 +208,7 @@ export const ComponentPopoverContent = ({
 }) => {
   const pathname = useUrlLocation();
   const urlState = useKanjiFromUrl(component);
+  const showActions = usePopoverActions();
 
   return (
     <div className="max-w-xs p-1" data-vaul-no-drag>
@@ -222,19 +224,23 @@ export const ComponentPopoverContent = ({
           </div>
         )}
       </div>
-      <DottedSeparator className="mx-1 mt-3" />
-      <div className="flex flex-col px-1 pt-2">
-        <ComponentSearchAction component={component} />
-        {isKanji && (
-          <PopoverAction
-            to={`${pathname}?${urlState}`}
-            icon={<BookOpen size={14} />}
-          >
-            Open kanji {component}
-            {keyword && keyword !== "..." && ` (${keyword})`}
-          </PopoverAction>
-        )}
-      </div>
+      {showActions && (
+        <>
+          <DottedSeparator className="mx-1 mt-3" />
+          <div className="flex flex-col px-1 pt-2">
+            <ComponentSearchAction component={component} />
+            {isKanji && (
+              <PopoverAction
+                to={`${pathname}?${urlState}`}
+                icon={<BookOpen size={14} />}
+              >
+                Open kanji {component}
+                {keyword && keyword !== "..." && ` (${keyword})`}
+              </PopoverAction>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -275,6 +281,7 @@ export const RadicalPopoverContent = ({ radical }: { radical: string }) => {
   const { info, keyword, isKanji, name } = useRadicalSummary(radical);
   const { data: text } = useRadicalPopoverText(radical);
   const componentEntry = useComponentSearchEntry(radical);
+  const showActions = usePopoverActions();
   return (
     <div className="max-w-xs p-1" data-vaul-no-drag>
       <div className="flex gap-3 px-1">
@@ -307,27 +314,31 @@ export const RadicalPopoverContent = ({ radical }: { radical: string }) => {
           </div>
         )}
       </div>
-      <DottedSeparator className="mx-1 mt-3" />
-      <div className="flex flex-col px-1 pt-2">
-        {info && (
-          <Dialog>
-            <DialogTrigger asChild>
-              <button type="button" className={popoverActionCn}>
-                <InfoIcon size={14} />
-                <PopoverActionText>
-                  Learn more about radical {radical}
-                </PopoverActionText>
-              </button>
-            </DialogTrigger>
-            <RadicalDetailsDialogContent radical={radical} />
-          </Dialog>
-        )}
-        <RadicalSearchAction radical={radical} />
-        {componentEntry && <ComponentSearchAction component={radical} />}
-        {isKanji && keyword && (
-          <OpenKanjiAction kanji={radical} keyword={keyword} />
-        )}
-      </div>
+      {showActions && (
+        <>
+          <DottedSeparator className="mx-1 mt-3" />
+          <div className="flex flex-col px-1 pt-2">
+            {info && (
+              <Dialog>
+                <DialogTrigger asChild>
+                  <button type="button" className={popoverActionCn}>
+                    <InfoIcon size={14} />
+                    <PopoverActionText>
+                      Learn more about radical {radical}
+                    </PopoverActionText>
+                  </button>
+                </DialogTrigger>
+                <RadicalDetailsDialogContent radical={radical} />
+              </Dialog>
+            )}
+            <RadicalSearchAction radical={radical} />
+            {componentEntry && <ComponentSearchAction component={radical} />}
+            {isKanji && keyword && (
+              <OpenKanjiAction kanji={radical} keyword={keyword} />
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };
