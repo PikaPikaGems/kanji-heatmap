@@ -78,7 +78,7 @@ export const Game = ({
     <div className="flex flex-col w-full h-full gap-4 mx-auto [@media(min-height:900px)]:justify-center animate-fade-in-fast">
       <GameHeader
         position={{ index: game.index, total: game.wordCount }}
-        recorded={isRecordedSession(settings)}
+        leaveNote={isRecordedSession(settings) ? "not-saved" : "none"}
         onLeave={onEnd}
       />
 

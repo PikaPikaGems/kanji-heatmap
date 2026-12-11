@@ -190,11 +190,11 @@ export const Game = ({
 
   return (
     <div className="relative flex flex-col w-full h-full gap-5 [@media(pointer:fine)]:justify-center [@media(pointer:fine)]:gap-8">
-      {/* Practice rounds are saved when finished; mastery saves each grade
-          as it goes, so leaving it loses nothing. */}
+      {/* A practice run keeps its place, so leaving only replays this round;
+          mastery saves each grade as it goes, so leaving loses nothing. */}
       <GameHeader
         position={position ?? { index, total: sessionItems.length }}
-        recorded={grading == null}
+        leaveNote={grading == null ? "continue-later" : "none"}
         onLeave={onEnd}
       />
       {/*
