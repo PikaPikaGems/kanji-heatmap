@@ -10,7 +10,7 @@ import { DottedSeparator } from "@/components/ui/dotted-separator";
 
 import { BasicLoading } from "@/components/common/BasicLoading";
 
-import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
+import { KanjiReadingBadge } from "@/components/dependent/kana/KanjiReadingBadge";
 import { ReactNode } from "react";
 import { JLPTBadge } from "@/components/common/jlpt/JLPTBadge";
 import { JouyouGradeBadge } from "@/components/common/JouyouGradeBadge";
@@ -29,11 +29,7 @@ import { TableCellFixed } from "./TableCellFixed";
 import { useIndonesianMeanings } from "@/providers/indonesian-meanings-hooks";
 import { useShowIndonesianMeanings } from "@/hooks/use-show-indonesian-meanings";
 import { IndonesianMeaningsCredit } from "@/components/common/IndonesianMeaningsCredit";
-import {
-  cnPhoneticReading,
-  useIsPhoneticOnyomi,
-} from "@/hooks/use-is-phonetic-onyomi";
-import { cn } from "@/lib/utils";
+import { useIsPhoneticOnyomi } from "@/hooks/use-is-phonetic-onyomi";
 
 const hasData = (data?: number) => data != null && data !== -1;
 
@@ -184,6 +180,15 @@ export const General = ({
     },
   ];
 
+  // Both reading rows' ⓘ popovers end with what the borders mean.
+  const officialReadingNote = (
+    <>
+      {" "}
+      A solid border marks a reading the official jōyō table (常用漢字表) lists
+      for this kanji; a dashed border, one it doesn&apos;t.
+    </>
+  );
+
   const readingRows: {
     label: string;
     description: ReactNode;
@@ -207,11 +212,17 @@ export const General = ({
       description: (
         <>
           Native Japanese readings used in Japanese-origin words. e.g., 山 →{" "}
-          <strong>やま</strong> (yama), 水 → <strong>みず</strong> (mizu)
+          <strong>やま</strong> (yama), 水 → <strong>みず</strong> (mizu).
+          {officialReadingNote}
         </>
       ),
       items: data.allKun.map((kun) => (
-        <RomajiBadge key={kun} kana={kun} className="text-lg" />
+        <KanjiReadingBadge
+          key={kun}
+          kana={kun}
+          official={data.officialKun.includes(kun)}
+          className="text-lg"
+        />
       )),
     },
     {
@@ -222,13 +233,16 @@ export const General = ({
           <strong>サン</strong> (san) as in 富士山, 水 → <strong>スイ</strong>{" "}
           (sui) as in 水泳. A lime border marks a reading the kanji&apos;s sound
           component gives (間 → カン from 門).
+          {officialReadingNote}
         </>
       ),
       items: data.allOn.map((on) => (
-        <RomajiBadge
+        <KanjiReadingBadge
           key={on}
-          className={cn("text-lg", isPhonetic(on) && cnPhoneticReading)}
           kana={on}
+          official={data.officialOn.includes(on)}
+          phonetic={isPhonetic(on)}
+          className="text-lg"
         />
       )),
     },

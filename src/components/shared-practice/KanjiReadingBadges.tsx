@@ -1,12 +1,9 @@
 import { useState } from "react";
 import { badgeVariants } from "@/components/ui/badge-utils";
-import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
+import { KanjiReadingBadge } from "@/components/dependent/kana/KanjiReadingBadge";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import type { GeneralKanjiItem } from "@/lib/kanji/kanji-info-types";
-import {
-  cnPhoneticReading,
-  useIsPhoneticOnyomi,
-} from "@/hooks/use-is-phonetic-onyomi";
+import { useIsPhoneticOnyomi } from "@/hooks/use-is-phonetic-onyomi";
 import { cn } from "@/lib/utils";
 
 /** Readings shown before "· · ·"; three or fewer are all shown. */
@@ -32,9 +29,8 @@ const withoutRendaku = (readings: string[]) =>
 /**
  * Two readings and a "· · ·" badge that shows the rest (all of them when
  * there are three or fewer): onyomi first, then kunyomi, without rendaku
- * repeats. An onyomi that the phonetic component
- * gives (間 → カン from 門) gets a solid lime border, the lime of the sound
- * hint in the kanji drawer.
+ * repeats. Each is a KanjiReadingBadge: dashed when the jōyō table doesn't
+ * list it, lime when the phonetic component gives it.
  */
 export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
   const general = useKanjiInfo(kanji, "general")
@@ -67,19 +63,19 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
       )}
     >
       {onyomi.map((on) => (
-        <RomajiBadge
+        <KanjiReadingBadge
           key={on}
           kana={on}
-          className={cn(
-            "m-0.5 px-2 py-0.5 sm:py-0.5 text-base sm:text-base",
-            isPhonetic(on) && cnPhoneticReading
-          )}
+          official={general.officialOn.includes(on)}
+          phonetic={isPhonetic(on)}
+          className="m-0.5 px-2 py-0.5 sm:py-0.5 text-base sm:text-base"
         />
       ))}
       {kunyomi.map((kun) => (
-        <RomajiBadge
+        <KanjiReadingBadge
           key={kun}
           kana={kun}
+          official={general.officialKun.includes(kun)}
           className="m-0.5 px-2 py-0.5 sm:py-0.5 text-base sm:text-base"
         />
       ))}
