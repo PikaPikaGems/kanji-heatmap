@@ -47,17 +47,14 @@ const EVEN_CN: Record<TileWidth, Record<CardType, string>> = {
 
 /** The accent edge's width, as --tile-accent. */
 const ACCENT_WIDTH_CN: Record<TileWidth, Record<CardType, string>> = {
-  thin: { compact: "[--tile-accent:6px]", expanded: "[--tile-accent:8px]" },
+  thin: { compact: "[--tile-accent:5px]", expanded: "[--tile-accent:8px]" },
   medium: { compact: "[--tile-accent:8px]", expanded: "[--tile-accent:11px]" },
   thick: { compact: "[--tile-accent:10px]", expanded: "[--tile-accent:14px]" },
 };
 
 /**
- * The other edges' width, as --tile-other, per accent width. Thin is about
- * 2.7-3.3x thinner than the accent and Medium about 2.3-2.5x, so the accent
- * always stands out. Half pixels where whole ones can't keep those ratios.
- * Accent plus other edge stays within the tile's padding (compact Thick can't
- * go past 4px).
+ * The other edges' width, as --tile-other, per accent width. Thin is at least
+ * 2.5x thinner than the accent, so the accent always stands out.
  */
 const OTHER_WIDTH_CN: Record<
   TileWidth,
@@ -66,23 +63,14 @@ const OTHER_WIDTH_CN: Record<
   thin: {
     hairline: { compact: "[--tile-other:1px]", expanded: "[--tile-other:1px]" },
     thin: { compact: "[--tile-other:2px]", expanded: "[--tile-other:3px]" },
-    medium: {
-      compact: "[--tile-other:2.5px]",
-      expanded: "[--tile-other:3.5px]",
-    },
   },
   medium: {
     hairline: { compact: "[--tile-other:1px]", expanded: "[--tile-other:1px]" },
     thin: { compact: "[--tile-other:3px]", expanded: "[--tile-other:4px]" },
-    medium: {
-      compact: "[--tile-other:3.5px]",
-      expanded: "[--tile-other:4.5px]",
-    },
   },
   thick: {
     hairline: { compact: "[--tile-other:1px]", expanded: "[--tile-other:1px]" },
     thin: { compact: "[--tile-other:3px]", expanded: "[--tile-other:5px]" },
-    medium: { compact: "[--tile-other:4px]", expanded: "[--tile-other:6px]" },
   },
 };
 

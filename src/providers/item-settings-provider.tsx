@@ -1,7 +1,11 @@
 import { ReactNode, useMemo } from "react";
 import { useLocalStorage } from "../hooks/use-local-storage";
 
-import { ItemSettings, LEGACY_TILE_STYLES } from "@/lib/settings/settings";
+import {
+  ItemSettings,
+  LEGACY_TILE_STYLES,
+  TILE_OTHER_WIDTH_ARR,
+} from "@/lib/settings/settings";
 import { defaultItemSettingsValue, itemSettings } from "./item-settings-hooks";
 
 const storageKey = "item-settings";
@@ -19,6 +23,11 @@ export function ItemSettingsProvider({ children }: { children: ReactNode }) {
   // re-renders on any provider render.
   const mergedSettings = useMemo(() => {
     const { tileStyle, ...stored } = storageData;
+    // An other-edge width saved before it was removed (e.g. "medium") reads as
+    // the default.
+    if (!TILE_OTHER_WIDTH_ARR.includes(stored.tileOtherWidth)) {
+      delete (stored as Partial<ItemSettings>).tileOtherWidth;
+    }
     // An old tile style becomes the accent edge settings that draw it,
     // until the user picks an accent edge.
     const legacy =

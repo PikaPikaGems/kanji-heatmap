@@ -211,7 +211,6 @@ const OTHER_WIDTH_OPTIONS: SegmentedTabOption<TileOtherWidth>[] = [
     label: withGlyph(<LineGlyph width={0.8} />, "Hairline"),
   },
   { value: "thin", label: withGlyph(<LineGlyph width={2} />, "Thin") },
-  { value: "medium", label: withGlyph(<LineGlyph width={3} />, "Medium") },
 ];
 
 const CORNER_OPTIONS: SegmentedTabOption<TileCorners>[] = [
