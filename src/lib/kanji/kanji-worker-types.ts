@@ -252,6 +252,15 @@ export interface WorkerApi {
     response: Record<string, KanjiAnchorWords<AnchorWordBasics>>;
   };
   /**
+   * Readings and glosses of just these words, looked up by the word itself
+   * (word_readings.json, word_meanings.json), for review-pile words that are
+   * no longer anchor words. Words in neither file are left out.
+   */
+  "word-basics": {
+    payload: string[];
+    response: Record<string, AnchorWordBasics>;
+  };
+  /**
    * One word's tags and tier (word_tags.json: anchor and sample words), for
    * word popovers. Null when it has none.
    */

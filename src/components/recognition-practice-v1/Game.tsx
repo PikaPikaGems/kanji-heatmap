@@ -1,14 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { translateValue } from "@/lib/wanakana-adapter";
 import type { FsrsRating } from "engine-contract";
 import { Input } from "@/components/ui/input";
 import { useSpeak } from "@/hooks/use-jp-speak";
 import { useKeepAiVoiceWarm } from "@/hooks/use-ai-voice";
 import { useCorrectSound } from "@/hooks/use-correct-sound";
-import {
-  HighlightedWord,
-  KanjiPopoverWord,
-} from "@/components/shared-practice/KanjiPopoverWord";
 import { useKanaInput } from "@/hooks/use-kana-input";
 import {
   BlurredGloss,
@@ -29,6 +25,7 @@ import { PracticeItem, SessionResult, SoundMode } from "./types";
 import { isReadingCorrect } from "./match-reading";
 import { AnswerActions } from "./AnswerActions";
 import { AnswerFeedback } from "./AnswerFeedback";
+import { PromptWord } from "./PromptWord";
 
 export const Game = ({
   sessionItems,
@@ -38,6 +35,7 @@ export const Game = ({
   onComplete,
   onEnd,
   position,
+  notice,
 }: {
   sessionItems: PracticeItem[];
   sound: { enabled: true; type: SoundMode } | { enabled: false };
@@ -51,6 +49,8 @@ export const Game = ({
    * a time); otherwise the place in `sessionItems`.
    */
   position?: GamePosition;
+  /** Mastery game only: a note under the answer (e.g. a retired word). */
+  notice?: ReactNode;
 }) => {
   const [index, setIndex] = useState(0);
   const [inputValue, setInputValue] = useState("");
@@ -204,34 +204,11 @@ export const Game = ({
         not shove content around. Fine-pointer devices center instead.
       */}
       <div className="flex flex-col items-center px-4 pt-8 text-center shrink-0">
-        <div
-          className={current.fontIndex === null ? "kanji-font" : ""}
-          style={
-            current.fontIndex === null
-              ? undefined
-              : {
-                  fontFamily: `var(--jap-font-${current.fontIndex}), "Noto Sans JP", system-ui`,
-                }
-          }
-        >
-          <p
-            className={`${current.word.length > 4 ? "text-6xl" : current.word.length < 2 ? "text-8xl" : "text-7xl"} ${current.word.length > 4 ? "lg:text-8xl" : "lg:text-9xl xl:text-[10rem]"} leading-tight break-all md:text-8xl whitespace-nowrap pb-[0.15em]`}
-          >
-            {/* Once answered, each kanji opens its popover (before, its
-                readings would give the answer away). */}
-            {feedback == null ? (
-              <HighlightedWord
-                word={current.word}
-                highlightKanji={highlightKanji}
-              />
-            ) : (
-              <KanjiPopoverWord
-                word={current.word}
-                highlightKanji={highlightKanji}
-              />
-            )}
-          </p>
-        </div>
+        <PromptWord
+          item={current}
+          answered={feedback != null}
+          highlightKanji={highlightKanji}
+        />
 
         <BlurredGloss
           text={current.englishGloss}
@@ -277,6 +254,7 @@ export const Game = ({
             onNext={advanceFromFeedback}
           />
         )}
+        {notice}
       </div>
 
       {/*

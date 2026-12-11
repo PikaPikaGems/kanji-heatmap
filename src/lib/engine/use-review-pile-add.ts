@@ -7,6 +7,7 @@ import type { ActionStatus } from "@/components/dependent/account/action-status"
 import { utf8ByteLength } from "@/components/sections/KanjiDetails/KanjiStudyNotes/utf8-bytes";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import { copyForError } from "./engine-copy";
+import { toPileWords } from "./retired-words";
 import { useEngineApi } from "./use-engine-query";
 
 /** The words a pile item is added with; both stay fixed for the item's life. */
@@ -26,18 +27,12 @@ export const usePileWords = (
 ): { words: PileWords; loaded: boolean } | null => {
   const anchors = useKanjiAnchorWords(kanji);
   if (anchors == null) return null;
-  return {
-    words: {
-      word: anchors.main.word,
-      secondaryWord: anchors.secondary?.word,
-    },
-    loaded: anchors.loaded,
-  };
+  return { words: toPileWords(anchors), loaded: anchors.loaded };
 };
 
 const DUPLICATE_WORD_COPY = "The two words of this kanji are the same.";
 
-const copyForAddError = (error: ReviewError) =>
+export const copyForAddError = (error: ReviewError) =>
   error.code === "validation_failed" && error.reason === "duplicate_word"
     ? DUPLICATE_WORD_COPY
     : copyForError(error);

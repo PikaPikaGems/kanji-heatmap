@@ -26,6 +26,8 @@ import {
 } from "@/lib/engine/mastery-metrics";
 import { ProgressTable, type ProgressTableWords } from "./ProgressTable";
 import { RemoveFromReviewPile } from "./RemoveFromReviewPile";
+import { RetiredWordNote } from "@/components/dependent/review-pile/RetiredWordNote";
+import { retiredPileWords } from "@/lib/engine/retired-words";
 import { reviewPileAddCn } from "./review-pile-add-cn";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
@@ -185,13 +187,24 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
       />
     );
   }
+  // Until the secondary word is known, any pile secondary word would look
+  // retired.
+  const retired = pile?.loaded ? retiredPileWords(item, pile.words) : [];
   const missingSecondary =
     item.secondary == null ? pile?.words.secondaryWord : undefined;
   return (
     <div className="flex flex-col gap-1 pb-1">
       <CombinedMastery item={item} />
       <ProgressTable item={item} words={wordsFromItem(item)} />
-      {missingSecondary && (
+      {retired.length > 0 && (
+        <RetiredWordNote
+          retired={retired}
+          variant="progress"
+          disabled={blocker != null}
+          className="mx-1 mt-2 mb-3"
+        />
+      )}
+      {retired.length === 0 && missingSecondary && (
         <UserNotice className="px-1 pt-2 text-xs text-left">
           Reading II isn&apos;t in your review pile for this kanji. To add{" "}
           <span className="kanji-font">{missingSecondary}</span>, remove{" "}

@@ -2,10 +2,7 @@ import useHtmlDocumentTitle from "@/hooks/use-html-document-title";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import KanjiDrawerGlobal from "@/components/screens/ListScreen/Drawer/KanjiDrawerGlobal";
 import { PracticeShell } from "@/components/shared-practice";
-import type {
-  MasteryGrading,
-  PracticeItem,
-} from "@/components/shared-practice";
+import type { MasteryGrading } from "@/components/shared-practice";
 import { Game } from "@/components/production-practice-v1/Game";
 import { ModelErrorLighterRecognizer } from "@/components/production-practice-v1/ModelErrorLighterRecognizer";
 import { ModelErrorNoRecognizer } from "@/components/production-practice-v1/ModelErrorNoRecognizer";
@@ -26,7 +23,11 @@ import { MasteryEndScreen } from "./MasteryEndScreen";
 import { MasteryGateScreen } from "./MasteryGateScreen";
 import { MasteryLoading } from "./MasteryLoading";
 import { MasteryStartScreen } from "./MasteryStartScreen";
-import { useMasteryItemLookup } from "./use-mastery-item-lookup";
+import {
+  useMasteryItemLookup,
+  type MasteryCard,
+} from "./use-mastery-item-lookup";
+import { RetiredWordNote } from "@/components/dependent/review-pile/RetiredWordNote";
 import { useMasterySession } from "./use-mastery-session";
 import type { GamePosition } from "@/components/shared-practice/GameHeader";
 
@@ -36,22 +37,25 @@ type WritingMasterySession = ReturnType<typeof useMasterySession>;
 type Handwriting = ReturnType<typeof useHandwritingBackend>;
 
 const WritingMasteryCard = ({
-  item,
+  card,
   settings,
   gradingEnabled,
   grading,
   recognize,
   position,
   onNext,
+  onSkip,
   onEnd,
 }: {
-  item: PracticeItem;
+  card: MasteryCard;
   position: GamePosition;
   settings: ProductionPracticeSettings;
   gradingEnabled: boolean;
   grading: MasteryGrading;
   recognize: Handwriting["recognize"];
   onNext: () => void;
+  /** Moves on without grading (after switching to the new words). */
+  onSkip: () => void;
   onEnd: () => void;
 }) => {
   // Filler for the look-alike grid: the other kanji in the review pile.
@@ -61,7 +65,7 @@ const WritingMasteryCard = ({
 
   return (
     <Game
-      sessionItems={[item]}
+      sessionItems={[card.item]}
       settings={settings}
       randomKanjiPool={pile?.map((entry) => entry.kanji) ?? []}
       gradingEnabled={gradingEnabled}
@@ -71,6 +75,15 @@ const WritingMasteryCard = ({
       onComplete={onNext}
       onEnd={onEnd}
       position={position}
+      notice={
+        card.retired && (
+          <RetiredWordNote
+            retired={[card.retired]}
+            variant="review"
+            onSwitched={onSkip}
+          />
+        )
+      }
     />
   );
 };
@@ -160,13 +173,14 @@ const WritingMasteryPhase = ({
   return (
     <div key={state.review.handleId} className="h-full animate-fade-in">
       <WritingMasteryCard
-        item={state.item}
+        card={state.card}
         position={{ index: state.position - 1, total: state.total }}
         settings={settings}
         gradingEnabled={handwriting.gradingEnabled}
         grading={{ intervals: state.intervals, onGrade: session.grade }}
         recognize={handwriting.recognize}
         onNext={() => void session.next()}
+        onSkip={() => void session.skip()}
         onEnd={session.leave}
       />
     </div>
@@ -174,8 +188,12 @@ const WritingMasteryPhase = ({
 };
 
 const WritingMasteryRun = ({ blocker }: { blocker: string | null }) => {
-  const { getItem } = useMasteryItemLookup();
-  const session = useMasterySession({ cardType: "writing", getItem });
+  const { getCard, wordFor } = useMasteryItemLookup();
+  const session = useMasterySession({
+    cardType: "writing",
+    getCard,
+    wordFor,
+  });
   const handwriting = useHandwritingBackend();
 
   // Warm the handwriting recognizer first (a confirm screen if it falls
@@ -207,7 +225,7 @@ const WritingMasteryRun = ({ blocker }: { blocker: string | null }) => {
         <WritingMasteryPhase
           session={session}
           handwriting={handwriting}
-          ready={getItem != null}
+          ready={getCard != null}
           blocker={blocker}
           onStart={start}
           onChooseBackend={chooseBackend}
