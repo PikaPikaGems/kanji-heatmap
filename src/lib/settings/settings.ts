@@ -64,7 +64,7 @@ export const TILE_WIDTH_ARR = ["thin", "medium", "thick"] as const;
 /** Border width of an "even" tile, or of the accent edge. */
 export type TileWidth = (typeof TILE_WIDTH_ARR)[number];
 
-export const TILE_OTHER_WIDTH_ARR = ["hairline", "thin", "medium"] as const;
+export const TILE_OTHER_WIDTH_ARR = ["hairline", "thin"] as const;
 
 /** Border width of the edges that are not the accent edge. */
 export type TileOtherWidth = (typeof TILE_OTHER_WIDTH_ARR)[number];
