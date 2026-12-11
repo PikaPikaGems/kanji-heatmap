@@ -55,8 +55,8 @@ const ACCENT_WIDTH_CN: Record<TileWidth, Record<CardType, string>> = {
 /** The other edges' width, as --tile-other. Always thinner than the accent. */
 const OTHER_WIDTH_CN: Record<TileOtherWidth, Record<CardType, string>> = {
   hairline: { compact: "[--tile-other:1px]", expanded: "[--tile-other:1px]" },
-  thin: { compact: "[--tile-other:3px]", expanded: "[--tile-other:5px]" },
-  medium: { compact: "[--tile-other:4px]", expanded: "[--tile-other:7px]" },
+  thin: { compact: "[--tile-other:3px]", expanded: "[--tile-other:4px]" },
+  medium: { compact: "[--tile-other:4px]", expanded: "[--tile-other:6px]" },
 };
 
 /**
