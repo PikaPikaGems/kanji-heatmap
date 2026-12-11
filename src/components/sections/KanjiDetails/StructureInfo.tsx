@@ -13,8 +13,7 @@ import {
   structureSourceLinks,
 } from "@/lib/external-links";
 import { OriginalKanjiComponentBreakdown } from "./OriginalComponentBreakdown";
-import { useSimilarKanjis } from "@/kanji-worker/kanji-worker-hooks";
-import { dedupe } from "@/lib/utils";
+import { useSimilarKanjiList } from "./use-similar-kanji-list";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
 import { useResolvedComponent } from "./use-resolved-component";
@@ -32,9 +31,6 @@ const SimilarKanjiLink = ({ kanji }: { kanji: string }) => {
   const resolved = useResolvedComponent(kanji);
   return <GlobalKanjiLink kanji={kanji} keyword={resolved?.keyword ?? "..."} />;
 };
-
-/** Five per row at most, so the grid is 5 × 2 at most. */
-const MAX_SIMILAR_KANJI = 10;
 
 // A big kanji button that opens a popover with its kanji link.
 const KanjiPopoverButton = ({ kanji }: { kanji: string }) => (
@@ -132,8 +128,7 @@ const VISUALLY_SIMILAR = "Visually Similar Kanji";
  * subsections. Both start open.
  */
 export const StructureInfo = ({ kanji }: { kanji: string }) => {
-  const similar = useSimilarKanjis(kanji);
-  const similars = dedupe(similar.data ?? []).slice(0, MAX_SIMILAR_KANJI);
+  const similars = useSimilarKanjiList(kanji);
 
   return (
     <Accordion
