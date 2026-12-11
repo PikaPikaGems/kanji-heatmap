@@ -5,6 +5,8 @@ import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordion
 import { General } from "@/components/sections/KanjiDetails/General";
 import { ComponentBreakdown } from "@/components/sections/KanjiDetails/StructureInfo";
 import { PopoverActionsContext } from "@/components/dependent/routing/popover-actions-context";
+import { useSimilarKanjiList } from "@/components/sections/KanjiDetails/use-similar-kanji-list";
+import { SimilarKanjiTiles } from "./SimilarKanjiTiles";
 import { FrequencyInfo } from "@/components/sections/KanjiDetails/FrequencyInfo";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import { PracticeWordPopover } from "./PracticeWordPopover";
@@ -18,7 +20,8 @@ import type {
 /*
  * "More information" about a kanji from inside a game, in the kanji drawer's
  * own pieces: General Information (without its actions), Selected Examples,
- * Component Breakdown and Frequency Ranks.
+ * Component Breakdown, Visually Similar Kanji (when it has any) and Frequency
+ * Ranks.
  */
 
 /** Most words the Examples row shows. */
@@ -80,11 +83,13 @@ const ExampleWords = ({
 
 const GENERAL = "General Information";
 const BREAKDOWN = "Component Breakdown";
+const SIMILAR = "Visually Similar Kanji";
 const FREQUENCY = "Frequency Ranks";
 
 const RecallInfo = ({ kanji }: { kanji: string }) => {
   const hover = useKanjiInfo(kanji, "hover-card");
   const info = hover.data as HoverItemReturnData | null;
+  const similars = useSimilarKanjiList(kanji);
 
   return (
     <Accordion
@@ -108,6 +113,11 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
           <ComponentBreakdown kanji={kanji} />
         </PopoverActionsContext.Provider>
       </SubsectionAccordionItem>
+      {similars.length > 0 && (
+        <SubsectionAccordionItem title={SIMILAR}>
+          <SimilarKanjiTiles key={kanji} similars={similars} />
+        </SubsectionAccordionItem>
+      )}
       <SubsectionAccordionItem title={FREQUENCY}>
         <FrequencyInfo kanji={kanji} freqRankInfo={info?.frequency} />
       </SubsectionAccordionItem>
