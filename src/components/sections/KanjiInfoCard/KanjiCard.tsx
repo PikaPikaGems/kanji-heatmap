@@ -14,6 +14,7 @@ import { KanjiCardLayout } from "./CardLayout";
 import { WordCard } from "./WordCard";
 import { CardLoadingScreen } from "@/components/common/CardLoadingScreen";
 import { KanjiPartsBreakdown } from "../KanjiDetails/KanjiPartsBreakdown";
+import { GlyphGraphButton } from "@/components/common/GlyphGraphModal";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import type { AnchorWord } from "@/lib/kanji/anchor-words";
 import { HintChip } from "@/components/common/HintChip";
@@ -154,14 +155,18 @@ const RepWordKanji = ({ kanji }: { kanji: string }) => {
 
 /**
  * `showJlpt` is off in the kanji drawer, whose General Information already
- * shows the JLPT level; the hover card keeps it.
+ * shows the JLPT level; the hover card keeps it. `showPartsGraph` adds the
+ * parts graph icon after the parts: the drawer only, since the hover card
+ * closes (and would take the modal with it) when the pointer leaves.
  */
 export const KanjiCard = ({
   kanji,
   showJlpt = true,
+  showPartsGraph = false,
 }: {
   kanji: string;
   showJlpt?: boolean;
+  showPartsGraph?: boolean;
 }) => {
   const data = useKanjiInfo(kanji, "hover-card");
   const ready = useIsKanjiWorkerReady();
@@ -193,7 +198,15 @@ export const KanjiCard = ({
       firstWord={word1Props && <WordCard {...word1Props} />}
       secondWord={word2Props && <WordCard {...word2Props} />}
       componentBreakdown={
-        <KanjiPartsBreakdown kanji={kanji} showNotAvailable={false} />
+        <KanjiPartsBreakdown
+          kanji={kanji}
+          showNotAvailable={false}
+          after={
+            showPartsGraph && (
+              <GlyphGraphButton kanji={kanji} keyword={info.keyword} />
+            )
+          }
+        />
       }
       badges={
         <>

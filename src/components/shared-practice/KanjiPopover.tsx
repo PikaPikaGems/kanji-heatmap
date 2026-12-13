@@ -11,15 +11,28 @@ import { WritingPracticeModal } from "@/components/production-practice-v1/Writin
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
 import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
 import { KanjiPartsPopover } from "@/components/common/KanjiBreakdown";
+import {
+  GlyphGraphIconButton,
+  GlyphGraphModal,
+} from "@/components/common/GlyphGraphModal";
 import { toBreakdownPieces } from "@/lib/kanji/kanji-breakdown";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
+/** The popover and its three modals are never open together. */
+type KanjiPopoverView = "closed" | "popover" | "practice" | "info" | "graph";
+
 /**
- * Opens a popover of its parts. Not shown for a kanji without parts, nor
- * while the worker looks them up.
+ * Opens a popover of its parts, ending with the parts graph icon. Not shown
+ * for a kanji without parts, nor while the worker looks them up.
  */
-const PartsButton = ({ kanji }: { kanji: string }) => {
+const PartsButton = ({
+  kanji,
+  onAction,
+}: {
+  kanji: string;
+  onAction: (view: KanjiPopoverView) => void;
+}) => {
   const hover = useKanjiInfo(kanji, "hover-card");
   const info = hover.data as HoverItemReturnData | null;
   const pieces = info ? toBreakdownPieces(kanji, info) : [];
@@ -27,6 +40,9 @@ const PartsButton = ({ kanji }: { kanji: string }) => {
   return (
     <KanjiPartsPopover
       pieces={pieces}
+      after={
+        <GlyphGraphIconButton kanji={kanji} onClick={() => onAction("graph")} />
+      }
       trigger={
         <Button
           variant="outline"
@@ -44,14 +60,12 @@ const PartsButton = ({ kanji }: { kanji: string }) => {
 
 type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
 
-/** The popover and its two modals are never open together. */
-type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
-
 /**
  * A kanji in running text that opens a popover with its level badges, it
  * enlarged, its keyword and its readings. Below a dotted rule, one row of
  * outline icon buttons: an eye for a modal of its words and parts, a brush
- * for stroke-order practice, and blocks for a popover of its parts.
+ * for stroke-order practice, and blocks for a popover of its parts (and,
+ * from there, its parts graph).
  */
 export const KanjiPopover = ({
   kanji,
@@ -129,7 +143,7 @@ export const KanjiPopover = ({
               >
                 <Brush />
               </Button>
-              <PartsButton kanji={kanji} />
+              <PartsButton kanji={kanji} onAction={setView} />
             </div>
           </div>
         }
@@ -142,6 +156,12 @@ export const KanjiPopover = ({
       <KanjiRecallInfoModal
         open={view === "info"}
         onOpenChange={(open) => setView(open ? "info" : "closed")}
+        kanji={kanji}
+        keyword={keyword}
+      />
+      <GlyphGraphModal
+        open={view === "graph"}
+        onOpenChange={(open) => setView(open ? "graph" : "closed")}
         kanji={kanji}
         keyword={keyword}
       />
