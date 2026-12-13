@@ -19,12 +19,15 @@ export const SegmentedTabsList = <T extends string>({
   value,
   options,
   label,
+  compact = false,
   className,
 }: {
   value: T;
   options: SegmentedTabOption<T>[];
   /** Accessible name of the tab list. */
   label: string;
+  /** Shorter, narrower tabs with rounded corners (rows of icon tabs). */
+  compact?: boolean;
   className?: string;
 }) => {
   const index = Math.max(
@@ -38,13 +41,17 @@ export const SegmentedTabsList = <T extends string>({
       className={cn(
         // Equal-width columns (as wide as the longest label), so the sliding
         // highlight, 1/n of the width, always lines up with the active tab.
-        "relative inline-grid grid-flow-col auto-cols-fr h-10 p-0.5 rounded-full border border-border bg-muted/70",
+        "relative inline-grid grid-flow-col auto-cols-fr p-0.5 border border-border bg-muted/70",
+        compact ? "h-9 rounded-xl" : "h-10 rounded-full",
         className
       )}
     >
       <div className="absolute inset-0.5 pointer-events-none" aria-hidden>
         <div
-          className="h-full transition-transform duration-300 ease-out rounded-full shadow-sm bg-background"
+          className={cn(
+            "h-full transition-transform duration-300 ease-out shadow-sm bg-background",
+            compact ? "rounded-[10px]" : "rounded-full"
+          )}
           style={{
             width: `${100 / options.length}%`,
             transform: `translateX(${index * 100}%)`,
@@ -58,7 +65,10 @@ export const SegmentedTabsList = <T extends string>({
           disabled={option.disabled}
           aria-label={option.name}
           title={option.name}
-          className="relative z-10 px-4 rounded-full data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          className={cn(
+            "relative z-10 data-[state=active]:bg-transparent data-[state=active]:shadow-none",
+            compact ? "px-2 rounded-[10px]" : "px-4 rounded-full"
+          )}
         >
           {option.label}
         </TabsTrigger>

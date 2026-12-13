@@ -49,7 +49,9 @@ export const GlyphGraphModal = ({
       className="md:w-[85vw] md:max-w-none"
       title={<KanjiKeywordTitle kanji={kanji} keyword={keyword} />}
       description={`Parts graph of ${kanji}`}
-      bodyClassName="px-6"
+      // The panel scrolls its graph itself, between its tabs and its cog.
+      scrollBody={false}
+      bodyClassName="px-4 pb-4 sm:px-6"
     >
       <ErrorBoundary details="GlyphGraphPanel in GlyphGraphModal">
         <Suspense fallback={<SectionLoading label="Loading parts graph" />}>

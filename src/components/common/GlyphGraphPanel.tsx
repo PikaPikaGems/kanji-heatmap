@@ -128,15 +128,16 @@ const ToolTabs = <T extends string>({
 }) => (
   <Tabs value={value} onValueChange={(next) => onChange(next as T)}>
     <SegmentedTabsList
+      compact
       label={label}
       value={value}
       options={options}
-      className="font-bold [&_svg]:size-5"
+      className="font-bold [&_svg]:size-4"
     />
   </Tabs>
 );
 
-/** The dashed cog: switches for what each part shows. */
+/** The dashed cog, at the lower left: switches for what each part shows. */
 const ShowSettings = ({
   show,
   onChange,
@@ -196,12 +197,10 @@ const Graph = ({
     view.level === "all" || view.level >= max ? "all" : String(view.level);
 
   return (
-    <div className="flex flex-col pt-1">
-      <div className="flex flex-wrap items-center gap-2 mb-4">
-        <ShowSettings
-          show={view.show}
-          onChange={(show) => setView({ ...view, show })}
-        />
+    // The tabs stay on top and the cog at the lower left; the graph
+    // scrolls between them.
+    <div className="flex flex-col flex-1 min-h-0 pt-1">
+      <div className="flex flex-wrap items-center gap-1.5 mb-4 shrink-0">
         <ToolTabs
           label="Breakdown type"
           value={view.type}
@@ -249,7 +248,7 @@ const Graph = ({
           }
         />
       </div>
-      <div className="kh-gg">
+      <div className="flex-1 min-h-0 overflow-y-auto kh-gg">
         <KanjiGlyphGraph
           graph={graph}
           strokes={strokes}
@@ -267,6 +266,12 @@ const Graph = ({
             part === soundPart && part !== kanji ? "kh-gg-sound" : null
           }
           onChange={(change) => setView((now) => ({ ...now, ...change }))}
+        />
+      </div>
+      <div className="flex pt-3 mt-3 border-t shrink-0">
+        <ShowSettings
+          show={view.show}
+          onChange={(show) => setView({ ...view, show })}
         />
       </div>
     </div>
