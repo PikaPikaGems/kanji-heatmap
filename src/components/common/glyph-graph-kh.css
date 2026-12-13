@@ -42,11 +42,11 @@
   padding: 4px 0;
 }
 
-/* Tiles: no fill, a solid muted border */
+/* Tiles: no fill, a thin solid muted border (as in the package's demo) */
 .kh-gg .gg-tile,
 .kh-gg .gg-tile[aria-pressed="true"] {
   background: transparent;
-  border: 2px solid var(--kh-gg-border);
+  border: 1px solid var(--kh-gg-border);
   border-radius: 1rem;
 }
 .kh-gg .gg-node .gg-tile svg {
@@ -71,19 +71,25 @@
   height: var(--gg-stroke-size);
 }
 /* Hover: a neon border, as on the card's tiles, and no tint (the
-   package's) */
+   package's). Not on the selected part: a tap leaves the pointer on it,
+   and its ring says it is selected. */
 .kh-gg .gg-node .gg-tile:hover,
 .kh-gg .gg-node:has(.gg-info:hover) .gg-tile,
 .kh-gg .gg-item:hover .gg-tile {
+  background: transparent;
+}
+.kh-gg .gg-node .gg-tile:not([aria-pressed="true"]):hover,
+.kh-gg .gg-node:has(.gg-info:hover) .gg-tile:not([aria-pressed="true"]),
+.kh-gg .gg-item:hover .gg-tile:not([aria-pressed="true"]) {
   border-style: solid;
   border-color: #2effff;
-  background: transparent;
 }
 .kh-gg .gg-item:hover {
   background: transparent;
 }
-/* The sound part: solid lime, as on the card */
+/* The sound part: solid lime, as on the card, and thicker so it shows */
 .kh-gg .kh-gg-sound .gg-tile {
+  border-width: 2px;
   border-color: #a3e635;
 }
 
@@ -94,12 +100,15 @@
 .kh-gg .gg-node.gg-top .gg-tile,
 .kh-gg .gg-node.gg-top .gg-tile:has(+ .gg-badge) {
   background: transparent;
-  border: 2px solid var(--kh-gg-border);
+  border: 1px solid var(--kh-gg-border);
   border-radius: 1.5rem;
 }
 .kh-gg .gg-node.gg-top .gg-tile:hover,
 .kh-gg .gg-node.gg-top:has(.gg-info:hover) .gg-tile {
   background: transparent;
+}
+.kh-gg .gg-node.gg-top .gg-tile:not([aria-pressed="true"]):hover,
+.kh-gg .gg-node.gg-top:has(.gg-info:hover) .gg-tile:not([aria-pressed="true"]) {
   border-color: #2effff;
 }
 .kh-gg .gg-node.gg-top .gg-tile svg {

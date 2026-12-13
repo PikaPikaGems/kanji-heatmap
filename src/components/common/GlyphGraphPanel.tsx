@@ -200,7 +200,7 @@ const Graph = ({
     // The tabs stay on top and the cog at the lower left; the graph
     // scrolls between them.
     <div className="flex flex-col flex-1 min-h-0 pt-1">
-      <div className="flex flex-wrap items-center gap-1.5 mb-4 shrink-0">
+      <div className="flex flex-wrap items-center justify-center gap-1.5 mb-4 shrink-0">
         <ToolTabs
           label="Breakdown type"
           value={view.type}
