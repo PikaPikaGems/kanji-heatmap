@@ -5,6 +5,9 @@ import { cn } from "@/lib/utils";
 export type SegmentedTabOption<T extends string> = {
   value: T;
   label: ReactNode;
+  /** Accessible name and tooltip, for a tab that shows only an icon. */
+  name?: string;
+  disabled?: boolean;
 };
 
 /**
@@ -52,6 +55,9 @@ export const SegmentedTabsList = <T extends string>({
         <TabsTrigger
           key={option.value}
           value={option.value}
+          disabled={option.disabled}
+          aria-label={option.name}
+          title={option.name}
           className="relative z-10 px-4 rounded-full data-[state=active]:bg-transparent data-[state=active]:shadow-none"
         >
           {option.label}

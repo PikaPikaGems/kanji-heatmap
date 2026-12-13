@@ -1,0 +1,153 @@
+/* The parts graph (kanji-glyph-graph) in Kanji Heatmap's look, light and
+   dark: the app's colours, dotted tiles like the card's parts, dashed pills
+   like the app's keyword pills, and the neon hover and lime sound part of
+   the card's tiles. Scoped to .kh-gg, the graph's wrapper. */
+
+.kh-gg {
+  --gg-surface: hsl(var(--background));
+  --gg-well: hsl(var(--muted));
+  --gg-ink: hsl(var(--foreground));
+  --gg-muted: hsl(var(--muted-foreground));
+  --gg-line: hsl(var(--foreground) / 0.3);
+  --gg-accent: hsl(var(--foreground));
+  --gg-accent-ink: hsl(var(--background));
+  --gg-dim: hsl(var(--foreground) / 0.25);
+  --gg-root-size: 128px;
+  --gg-part-size: 84px;
+  --gg-stroke-size: 56px;
+}
+/* The modal is wider from md up: bigger tiles to fill it */
+@media (min-width: 768px) {
+  .kh-gg {
+    --gg-root-size: 160px;
+    --gg-part-size: 108px;
+    --gg-stroke-size: 68px;
+  }
+}
+.kh-gg .gg {
+  border-radius: 0;
+  padding: 4px 0;
+}
+
+/* Tiles: square, dotted, no fill (the card's parts) */
+.kh-gg .gg-tile,
+.kh-gg .gg-node.gg-top .gg-tile,
+.kh-gg .gg-tile[aria-pressed="true"] {
+  background: transparent;
+}
+.kh-gg .gg-tile {
+  border: 2px dotted hsl(var(--foreground) / 0.45);
+  border-radius: 1rem;
+}
+.kh-gg .gg-node .gg-tile svg {
+  width: 72%;
+  height: 72%;
+}
+.kh-gg [data-kind="group"] .gg-tile {
+  border-style: dashed;
+}
+.kh-gg [data-kind="stroke"] .gg-tile {
+  border: 2px dotted hsl(var(--foreground) / 0.2);
+  border-radius: 0.75rem;
+}
+/* List rows: bigger tiles than the package's two thirds */
+.kh-gg .gg-item .gg-tile {
+  width: calc(var(--gg-part-size) * 0.8);
+  height: calc(var(--gg-part-size) * 0.8);
+}
+.kh-gg [data-kind="stroke"] .gg-item .gg-tile {
+  width: var(--gg-stroke-size);
+  height: var(--gg-stroke-size);
+}
+/* Hover: solid neon, as on the card's tiles */
+.kh-gg .gg-node .gg-tile:hover,
+.kh-gg .gg-node:has(.gg-info:hover) .gg-tile,
+.kh-gg .gg-item:hover .gg-tile {
+  background: transparent;
+  border-style: solid;
+  border-color: #2effff;
+}
+.kh-gg .gg-item:hover {
+  background: transparent;
+}
+/* The sound part: solid lime, as on the card */
+.kh-gg .kh-gg-sound .gg-tile {
+  border: 2px solid #a3e635;
+}
+
+/* The kanji: a big dotted tile with its name under it, no bar */
+.kh-gg .gg-node.gg-top {
+  gap: 8px;
+}
+.kh-gg .gg-node.gg-top .gg-tile,
+.kh-gg .gg-node.gg-top .gg-tile:has(+ .gg-badge) {
+  border: 2px dotted hsl(var(--foreground) / 0.6);
+  border-radius: 1.5rem;
+}
+.kh-gg .gg-node.gg-top .gg-tile svg {
+  width: 72%;
+  height: 72%;
+}
+.kh-gg .gg-node.gg-top .gg-badge {
+  width: auto;
+  max-width: max(var(--gg-root-size), 200px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-weight: 700;
+}
+.kh-gg .gg-node.gg-top .gg-info {
+  padding: 0;
+}
+/* Selected: the ring of the app's pressed buttons, round the tile only */
+.kh-gg .gg-node.gg-top::after {
+  display: none;
+}
+.kh-gg .gg-tile[aria-pressed="true"],
+.kh-gg .gg-node.gg-top .gg-tile[aria-pressed="true"] {
+  border-style: solid;
+  box-shadow:
+    0 0 0 2px hsl(var(--background)),
+    0 0 0 4px hsl(var(--foreground));
+}
+
+/* Names: the app's dashed keyword pills */
+.kh-gg .gg-badge {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: 0 0 0 2px hsl(var(--background));
+  border: 1px dashed hsl(var(--foreground) / 0.3);
+  border-radius: 9999px;
+}
+.kh-gg .gg-badge b {
+  font-family:
+    var(--kanji-font), "Klee One", "Noto Sans JP", system-ui, sans-serif;
+  font-weight: 600;
+}
+.kh-gg .gg-badge small {
+  color: hsl(var(--muted-foreground));
+}
+.kh-gg .gg-info + .gg-more {
+  border-radius: 0 9999px 9999px 0;
+}
+.kh-gg .gg-more {
+  border-radius: 9999px;
+}
+.kh-gg [data-kind="group"] .gg-badge,
+.kh-gg [data-kind="stroke"] .gg-badge {
+  outline: 0;
+  color: hsl(var(--muted-foreground));
+  box-shadow: 0 0 0 2px hsl(var(--background));
+  border: 1px dotted hsl(var(--foreground) / 0.25);
+}
+/* A name sits under its tile (tree, bubbles) or beside it (list), not
+   over its edge */
+.kh-gg .gg-node .gg-badge,
+.kh-gg .gg-node[data-kind="stroke"] .gg-badge {
+  margin-top: 0;
+}
+.kh-gg .gg-item .gg-badge,
+.kh-gg [data-kind="stroke"] .gg-item .gg-badge {
+  margin-left: 0;
+}

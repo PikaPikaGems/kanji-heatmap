@@ -1,5 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Settings } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Infinity as InfinityIcon,
+  ListTree,
+  Network,
+  Orbit,
+} from "lucide-react";
 import { KanjiGlyphGraph } from "kanji-glyph-graph/react";
 import {
   codeOf,
@@ -14,18 +19,21 @@ import type {
   GlyphGraphShowKey,
 } from "kanji-glyph-graph/dom";
 import "kanji-glyph-graph/style.css";
-import { GenericPopover } from "@/components/common/GenericPopover";
+import "./glyph-graph-kh.css";
 import { SectionLoading } from "@/components/common/SectionLoading";
-import { GridButton } from "@/components/shared-practice/LevelGridSelector";
-import { Button } from "@/components/ui/button";
+import { SettingsPopover } from "@/components/common/SettingsPopover";
+import {
+  SegmentedTabsList,
+  type SegmentedTabOption,
+} from "@/components/ui/segmented-tabs";
 import { Switch } from "@/components/ui/switch";
+import { Tabs } from "@/components/ui/tabs";
 import {
   useGetKanjiInfoFn,
   useKanjiInfo,
 } from "@/kanji-worker/kanji-worker-hooks";
 import assetsPaths from "@/lib/assets-paths";
-import { freqCategoryCn } from "@/lib/freq/freq-category";
-import { cnSectionHeading, cnWarningText } from "@/lib/generic-cn";
+import { cnWarningText } from "@/lib/generic-cn";
 import { localKanjiSvgUrl } from "@/lib/kanji-svg-url";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
@@ -93,15 +101,10 @@ type GraphView = {
   open: Set<string>;
 };
 
-const TYPES: [BreakdownType, string, string][] = [
-  ["I", "Type I", "Parts may wrap around others (国 = 囗 + 玉)"],
-  ["II", "Type II", "Only strokes written in a row (国 = 冂 + 玉 + 一)"],
-];
-const LEVELS = [1, 2, 3];
-const LAYOUTS: [GlyphGraphLayout, string][] = [
-  ["list", "List"],
-  ["tree", "Tree"],
-  ["bubbles", "Bubbles"],
+const LAYOUTS: SegmentedTabOption<GlyphGraphLayout>[] = [
+  { value: "list", label: <ListTree />, name: "List" },
+  { value: "tree", label: <Network />, name: "Tree" },
+  { value: "bubbles", label: <Orbit />, name: "Bubbles" },
 ];
 const SHOW: [GlyphGraphShowKey, string][] = [
   ["partKeyword", "Names"],
@@ -111,58 +114,29 @@ const SHOW: [GlyphGraphShowKey, string][] = [
   ["wrapIndicator", "Wraps"],
 ];
 
-/** A heading above a row of option buttons. */
-const OptionGroup = ({
+/** One row of the app's tabs, its own Radix Tabs. */
+const ToolTabs = <T extends string>({
   label,
-  children,
+  value,
+  options,
+  onChange,
 }: {
   label: string;
-  children: ReactNode;
+  value: T;
+  options: SegmentedTabOption<T>[];
+  onChange: (value: T) => void;
 }) => (
-  <div
-    role="group"
-    aria-label={label}
-    className="flex flex-col items-start gap-1.5 text-left"
-  >
-    <span className={cnSectionHeading}>{label}</span>
-    <div className="flex gap-2">{children}</div>
-  </div>
+  <Tabs value={value} onValueChange={(next) => onChange(next as T)}>
+    <SegmentedTabsList
+      label={label}
+      value={value}
+      options={options}
+      className="font-bold [&_svg]:size-5"
+    />
+  </Tabs>
 );
 
-/** One option: the batch picker's square, sized for a word or a number. */
-const OptionButton = ({
-  selected,
-  onClick,
-  disabled,
-  wide,
-  title,
-  children,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  disabled?: boolean;
-  wide?: boolean;
-  title?: string;
-  children: ReactNode;
-}) => (
-  <span title={title} className="flex">
-    <GridButton
-      fillCn={`${freqCategoryCn[0]} text-foreground`}
-      selected={selected}
-      onClick={onClick}
-      disabled={disabled}
-      className={
-        wide
-          ? "h-9 px-3 aspect-auto"
-          : "size-9 disabled:opacity-40 disabled:hover:brightness-100"
-      }
-    >
-      {children}
-    </GridButton>
-  </span>
-);
-
-/** The cog: switches for what each part shows. */
+/** The dashed cog: switches for what each part shows. */
 const ShowSettings = ({
   show,
   onChange,
@@ -170,38 +144,22 @@ const ShowSettings = ({
   show: GraphView["show"];
   onChange: (show: GraphView["show"]) => void;
 }) => (
-  <GenericPopover
-    modal
-    trigger={
-      <Button
-        variant="outline"
-        size="icon"
-        className="rounded-lg size-9"
-        aria-label="What to show"
-        title="What to show"
-      >
-        <Settings />
-      </Button>
-    }
-    contentClassName="w-auto p-4"
-    content={
-      <div className="flex flex-col gap-3">
-        <span className={cnSectionHeading}>Show</span>
-        {SHOW.map(([key, text]) => (
-          <label
-            key={key}
-            className="flex items-center gap-2 text-xs font-bold cursor-pointer select-none"
-          >
-            <Switch
-              checked={show[key]}
-              onCheckedChange={(on) => onChange({ ...show, [key]: on })}
-            />
-            {text}
-          </label>
-        ))}
-      </div>
-    }
-  />
+  <SettingsPopover label="Parts graph settings" heading="Parts graph">
+    <div className="flex flex-col gap-3 text-left">
+      {SHOW.map(([key, text]) => (
+        <label
+          key={key}
+          className="flex items-center gap-2 text-xs font-bold cursor-pointer select-none"
+        >
+          <Switch
+            checked={show[key]}
+            onCheckedChange={(on) => onChange({ ...show, [key]: on })}
+          />
+          {text}
+        </label>
+      ))}
+    </div>
+  </SettingsPopover>
 );
 
 const Graph = ({
@@ -234,68 +192,64 @@ const Graph = ({
   const max = depth(
     view.type === "II" ? (graph.typeII ?? graph.typeI) : graph.typeI
   );
-  const isAll = view.level === "all" || view.level >= max;
+  const level =
+    view.level === "all" || view.level >= max ? "all" : String(view.level);
 
   return (
     <div className="flex flex-col pt-1">
-      <div className="flex flex-wrap items-end justify-between gap-x-2 gap-y-3 mb-3">
-        <OptionGroup label="Type">
-          {TYPES.map(([type, text, hint]) => (
-            <OptionButton
-              key={type}
-              wide
-              title={hint}
-              selected={view.type === type}
-              // The other tree has other paths: start it fresh.
-              onClick={() =>
-                setView({ ...view, type, selected: null, open: new Set() })
-              }
-            >
-              {text}
-            </OptionButton>
-          ))}
-        </OptionGroup>
-        <OptionGroup label="Level">
-          {LEVELS.map((level) => (
-            <OptionButton
-              key={level}
-              selected={view.level === level && !isAll}
-              disabled={level >= max}
-              onClick={() => setView({ ...view, level, open: new Set() })}
-            >
-              {level}
-            </OptionButton>
-          ))}
-          <OptionButton
-            wide
-            selected={isAll}
-            onClick={() => setView({ ...view, level: "all", open: new Set() })}
-          >
-            All
-          </OptionButton>
-        </OptionGroup>
-      </div>
-      <div className="flex items-end justify-between gap-2 mb-3.5">
-        <OptionGroup label="Layout">
-          {LAYOUTS.map(([layout, text]) => (
-            <OptionButton
-              key={layout}
-              wide
-              selected={view.layout === layout}
-              onClick={() => setView({ ...view, layout })}
-            >
-              {text}
-            </OptionButton>
-          ))}
-        </OptionGroup>
+      <div className="flex flex-wrap items-center gap-2 mb-4">
         <ShowSettings
           show={view.show}
           onChange={(show) => setView({ ...view, show })}
         />
+        <ToolTabs
+          label="Breakdown type"
+          value={view.type}
+          options={[
+            {
+              value: "I",
+              label: "I",
+              name: "Type I: parts may wrap around others",
+            },
+            {
+              value: "II",
+              label: "II",
+              name: "Type II: only strokes written in a row",
+            },
+          ]}
+          // The other tree has other paths: start it fresh.
+          onChange={(type) =>
+            setView({ ...view, type, selected: null, open: new Set() })
+          }
+        />
+        <ToolTabs
+          label="Layout"
+          value={view.layout}
+          options={LAYOUTS}
+          onChange={(layout) => setView({ ...view, layout })}
+        />
+        <ToolTabs
+          label="Level"
+          value={level}
+          options={[
+            ...[1, 2, 3].map((n) => ({
+              value: String(n),
+              label: String(n),
+              name: `Level ${n}`,
+              disabled: n >= max,
+            })),
+            { value: "all", label: <InfinityIcon />, name: "All levels" },
+          ]}
+          onChange={(next) =>
+            setView({
+              ...view,
+              level: next === "all" ? "all" : Number(next),
+              open: new Set(),
+            })
+          }
+        />
       </div>
-      {/* The app's colours, light and dark; the sound part is lime, as on
-          the card. */}
-      <div className="[--gg-surface:hsl(var(--background))] [--gg-ink:hsl(var(--foreground))] [--gg-muted:hsl(var(--muted-foreground))] [--gg-accent:hsl(var(--ring))] [--gg-accent-ink:hsl(var(--background))] [--gg-well:theme(colors.neutral.100)] dark:[--gg-well:theme(colors.neutral.900)] [--gg-line:theme(colors.neutral.300)] dark:[--gg-line:theme(colors.neutral.700)] [--gg-dim:theme(colors.neutral.300)] dark:[--gg-dim:theme(colors.neutral.600)] [--gg-root-size:112px] [--gg-part-size:56px] [&_.gg]:rounded-none [&_.gg]:px-0 [&_.gg]:py-1">
+      <div className="kh-gg">
         <KanjiGlyphGraph
           graph={graph}
           strokes={strokes}
@@ -308,10 +262,9 @@ const Graph = ({
           getKanjiPartLabel={label}
           getSingleStrokeLabel={label}
           showPartTypeIconLabel={null}
-          getKanjiPartClassName={(part) =>
-            part === soundPart
-              ? "[--gg-tile-border-color:theme(colors.lime.400)] [--gg-tile-border-width:2px]"
-              : null
+          // The sound part is lime, as on the card (never the kanji itself).
+          getKanjiPartClassName={(part, kanji) =>
+            part === soundPart && part !== kanji ? "kh-gg-sound" : null
           }
           onChange={(change) => setView((now) => ({ ...now, ...change }))}
         />
