@@ -93,19 +93,25 @@
   border-color: #a3e635;
 }
 
-/* The kanji: its name under it, no bar */
+/* The kanji: a tile in the theme colour with white strokes, as the grid's
+   kanji tiles; its name under it, no bar. A selected part's strokes stay
+   white and the rest fade, so the part still stands out. */
 .kh-gg .gg-node.gg-top {
   gap: 8px;
 }
 .kh-gg .gg-node.gg-top .gg-tile,
 .kh-gg .gg-node.gg-top .gg-tile:has(+ .gg-badge) {
-  background: transparent;
-  border: 1px solid var(--kh-gg-border);
+  --gg-ink: #fff;
+  --gg-accent: #fff;
+  --gg-dim: rgb(255 255 255 / 0.3);
+  --gg-muted: rgb(255 255 255 / 0.7);
+  background: rgb(var(--theme-color-selected));
+  border: 1px solid rgb(var(--theme-color-selected));
   border-radius: 1.5rem;
 }
 .kh-gg .gg-node.gg-top .gg-tile:hover,
 .kh-gg .gg-node.gg-top:has(.gg-info:hover) .gg-tile {
-  background: transparent;
+  background: rgb(var(--theme-color-selected));
 }
 .kh-gg .gg-node.gg-top .gg-tile:not([aria-pressed="true"]):hover,
 .kh-gg .gg-node.gg-top:has(.gg-info:hover) .gg-tile:not([aria-pressed="true"]) {
