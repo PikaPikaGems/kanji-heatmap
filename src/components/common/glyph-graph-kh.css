@@ -1,20 +1,32 @@
 /* The parts graph (kanji-glyph-graph) in Kanji Heatmap's look, light and
-   dark: the app's colours, dotted tiles like the card's parts, dashed pills
-   like the app's keyword pills, and the neon hover and lime sound part of
-   the card's tiles. Scoped to .kh-gg, the graph's wrapper. */
+   dark. Tiles are filled with the user's theme colour, as kanji tiles are
+   (the kanji strongest, single strokes faintest; dark mode starts higher,
+   as in mastery-colors.ts), with solid muted borders. Names are muted
+   pills. The neon hover and the lime sound part are the card's tiles'.
+   Scoped to .kh-gg, the graph's wrapper. */
 
 .kh-gg {
   --gg-surface: hsl(var(--background));
   --gg-well: hsl(var(--muted));
   --gg-ink: hsl(var(--foreground));
   --gg-muted: hsl(var(--muted-foreground));
-  --gg-line: hsl(var(--foreground) / 0.3);
+  --gg-line: hsl(var(--foreground) / 0.25);
   --gg-accent: hsl(var(--foreground));
   --gg-accent-ink: hsl(var(--background));
   --gg-dim: hsl(var(--foreground) / 0.25);
   --gg-root-size: 128px;
   --gg-part-size: 84px;
   --gg-stroke-size: 56px;
+  --kh-gg-fill-root: rgba(var(--theme-color-selected), 0.45);
+  --kh-gg-fill-part: rgba(var(--theme-color-selected), 0.2);
+  --kh-gg-fill-stroke: rgba(var(--theme-color-selected), 0.1);
+  --kh-gg-border: hsl(var(--foreground) / 0.12);
+}
+.dark .kh-gg {
+  --kh-gg-fill-root: rgba(var(--theme-color-selected), 0.52);
+  --kh-gg-fill-part: rgba(var(--theme-color-selected), 0.32);
+  --kh-gg-fill-stroke: rgba(var(--theme-color-selected), 0.18);
+  --kh-gg-border: hsl(var(--foreground) / 0.15);
 }
 /* The modal is wider from md up: bigger tiles to fill it */
 @media (min-width: 768px) {
@@ -29,26 +41,26 @@
   padding: 4px 0;
 }
 
-/* Tiles: square, dotted, no fill (the card's parts) */
+/* Tiles: filled with the theme colour, a solid muted border */
 .kh-gg .gg-tile,
-.kh-gg .gg-node.gg-top .gg-tile,
 .kh-gg .gg-tile[aria-pressed="true"] {
-  background: transparent;
-}
-.kh-gg .gg-tile {
-  border: 2px dotted hsl(var(--foreground) / 0.45);
+  background: var(--kh-gg-fill-part);
+  border: 2px solid var(--kh-gg-border);
   border-radius: 1rem;
 }
 .kh-gg .gg-node .gg-tile svg {
   width: 72%;
   height: 72%;
 }
+/* An unnamed group keeps the package's dashed border: it is not a part */
 .kh-gg [data-kind="group"] .gg-tile {
   border-style: dashed;
 }
-.kh-gg [data-kind="stroke"] .gg-tile {
-  border: 2px dotted hsl(var(--foreground) / 0.2);
-  border-radius: 0.75rem;
+/* Single strokes (the leaves): round and faintest */
+.kh-gg [data-kind="stroke"] .gg-tile,
+.kh-gg [data-kind="stroke"] .gg-tile[aria-pressed="true"] {
+  background: var(--kh-gg-fill-stroke);
+  border-radius: 50%;
 }
 /* List rows: bigger tiles than the package's two thirds */
 .kh-gg .gg-item .gg-tile {
@@ -59,30 +71,42 @@
   width: var(--gg-stroke-size);
   height: var(--gg-stroke-size);
 }
-/* Hover: solid neon, as on the card's tiles */
+/* Hover: a neon border, as on the card's tiles. Each tile keeps its fill
+   (the package tints it on hover). */
 .kh-gg .gg-node .gg-tile:hover,
 .kh-gg .gg-node:has(.gg-info:hover) .gg-tile,
 .kh-gg .gg-item:hover .gg-tile {
-  background: transparent;
   border-style: solid;
   border-color: #2effff;
+  background: var(--kh-gg-fill-part);
+}
+.kh-gg .gg-node[data-kind="stroke"] .gg-tile:hover,
+.kh-gg .gg-node[data-kind="stroke"]:has(.gg-info:hover) .gg-tile,
+.kh-gg [data-kind="stroke"] .gg-item:hover .gg-tile {
+  background: var(--kh-gg-fill-stroke);
 }
 .kh-gg .gg-item:hover {
   background: transparent;
 }
 /* The sound part: solid lime, as on the card */
 .kh-gg .kh-gg-sound .gg-tile {
-  border: 2px solid #a3e635;
+  border-color: #a3e635;
 }
 
-/* The kanji: a big dotted tile with its name under it, no bar */
+/* The kanji: the strongest fill, its name under it, no bar */
 .kh-gg .gg-node.gg-top {
   gap: 8px;
 }
 .kh-gg .gg-node.gg-top .gg-tile,
 .kh-gg .gg-node.gg-top .gg-tile:has(+ .gg-badge) {
-  border: 2px dotted hsl(var(--foreground) / 0.6);
+  background: var(--kh-gg-fill-root);
+  border: 2px solid var(--kh-gg-border);
   border-radius: 1.5rem;
+}
+.kh-gg .gg-node.gg-top .gg-tile:hover,
+.kh-gg .gg-node.gg-top:has(.gg-info:hover) .gg-tile {
+  background: var(--kh-gg-fill-root);
+  border-color: #2effff;
 }
 .kh-gg .gg-node.gg-top .gg-tile svg {
   width: 72%;
@@ -94,6 +118,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
   color: hsl(var(--foreground));
   font-weight: 700;
 }
@@ -106,19 +131,26 @@
 }
 .kh-gg .gg-tile[aria-pressed="true"],
 .kh-gg .gg-node.gg-top .gg-tile[aria-pressed="true"] {
-  border-style: solid;
   box-shadow:
     0 0 0 2px hsl(var(--background)),
     0 0 0 4px hsl(var(--foreground));
 }
 
-/* Names: the app's dashed keyword pills */
-.kh-gg .gg-badge {
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
+/* Names: muted pills, no border */
+.kh-gg .gg-badge,
+.kh-gg [data-kind="group"] .gg-badge,
+.kh-gg [data-kind="stroke"] .gg-badge {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground) / 0.8);
   box-shadow: 0 0 0 2px hsl(var(--background));
-  border: 1px dashed hsl(var(--foreground) / 0.3);
+  outline: 0;
+  border: 0;
   border-radius: 9999px;
+}
+.kh-gg [data-kind="group"] .gg-badge,
+.kh-gg [data-kind="stroke"] .gg-badge {
+  background: hsl(var(--muted) / 0.6);
+  color: hsl(var(--muted-foreground));
 }
 .kh-gg .gg-badge b {
   font-family:
@@ -129,17 +161,11 @@
   color: hsl(var(--muted-foreground));
 }
 .kh-gg .gg-info + .gg-more {
+  border-left-color: hsl(var(--foreground) / 0.15);
   border-radius: 0 9999px 9999px 0;
 }
 .kh-gg .gg-more {
   border-radius: 9999px;
-}
-.kh-gg [data-kind="group"] .gg-badge,
-.kh-gg [data-kind="stroke"] .gg-badge {
-  outline: 0;
-  color: hsl(var(--muted-foreground));
-  box-shadow: 0 0 0 2px hsl(var(--background));
-  border: 1px dotted hsl(var(--foreground) / 0.25);
 }
 /* A name sits under its tile (tree, bubbles) or beside it (list), not
    over its edge */
