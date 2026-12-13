@@ -83,7 +83,7 @@ const ExampleWords = ({
 };
 
 const GENERAL = "General Information";
-const BREAKDOWN = "Component Breakdown";
+const BREAKDOWN = "Component Breakdown (External)";
 const SIMILAR = "Visually Similar Kanji";
 const FREQUENCY = "Frequency Ranks";
 

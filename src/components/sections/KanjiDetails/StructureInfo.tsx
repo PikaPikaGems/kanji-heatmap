@@ -11,7 +11,6 @@ import {
   similarKanjiSourceLinks,
   structureSourceLinks,
 } from "@/lib/external-links";
-import { KanjiPartsBreakdown } from "./KanjiPartsBreakdown";
 import { useSimilarKanjiList } from "./use-similar-kanji-list";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
@@ -62,7 +61,7 @@ const SimilarKanjis = ({ similars }: { similars: string[] }) => (
   </>
 );
 
-/** The kanji's parts as each of the five sources breaks it down, then KH parts. */
+/** The kanji's parts as each of the five outside sources breaks it down. */
 export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
   <>
     <Table key={kanji} className="border-b animate-fade-in">
@@ -107,23 +106,13 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
             <KanjiStructuralDataList kanji={kanji} source="topoKanji" />
           </TableCellGrow>
         </TableRow>
-        <TableRow className="text-left">
-          <TableCellFixed className="w-px sm:w-px pr-0 whitespace-nowrap text-[10px] text-muted-foreground">
-            (KH)
-          </TableCellFixed>
-          <TableCellGrow>
-            <div className="flex w-full text-left justify-left">
-              <KanjiPartsBreakdown kanji={kanji} showNotAvailable={true} />
-            </div>
-          </TableCellGrow>
-        </TableRow>
       </TableBody>
     </Table>
     <PrimaryDataSources links={structureSourceLinks} />
   </>
 );
 
-const COMPONENT_BREAKDOWN = "Component Breakdown";
+const COMPONENT_BREAKDOWN = "Component Breakdown (External)";
 const VISUALLY_SIMILAR = "Visually Similar Kanji";
 
 /**
