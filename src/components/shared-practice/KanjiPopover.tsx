@@ -54,9 +54,9 @@ type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
 /**
  * A kanji in running text that opens a popover with its level badges, it
  * enlarged, its keyword and its readings. Below a dotted rule, one row of
- * icon buttons: an eye for a modal of its words and parts, a brush for
- * stroke-order practice, blocks for a popover of its parts, and the parts
- * graph (filled, so it stands out).
+ * icon buttons: the parts graph (filled, so it stands out), an eye for a
+ * modal of its words and parts, a brush for stroke-order practice, and
+ * blocks for a popover of its parts.
  */
 export const KanjiPopover = ({
   kanji,
@@ -114,8 +114,13 @@ export const KanjiPopover = ({
             <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
-            {/* More information, writing practice and the parts. */}
+            {/* The parts graph, more information, writing practice and the
+                parts. */}
             <div className="flex items-center justify-center gap-2 pt-4 mt-3 border-t border-dotted w-full">
+              <GlyphGraphIconButton
+                kanji={kanji}
+                onClick={() => setView("graph")}
+              />
               <Button
                 variant="outline"
                 size="iconXl"
@@ -135,10 +140,6 @@ export const KanjiPopover = ({
                 <Brush />
               </Button>
               <PartsButton kanji={kanji} />
-              <GlyphGraphIconButton
-                kanji={kanji}
-                onClick={() => setView("graph")}
-              />
             </div>
           </div>
         }

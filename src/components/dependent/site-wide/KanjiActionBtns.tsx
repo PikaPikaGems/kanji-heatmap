@@ -94,13 +94,13 @@ const ComponentSearchButton = ({ kanji }: { kanji: string }) => {
 export const KanjiActions = ({ kanji }: { kanji: string }) => {
   return (
     <>
+      <GlyphGraphButton kanji={kanji} />
       <SpeakButton word={kanji} iconType="headphones" />
       <CopyButton textToCopy={kanji} iconType="clipboard" />
       <CopyButton textToCopy={kanjiPageUrl(kanji)} iconType="link" />
       <ShareKanjiButton kanji={kanji} />
       <RadicalSearchButton kanji={kanji} />
       <ComponentSearchButton kanji={kanji} />
-      <GlyphGraphButton kanji={kanji} />
     </>
   );
 };
