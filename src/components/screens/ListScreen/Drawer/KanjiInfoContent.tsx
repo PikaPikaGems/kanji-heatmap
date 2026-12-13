@@ -52,14 +52,7 @@ export const KanjiInfoContent = ({ kanji }: { kanji: string }) => {
   }
 
   const fade = { style: { opacity, transition: "opacity 180ms ease" } };
-  const card = (
-    <KanjiCard
-      key={displayed}
-      kanji={displayed}
-      showJlpt={false}
-      showPartsGraph
-    />
-  );
+  const card = <KanjiCard key={displayed} kanji={displayed} showJlpt={false} />;
   return (
     <ComponentSearchProvider>
       <Layout

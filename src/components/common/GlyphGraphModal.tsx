@@ -6,10 +6,14 @@ import { Button } from "@/components/ui/button";
 import { ErrorBoundary } from "@/components/error";
 import { SectionLoading } from "@/components/common/SectionLoading";
 import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
+import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
 
 const GlyphGraphPanel = lazy(() => import("./GlyphGraphPanel"));
 
-/** The icon after a kanji's parts that opens its parts graph. */
+/**
+ * The icon that opens a kanji's parts graph: filled (the primary variant),
+ * so it stands out from the outline icons beside it.
+ */
 export const GlyphGraphIconButton = ({
   kanji,
   onClick,
@@ -18,11 +22,10 @@ export const GlyphGraphIconButton = ({
   onClick: () => void;
 }) => (
   <Button
-    variant="outline"
+    variant="default"
     size="iconXl"
     aria-label={`Parts graph of ${kanji}`}
     title="Parts graph"
-    className="self-center animate-fade-in-fast"
     onClick={onClick}
   >
     <Network />
@@ -43,7 +46,7 @@ export const GlyphGraphModal = ({
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <ScrollableDialogContent
-      className="max-w-2xl"
+      className="md:w-[85vw] md:max-w-none"
       title={<KanjiKeywordTitle kanji={kanji} keyword={keyword} />}
       description={`Parts graph of ${kanji}`}
       bodyClassName="px-6"
@@ -58,14 +61,10 @@ export const GlyphGraphModal = ({
 );
 
 /** The icon and the modal it opens, for a place with no other overlays. */
-export const GlyphGraphButton = ({
-  kanji,
-  keyword,
-}: {
-  kanji: string;
-  keyword: string;
-}) => {
+export const GlyphGraphButton = ({ kanji }: { kanji: string }) => {
   const [open, setOpen] = useState(false);
+  const getKanjiInfo = useGetKanjiInfoFn();
+  const keyword = getKanjiInfo?.(kanji)?.keyword ?? "";
   return (
     <>
       <GlyphGraphIconButton kanji={kanji} onClick={() => setOpen(true)} />

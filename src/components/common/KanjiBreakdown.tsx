@@ -29,15 +29,9 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
 /**
  * The parts wrapping in rows (about three a row), each above its keyword.
  * A part of several characters (寝's sound part ヨ冖又) goes last, on a row
- * of its own. `after` ends the row (the parts graph icon).
+ * of its own.
  */
-const PartsList = ({
-  pieces,
-  after,
-}: {
-  pieces: BreakdownPiece[];
-  after?: ReactNode;
-}) => {
+const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
   const ordered = [
     ...pieces.filter((piece) => !isMultiCharacter(piece)),
     ...pieces.filter(isMultiCharacter),
@@ -66,7 +60,6 @@ const PartsList = ({
           <Keyword piece={piece} />
         </span>
       ))}
-      {after}
     </span>
   );
 };
@@ -78,16 +71,14 @@ const PartsList = ({
 export const KanjiPartsPopover = ({
   pieces,
   trigger,
-  after,
 }: {
   pieces: BreakdownPiece[];
   trigger: ReactNode;
-  after?: ReactNode;
 }) => (
   <GenericPopover
     focusOnOpen={false}
     trigger={trigger}
     contentClassName="w-auto p-4"
-    content={<PartsList pieces={pieces} after={after} />}
+    content={<PartsList pieces={pieces} />}
   />
 );

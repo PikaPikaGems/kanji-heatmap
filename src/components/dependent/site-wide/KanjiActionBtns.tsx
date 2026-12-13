@@ -18,6 +18,7 @@ import { useRadicals } from "@/kanji-worker/kanji-worker-hooks";
 import { isKnownRadical, resolveRadicalForSearch } from "@/lib/radicals";
 import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
 import { SITE_SHARE_TEXT, useShareOrCopy } from "@/hooks/use-share-or-copy";
+import { GlyphGraphButton } from "@/components/common/GlyphGraphModal";
 
 const kanjiPageUrl = (kanji: string) =>
   `${outLinks.site}/?${URL_PARAMS.openKanji}=${kanji}`;
@@ -99,6 +100,7 @@ export const KanjiActions = ({ kanji }: { kanji: string }) => {
       <ShareKanjiButton kanji={kanji} />
       <RadicalSearchButton kanji={kanji} />
       <ComponentSearchButton kanji={kanji} />
+      <GlyphGraphButton kanji={kanji} />
     </>
   );
 };

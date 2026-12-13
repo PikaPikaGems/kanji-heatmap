@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { SingleKanjiPart } from "@/components/dependent/site-wide/SingleKanjiPart";
 import {
   useIsKanjiWorkerReady,
@@ -10,12 +9,9 @@ import { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 export const KanjiPartsBreakdown = ({
   kanji,
   showNotAvailable = true,
-  after,
 }: {
   kanji: string;
   showNotAvailable?: boolean;
-  /** Ends the row of parts, e.g. the parts graph icon. */
-  after?: ReactNode;
 }) => {
   const data = useKanjiInfo(kanji, "hover-card");
   const ready = useIsKanjiWorkerReady();
@@ -68,7 +64,6 @@ export const KanjiPartsBreakdown = ({
               isKanji={info.phonetic.isKanji}
             />
           )}
-          {after}
         </div>
       )}
     </>

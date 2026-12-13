@@ -7,34 +7,26 @@ import { cn } from "@/lib/utils";
 /**
  * One numbered square in either grid. Every challenge picker (Speed Katakana,
  * Fill in the Kanji) draws its squares here, so their shape lives in one place.
- * The parts graph's option buttons reuse it, sized by `className`.
  */
-export const GridButton = ({
+const GridButton = ({
   fillCn,
   selected,
   onClick,
-  disabled,
-  className,
   children,
 }: {
   fillCn: string;
   selected: boolean;
   onClick: () => void;
-  disabled?: boolean;
-  className?: string;
   children: ReactNode;
 }) => (
   <button
     type="button"
     onClick={onClick}
-    disabled={disabled}
-    aria-pressed={selected}
     className={cn(
       "aspect-square text-xs font-semibold tabular-nums transition border rounded-lg border-foreground/15 hover:brightness-110",
       fillCn,
       selected &&
-        "font-extrabold ring-2 ring-foreground ring-offset-2 ring-offset-background",
-      className
+        "font-extrabold ring-2 ring-foreground ring-offset-2 ring-offset-background"
     )}
   >
     {children}

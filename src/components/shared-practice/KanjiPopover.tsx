@@ -23,16 +23,10 @@ import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 type KanjiPopoverView = "closed" | "popover" | "practice" | "info" | "graph";
 
 /**
- * Opens a popover of its parts, ending with the parts graph icon. Not shown
- * for a kanji without parts, nor while the worker looks them up.
+ * Opens a popover of its parts. Not shown for a kanji without parts, nor
+ * while the worker looks them up.
  */
-const PartsButton = ({
-  kanji,
-  onAction,
-}: {
-  kanji: string;
-  onAction: (view: KanjiPopoverView) => void;
-}) => {
+const PartsButton = ({ kanji }: { kanji: string }) => {
   const hover = useKanjiInfo(kanji, "hover-card");
   const info = hover.data as HoverItemReturnData | null;
   const pieces = info ? toBreakdownPieces(kanji, info) : [];
@@ -40,9 +34,6 @@ const PartsButton = ({
   return (
     <KanjiPartsPopover
       pieces={pieces}
-      after={
-        <GlyphGraphIconButton kanji={kanji} onClick={() => onAction("graph")} />
-      }
       trigger={
         <Button
           variant="outline"
@@ -63,9 +54,9 @@ type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
 /**
  * A kanji in running text that opens a popover with its level badges, it
  * enlarged, its keyword and its readings. Below a dotted rule, one row of
- * outline icon buttons: an eye for a modal of its words and parts, a brush
- * for stroke-order practice, and blocks for a popover of its parts (and,
- * from there, its parts graph).
+ * icon buttons: an eye for a modal of its words and parts, a brush for
+ * stroke-order practice, blocks for a popover of its parts, and the parts
+ * graph (filled, so it stands out).
  */
 export const KanjiPopover = ({
   kanji,
@@ -143,7 +134,11 @@ export const KanjiPopover = ({
               >
                 <Brush />
               </Button>
-              <PartsButton kanji={kanji} onAction={setView} />
+              <PartsButton kanji={kanji} />
+              <GlyphGraphIconButton
+                kanji={kanji}
+                onClick={() => setView("graph")}
+              />
             </div>
           </div>
         }
