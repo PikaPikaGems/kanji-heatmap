@@ -387,12 +387,13 @@ describe("data handlers", () => {
     send(140, "kanji-structure", "朝");
     await settle();
 
-    // 朝 has all four sources; short keys hl/ka/sc/ya must arrive named.
+    // 朝 has all five sources; short keys hl/ka/sc/ya/tk must arrive named.
     expect(replyFor(140)?.response.data).toEqual({
       hlorenzi: { type: "kaii" },
       kanjium: ["月", null, "朝", "⿰", "Compound ideograph"],
       scott: ["龺", "月"],
       yagays: ["十", "早", "月"],
+      topoKanji: ["十", "早", "月"],
     });
   });
 
@@ -416,6 +417,7 @@ describe("data handlers", () => {
       "hlorenzi",
       "kanjium",
       "scott",
+      "topoKanji",
       "yagays",
     ]);
   });

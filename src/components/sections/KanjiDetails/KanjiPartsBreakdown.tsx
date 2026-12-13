@@ -5,7 +5,8 @@ import {
 } from "@/kanji-worker/kanji-worker-hooks";
 import { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
-export const OriginalKanjiComponentBreakdown = ({
+/** KH parts: our own parts breakdown, with the sound part last. */
+export const KanjiPartsBreakdown = ({
   kanji,
   showNotAvailable = true,
 }: {

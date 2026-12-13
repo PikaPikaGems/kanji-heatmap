@@ -13,7 +13,7 @@ import { FrequencyBadges } from "@/components/common/freq/FrequencyBadges";
 import { KanjiCardLayout } from "./CardLayout";
 import { WordCard } from "./WordCard";
 import { CardLoadingScreen } from "@/components/common/CardLoadingScreen";
-import { OriginalKanjiComponentBreakdown } from "../KanjiDetails/OriginalComponentBreakdown";
+import { KanjiPartsBreakdown } from "../KanjiDetails/KanjiPartsBreakdown";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import type { AnchorWord } from "@/lib/kanji/anchor-words";
 import { HintChip } from "@/components/common/HintChip";
@@ -193,10 +193,7 @@ export const KanjiCard = ({
       firstWord={word1Props && <WordCard {...word1Props} />}
       secondWord={word2Props && <WordCard {...word2Props} />}
       componentBreakdown={
-        <OriginalKanjiComponentBreakdown
-          kanji={kanji}
-          showNotAvailable={false}
-        />
+        <KanjiPartsBreakdown kanji={kanji} showNotAvailable={false} />
       }
       badges={
         <>

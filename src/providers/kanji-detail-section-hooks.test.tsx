@@ -48,6 +48,7 @@ const 朝Structure = {
   kanjium: null,
   scott: ["龺", "月"],
   yagays: null,
+  topoKanji: null,
 };
 
 describe("useMultiKanjiStructure", () => {

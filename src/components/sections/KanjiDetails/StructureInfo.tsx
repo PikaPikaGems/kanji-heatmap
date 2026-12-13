@@ -3,8 +3,7 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import {
   KanjiStructuralDataLorenzi,
   KanjiStructuralDataKanjium,
-  KanjiStructuralDataYagays,
-  KanjiStructuralDataScott,
+  KanjiStructuralDataList,
 } from "./StructuralCategory";
 import { ReactNode } from "react";
 import { PrimaryDataSources } from "@/components/common/PrimaryDataSources";
@@ -12,7 +11,7 @@ import {
   similarKanjiSourceLinks,
   structureSourceLinks,
 } from "@/lib/external-links";
-import { OriginalKanjiComponentBreakdown } from "./OriginalComponentBreakdown";
+import { KanjiPartsBreakdown } from "./KanjiPartsBreakdown";
 import { useSimilarKanjiList } from "./use-similar-kanji-list";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
@@ -63,7 +62,7 @@ const SimilarKanjis = ({ similars }: { similars: string[] }) => (
   </>
 );
 
-/** The kanji's parts as each of the five sources breaks it down. */
+/** The kanji's parts as each of the five sources breaks it down, then KH parts. */
 export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
   <>
     <Table key={kanji} className="border-b animate-fade-in">
@@ -89,7 +88,7 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
             (yagays)
           </TableCellFixed>
           <TableCellGrow>
-            <KanjiStructuralDataYagays kanji={kanji} />
+            <KanjiStructuralDataList kanji={kanji} source="yagays" />
           </TableCellGrow>
         </TableRow>
         <TableRow className="text-left">
@@ -97,7 +96,7 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
             (ScottOglesby)
           </TableCellFixed>
           <TableCellGrow>
-            <KanjiStructuralDataScott kanji={kanji} />
+            <KanjiStructuralDataList kanji={kanji} source="scott" />
           </TableCellGrow>
         </TableRow>
         <TableRow className="text-left">
@@ -105,11 +104,16 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
             (TopoKanji)
           </TableCellFixed>
           <TableCellGrow>
+            <KanjiStructuralDataList kanji={kanji} source="topoKanji" />
+          </TableCellGrow>
+        </TableRow>
+        <TableRow className="text-left">
+          <TableCellFixed className="w-px sm:w-px pr-0 whitespace-nowrap text-[10px] text-muted-foreground">
+            (KH)
+          </TableCellFixed>
+          <TableCellGrow>
             <div className="flex w-full text-left justify-left">
-              <OriginalKanjiComponentBreakdown
-                kanji={kanji}
-                showNotAvailable={true}
-              />
+              <KanjiPartsBreakdown kanji={kanji} showNotAvailable={true} />
             </div>
           </TableCellGrow>
         </TableRow>

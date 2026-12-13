@@ -235,13 +235,18 @@ exports[`extractKanjiHoverData (characterization against real data) > 五: phone
   "parts": [
     {
       "isKanji": true,
-      "keyword": "one",
-      "part": "一",
+      "keyword": "two",
+      "part": "二",
     },
     {
-      "isKanji": true,
-      "keyword": "power",
-      "part": "力",
+      "isKanji": false,
+      "keyword": "vertical stick",
+      "part": "丨",
+    },
+    {
+      "isKanji": false,
+      "keyword": undefined,
+      "part": "𠃍",
     },
   ],
   "phonetic": {
@@ -437,14 +442,9 @@ exports[`extractKanjiHoverData (characterization against real data) > 朝: phone
   "on": "ちょう",
   "parts": [
     {
-      "isKanji": true,
-      "keyword": "ten",
-      "part": "十",
-    },
-    {
-      "isKanji": true,
-      "keyword": "early",
-      "part": "早",
+      "isKanji": false,
+      "keyword": "sunrise",
+      "part": "𠦝",
     },
     {
       "isKanji": true,

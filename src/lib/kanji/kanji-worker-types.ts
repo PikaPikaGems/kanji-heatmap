@@ -138,6 +138,8 @@ export type StructuresResponseType = Record<
     sc?: string[];
     /** yagays component list. */
     ya?: string[];
+    /** TopoKanji component list (the card shows KH parts instead). */
+    tk?: string[];
   }
 >;
 
