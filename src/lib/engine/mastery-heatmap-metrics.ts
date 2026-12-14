@@ -153,7 +153,7 @@ export const SCALE_END_LABELS: Record<MasteryMetric, string> = {
 /** One line on what a measure means, above its bands in the legend. */
 export const MEASURE_INTROS: Record<MasteryMetric, string> = {
   mastery: "How settled each card is in your memory.",
-  stability: "Days until recall drops to target retention.",
+  stability: "Estimated days until recall drops to 90%.",
   difficulty: "FSRS difficulty, 1 to 10. Brighter is easier.",
 };
 

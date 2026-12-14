@@ -120,8 +120,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1
       engine-contract:
-        specifier: github:PikaPikaGems/experimental-engine-contract#04d049dec39656ad1d09a90945b4a03a8ba60381
-        version: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/04d049dec39656ad1d09a90945b4a03a8ba60381
+        specifier: github:PikaPikaGems/experimental-engine-contract#8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134
+        version: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134
       lucide-react:
         specifier: ^1.55.0
         version: 1.55.0(@types/react@18.3.18)(react@18.3.1)
@@ -162,8 +162,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.0)
       ts-fsrs:
-        specifier: 5.4.1
-        version: 5.4.1
+        specifier: 6.0.1
+        version: 6.0.1
       unified:
         specifier: ^11.0.5
         version: 11.0.5
@@ -1549,6 +1549,10 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
+
+  '@open-spaced-repetition/srs-kit@1.0.1':
+    resolution: {integrity: sha512-3lByXcLQjnsfoovEQabKLrGQVmjEDjbJMF7f8/d8Zeak/kqCSLtPBKrmYdT8ZxDTqBIZ37lYBbKRcStse57a5Q==}
+    engines: {node: '>=20.0.0'}
 
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
@@ -3137,8 +3141,8 @@ packages:
   emoji-regex@9.2.2:
     resolution: {integrity: sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==}
 
-  engine-contract@https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/04d049dec39656ad1d09a90945b4a03a8ba60381:
-    resolution: {tarball: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/04d049dec39656ad1d09a90945b4a03a8ba60381}
+  engine-contract@https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134:
+    resolution: {tarball: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134}
     version: 1.0.0
 
   entities@6.0.1:
@@ -4794,9 +4798,9 @@ packages:
     peerDependencies:
       typescript: '>=4.8.4'
 
-  ts-fsrs@5.4.1:
-    resolution: {integrity: sha512-mOp9+oexJexBTkwjg/jQI1aSUQRLIAvbimeKHLSmVdNJPwObugFNKmZkoggH5d6kZ0uaWLboP1Al1DnXAfIb9w==}
-    engines: {node: '>=20.0.0'}
+  ts-fsrs@6.0.1:
+    resolution: {integrity: sha512-0p24HPUDf1THvanl/pyq2p0jfst111BKl9lB9p7NiByHhwkEPtNOkBUd6YV2jxiucI8cD/X9DnrQs1PbcrOFmQ==}
+    engines: {node: '>=24.0.0'}
 
   ts-interface-checker@0.1.13:
     resolution: {integrity: sha512-Y/arvbn+rrz3JCKl9C4kVNfTfSm2/mEp5FSz5EsZSANGPSlQrpRI5M4PKF+mJnE52jOO90PnPSc3Ur3bTQw0gA==}
@@ -6510,6 +6514,8 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.19.1
 
+  '@open-spaced-repetition/srs-kit@1.0.1': {}
+
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
@@ -8072,7 +8078,7 @@ snapshots:
 
   emoji-regex@9.2.2: {}
 
-  engine-contract@https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/04d049dec39656ad1d09a90945b4a03a8ba60381: {}
+  engine-contract@https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134: {}
 
   entities@6.0.1: {}
 
@@ -10257,7 +10263,9 @@ snapshots:
     dependencies:
       typescript: 5.6.3
 
-  ts-fsrs@5.4.1: {}
+  ts-fsrs@6.0.1:
+    dependencies:
+      '@open-spaced-repetition/srs-kit': 1.0.1
 
   ts-interface-checker@0.1.13: {}
 

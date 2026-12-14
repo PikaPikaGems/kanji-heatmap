@@ -155,7 +155,7 @@ export const MasteryTopLists = ({
       pile={pile}
       getInfo={getInfo}
       title="Top 10 Least Stable"
-      about="The cards you'll forget soonest, lowest stability first; under each, its stability: about how long until recall drops to your target retention. Cards being relearned are left out, since Recent Mistakes covers those."
+      about="Cards are ranked by stability, lowest first. The time below each card estimates how long after review it takes for recall to drop to 90%. Cards being relearned appear in Recent Mistakes instead."
       cardsFor={leastStableCards}
       captionFor={(card) => formatInterval(card.stability * DAY_MS)}
       empty={(cardType) => ({

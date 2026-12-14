@@ -27,7 +27,7 @@ const WeightsDialog = ({
   const [error, setError] = useState<string | undefined>();
 
   const apply = () => {
-    const parsed = parseWeights(text);
+    const parsed = parseWeights(text, defaultWeights.length);
     if (!parsed.ok) {
       setError(parsed.error);
       return;
@@ -46,7 +46,7 @@ const WeightsDialog = ({
       <ScrollableDialogContent
         size="md"
         title="Model weights"
-        description="Edit the 21 FSRS model weights"
+        description={`Edit the ${defaultWeights.length} FSRS-7 model weights`}
         titleClassName="text-left"
       >
         <div className="flex flex-col gap-3 px-2 pt-2 text-left">
@@ -56,7 +56,7 @@ const WeightsDialog = ({
           </UserNotice>
           <textarea
             aria-label="Model weights"
-            rows={6}
+            rows={8}
             spellCheck={false}
             // 16px on phones: iOS zooms into any field with smaller text.
             className="w-full p-3 font-mono text-base border-2 md:text-xs rounded-2xl bg-background ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

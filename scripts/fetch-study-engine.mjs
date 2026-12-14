@@ -11,9 +11,9 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 
 const REPO = "PikaPikaGems/experimental-engine";
-// Engine API 16 includes the challenge summary date renames. Bump together
+// This API 16 engine build uses FSRS-7. Bump together
 // with the dexie, ts-fsrs and engine-contract pins in package.json.
-const COMMIT = "088a3980daebb8944152650c309202f4c1d52a9d";
+const COMMIT = "40572d087d757baa92e7936c73ee353b37a33bec";
 const DIR = ".study-engine";
 
 const token = process.env.KH_STUDY_ENGINE_TOKEN;
