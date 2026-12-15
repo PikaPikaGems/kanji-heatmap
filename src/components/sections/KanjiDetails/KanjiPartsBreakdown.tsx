@@ -53,6 +53,7 @@ export const KanjiPartsBreakdown = ({
               key={item.part}
               kanji={item.part}
               keyword={item.keyword}
+              note={item.note}
               isKanji={item.isKanji}
             />
           ))}

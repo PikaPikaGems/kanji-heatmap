@@ -112,6 +112,8 @@ export const extractKanjiHoverData = (
     parts: hoverInfo.parts.map((part) => ({
       part,
       ...lookupPart(part, mainInfoMap, components, aliases),
+      // Only a * part has a note (戈*).
+      ...(components[part]?.d != null && { note: components[part].d }),
     })),
     frequency: main.frequency,
     phonetic,

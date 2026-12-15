@@ -50,7 +50,8 @@ export type HoverItemReturnData = {
   on: string;
   kun: string;
   jlpt: JLTPTtypes;
-  parts: { part: string; keyword: string; isKanji: boolean }[];
+  /** note: what a * part is (戈*), from components.json `d`. */
+  parts: { part: string; keyword: string; isKanji: boolean; note?: string }[];
   frequency?: KanjiInfoFrequency;
   phonetic?: {
     phonetic: string;

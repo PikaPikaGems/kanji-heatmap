@@ -10,6 +10,7 @@ import {
 } from "@/kanji-worker/kanji-worker-hooks";
 import { isKnownRadical } from "@/lib/radicals";
 import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
+import { PartGlyph } from "@/components/common/PartGlyph";
 
 export const SoundHint = ({
   kanji,
@@ -39,11 +40,14 @@ export const SoundHint = ({
 export const SingleKanjiPart = ({
   kanji,
   keyword,
+  note,
   phonetics = [],
   isKanji,
 }: {
   kanji: string;
   keyword?: string;
+  /** What a * part is (戈*): shown under its keyword. */
+  note?: string;
   phonetics?: string[];
   isKanji: boolean;
 }) => {
@@ -75,6 +79,7 @@ export const SingleKanjiPart = ({
         <ComponentPopoverContent
           component={kanji}
           keyword={componentKeyword}
+          note={note}
           isKanji={isKanji}
           searchable={componentEntry != null}
         />
@@ -91,7 +96,7 @@ export const SingleKanjiPart = ({
           modal
           trigger={
             <button type="button" className={triggerClassName}>
-              {kanji}
+              <PartGlyph part={kanji} />
             </button>
           }
           content={
@@ -102,7 +107,11 @@ export const SingleKanjiPart = ({
         />
       );
     }
-    return <div className={triggerClassName}>{kanji}</div>;
+    return (
+      <div className={triggerClassName}>
+        <PartGlyph part={kanji} />
+      </div>
+    );
   }
 
   return (
@@ -110,7 +119,7 @@ export const SingleKanjiPart = ({
       modal
       trigger={
         <button type="button" className={triggerClassName}>
-          {kanji}
+          <PartGlyph part={kanji} />
         </button>
       }
       content={content}
