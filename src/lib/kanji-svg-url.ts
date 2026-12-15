@@ -7,9 +7,9 @@ export function kanjiSvgCode(kanji: string): string {
 }
 
 /**
- * The ~2426 kanji the app ships have committed SVGs
- * under `public/svg/`, so those don't need the CDN at all. Everything
- * outside that set (e.g. 唸) still lazy-loads from the CDN below.
+ * The ~2426 kanji the app ships have SVGs under `public/svg/` (copied
+ * from the kanji-glyph-graph package), so those don't need the CDN at all.
+ * Everything outside that set (e.g. 唸) still lazy-loads from the CDN below.
  */
 export const LOCAL_KANJI_SVG_BASE_URI = "/svg/";
 
