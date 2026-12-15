@@ -13,7 +13,7 @@ import fs from "node:fs";
 const REPO = "PikaPikaGems/experimental-engine";
 // This API 16 engine build uses FSRS-7. Bump together
 // with the dexie, ts-fsrs and engine-contract pins in package.json.
-const COMMIT = "40572d087d757baa92e7936c73ee353b37a33bec";
+const COMMIT = "93923f968a5a2b0bd1e85b7bf4c0d697ef633b14";
 const DIR = ".study-engine";
 
 const token = process.env.KH_STUDY_ENGINE_TOKEN;
