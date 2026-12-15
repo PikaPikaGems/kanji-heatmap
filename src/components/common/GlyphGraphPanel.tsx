@@ -39,8 +39,9 @@ import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
 /*
  * The parts graph (kanji-glyph-graph): the kanji as a tree of parts, from
- * its stroke order. Its own chunk, loaded when the modal opens, so the
- * package's script and styles cost nothing until then.
+ * its stroke order. Its own chunk, loaded when the modal or the drawer's
+ * Parts Graph first shows it, so the package's script and styles cost
+ * nothing until then.
  */
 
 type Loaded =

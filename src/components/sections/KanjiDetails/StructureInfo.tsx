@@ -18,6 +18,7 @@ import { useResolvedComponent } from "./use-resolved-component";
 import { TableCellFixed } from "./TableCellFixed";
 import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
+import { LazyGlyphGraphPanel } from "@/components/common/GlyphGraphModal";
 
 const TableCellGrow = ({ children }: { children: ReactNode }) => (
   <TableCell className="pl-3">{children}</TableCell>
@@ -112,13 +113,15 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
   </>
 );
 
-const COMPONENT_BREAKDOWN = "Component Breakdown (External)";
+const PARTS_GRAPH = "Parts Graph";
 const VISUALLY_SIMILAR = "Visually Similar Kanji";
+const COMPONENT_BREAKDOWN = "Component Breakdown (External)";
 
 /**
- * Component Breakdown and Visually Similar Kanji (only when the kanji has
- * look-alikes), each its own collapsible part like the dashboard's
- * subsections. Both start open.
+ * The Parts Graph (the same panel as the card's parts graph modal), Visually
+ * Similar Kanji (only when the kanji has look-alikes) and Component
+ * Breakdown, each its own collapsible part like the dashboard's
+ * subsections. The first two start open; the outside sources start closed.
  */
 export const StructureInfo = ({ kanji }: { kanji: string }) => {
   const similars = useSimilarKanjiList(kanji);
@@ -126,17 +129,25 @@ export const StructureInfo = ({ kanji }: { kanji: string }) => {
   return (
     <Accordion
       type="multiple"
-      defaultValue={[COMPONENT_BREAKDOWN, VISUALLY_SIMILAR]}
+      defaultValue={[PARTS_GRAPH, VISUALLY_SIMILAR]}
       className="pl-4 text-left"
     >
-      <SubsectionAccordionItem title={COMPONENT_BREAKDOWN}>
-        <ComponentBreakdown kanji={kanji} />
+      <SubsectionAccordionItem title={PARTS_GRAPH}>
+        {/* Keyed: another kanji starts with a fresh view. */}
+        <LazyGlyphGraphPanel
+          key={kanji}
+          kanji={kanji}
+          details="GlyphGraphPanel in StructureInfo"
+        />
       </SubsectionAccordionItem>
       {similars.length > 0 && (
         <SubsectionAccordionItem title={VISUALLY_SIMILAR}>
           <SimilarKanjis key={kanji} similars={similars} />
         </SubsectionAccordionItem>
       )}
+      <SubsectionAccordionItem title={COMPONENT_BREAKDOWN}>
+        <ComponentBreakdown kanji={kanji} />
+      </SubsectionAccordionItem>
     </Accordion>
   );
 };

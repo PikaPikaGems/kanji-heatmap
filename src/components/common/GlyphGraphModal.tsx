@@ -32,6 +32,25 @@ export const GlyphGraphIconButton = ({
   </Button>
 );
 
+/**
+ * The parts graph with its tabs and settings cog. Its script loads the first
+ * time it shows.
+ */
+export const LazyGlyphGraphPanel = ({
+  kanji,
+  details,
+}: {
+  kanji: string;
+  /** Where it is, for the error report. */
+  details: string;
+}) => (
+  <ErrorBoundary details={details}>
+    <Suspense fallback={<SectionLoading label="Loading parts graph" />}>
+      <GlyphGraphPanel kanji={kanji} />
+    </Suspense>
+  </ErrorBoundary>
+);
+
 /** A kanji's parts graph, in the same dialog as "More information". */
 export const GlyphGraphModal = ({
   open,
@@ -53,11 +72,12 @@ export const GlyphGraphModal = ({
       scrollBody={false}
       bodyClassName="px-4 pb-4 sm:px-6"
     >
-      <ErrorBoundary details="GlyphGraphPanel in GlyphGraphModal">
-        <Suspense fallback={<SectionLoading label="Loading parts graph" />}>
-          {open && <GlyphGraphPanel kanji={kanji} />}
-        </Suspense>
-      </ErrorBoundary>
+      {open && (
+        <LazyGlyphGraphPanel
+          kanji={kanji}
+          details="GlyphGraphPanel in GlyphGraphModal"
+        />
+      )}
     </ScrollableDialogContent>
   </Dialog>
 );
