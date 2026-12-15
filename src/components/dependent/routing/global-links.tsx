@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PartGlyph } from "@/components/common/PartGlyph";
 import { cnTextLink } from "@/lib/generic-cn";
 import { Badge } from "@/components/ui/badge";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
@@ -197,14 +198,27 @@ const OpenKanjiAction = ({
   );
 };
 
+/**
+ * The big character at the top left of a part or radical popover. Wider
+ * than square for a part with * (戈*), so the * fits beside it.
+ */
+const PopoverGlyphBox = ({ glyph }: { glyph: string }) => (
+  <div className="flex items-center justify-center p-2 text-4xl leading-none h-14 min-w-14 shrink-0 rounded-xl bg-foreground/5 kanji-font">
+    <PartGlyph part={glyph} />
+  </div>
+);
+
 export const ComponentPopoverContent = ({
   component,
   keyword,
+  note,
   isKanji,
   searchable = true,
 }: {
   component: string;
   keyword?: string;
+  /** What a * part is and how it differs from the character shown (戈*). */
+  note?: string;
   isKanji: boolean;
   /** False for a part component search doesn't index (𧘇*, メ): no search action. */
   searchable?: boolean;
@@ -216,14 +230,19 @@ export const ComponentPopoverContent = ({
   return (
     <div className="max-w-xs p-1" data-vaul-no-drag>
       <div className="flex gap-3 px-1">
-        <div className="flex items-center justify-center p-2 text-4xl leading-none size-14 rounded-xl bg-foreground/5 kanji-font">
-          {component}
-        </div>
-        {keyword && keyword !== "..." && (
+        <PopoverGlyphBox glyph={component} />
+        {((keyword && keyword !== "...") || note) && (
           <div className="min-w-0 text-left">
-            <p className="text-sm font-bold whitespace-normal text-foreground">
-              {keyword}
-            </p>
+            {keyword && keyword !== "..." && (
+              <p className="text-sm font-bold whitespace-normal text-foreground">
+                {keyword}
+              </p>
+            )}
+            {note && (
+              <p className="mt-1 text-xs font-normal leading-snug whitespace-normal text-muted-foreground">
+                {note}
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -288,9 +307,7 @@ export const RadicalPopoverContent = ({ radical }: { radical: string }) => {
   return (
     <div className="max-w-xs p-1" data-vaul-no-drag>
       <div className="flex gap-3 px-1">
-        <div className="flex items-center justify-center p-2 text-4xl leading-none size-14 rounded-xl bg-foreground/5 kanji-font">
-          {radical}
-        </div>
+        <PopoverGlyphBox glyph={radical} />
         {/* Drawer parts that aren't classic radicals (啇, 奄) have no radical
             info; show their keyword alone. */}
         {!info && keyword && (

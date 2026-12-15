@@ -91,6 +91,11 @@ export type ComponentInfo = {
   k?: string;
   /** Sounds this component signals. */
   s?: string[];
+  /**
+   * For a part with * (戈*): a short sentence saying what it is and how it
+   * differs from the character shown.
+   */
+  d?: string;
 };
 
 export type ComponentsMap = Record<string, ComponentInfo>;

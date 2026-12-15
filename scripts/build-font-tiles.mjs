@@ -9,45 +9,18 @@
 //   pnpm run build:font-tiles
 import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
 import * as fontkit from "fontkit";
+import { appFontFaces, pickableFonts } from "./lib/japanese-fonts.mjs";
 
 const SAMPLE = "字体";
-const CSS = "src/JFonts.css";
 const OUT = "public/svg/font-tiles";
-const require = createRequire(import.meta.url);
 
 /** "BIZ UDGothic" → "biz-udgothic", the tile's file name. */
 const fontTileSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-/** font-family → woff2 path for every @font-face in a stylesheet. */
-const fontFaces = (cssPath) => {
-  const css = fs.readFileSync(cssPath, "utf8");
-  const faces = new Map();
-  for (const [, body] of css.matchAll(/@font-face\s*{([^}]*)}/g)) {
-    const family = body.match(/font-family:\s*['"]([^'"]+)['"]/)?.[1];
-    const url = body.match(/url\(["']?([^"')]+\.woff2)["']?\)/)?.[1];
-    if (!family || !url) continue;
-    const file = url.startsWith("/")
-      ? path.join("public", url)
-      : path.join(path.dirname(cssPath), url);
-    faces.set(family, file);
-  }
-  return faces;
-};
-
-const css = fs.readFileSync(CSS, "utf8");
-const faces = fontFaces(CSS);
-for (const [, spec] of css.matchAll(/@import\s+["']([^"']+)["']/g)) {
-  for (const [family, file] of fontFaces(require.resolve(spec)))
-    faces.set(family, file);
-}
-
-// The last :root block is the active one; its order is the tiles' order.
-const roots = [...css.matchAll(/:root\s*{([^}]*)}/g)];
-const names = [
-  ...roots.at(-1)[1].matchAll(/--jap-font-\d+:\s*["']([^"']+)["']/g),
-].map(([, name]) => name);
+const faces = appFontFaces();
+// The tiles' order is the picker's.
+const names = pickableFonts();
 
 const round = (n) => Math.round(n);
 

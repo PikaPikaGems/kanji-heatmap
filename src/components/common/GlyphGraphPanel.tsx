@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Infinity as InfinityIcon,
   ListTree,
@@ -39,8 +39,9 @@ import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
 /*
  * The parts graph (kanji-glyph-graph): the kanji as a tree of parts, from
- * its stroke order. Its own chunk, loaded when the modal opens, so the
- * package's script and styles cost nothing until then.
+ * its stroke order. Its own chunk, loaded when the modal or the drawer's
+ * Parts Graph first shows it, so the package's script and styles cost
+ * nothing until then.
  */
 
 type Loaded =
@@ -99,6 +100,13 @@ type GraphView = {
   selected: string | null;
   /** Parts opened past the level. */
   open: Set<string>;
+};
+
+export type GlyphGraphPanelOptions = {
+  /** The layout it opens in: tree unless given. */
+  defaultLayout?: GlyphGraphLayout;
+  /** Shown at the right of the cog, below the graph. */
+  footer?: ReactNode;
 };
 
 const LAYOUTS: SegmentedTabOption<GlyphGraphLayout>[] = [
@@ -167,15 +175,17 @@ const Graph = ({
   graph,
   strokes,
   soundPart,
+  defaultLayout,
+  footer,
 }: {
   graph: GlyphGraph;
   strokes: string[];
   soundPart: string | undefined;
-}) => {
+} & GlyphGraphPanelOptions) => {
   const [view, setView] = useState<GraphView>({
     type: "I",
     level: 1,
-    layout: "tree",
+    layout: defaultLayout ?? "tree",
     show: {
       partKeyword: true,
       partCharacter: true,
@@ -268,11 +278,12 @@ const Graph = ({
           onChange={(change) => setView((now) => ({ ...now, ...change }))}
         />
       </div>
-      <div className="flex pt-3 mt-3 border-t shrink-0">
+      <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t shrink-0">
         <ShowSettings
           show={view.show}
           onChange={(show) => setView({ ...view, show })}
         />
+        {footer}
       </div>
     </div>
   );
@@ -283,7 +294,10 @@ const Graph = ({
  * have loaded: the graph reads its functions when its view changes, so the
  * sound part must be known before it first draws.
  */
-const GlyphGraphPanel = ({ kanji }: { kanji: string }) => {
+const GlyphGraphPanel = ({
+  kanji,
+  ...options
+}: { kanji: string } & GlyphGraphPanelOptions) => {
   const loaded = useGlyphGraphData(kanji);
   const hover = useKanjiInfo(kanji, "hover-card");
 
@@ -304,6 +318,7 @@ const GlyphGraphPanel = ({ kanji }: { kanji: string }) => {
       graph={loaded.graph}
       strokes={loaded.strokes}
       soundPart={(hover.data as HoverItemReturnData | null)?.phonetic?.phonetic}
+      {...options}
     />
   );
 };

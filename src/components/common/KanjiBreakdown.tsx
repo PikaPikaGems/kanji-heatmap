@@ -2,6 +2,7 @@ import { GenericPopover } from "@/components/common/GenericPopover";
 import type { ReactNode } from "react";
 import type { BreakdownPiece } from "@/lib/kanji/kanji-breakdown";
 import { cn } from "@/lib/utils";
+import { PartGlyph } from "@/components/common/PartGlyph";
 
 const isMultiCharacter = (piece: BreakdownPiece) => [...piece.part].length > 1;
 
@@ -55,7 +56,7 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
             className="text-4xl leading-none whitespace-nowrap kanji-font"
             lang="ja"
           >
-            {piece.part}
+            <PartGlyph part={piece.part} />
           </span>
           <Keyword piece={piece} />
         </span>
@@ -78,7 +79,13 @@ export const KanjiPartsPopover = ({
   <GenericPopover
     focusOnOpen={false}
     trigger={trigger}
-    contentClassName="w-auto p-4"
-    content={<PartsList pieces={pieces} />}
+    // The padding is inside the popover's scroll area, not around it: a
+    // keyword whose font is taller than its line then has room below it,
+    // instead of counting as overflow and showing a scrollbar.
+    content={
+      <div className="p-4">
+        <PartsList pieces={pieces} />
+      </div>
+    }
   />
 );
