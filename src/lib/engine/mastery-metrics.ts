@@ -97,7 +97,7 @@ export const masteryLevel = (card: CardProgress, now: number): number => {
 /**
  * Upper bounds (exclusive, in days) of every stability band but the last:
  * 45 days, 8 months, 1 year. Stability is "days until recall probability
- * drops to the target retention".
+ * drops to 90%".
  */
 const STABILITY_BAND_MAX_DAYS = [45, 240, 365] as const;
 

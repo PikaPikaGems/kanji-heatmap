@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "engines": {
-    "node": "22"
+    "node": "24"
   },
   "type": "module",
   "packageManager": "pnpm@10.28.0",
@@ -63,7 +63,7 @@
     "cmdk": "1.0.0",
     "dexie": "4.4.4",
     "dmak": "^0.3.1",
-    "engine-contract": "github:PikaPikaGems/experimental-engine-contract#04d049dec39656ad1d09a90945b4a03a8ba60381",
+    "engine-contract": "github:PikaPikaGems/experimental-engine-contract#8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134",
     "kanji-glyph-graph": "github:PikaPikaGems/kanji-glyph-graph#0354089732aa978e8d0779330353745de66945cc",
     "lucide-react": "^1.55.0",
     "marked": "^18.0.6",
@@ -78,7 +78,7 @@
     "remark-parse": "^11.0.0",
     "tailwind-merge": "^3.0.2",
     "tailwindcss-animate": "^1.0.7",
-    "ts-fsrs": "5.4.1",
+    "ts-fsrs": "6.0.1",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.1.0",
     "vaul": "^1.1.2",

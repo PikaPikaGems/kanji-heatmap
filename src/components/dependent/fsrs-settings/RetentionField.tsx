@@ -2,7 +2,7 @@ import { Slider } from "@/components/ui/slider";
 import { clamp } from "@/lib/utils";
 import { FieldError, FieldTitle, SliderEnds, Warning } from "./FieldParts";
 
-// The engine accepts anything in (0, 1]; these are the slider's own bounds.
+// The engine accepts anything in (0, 1); these are the slider's own bounds.
 const MIN_PERCENT = 50;
 const MAX_PERCENT = 99;
 const WARN_ABOVE = 0.92;
