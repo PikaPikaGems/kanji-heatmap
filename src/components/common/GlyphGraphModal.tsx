@@ -7,6 +7,7 @@ import { ErrorBoundary } from "@/components/error";
 import { SectionLoading } from "@/components/common/SectionLoading";
 import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
 import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
+import type { GlyphGraphPanelOptions } from "./GlyphGraphPanel";
 
 const GlyphGraphPanel = lazy(() => import("./GlyphGraphPanel"));
 
@@ -39,14 +40,15 @@ export const GlyphGraphIconButton = ({
 export const LazyGlyphGraphPanel = ({
   kanji,
   details,
+  ...options
 }: {
   kanji: string;
   /** Where it is, for the error report. */
   details: string;
-}) => (
+} & GlyphGraphPanelOptions) => (
   <ErrorBoundary details={details}>
     <Suspense fallback={<SectionLoading label="Loading parts graph" />}>
-      <GlyphGraphPanel kanji={kanji} />
+      <GlyphGraphPanel kanji={kanji} {...options} />
     </Suspense>
   </ErrorBoundary>
 );

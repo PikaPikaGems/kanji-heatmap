@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Infinity as InfinityIcon,
   ListTree,
@@ -102,6 +102,13 @@ type GraphView = {
   open: Set<string>;
 };
 
+export type GlyphGraphPanelOptions = {
+  /** The layout it opens in: tree unless given. */
+  defaultLayout?: GlyphGraphLayout;
+  /** Shown at the right of the cog, below the graph. */
+  footer?: ReactNode;
+};
+
 const LAYOUTS: SegmentedTabOption<GlyphGraphLayout>[] = [
   { value: "list", label: <ListTree />, name: "List" },
   { value: "tree", label: <Network />, name: "Tree" },
@@ -168,15 +175,17 @@ const Graph = ({
   graph,
   strokes,
   soundPart,
+  defaultLayout,
+  footer,
 }: {
   graph: GlyphGraph;
   strokes: string[];
   soundPart: string | undefined;
-}) => {
+} & GlyphGraphPanelOptions) => {
   const [view, setView] = useState<GraphView>({
     type: "I",
     level: 1,
-    layout: "tree",
+    layout: defaultLayout ?? "tree",
     show: {
       partKeyword: true,
       partCharacter: true,
@@ -269,11 +278,12 @@ const Graph = ({
           onChange={(change) => setView((now) => ({ ...now, ...change }))}
         />
       </div>
-      <div className="flex pt-3 mt-3 border-t shrink-0">
+      <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t shrink-0">
         <ShowSettings
           show={view.show}
           onChange={(show) => setView({ ...view, show })}
         />
+        {footer}
       </div>
     </div>
   );
@@ -284,7 +294,10 @@ const Graph = ({
  * have loaded: the graph reads its functions when its view changes, so the
  * sound part must be known before it first draws.
  */
-const GlyphGraphPanel = ({ kanji }: { kanji: string }) => {
+const GlyphGraphPanel = ({
+  kanji,
+  ...options
+}: { kanji: string } & GlyphGraphPanelOptions) => {
   const loaded = useGlyphGraphData(kanji);
   const hover = useKanjiInfo(kanji, "hover-card");
 
@@ -305,6 +318,7 @@ const GlyphGraphPanel = ({ kanji }: { kanji: string }) => {
       graph={loaded.graph}
       strokes={loaded.strokes}
       soundPart={(hover.data as HoverItemReturnData | null)?.phonetic?.phonetic}
+      {...options}
     />
   );
 };
