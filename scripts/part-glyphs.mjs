@@ -8,6 +8,7 @@
 //
 //   pnpm run check:part-glyphs          list what no fallback can draw;
 //                                       fails when one of our own parts is
+//                                       (CI runs it)
 //   node scripts/part-glyphs.mjs --needed
 //                                       print the characters the parts font
 //                                       must hold (scripts/build-parts-font.py)

@@ -21,6 +21,9 @@ jobs:
       - run: pnpm check:agents
       - run: pnpm lint
       - run: pnpm typecheck
+      # Fails when a part character has no glyph in the app's fonts: rebuild
+      # KH Parts Sans with scripts/build-parts-font.py.
+      - run: pnpm check:part-glyphs
       - run: pnpm test
       # CF_PAGES skips the @cloudflare/vite-plugin, matching the real
       # Cloudflare Pages build environment.
