@@ -12,6 +12,8 @@
 @import "@fontsource/yuji-mai/japanese-400.css";
 @import "@fontsource/yuji-boku/japanese-400.css";
 @import "@fontsource/zen-old-mincho/japanese-400.css";
+/* KH Parts Sans: the part characters the fonts below can't draw. */
+@import "./parts-font.css";
 
 @font-face {
   font-family: "BIZ UDGothic";
@@ -58,10 +60,13 @@
   --kanji-font: var(--jap-font-0);
 }
 
+/* KH Parts Sans only holds part characters none of the fonts after it can
+   draw (scripts/part-glyphs.mjs). Right after the picked font, it saves the
+   browser downloading the others to look for them. */
 .kanji-font {
   font-family:
-    var(--kanji-font), "Klee One", "Noto Sans JP", "Yuji Mai", "Kiwi Maru",
-    "Noto Serif JP", "-apple-system", "system-ui";
+    var(--kanji-font), "KH Parts Sans", "Klee One", "Noto Sans JP", "Yuji Mai",
+    "Kiwi Maru", "Noto Serif JP", "-apple-system", "system-ui";
 }
 
 .romaji-font {
