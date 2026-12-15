@@ -394,6 +394,20 @@ const pwaConfig = {
           },
         },
       },
+      {
+        // Parts graph data: one small file per kanji (2,426, under 1 KB
+        // each), fetched when the parts graph opens. Its own cache, like
+        // the sets above, so it never evicts the core data.
+        urlPattern: /\/glyph-graph\/[0-9a-f]+\.json$/i,
+        handler: "StaleWhileRevalidate" as const,
+        options: {
+          cacheName: "kanji-glyph-graph-cache",
+          expiration: {
+            maxEntries: 3000,
+            maxAgeSeconds: 365 * 24 * 60 * 60, // One year
+          },
+        },
+      },
       // **********************
       // DOCS MARKDOWN from public folder (same caching trade-off as JSON)
       // **********************
@@ -439,8 +453,8 @@ const pwaConfig = {
         : []),
 
       // **********************
-      // Cache KANJI SVG — committed local files (public/svg/, the
-      // ~2426 shipped kanji) plus the CDN fallback for everything
+      // Cache KANJI SVG — local files (public/svg/, the ~2426 shipped
+      // kanji, from kanji-glyph-graph) plus the CDN fallback for everything
       // else (e.g. 唸), sharing one cache so clearKanjiSvgCache() covers both.
       // **********************
       ...(ASSETS_ORIGIN

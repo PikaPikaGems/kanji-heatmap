@@ -1,5 +1,6 @@
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
+import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
 import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { General } from "@/components/sections/KanjiDetails/General";
@@ -82,7 +83,7 @@ const ExampleWords = ({
 };
 
 const GENERAL = "General Information";
-const BREAKDOWN = "Component Breakdown";
+const BREAKDOWN = "Component Breakdown (External)";
 const SIMILAR = "Visually Similar Kanji";
 const FREQUENCY = "Frequency Ranks";
 
@@ -140,14 +141,7 @@ export const KanjiRecallInfoModal = ({
   <Dialog open={open} onOpenChange={onOpenChange}>
     <ScrollableDialogContent
       className="max-w-2xl"
-      title={
-        <span className="flex items-baseline gap-3">
-          <span className="text-3xl kanji-font" lang="ja">
-            {kanji}
-          </span>
-          <span className="text-base font-bold">{keyword}</span>
-        </span>
-      }
+      title={<KanjiKeywordTitle kanji={kanji} keyword={keyword} />}
       description={`More about ${kanji}`}
       bodyClassName="px-6"
     >

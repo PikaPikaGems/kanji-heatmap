@@ -160,26 +160,20 @@ const KanjiStructuralDataKanjium = ({ kanji }: { kanji: string }) => {
   );
 };
 
-const KanjiStructuralDataYagays = ({ kanji }: { kanji: string }) => {
+/** A source that is a plain list of parts: yagays, Scott or TopoKanji. */
+const KanjiStructuralDataList = ({
+  kanji,
+  source,
+}: {
+  kanji: string;
+  source: "yagays" | "scott" | "topoKanji";
+}) => {
   const { kanjiStructureData, status } = useMultiKanjiStructure(kanji);
-  const yagays = kanjiStructureData?.yagays;
+  const parts = kanjiStructureData?.[source];
 
   return (
-    <StructuralSection status={status} hasData={!!yagays && yagays.length > 0}>
-      {[...new Set(yagays ?? [])].map((part) => {
-        return <PartComponentLink part={part} key={part} />;
-      })}
-    </StructuralSection>
-  );
-};
-
-const KanjiStructuralDataScott = ({ kanji }: { kanji: string }) => {
-  const { kanjiStructureData, status } = useMultiKanjiStructure(kanji);
-  const scott = kanjiStructureData?.scott;
-
-  return (
-    <StructuralSection status={status} hasData={!!scott && scott.length > 0}>
-      {[...new Set(scott ?? [])].map((part) => {
+    <StructuralSection status={status} hasData={!!parts && parts.length > 0}>
+      {[...new Set(parts ?? [])].map((part) => {
         return <PartComponentLink part={part} key={part} />;
       })}
     </StructuralSection>
@@ -189,6 +183,5 @@ const KanjiStructuralDataScott = ({ kanji }: { kanji: string }) => {
 export {
   KanjiStructuralDataLorenzi,
   KanjiStructuralDataKanjium,
-  KanjiStructuralDataYagays,
-  KanjiStructuralDataScott,
+  KanjiStructuralDataList,
 };

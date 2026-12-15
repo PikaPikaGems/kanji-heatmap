@@ -114,12 +114,13 @@ export const fetchMultiKanjiStructures = () =>
   fetchStructuresFile().then((entries) => {
     const cache: MultiKanjiStructureData = {};
     for (const kanji of Object.keys(entries)) {
-      const { hl, ka, sc, ya } = entries[kanji];
+      const { hl, ka, sc, ya, tk } = entries[kanji];
       cache[kanji] = {
         hlorenzi: hl ?? null,
         kanjium: ka ?? null,
         scott: sc ?? null,
         yagays: ya ?? null,
+        topoKanji: tk ?? null,
       };
     }
     return cache;

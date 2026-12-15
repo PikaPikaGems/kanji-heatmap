@@ -11,9 +11,16 @@ import { WritingPracticeModal } from "@/components/production-practice-v1/Writin
 import { KanjiReadingBadges } from "./KanjiReadingBadges";
 import { KanjiRecallInfoModal } from "./KanjiRecallInfoModal";
 import { KanjiPartsPopover } from "@/components/common/KanjiBreakdown";
+import {
+  GlyphGraphIconButton,
+  GlyphGraphModal,
+} from "@/components/common/GlyphGraphModal";
 import { toBreakdownPieces } from "@/lib/kanji/kanji-breakdown";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
+
+/** The popover and its three modals are never open together. */
+type KanjiPopoverView = "closed" | "popover" | "practice" | "info" | "graph";
 
 /**
  * Opens a popover of its parts. Not shown for a kanji without parts, nor
@@ -44,14 +51,12 @@ const PartsButton = ({ kanji }: { kanji: string }) => {
 
 type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
 
-/** The popover and its two modals are never open together. */
-type KanjiPopoverView = "closed" | "popover" | "practice" | "info";
-
 /**
  * A kanji in running text that opens a popover with its level badges, it
  * enlarged, its keyword and its readings. Below a dotted rule, one row of
- * outline icon buttons: an eye for a modal of its words and parts, a brush
- * for stroke-order practice, and blocks for a popover of its parts.
+ * icon buttons: the parts graph (filled, so it stands out), an eye for a
+ * modal of its words and parts, a brush for stroke-order practice, and
+ * blocks for a popover of its parts.
  */
 export const KanjiPopover = ({
   kanji,
@@ -109,8 +114,13 @@ export const KanjiPopover = ({
             <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
-            {/* More information, writing practice and the parts. */}
+            {/* The parts graph, more information, writing practice and the
+                parts. */}
             <div className="flex items-center justify-center gap-2 pt-4 mt-3 border-t border-dotted w-full">
+              <GlyphGraphIconButton
+                kanji={kanji}
+                onClick={() => setView("graph")}
+              />
               <Button
                 variant="outline"
                 size="iconXl"
@@ -142,6 +152,12 @@ export const KanjiPopover = ({
       <KanjiRecallInfoModal
         open={view === "info"}
         onOpenChange={(open) => setView(open ? "info" : "closed")}
+        kanji={kanji}
+        keyword={keyword}
+      />
+      <GlyphGraphModal
+        open={view === "graph"}
+        onOpenChange={(open) => setView(open ? "graph" : "closed")}
         kanji={kanji}
         keyword={keyword}
       />

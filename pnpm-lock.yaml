@@ -122,6 +122,9 @@ importers:
       engine-contract:
         specifier: github:PikaPikaGems/experimental-engine-contract#8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134
         version: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134
+      kanji-glyph-graph:
+        specifier: github:PikaPikaGems/kanji-glyph-graph#0354089732aa978e8d0779330353745de66945cc
+        version: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/0354089732aa978e8d0779330353745de66945cc(react@18.3.1)
       lucide-react:
         specifier: ^1.55.0
         version: 1.55.0(@types/react@18.3.18)(react@18.3.1)
@@ -3797,6 +3800,15 @@ packages:
   jsx-ast-utils@3.3.5:
     resolution: {integrity: sha512-ZZow9HBI5O6EPgSJLUb8n2NKgmVWTwCvHGwFuJlMjvLFqlGG6pjirPhtdsseaLZjSibD8eegzmYpUZwoIlj2cQ==}
     engines: {node: '>=4.0'}
+
+  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/0354089732aa978e8d0779330353745de66945cc:
+    resolution: {tarball: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/0354089732aa978e8d0779330353745de66945cc}
+    version: 0.0.0
+    peerDependencies:
+      react: '>=18'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   kanjicanvas@https://codeload.github.com/asdfjkl/kanjicanvas/tar.gz/a9214105f156def3b96930e5fcf10b7652b7a1f7:
     resolution: {tarball: https://codeload.github.com/asdfjkl/kanjicanvas/tar.gz/a9214105f156def3b96930e5fcf10b7652b7a1f7}
@@ -8968,6 +8980,10 @@ snapshots:
       array.prototype.flat: 1.3.3
       object.assign: 4.1.7
       object.values: 1.2.1
+
+  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/0354089732aa978e8d0779330353745de66945cc(react@18.3.1):
+    optionalDependencies:
+      react: 18.3.1
 
   kanjicanvas@https://codeload.github.com/asdfjkl/kanjicanvas/tar.gz/a9214105f156def3b96930e5fcf10b7652b7a1f7:
     optional: true

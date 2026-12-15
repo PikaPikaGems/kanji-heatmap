@@ -39,6 +39,8 @@ const assetsPaths = {
   ICON_SVG: "/img/v3/app-logo.svg",
   SPEED_KATAKANA_CHALLENGE_SET: "/json/katakana/challenge-set-", // append `<setNumber>.json`
   FILL_THE_KANJI_SET: "/json/fill-the-kanji/", // append `<setId>/<chunk>.json`
+  // From kanji-glyph-graph (scripts/copy-glyph-graph-data.mjs).
+  GLYPH_GRAPH: "/glyph-graph/", // append `<5-hex code>.json`
   SPEED_KATAKANA_CORRECT_SOUND: "/sounds/correct.mp3",
 };
 

@@ -1,0 +1,199 @@
+/* The parts graph (kanji-glyph-graph) in Kanji Heatmap's look, light and
+   dark: tiles with solid muted borders, muted name pills. The user's theme
+   colour marks the selected part: its strokes, and its name pill. The neon
+   hover and the lime sound part are the card's tiles'. Scoped to .kh-gg,
+   the graph's wrapper. */
+
+.kh-gg {
+  --gg-surface: hsl(var(--background));
+  --gg-well: hsl(var(--muted));
+  --gg-ink: hsl(var(--foreground));
+  --gg-muted: hsl(var(--muted-foreground));
+  --gg-line: hsl(var(--foreground) / 0.25);
+  --gg-accent: var(--kh-gg-theme);
+  --gg-accent-ink: hsl(var(--background));
+  --gg-dim: hsl(var(--foreground) / 0.25);
+  --gg-root-size: 128px;
+  --gg-part-size: 84px;
+  --gg-stroke-size: 56px;
+  --kh-gg-theme: rgb(var(--theme-color-selected));
+  --kh-gg-border: hsl(var(--foreground) / 0.12);
+}
+/* Lit strokes on a dark tile: the theme colour lightened, as most of the
+   swatches are too dark to read on black */
+.dark .kh-gg {
+  --kh-gg-theme: color-mix(
+    in srgb,
+    rgb(var(--theme-color-selected)) 65%,
+    white
+  );
+  --kh-gg-border: hsl(var(--foreground) / 0.15);
+}
+/* The modal is wider from md up: bigger tiles to fill it */
+@media (min-width: 768px) {
+  .kh-gg {
+    --gg-root-size: 160px;
+    --gg-part-size: 108px;
+    --gg-stroke-size: 68px;
+  }
+}
+.kh-gg .gg {
+  border-radius: 0;
+  padding: 4px 0;
+}
+
+/* Tiles: no fill, a thin solid muted border (as in the package's demo) */
+.kh-gg .gg-tile,
+.kh-gg .gg-tile[aria-pressed="true"] {
+  background: transparent;
+  border: 1px solid var(--kh-gg-border);
+  border-radius: 1rem;
+}
+.kh-gg .gg-node .gg-tile svg {
+  width: 72%;
+  height: 72%;
+}
+/* An unnamed group keeps the package's dashed border: it is not a part */
+.kh-gg [data-kind="group"] .gg-tile {
+  border-style: dashed;
+}
+/* Single strokes (the leaves): round */
+.kh-gg [data-kind="stroke"] .gg-tile {
+  border-radius: 50%;
+}
+/* List rows: bigger tiles than the package's two thirds */
+.kh-gg .gg-item .gg-tile {
+  width: calc(var(--gg-part-size) * 0.8);
+  height: calc(var(--gg-part-size) * 0.8);
+}
+.kh-gg [data-kind="stroke"] .gg-item .gg-tile {
+  width: var(--gg-stroke-size);
+  height: var(--gg-stroke-size);
+}
+/* Hover: a neon border, as on the card's tiles, and no tint (the
+   package's). Not on the selected part: a tap leaves the pointer on it,
+   and its ring says it is selected. */
+.kh-gg .gg-node .gg-tile:hover,
+.kh-gg .gg-node:has(.gg-info:hover) .gg-tile,
+.kh-gg .gg-item:hover .gg-tile {
+  background: transparent;
+}
+.kh-gg .gg-node .gg-tile:not([aria-pressed="true"]):hover,
+.kh-gg .gg-node:has(.gg-info:hover) .gg-tile:not([aria-pressed="true"]),
+.kh-gg .gg-item:hover .gg-tile:not([aria-pressed="true"]) {
+  border-style: solid;
+  border-color: #2effff;
+}
+.kh-gg .gg-item:hover {
+  background: transparent;
+}
+/* The sound part: solid lime, as on the card, and thicker so it shows */
+.kh-gg .kh-gg-sound .gg-tile {
+  border-width: 2px;
+  border-color: #a3e635;
+}
+
+/* The kanji: a tile in the theme colour with white strokes, as the grid's
+   kanji tiles; its name under it, no bar. A selected part's strokes stay
+   white and the rest fade, so the part still stands out. */
+.kh-gg .gg-node.gg-top {
+  gap: 8px;
+}
+.kh-gg .gg-node.gg-top .gg-tile,
+.kh-gg .gg-node.gg-top .gg-tile:has(+ .gg-badge) {
+  --gg-ink: #fff;
+  --gg-accent: #fff;
+  --gg-dim: rgb(255 255 255 / 0.3);
+  --gg-muted: rgb(255 255 255 / 0.7);
+  background: rgb(var(--theme-color-selected));
+  border: 1px solid rgb(var(--theme-color-selected));
+  border-radius: 1.5rem;
+}
+.kh-gg .gg-node.gg-top .gg-tile:hover,
+.kh-gg .gg-node.gg-top:has(.gg-info:hover) .gg-tile {
+  background: rgb(var(--theme-color-selected));
+}
+.kh-gg .gg-node.gg-top .gg-tile:not([aria-pressed="true"]):hover,
+.kh-gg .gg-node.gg-top:has(.gg-info:hover) .gg-tile:not([aria-pressed="true"]) {
+  border-color: #2effff;
+}
+.kh-gg .gg-node.gg-top .gg-tile svg {
+  width: 72%;
+  height: 72%;
+}
+.kh-gg .gg-node.gg-top .gg-badge {
+  width: auto;
+  max-width: max(var(--gg-root-size), 200px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: hsl(var(--foreground));
+  font-weight: 700;
+}
+.kh-gg .gg-node.gg-top .gg-info {
+  padding: 0;
+}
+/* Selected: the ring of the app's pressed buttons, round the tile only */
+.kh-gg .gg-node.gg-top::after {
+  display: none;
+}
+.kh-gg .gg-tile[aria-pressed="true"],
+.kh-gg .gg-node.gg-top .gg-tile[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px hsl(var(--background)),
+    0 0 0 4px hsl(var(--foreground));
+}
+
+/* Names: muted pills, no border */
+.kh-gg .gg-badge,
+.kh-gg [data-kind="group"] .gg-badge,
+.kh-gg [data-kind="stroke"] .gg-badge {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground) / 0.8);
+  box-shadow: 0 0 0 2px hsl(var(--background));
+  outline: 0;
+  border: 0;
+  border-radius: 9999px;
+}
+.kh-gg [data-kind="group"] .gg-badge,
+.kh-gg [data-kind="stroke"] .gg-badge {
+  background: hsl(var(--muted) / 0.6);
+  color: hsl(var(--muted-foreground));
+}
+.kh-gg .gg-badge b {
+  font-family:
+    var(--kanji-font), "Klee One", "Noto Sans JP", system-ui, sans-serif;
+  font-weight: 600;
+}
+.kh-gg .gg-badge small {
+  color: hsl(var(--muted-foreground));
+}
+/* The selected part's name: the theme colour, white text (the swatches
+   are picked to read with white text) */
+.kh-gg .gg-node:not(.gg-top) .gg-tile[aria-pressed="true"] + .gg-badge,
+.kh-gg .gg-item .gg-tile[aria-pressed="true"] + .gg-badge {
+  background: rgb(var(--theme-color-selected));
+  color: #fff;
+}
+.kh-gg .gg-node:not(.gg-top) .gg-tile[aria-pressed="true"] + .gg-badge small,
+.kh-gg .gg-item .gg-tile[aria-pressed="true"] + .gg-badge small {
+  color: rgb(255 255 255 / 0.8);
+}
+.kh-gg .gg-info + .gg-more {
+  border-left-color: hsl(var(--foreground) / 0.15);
+  border-radius: 0 9999px 9999px 0;
+}
+.kh-gg .gg-more {
+  border-radius: 9999px;
+}
+/* A name sits under its tile (tree, bubbles) or beside it (list), not
+   over its edge */
+.kh-gg .gg-node .gg-badge,
+.kh-gg .gg-node[data-kind="stroke"] .gg-badge {
+  margin-top: 0;
+}
+.kh-gg .gg-item .gg-badge,
+.kh-gg [data-kind="stroke"] .gg-item .gg-badge {
+  margin-left: 0;
+}

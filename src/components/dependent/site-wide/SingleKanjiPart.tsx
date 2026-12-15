@@ -1,7 +1,6 @@
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import {
-  FakeComponentLink,
   ComponentPopoverContent,
   RadicalPopoverContent,
 } from "../routing/global-links";
@@ -52,9 +51,13 @@ export const SingleKanjiPart = ({
   const getKanjiInfo = useGetKanjiInfoFn();
   const componentEntry = useComponentSearchEntry(kanji);
   const componentKeyword = keyword ?? getKanjiInfo?.(kanji)?.keyword;
-  // A phonetic component always opens, for its sound hint.
+  // A part opens when there is something to show: a radical, a component
+  // search, or just its name (𧘇*, メ). A phonetic component always opens,
+  // for its sound hint.
   const canOpenPopover =
-    isKnownRadical(kanji, radicals) || componentEntry != null;
+    isKnownRadical(kanji, radicals) ||
+    componentEntry != null ||
+    componentKeyword != null;
 
   const content = (
     <div className="p-2 text-xs font-bold">
@@ -68,17 +71,13 @@ export const SingleKanjiPart = ({
               kanji (夕); the popover links to the kanji. */}
       {isKnownRadical(kanji, radicals) ? (
         <RadicalPopoverContent radical={kanji} />
-      ) : componentEntry ? (
+      ) : (
         <ComponentPopoverContent
           component={kanji}
           keyword={componentKeyword}
           isKanji={isKanji}
+          searchable={componentEntry != null}
         />
-      ) : (
-        <>
-          <FakeComponentLink radical={kanji} keyword={componentKeyword} />
-          <span className="italic font-normal">{"(Component)"}</span>
-        </>
       )}
     </div>
   );

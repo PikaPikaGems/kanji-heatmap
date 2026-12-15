@@ -83,6 +83,7 @@ export interface MultiKanjiStructureEntry {
   kanjium: KanjiumEntry | null;
   scott: string[] | null;
   yagays: string[] | null;
+  topoKanji: string[] | null;
 }
 
 export type MultiKanjiStructureData = Record<string, MultiKanjiStructureEntry>;
