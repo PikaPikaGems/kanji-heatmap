@@ -245,7 +245,7 @@ exports[`extractKanjiHoverData (characterization against real data) > 五: phone
     },
     {
       "isKanji": false,
-      "keyword": undefined,
+      "keyword": "corner",
       "part": "𠃍",
     },
   ],
