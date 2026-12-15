@@ -201,14 +201,17 @@ export const ComponentPopoverContent = ({
   component,
   keyword,
   isKanji,
+  searchable = true,
 }: {
   component: string;
   keyword?: string;
   isKanji: boolean;
+  /** False for a part component search doesn't index (𧘇*, メ): no search action. */
+  searchable?: boolean;
 }) => {
   const pathname = useUrlLocation();
   const urlState = useKanjiFromUrl(component);
-  const showActions = usePopoverActions();
+  const showActions = usePopoverActions() && (searchable || isKanji);
 
   return (
     <div className="max-w-xs p-1" data-vaul-no-drag>
@@ -228,7 +231,7 @@ export const ComponentPopoverContent = ({
         <>
           <DottedSeparator className="mx-1 mt-3" />
           <div className="flex flex-col px-1 pt-2">
-            <ComponentSearchAction component={component} />
+            {searchable && <ComponentSearchAction component={component} />}
             {isKanji && (
               <PopoverAction
                 to={`${pathname}?${urlState}`}
