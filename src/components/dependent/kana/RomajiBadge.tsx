@@ -34,7 +34,7 @@ export const RomajiBadge = ({
     ) : (
       <>
         {text.slice(0, dotAt)}
-        <span className="opacity-85">{text.slice(dotAt)}</span>
+        <span className="opacity-70">{text.slice(dotAt)}</span>
       </>
     );
 
@@ -62,7 +62,7 @@ export const RomajiBadge = ({
         speak();
       }}
     >
-      {dim ? <span className="opacity-85">{content}</span> : content}
+      {dim ? <span className="opacity-70">{content}</span> : content}
     </button>
   );
 };
