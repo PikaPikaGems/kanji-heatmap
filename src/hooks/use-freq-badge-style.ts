@@ -14,12 +14,12 @@ export type FreqBadgeStyle = (typeof FREQ_BADGE_STYLES)[number];
 
 const readFreqBadgeStyle = (): FreqBadgeStyle => {
   const stored = localStorage.getItem(LOCAL_STORAGE_FREQ_BADGE_STYLE_KEY);
-  return FREQ_BADGE_STYLES.find((style) => style === stored) ?? "split";
+  return FREQ_BADGE_STYLES.find((style) => style === stored) ?? "flat";
 };
 
 /**
  * User Preferences → Presentation → "Frequency Badges": how the kanji
- * details' frequency badges look ("split" by default). Stays in sync across
+ * details' frequency badges look ("flat" by default). Stays in sync across
  * hook instances and tabs via useStorageValue.
  */
 export const useFreqBadgeStyle = () => {
