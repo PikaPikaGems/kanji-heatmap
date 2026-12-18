@@ -1,11 +1,15 @@
 ---
-description: "When a change can alter what users see: screenshot before and after, report every difference, PR screenshots on the pr-screenshots branch"
+description: "When a change can alter what users see: screenshot before and after, report every difference, PR screenshots on the pr-screenshots branch (wording-only changes need no screenshots)"
 alwaysApply: false
 ---
 
 # Report visual changes
 
 Any change that can alter what users see (styles, markup, swapping one component for another, moving to a shared component, changing a shared component's props or classes) must be checked by eye, and every visual difference reported.
+
+## Wording-only changes: no screenshots
+
+When a change only edits wording (a label, title, button text or other copy) and touches no styles, markup or components, skip the screenshots. In your reply and the PR's "Visual changes" section, list each old and new text instead (e.g. "Open in modal" → "Expand view"). A change that also alters anything else still needs screenshots for that part.
 
 ## Do
 
