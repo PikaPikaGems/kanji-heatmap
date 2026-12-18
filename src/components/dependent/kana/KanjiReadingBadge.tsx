@@ -20,6 +20,8 @@ export const KanjiReadingBadge = ({
 }) => (
   <RomajiBadge
     kana={kana}
+    dimAfterDot
+    dim={!official}
     className={cn(
       className,
       !official && "border-dashed",

@@ -8,10 +8,16 @@ export const RomajiBadge = ({
   kana,
   className,
   showFocusRing = true,
+  dimAfterDot = false,
+  dim = false,
 }: {
   kana: string;
   className?: string;
   showFocusRing?: boolean;
+  /** Lighten the okurigana (everything from the first "." on). */
+  dimAfterDot?: boolean;
+  /** Lighten the whole text (the border keeps its shade). */
+  dim?: boolean;
 }) => {
   const [isKana, setIsKana] = useState(true);
   // Readings mark okurigana and affixes (ね.る, い。く, -がた); the AI voice
@@ -20,7 +26,17 @@ export const RomajiBadge = ({
   // Only the AI voice has a wait before audio starts.
   const preparing = status === "preparing";
 
-  const content = isKana ? kana : translateValue(kana, "romaji");
+  const text = isKana ? kana : translateValue(kana, "romaji");
+  const dotAt = dimAfterDot && !dim ? text.search(/[.。]/) : -1;
+  const content =
+    dotAt < 0 ? (
+      text
+    ) : (
+      <>
+        {text.slice(0, dotAt)}
+        <span className="opacity-60">{text.slice(dotAt)}</span>
+      </>
+    );
 
   return (
     <button
@@ -46,7 +62,7 @@ export const RomajiBadge = ({
         speak();
       }}
     >
-      {content}
+      {dim ? <span className="opacity-60">{content}</span> : content}
     </button>
   );
 };

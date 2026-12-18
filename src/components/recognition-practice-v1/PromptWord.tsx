@@ -29,7 +29,7 @@ export const PromptWord = ({
     }
   >
     <p
-      className={`${item.word.length > 4 ? "text-6xl" : item.word.length < 2 ? "text-8xl" : "text-7xl"} ${item.word.length > 4 ? "lg:text-8xl" : "lg:text-9xl xl:text-[10rem]"} leading-tight break-all md:text-8xl whitespace-nowrap pb-[0.15em]`}
+      className={`${item.word.length > 4 ? "text-6xl" : item.word.length < 2 ? "text-8xl" : "text-7xl"} ${item.word.length > 4 ? "lg:text-8xl" : "lg:text-9xl xl:text-[10rem]"} leading-tight break-all md:text-8xl whitespace-nowrap pb-[0.4em]`}
     >
       {answered ? (
         <KanjiPopoverWord word={item.word} highlightKanji={highlightKanji} />
