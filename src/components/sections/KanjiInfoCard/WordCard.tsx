@@ -26,7 +26,7 @@ export const WordCard = ({
         word={word}
         readingOverride={spacedKana.split(" ").join("")}
         wordTranslationOverride={definition || undefined}
-        className="px-4 py-2 m-1 mt-2 text-4xl border-2 border-dotted border-border/30"
+        className="px-4 py-2 m-1 mt-2 text-4xl border border-solid border-foreground/20"
         optionalSection={<WordFrequencyTags word={word} />}
       />
     </>
