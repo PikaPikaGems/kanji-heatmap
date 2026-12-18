@@ -4,7 +4,12 @@ import { useStorageValue } from "./use-storage-value";
 
 const LOCAL_STORAGE_FREQ_BADGE_STYLE_KEY = "freq-badge-style";
 
-export const FREQ_BADGE_STYLES = ["split", "tinted", "underline"] as const;
+export const FREQ_BADGE_STYLES = [
+  "split",
+  "tinted",
+  "underline",
+  "flat",
+] as const;
 export type FreqBadgeStyle = (typeof FREQ_BADGE_STYLES)[number];
 
 const readFreqBadgeStyle = (): FreqBadgeStyle => {

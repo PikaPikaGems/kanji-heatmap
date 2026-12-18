@@ -10,6 +10,7 @@ const STYLE_CHOICES: { style: FreqBadgeStyle; name: string }[] = [
   { style: "split", name: "Split" },
   { style: "tinted", name: "Tinted" },
   { style: "underline", name: "Underline" },
+  { style: "flat", name: "Flat" },
 ];
 
 /**
@@ -22,7 +23,7 @@ export const FreqBadgeStylePicker = () => {
   return (
     <div className="text-left">
       <span className="block mb-2 text-sm font-semibold">Frequency Badges</span>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         {STYLE_CHOICES.map(({ style, name }) => {
           const selected = current === style;
           return (

@@ -50,11 +50,15 @@ export const FrequencyBadgeFace = ({
   // The rarest ranks have no heat color, so a dashed outline marks them.
   const isRarest = category === 0;
 
-  if (variant === "underline") {
+  if (variant === "underline" || variant === "flat") {
     return (
       <span
         className={cn(
-          "flex items-center gap-[5px] h-6 pl-[7px] pr-2 rounded-md border border-b-[3px] text-nowrap text-foreground [&_svg]:size-2.5",
+          "flex items-center gap-[5px] h-6 pl-[7px] pr-2 text-nowrap text-foreground [&_svg]:size-2.5",
+          // Flat: only the bottom bar, square corners.
+          variant === "underline"
+            ? "rounded-md border border-b-[3px]"
+            : "border-b-[3px]",
           ringCn,
           isRarest
             ? "border-dashed border-foreground/35 [&_svg]:opacity-50"
