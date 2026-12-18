@@ -1,19 +1,21 @@
 import { ReactNode } from "react";
-import { freqCategoryCn, getFreqCategory } from "@/lib/freq/freq-category";
 import { GenericPopover } from "@/components/common/GenericPopover";
-import { badgeCnOutline } from "@/components/ui/badge-utils";
-import { cn } from "@/lib/utils";
+import { FrequencyBadgeFace } from "@/components/common/freq/FrequencyBadgeFace";
+import type { FreqBadgeStyle } from "@/hooks/use-freq-badge-style";
 
 /**
- * One frequency source: a small logo and its rank on a chip filled with the
- * rank's heatmap color. The source's name is in the label, tooltip and popover.
+ * One frequency source: a small logo and its rank, in the heat color of the
+ * rank (FrequencyBadgeFace). The source's name is in the label, tooltip and
+ * popover.
  */
 export const FrequencyBadge = ({
+  variant,
   label,
   icon,
   rank,
   content,
 }: {
+  variant: FreqBadgeStyle;
   label: string;
   icon: ReactNode;
   rank?: number | null;
@@ -23,32 +25,15 @@ export const FrequencyBadge = ({
     return null;
   }
 
-  const category = getFreqCategory(rank);
-
   return (
     <GenericPopover
       trigger={
         <button
           aria-label={`${label} rank ${rank}`}
           title={label}
-          className={cn(
-            badgeCnOutline,
-            "relative h-6 m-1 pl-[7px] pr-2 overflow-hidden text-nowrap border-foreground/15 hover:ring-2 hover:ring-neon-accent",
-            // The rarest ranks have no fill, so a dashed outline marks them.
-            category === 0 && "border-dashed border-foreground/40"
-          )}
+          className="flex group focus:outline-none"
         >
-          <span className={cn("absolute inset-0", freqCategoryCn[category])} />
-          <span
-            className={cn(
-              // A small, dimmed logo: the rank is what the badge is for.
-              "relative flex items-center gap-1 [&_svg]:size-2.5 [&_svg]:opacity-75",
-              category >= 3 ? "text-white" : "text-foreground"
-            )}
-          >
-            {icon}
-            <span className="font-bold tabular-nums !text-xs">{rank}</span>
-          </span>
+          <FrequencyBadgeFace variant={variant} icon={icon} rank={rank} />
         </button>
       }
       content={
