@@ -38,6 +38,7 @@ import { StrokeAnimationSettingsFields } from "@/components/common/StrokeAnimati
 import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
+import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
   closeUserPreferences,
@@ -368,6 +369,10 @@ export const SettingsModal = ({
           trigger="Presentation"
           defaultOpen={initialSection === "presentation"}
         >
+          <div className="mb-2">
+            <LightDarkRow />
+          </div>
+
           <div className="mb-4 text-left">
             <span className="block mb-2 text-sm font-semibold">
               Japanese Font
@@ -382,7 +387,7 @@ export const SettingsModal = ({
             <ColorGrid />
           </div>
 
-          <LightDarkRow />
+          <FreqBadgeStylePicker />
         </SimpleAccordion>
 
         <SimpleAccordion
