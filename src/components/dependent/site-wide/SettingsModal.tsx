@@ -38,6 +38,7 @@ import { StrokeAnimationSettingsFields } from "@/components/common/StrokeAnimati
 import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
+import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
   closeUserPreferences,
@@ -383,6 +384,10 @@ export const SettingsModal = ({
           </div>
 
           <LightDarkRow />
+
+          <div className="mt-4">
+            <FreqBadgeStylePicker />
+          </div>
         </SimpleAccordion>
 
         <SimpleAccordion
