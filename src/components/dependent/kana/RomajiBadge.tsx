@@ -27,7 +27,7 @@ export const RomajiBadge = ({
   const preparing = status === "preparing";
 
   const text = isKana ? kana : translateValue(kana, "romaji");
-  const dotAt = dimAfterDot ? text.search(/[.。]/) : -1;
+  const dotAt = dimAfterDot && !dim ? text.search(/[.。]/) : -1;
   const content =
     dotAt < 0 ? (
       text
