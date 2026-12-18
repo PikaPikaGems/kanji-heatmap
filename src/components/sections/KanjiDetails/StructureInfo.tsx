@@ -137,7 +137,7 @@ const PartsGraph = ({ kanji }: { kanji: string }) => {
             icon={<Maximize2 size={14} />}
             onClick={() => setModalOpen(true)}
           >
-            Open in modal
+            Expand view
           </TextActionButton>
         }
       />
@@ -151,12 +151,12 @@ const PartsGraph = ({ kanji }: { kanji: string }) => {
   );
 };
 
-const PARTS_GRAPH = "Parts Graph";
+const PARTS_GRAPH = "Kanji Parts Breakdown";
 const VISUALLY_SIMILAR = "Visually Similar Kanji";
 const COMPONENT_BREAKDOWN = "Component Breakdown (External)";
 
 /**
- * The Parts Graph (the card's parts graph panel, as a list), Visually
+ * Kanji Parts Breakdown (the card's parts graph panel, as a list), Visually
  * Similar Kanji (only when the kanji has look-alikes) and Component
  * Breakdown, each its own collapsible part like the dashboard's
  * subsections. The first two start open; the outside sources start closed.
