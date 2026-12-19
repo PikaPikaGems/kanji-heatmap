@@ -5,6 +5,9 @@ import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { Badge } from "@/components/ui/badge";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { JLPTListItems, JLTPTtypes } from "@/lib/jlpt";
+import { LEVEL_COLORS, LevelColor } from "@/lib/level-colors";
+import { LevelSquare } from "@/components/common/LevelSquare";
+import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { outLinks } from "@/lib/external-links";
 import { cn } from "@/lib/utils";
 import {
@@ -16,11 +19,23 @@ import {
 
 // Leveled word lists, shown in the word-list popover as more basic → more advanced.
 const BOOK_LEVEL_RANGES = [
-  ["🥚 Core 1", "🐥 Core 3"],
+  ["📗 Minna 1", "📘 Minna 2"],
+  ["Core 1", "Core 3"],
   ["Shin N4", "Shin N1"],
   ["Bun N5", "Bun N1"],
-  ["🌕 K Lvl 1", "🌑 K Lvl 5"],
+  ["K Lvl 1", "K Lvl 5"],
 ];
+
+// The tint of each frequency tier and of Kaishi (a beginner deck), when
+// "Color-tint word tags" is on.
+const TIER_COLORS: Record<string, LevelColor> = {
+  "🌱": "mint",
+  "☘️": "skyBlue",
+  "🌷": "pink",
+};
+const KAISHI_COLOR: LevelColor = "mint";
+
+type BookTag = ReturnType<typeof getBookTags>[number];
 
 type WordTag =
   | { kind: "kaishi" }
@@ -28,16 +43,22 @@ type WordTag =
   | { kind: "handpicked" }
   | { kind: "reviewed" }
   | { kind: "tier"; tier: string; label: string }
-  | { kind: "book"; id: string; label: string; jlpt?: JLTPTtypes }
+  | ({ kind: "book" } & BookTag)
   | { kind: "variant" }
   | { kind: "name" };
 
 /**
- * Tags in display priority: variant, JLPT, handpicked or reviewed (anchor
- * words), Kaishi, frequency tier, word lists.
+ * Tags in display priority: JLPT, variant, handpicked, reviewed or name,
+ * Kaishi, frequency tier, word lists (in BOOK_TAGS order).
  */
-const getWordTags = (entry: CommonWordEntry): WordTag[] => {
+const getWordTags = (entry: CommonWordEntry, isName: boolean): WordTag[] => {
   const tags: WordTag[] = [];
+
+  const jlptNum = entry.j ? Number(entry.j) : -1;
+  if ([1, 2, 3, 4, 5].includes(jlptNum)) {
+    tags.push({ kind: "jlpt", jlpt: `n${jlptNum}` as JLTPTtypes });
+  }
+
   if (
     entry.uncommon_form ||
     entry.uncommon_spelling ||
@@ -47,14 +68,10 @@ const getWordTags = (entry: CommonWordEntry): WordTag[] => {
     tags.push({ kind: "variant" });
   }
 
-  const jlptNum = entry.j ? Number(entry.j) : -1;
-  if ([1, 2, 3, 4, 5].includes(jlptNum)) {
-    tags.push({ kind: "jlpt", jlpt: `n${jlptNum}` as JLTPTtypes });
-  }
-
   const listTags = splitList(entry.o);
   if (listTags.includes("handpicked")) tags.push({ kind: "handpicked" });
   if (listTags.includes("reviewed")) tags.push({ kind: "reviewed" });
+  if (isName) tags.push({ kind: "name" });
 
   if (entry.k === true || entry.k === 1) tags.push({ kind: "kaishi" });
 
@@ -67,7 +84,11 @@ const getWordTags = (entry: CommonWordEntry): WordTag[] => {
   return tags;
 };
 
-const WordTagBadge = ({ tag }: { tag: WordTag }) => {
+/** A word list's level color: its JLPT level's, or its own. */
+const bookTagColors = (tag: BookTag) =>
+  tag.jlpt ? JLPTListItems[tag.jlpt] : tag.color && LEVEL_COLORS[tag.color];
+
+const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
   if (tag.kind === "name") {
     return (
       <BadgeWithPopover
@@ -86,8 +107,9 @@ const WordTagBadge = ({ tag }: { tag: WordTag }) => {
   if (tag.kind === "kaishi") {
     return (
       <BadgeWithPopover
-        name="✓ Kaishi 1.5k"
+        name="🌱🌱 Kaishi 1.5k"
         desc="This word is included in Kaishi 1.5k - a free, modern, modular Japanese Anki deck for beginners"
+        className={cn(tinted && LEVEL_COLORS[KAISHI_COLOR].cnTint)}
       />
     );
   }
@@ -95,27 +117,35 @@ const WordTagBadge = ({ tag }: { tag: WordTag }) => {
     return <JLPTBadge jlpt={tag.jlpt} />;
   }
   if (tag.kind === "tier") {
+    const color = TIER_COLORS[tag.tier];
     return (
-      <Badge className="px-2 m-1 whitespace-nowrap" variant="outline">
+      <Badge
+        className={cn(
+          "px-2 m-1 whitespace-nowrap",
+          tinted && color && LEVEL_COLORS[color].cnTint
+        )}
+        variant="outline"
+      >
         {tag.tier} {tag.label}
       </Badge>
     );
   }
   if (tag.kind === "book") {
+    const colors = bookTagColors(tag);
+    const showSquare = colors && (tag.jlpt || tag.dot);
     return (
       <BadgeWithPopover
         name={
-          tag.jlpt ? (
+          showSquare ? (
             <span className="inline-flex items-center">
-              <span
-                className={`h-2 w-2 block ${JLPTListItems[tag.jlpt].cn} !rounded-full mr-1`}
-              />
+              <LevelSquare colorCn={colors.cn} />
               {tag.label}
             </span>
           ) : (
             tag.label
           )
         }
+        className={cn(tinted && colors && colors.cnTint)}
         desc={
           <>
             These word lists are community-maintained and may differ from the
@@ -158,17 +188,15 @@ export const WordTagBadges = ({
   className,
 }: {
   entry: CommonWordEntry;
-  /** A proper noun: a "Name" badge goes first. */
+  /** A proper noun: shows a "Name" badge. */
   isName?: boolean;
   showEmptyState?: boolean;
   maxVisible?: number;
   className?: string;
 }) => {
   const [showAll, setShowAll] = useState(false);
-  const tags: WordTag[] = [
-    ...(isName ? [{ kind: "name" } as const] : []),
-    ...getWordTags(entry),
-  ];
+  const [tinted] = useWordTagTint();
+  const tags = getWordTags(entry, isName);
 
   if (tags.length === 0) {
     return showEmptyState ? <>-</> : null;
@@ -180,7 +208,7 @@ export const WordTagBadges = ({
   return (
     <div className={cn("flex flex-wrap items-center", className)}>
       {visibleTags.map((tag) => (
-        <WordTagBadge key={tagKey(tag)} tag={tag} />
+        <WordTagBadge key={tagKey(tag)} tag={tag} tinted={tinted} />
       ))}
       {hiddenCount > 0 && (
         <button

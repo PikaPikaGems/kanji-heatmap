@@ -44,6 +44,8 @@ export default {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         "neon-accent": "#2effff",
+        // N1 and grade 9 (src/lib/level-colors.ts)
+        rust: "#c2552d",
       },
       keyframes: {
         "accordion-down": {
