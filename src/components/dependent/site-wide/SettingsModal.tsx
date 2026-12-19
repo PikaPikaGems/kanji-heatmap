@@ -39,6 +39,7 @@ import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
 import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
+import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
   closeUserPreferences,
@@ -186,6 +187,19 @@ const SwitchRow = ({
     </span>
   </div>
 );
+
+const WordTagTintRow = () => {
+  const [tinted, setTinted] = useWordTagTint();
+
+  return (
+    <SwitchRow
+      label="Color-tint word tags"
+      checked={tinted}
+      onCheckedChange={setTinted}
+      aria-label="Color-tint word tags"
+    />
+  );
+};
 
 const LightDarkRow = () => {
   const { theme, setTheme } = useTheme();
@@ -388,6 +402,10 @@ export const SettingsModal = ({
           </div>
 
           <FreqBadgeStylePicker />
+
+          <div className="mt-2">
+            <WordTagTintRow />
+          </div>
         </SimpleAccordion>
 
         <SimpleAccordion
