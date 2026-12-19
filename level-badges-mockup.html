@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Level badges: mockup</title>
+    <style>
+      :root {
+        --bg: #0a0a0a;
+        --fg: #fafafa;
+        --muted: #a3a3a3;
+        --line: #262626;
+        /* Option A: your proposal, tuned (3 hue families: green = beginner, blue = middle, warm = advanced) */
+        --a1: #bef264;
+        --a2: #22c55e;
+        --a3: #38bdf8;
+        --a4: #ec4899;
+        --a5: #f87171;
+        /* Option B: heat ramp (cool to hot) */
+        --b1: #67e8f9;
+        --b2: #4ade80;
+        --b3: #facc15;
+        --b4: #fb923c;
+        --b5: #f43f5e;
+        --none: #9ca3af;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.45 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 48px 0 6px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+      }
+      h3 {
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 22px 0 10px;
+        font-weight: 600;
+      }
+      p.note {
+        color: var(--muted);
+        margin: 4px 0 14px;
+        max-width: 760px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 28px;
+      }
+      .label {
+        width: 120px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      /* swatch strip */
+      .sw {
+        width: 54px;
+        height: 34px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 13px;
+        color: #0a0a0a;
+      }
+      .ramp {
+        height: 10px;
+        border-radius: 99px;
+        width: 100%;
+        max-width: 520px;
+      }
+
+      /* level meter: ascending bars */
+      .meter {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 1.5px;
+        height: 11px;
+        margin-right: 6px;
+      }
+      .meter i {
+        display: block;
+        width: 3px;
+        border-radius: 1px;
+        background: currentColor;
+        opacity: 0.22;
+      }
+      .meter i.on {
+        opacity: 1;
+      }
+
+      /* tiles */
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(6, 64px);
+        gap: 8px;
+      }
+      .tile {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        border: 4px solid;
+        border-bottom-width: 9px;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        background: #1e2a78;
+      }
+      .tile.d {
+        background: #162055;
+      }
+      .tile.dd {
+        background: #10173d;
+      }
+      .tile.cb {
+        position: relative;
+      }
+      .tile .corner {
+        position: absolute;
+        bottom: -9px;
+        left: 50%;
+        transform: translateX(-50%);
+        height: 9px;
+        line-height: 0;
+      }
+      .tile .corner .meter {
+        margin: 0;
+        height: 8px;
+      }
+
+      /* multiselect chips (white) */
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 99px;
+        background: #fafafa;
+        color: #0a0a0a;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .chip .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 4px;
+        margin-right: 7px;
+      }
+
+      /* practice filter pills (tinted) */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 64px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1.5px solid;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 99px;
+        margin-right: 7px;
+      }
+
+      /* tag badges */
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0 12px;
+        border-radius: 99px;
+        border: 1px solid #3f3f46;
+        font-weight: 600;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .tag.solid {
+        background: #fafafa;
+        color: #0a0a0a;
+        border-color: #fafafa;
+      }
+      .tag.quiet {
+        color: #a1a1aa;
+        border-color: #27272a;
+        font-weight: 500;
+      }
+      .tag .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 99px;
+        margin-right: 6px;
+      }
+      .tagcol {
+        width: 330px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+      .tagcol > div {
+        padding: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        border-top: 1px solid var(--line);
+      }
+      .tagcol > div:first-child {
+        border-top: 0;
+      }
+
+      .pop {
+        width: 330px;
+        border: 1px solid #3f3f46;
+        border-radius: 16px;
+        padding: 16px;
+        font-size: 13px;
+        text-align: center;
+      }
+      .pop .ramp {
+        margin: 8px auto 4px;
+        height: 8px;
+      }
+      .pop .ends {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px;
+      }
+      .card.pick {
+        border-color: #4ade80;
+      }
+      .card b.t {
+        display: block;
+        margin-bottom: 4px;
+      }
+      ul.b {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        color: #d4d4d4;
+      }
+      ul.b li {
+        margin: 2px 0;
+      }
+      .cvd {
+        filter: url(#deut);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <filter id="deut">
+        <feColorMatrix
+          type="matrix"
+          values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"
+        />
+      </filter>
+    </svg>
+    <main>
+      <h1>Level badges: “how advanced is this?” at a glance</h1>
+      <p class="note">
+        Mockup for JLPT, Jouyou grade, word tags, tile borders and filter
+        buttons. Colors alone can't show order (is blue harder than pink?), so
+        each idea pairs <b>one shared basic → advanced color ramp</b> with a
+        <b>shape cue that's clearly ordered</b>.
+      </p>
+
+      <div class="cols">
+        <div class="card">
+          <b class="t">1 · One ramp for everything</b>JLPT, grade and leveled
+          tags all read from the same 5 bands, so “green = beginner, red =
+          advanced” means the same thing everywhere.
+        </div>
+        <div class="card">
+          <b class="t">2 · A level meter, not just a dot</b>Ascending bars (like
+          a signal icon) replace the color dot. Bars filled = how far along.
+          Works for colorblind users and needs no legend.
+        </div>
+        <div class="card">
+          <b class="t">3 · Leveled tags loud, the rest quiet</b>Tags with a
+          level (Core, Bun, Shin, K Lvl, basic/common/fluent) get the meter and
+          come first. Plain lists (WK, KIC, Top 6k) go muted.
+        </div>
+      </div>
+
+      <!-- ===================================================== -->
+      <h2>Palettes compared</h2>
+      <p class="note">
+        Bottom row in each block is a deuteranopia (red-green colorblind)
+        simulation.
+      </p>
+
+      <div id="palettes"></div>
+
+      <div class="cols" style="margin-top: 20px">
+        <div class="card">
+          <b class="t">Current</b>
+          <ul class="b">
+            <li>N4 yellow and N3 blue have no “more advanced” feel</li>
+            <li>
+              Grade colors reuse JLPT hues at different levels (grade 4 cyan,
+              grade 5 blue = N3)
+            </li>
+          </ul>
+        </div>
+        <div class="card pick">
+          <b class="t">A · Your proposal, tuned ✓ recommended</b>
+          <ul class="b">
+            <li>
+              Three families: greens = beginner, blue = middle, warm = advanced
+            </li>
+            <li>Stays close to today's look</li>
+            <li>
+              N2 → pink-500 (more magenta) so it splits from N1's salmon red
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <b class="t">B · Heat ramp</b>
+          <ul class="b">
+            <li>
+              Cool → hot, fits the “heatmap” name, the most self-explanatory
+              order
+            </li>
+            <li>Bigger visual change; yellow in the middle is loud on tiles</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===================================================== -->
+      <h2>Option A applied</h2>
+
+      <div class="cols">
+        <div>
+          <h3>Kanji tiles: border = JLPT</h3>
+          <div class="tiles" id="tilesA"></div>
+          <h3>Tiles with a meter in the bottom border (optional)</h3>
+          <div class="tiles" id="tilesA2"></div>
+        </div>
+        <div>
+          <h3>Practice “Kanji to include” pills</h3>
+          <div class="row" id="pillsJ" style="margin-bottom: 10px"></div>
+          <div class="row" id="pillsG" style="gap: 6px"></div>
+          <h3>Filter multiselect chips</h3>
+          <div class="row" id="chips"></div>
+        </div>
+      </div>
+
+      <h3>Word tags: before → after</h3>
+      <div class="row" style="align-items: flex-start; gap: 24px">
+        <div class="tagcol" id="tagsBefore"></div>
+        <div class="tagcol" id="tagsAfter"></div>
+        <div>
+          <div class="pop" id="pop"></div>
+          <p class="note" style="max-width: 330px; margin-top: 10px">
+            The word-list popover gets the same ramp as a legend, so the
+            egg/moon emoji are no longer needed to show order (they can stay as
+            decoration).
+          </p>
+        </div>
+      </div>
+
+      <!-- ===================================================== -->
+      <h2>Open questions</h2>
+      <ul class="b" style="max-width: 760px">
+        <li>
+          <b>Grades:</b> 7 levels (1–6, 9) on a 5-band ramp. Mockup spreads them
+          over the ramp (1 lime … 9 red). Alternative: pair them by JLPT overlap
+          (1–2 → N5/N4 colors, 3–4 → N3, 5–6 → N2, 9 → N1).
+        </li>
+        <li>
+          <b>Series with no JLPT tie</b> (Core, K Lvl, basic/common/fluent):
+          color by position in their own series, or a neutral white meter so
+          they don't seem to claim an exact JLPT level? Mockup uses neutral
+          white.
+        </li>
+        <li>
+          <b>Frequency tiers</b> (basic → fluent) run the other way: basic =
+          most frequent. Mockup treats basic as 1 bar.
+        </li>
+        <li><b>Tile meter:</b> worth it, or keep tiles border-only?</li>
+      </ul>
+    </main>
+
+    <script>
+      const A = ["--a1", "--a2", "--a3", "--a4", "--a5"].map(
+        (v) => `var(${v})`
+      );
+      const B = ["--b1", "--b2", "--b3", "--b4", "--b5"].map(
+        (v) => `var(${v})`
+      );
+      const CUR = {
+        j: ["#22c55e", "#facc15", "#60a5fa", "#f472b6", "#f87171"],
+        g: [
+          "#22c55e",
+          "#84cc16",
+          "#facc15",
+          "#22d3ee",
+          "#60a5fa",
+          "#f472b6",
+          "#fb923c",
+        ],
+      };
+      const NONE = "var(--none)";
+      const J = ["N5", "N4", "N3", "N2", "N1"];
+      const G = ["1", "2", "3", "4", "5", "6", "9"];
+      // grades spread over the 5-band ramp
+      const gradeBands = [0, 1, 1, 2, 3, 3, 4];
+      const gradeColors = (ramp) => gradeBands.map((i) => ramp[i]);
+
+      const meter = (k, n, color) =>
+        `<span class="meter" style="color:${color}">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? "on" : ""}" style="height:${4 + (7 * (i + 1)) / n}px"></i>`).join("")}</span>`;
+
+      const swRow = (labels, colors) =>
+        labels
+          .map(
+            (l, i) =>
+              `<div class="sw" style="background:${colors[i]}">${l}</div>`
+          )
+          .join("") + `<div class="sw" style="background:${NONE}">~</div>`;
+
+      const block = (name, j, g) => `
+  <h3>${name}</h3>
+  <div class="row" style="margin-bottom:6px"><span class="label">JLPT</span>${swRow(J, j)}</div>
+  <div class="row" style="margin-bottom:6px"><span class="label">Grade</span>${swRow(G, g)}</div>
+  <div class="row cvd"><span class="label">colorblind sim</span>${swRow(J, j)}</div>`;
+
+      document.getElementById("palettes").innerHTML =
+        block("Current", CUR.j, CUR.g) +
+        block("A · your proposal, tuned", A, gradeColors(A)) +
+        block("B · heat ramp", B, gradeColors(B));
+
+      // tiles
+      const kanji = [
+        ["化", 1],
+        ["反", 1],
+        ["夫", 0],
+        ["欠", 2],
+        ["田", 0],
+        ["正", 0],
+        ["広", 1],
+        ["兄", 1],
+        ["皮", 3],
+        ["皿", 3],
+        ["礼", 2],
+        ["付", 2],
+        ["庁", 4],
+        ["句", 3],
+        ["弁", 2],
+        ["穴", 4],
+        ["鬱", 5],
+        ["丼", 5],
+      ];
+      const shade = ["", "d", "dd"];
+      document.getElementById("tilesA").innerHTML = kanji
+        .map(
+          ([k, l], i) =>
+            `<div class="tile ${shade[i % 3]}" style="border-color:${l === 5 ? NONE : A[l]}">${k}</div>`
+        )
+        .join("");
+      document.getElementById("tilesA2").innerHTML = kanji
+        .slice(0, 12)
+        .map(
+          ([k, l], i) =>
+            `<div class="tile cb ${shade[i % 3]}" style="border-color:${l === 5 ? NONE : A[l]}"><span class="corner">${l === 5 ? "" : meter(l + 1, 5, "#0a0a0a")}</span>${k}</div>`
+        )
+        .join("");
+
+      // pills
+      const pill = (label, c, k, n) =>
+        `<span class="pill" style="${n === 7 ? "min-width:0;padding:0 10px;" : ""}border-color:${c};background:color-mix(in srgb, ${c} 16%, #0a0a0a)">${k ? meter(k, n, c) : `<span class="dot" style="background:${c}"></span>`}${label}</span>`;
+      document.getElementById("pillsJ").innerHTML =
+        J.map((l, i) => pill(l, A[i], i + 1, 5)).join("") + pill("~", NONE);
+      document.getElementById("pillsG").innerHTML =
+        G.map((l, i) => pill(l, gradeColors(A)[i], i + 1, 7)).join("") +
+        pill("~", NONE);
+
+      // chips
+      const chip = (label, c, k, n) =>
+        `<span class="chip">${k ? meter(k, n, c).replace('class="meter"', 'class="meter" style="filter:brightness(.85)"') : `<span class="dot" style="background:${c}"></span>`}${label}</span>`;
+      document.getElementById("chips").innerHTML =
+        J.map((l, i) => chip(l, A[i], i + 1, 5)).join("") +
+        chip("Not in JLPT", NONE);
+
+      // tags
+      const tB = (t, cls = "") => `<span class="tag ${cls}">${t}</span>`;
+      const dot = (c) => `<span class="dot" style="background:${c}"></span>`;
+      const before = [
+        [
+          tB(dot(CUR.j[2]) + "N3", "solid"),
+          tB("🌱 basic"),
+          tB("📕 Minna 1"),
+          tB("📘 Quartet"),
+          tB(dot(CUR.j[3]) + "Shin N2"),
+          tB("🌓 K Lvl 3"),
+          tB(dot(CUR.j[1]) + "Bun N4"),
+          tB("🥚 Core 1"),
+          tB("WK"),
+          tB("KIC"),
+          tB("Top 6k JPDB"),
+        ],
+        [
+          tB(dot(CUR.j[4]) + "N1", "solid"),
+          tB("☘️ common"),
+          tB("📕 Minna 1"),
+          tB(dot(CUR.j[4]) + "Bun N1"),
+          tB("🌒 K Lvl 4"),
+          tB("🐥 Core 3"),
+          tB("WK"),
+          tB("7.3k Words"),
+          tB("KIC"),
+        ],
+        [tB("🌷 fluent"), tB("🌑 K Lvl 5"), tB("7.3k Words"), tB("KIC")],
+      ];
+      const W = "#fafafa";
+      const lv = (label, c, k, n, cls = "") =>
+        `<span class="tag ${cls}" ${cls ? "" : `style="border-color:color-mix(in srgb, ${c} 55%, #3f3f46)"`}>${meter(k, n, cls === "solid" ? (c === W ? "#0a0a0a" : c) : c)}${label}</span>`;
+      const q = (t) => tB(t, "quiet");
+      const after = [
+        [
+          lv("N3", A[2], 3, 5, "solid"),
+          lv("Shin N2", A[3], 3, 4),
+          lv("Bun N4", A[1], 2, 5),
+          lv("basic", W, 1, 3),
+          lv("Core 1", W, 1, 3),
+          lv("K Lvl 3", W, 3, 5),
+          q("📕 Minna 1"),
+          q("📘 Quartet"),
+          q("WK"),
+          q("KIC"),
+          q("Top 6k JPDB"),
+        ],
+        [
+          lv("N1", A[4], 5, 5, "solid"),
+          lv("Bun N1", A[4], 5, 5),
+          lv("common", W, 2, 3),
+          lv("Core 3", W, 3, 3),
+          lv("K Lvl 4", W, 4, 5),
+          q("📕 Minna 1"),
+          q("WK"),
+          q("7.3k Words"),
+          q("KIC"),
+        ],
+        [
+          lv("fluent", W, 3, 3),
+          lv("K Lvl 5", W, 5, 5),
+          q("7.3k Words"),
+          q("KIC"),
+        ],
+      ];
+      const col = (title, rows) =>
+        `<div style="color:var(--muted);font-weight:600">${title}</div>` +
+        rows.map((r) => `<div>${r.join("")}</div>`).join("");
+      document.getElementById("tagsBefore").innerHTML = col("Before", before);
+      document.getElementById("tagsAfter").innerHTML = col("After", after);
+
+      document.getElementById("pop").innerHTML = `
+  These word lists are community-maintained and may differ from the official editions. <u>Suggest an edit.</u>
+  <div style="border-top:1px dotted #52525b;margin:12px 0"></div>
+  <b>Levels: more basic → more advanced</b>
+  <div class="ramp" style="background:linear-gradient(90deg,${A.join(",")})"></div>
+  <div class="ends"><span>basic</span><span>advanced</span></div>
+  <div style="margin-top:10px;display:grid;gap:6px;justify-items:center">
+    <span>${meter(1, 3, W)}Core 1 → ${meter(3, 3, W)}Core 3</span>
+    <span>${meter(1, 4, A[1])}Shin N4 → ${meter(4, 4, A[4])}Shin N1</span>
+    <span>${meter(1, 5, A[0])}Bun N5 → ${meter(5, 5, A[4])}Bun N1</span>
+    <span>${meter(1, 5, W)}K Lvl 1 → ${meter(5, 5, W)}K Lvl 5</span>
+  </div>`;
+    </script>
+  </body>
+</html>
