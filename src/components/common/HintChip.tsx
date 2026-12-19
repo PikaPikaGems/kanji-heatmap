@@ -25,7 +25,7 @@ export const HintChip = ({
       "pointer-events-none absolute z-20 whitespace-nowrap px-2 py-0.5 text-xs border rounded-md shadow-sm bg-background animate-search-type-hint",
       tone === "warning"
         ? cn("border-amber-500", cnWarningText)
-        : "font-semibold border-cyan-500 text-cyan-600 dark:text-cyan-300",
+        : "font-semibold border-cyan-600 text-cyan-600 dark:border-neon-accent dark:text-neon-accent",
       className
     )}
     role="status"

@@ -15,7 +15,7 @@ export const cnColorful = () => {
 };
 
 const SMALL_TILE_CN =
-  "!border-4 !rounded-lg !hover:border-cyan-500 !hover:bg-lime-500 motion-reduce:transition-none";
+  "!border-4 !rounded-lg !hover:border-neon-accent !hover:bg-lime-500 motion-reduce:transition-none";
 
 const BIG_TILE_CN = "!border-8 !rounded-xl motion-reduce:transition-none";
 export const randomCnColorful = () => {

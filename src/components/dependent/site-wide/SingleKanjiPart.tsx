@@ -20,7 +20,7 @@ export const SoundHint = ({
   phonetics: string[];
 }) => {
   return (
-    <div className="px-2 py-1.5 mx-auto mb-2 text-left border max-w-64 rounded-xl border-lime-400/40 bg-lime-400/5">
+    <div className="px-2 py-1.5 mx-auto mb-2 text-left border max-w-64 rounded-xl border-lime-500/40 bg-lime-500/5">
       <p className="font-normal leading-snug text-center whitespace-normal text-muted-foreground">
         Sound hint for kanji with <span className="kanji-font">{kanji}</span>:
       </p>
@@ -87,7 +87,7 @@ export const SingleKanjiPart = ({
     </div>
   );
 
-  const triggerClassName = `flex flex-col my-1 kanji-font text-3xl border-2 rounded-2xl p-2 ${canOpenPopover ? "hover:border-solid hover:border-neon-accent" : "cursor-default"} ${phonetics.length > 0 ? " border-lime-400" : "border-dotted"}`;
+  const triggerClassName = `flex flex-col my-1 kanji-font text-3xl border-2 rounded-2xl p-2 ${canOpenPopover ? "hover:border-solid hover:border-neon-accent" : "cursor-default"} ${phonetics.length > 0 ? " border-lime-500" : "border-dotted"}`;
 
   if (!canOpenPopover) {
     if (phonetics.length > 0) {

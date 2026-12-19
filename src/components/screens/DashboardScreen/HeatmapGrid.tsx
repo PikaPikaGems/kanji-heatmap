@@ -109,7 +109,7 @@ export const HeatmapCell = ({
       style={{ width: cellPx, height: cellPx }}
       className={cn(
         "cursor-pointer rounded-[2px] outline-none transition-colors",
-        "hover:bg-cyan-400 hover:border-foreground",
+        "hover:bg-neon-accent hover:border-foreground",
         "hover:ring-2 hover:ring-foreground/30 hover:ring-offset-1 hover:ring-offset-background",
         "focus-visible:ring-2 focus-visible:ring-ring",
         fillCn

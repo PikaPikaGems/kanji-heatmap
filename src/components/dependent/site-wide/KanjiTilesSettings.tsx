@@ -133,7 +133,7 @@ const AccentEdgePicker = () => {
             className={cn(
               "flex flex-col items-center gap-1.5 px-1 py-3 border-2 rounded-2xl transition-colors",
               selected
-                ? "border-lime-500 dark:border-lime-400 bg-lime-500/10"
+                ? "border-lime-500 bg-lime-500/10"
                 : "border-border hover:border-muted-foreground"
             )}
           >

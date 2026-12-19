@@ -33,10 +33,10 @@ export const frequencyLabels: Record<FrequencyCategory, string> = {
   "↓": "Almost Never Used",
 };
 
-/** Text colour for each category: cyan (most used) through red (least). */
+/** Text colour for each category: neon cyan (most used) through red (least). */
 export const frequencyColors: Record<FrequencyCategory, string> = {
-  "↑↑↑": "text-cyan-300",
-  "↑↑": "text-cyan-500",
+  "↑↑↑": "text-neon-accent",
+  "↑↑": "text-sky-400",
   "↑": "text-green-500",
   "↔": "text-yellow-500",
   "↓": "text-red-500",

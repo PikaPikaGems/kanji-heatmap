@@ -42,5 +42,5 @@ export const useHighlightBookmarked = (): [
 /** Solid fills for highlighted bookmarks, with black text on both. */
 export const BOOKMARKED_FILL_CN = {
   bookmarked: "bg-green-500",
-  reviewing: "bg-lime-400",
+  reviewing: "bg-lime-500",
 } as const;
