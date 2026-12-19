@@ -64,7 +64,7 @@
     "cmdk": "1.0.0",
     "dexie": "4.4.4",
     "dmak": "^0.3.1",
-    "engine-contract": "github:PikaPikaGems/experimental-engine-contract#8790d5d819f1d2c8a8d4c7acf9bf5a7225b30134",
+    "engine-contract": "github:PikaPikaGems/experimental-engine-contract#f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28",
     "kanji-glyph-graph": "github:PikaPikaGems/kanji-glyph-graph#ff0632ad2a753ab7245ea64b3a87d8c648cdae6b",
     "lucide-react": "^1.55.0",
     "marked": "^18.0.6",
