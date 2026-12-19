@@ -2,12 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Level badge colors: mockup v3</title>
+    <title>Level badge colors: mockup v4</title>
     <style>
-      :root {
-        --n5: #bbf7d0;
-        --blue: #3b82f6;
-      }
       * {
         box-sizing: border-box;
       }
@@ -47,13 +43,13 @@
       p.note {
         color: #a3a3a3;
         margin: 4px 0 14px;
-        max-width: 820px;
+        max-width: 840px;
       }
       code {
         background: #1c1c1c;
         padding: 1px 5px;
         border-radius: 4px;
-        font-size: 13px;
+        font-size: 12.5px;
       }
       .row {
         display: flex;
@@ -85,8 +81,67 @@
         font-size: 10px;
         opacity: 0.75;
       }
+      .sw.gone {
+        opacity: 0.35;
+        position: relative;
+      }
+      .sw.gone::after {
+        content: "";
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        top: 50%;
+        border-top: 2px solid #fafafa;
+        transform: rotate(-12deg);
+      }
+      .arrow {
+        color: #a3a3a3;
+        font-size: 20px;
+        margin: 0 6px;
+      }
 
-      /* option picker */
+      table.t {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      table.t th {
+        text-align: left;
+        color: #a3a3a3;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 6px 10px;
+        border-bottom: 1px solid #262626;
+      }
+      table.t td {
+        padding: 7px 10px;
+        border-bottom: 1px solid #1c1c1c;
+        vertical-align: top;
+      }
+      table.t td.m {
+        color: #a3a3a3;
+        font-size: 13px;
+      }
+      table.t tr.grp td {
+        font-weight: 700;
+        padding-top: 18px;
+        border-bottom: 0;
+      }
+      .q {
+        color: #facc15;
+        font-weight: 700;
+      }
+      .bad {
+        color: #facc15;
+        font-weight: 700;
+      }
+      .good {
+        color: #fafafa;
+        font-weight: 700;
+      }
+
       .opts {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -112,6 +167,7 @@
         width: 26px;
         height: 26px;
         border-radius: 7px;
+        flex: none;
       }
       .opt .dist {
         font-size: 12px;
@@ -119,21 +175,12 @@
         margin-top: 8px;
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 10px;
+        gap: 2px 10px;
       }
-      .dist b.bad {
-        color: #facc15;
-      }
-      .dist b.ok {
-        color: #fafafa;
-      }
-      .opt .bad-note {
-        color: #facc15;
-        font-size: 12px;
-        font-weight: 700;
+      .opt .dist.before {
+        opacity: 0.55;
       }
 
-      /* tiles */
       .tiles {
         display: grid;
         grid-template-columns: repeat(8, 56px);
@@ -173,7 +220,6 @@
         margin-top: 2px;
       }
 
-      /* app badges */
       .tag {
         display: inline-flex;
         align-items: center;
@@ -188,9 +234,10 @@
       .tag.solid {
         background: #fafafa;
         color: #0a0a0a;
+        border-color: #fafafa;
       }
-      .tag.lvl {
-        border-width: 1.5px;
+      .tag.fgb {
+        border-color: #fafafa;
       }
       .sq {
         width: 9px;
@@ -198,38 +245,6 @@
         border-radius: 2.5px;
         margin-right: 6px;
         flex: none;
-      }
-
-      table.all {
-        border-collapse: collapse;
-        width: 100%;
-      }
-      table.all th {
-        text-align: left;
-        color: #a3a3a3;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        padding: 6px 10px;
-        border-bottom: 1px solid #262626;
-      }
-      table.all td {
-        padding: 7px 10px;
-        border-bottom: 1px solid #1c1c1c;
-      }
-      table.all td.why {
-        color: #a3a3a3;
-        font-size: 13px;
-      }
-      table.all tr.grp td {
-        font-weight: 700;
-        padding-top: 18px;
-        border-bottom: 0;
-      }
-      .q {
-        color: #facc15;
-        font-weight: 700;
       }
 
       .tagcol {
@@ -290,6 +305,11 @@
         font-size: 13px;
         text-align: center;
       }
+      .card {
+        border: 1px solid #262626;
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
       ul.b {
         margin: 6px 0 0;
         padding-left: 18px;
@@ -302,52 +322,116 @@
   </head>
   <body>
     <main>
-      <h1>Level badge colors: v3</h1>
+      <h1>Level badge colors: v4</h1>
       <p class="note">
-        Click an option in the two pickers below and the whole page recolors.
-        “Distance” is how different two colors look (OKLab × 100):
-        <b style="color: #facc15">under 12</b> is easy to confuse, 15+ is easy
-        to tell apart.
+        Step 1 is a cleanup in the app: one cyan and one lime. That cleanup is
+        what makes <code>sky-400</code> and <code>green-300</code> safe to use.
+        “Distance” = how different two colors look (OKLab × 100):
+        <span class="bad">under 12</span> is easy to confuse, 15+ is easy to
+        tell apart.
       </p>
 
-      <h2>Colors already taken (never reuse)</h2>
-      <div class="row" id="taken"></div>
+      <!-- =============================================== -->
+      <h2>Step 1 · One cyan, one lime (app fix, before the redesign)</h2>
+      <div class="row" style="margin: 10px 0 4px">
+        <span style="width: 60px; color: #a3a3a3; font-size: 13px">Cyan</span>
+        <div class="sw gone" style="background: #22d3ee">cyan-400</div>
+        <div class="sw gone" style="background: #06b6d4">cyan-500</div>
+        <div class="sw gone" style="background: #67e8f9">cyan-300</div>
+        <span class="arrow">→</span>
+        <div class="sw" style="background: #2effff">
+          neon accent<small>#2effff</small>
+        </div>
+      </div>
+      <div class="row" style="margin: 6px 0 14px">
+        <span style="width: 60px; color: #a3a3a3; font-size: 13px">Lime</span>
+        <div class="sw gone" style="background: #a3e635">lime-400</div>
+        <span class="arrow">→</span>
+        <div class="sw" style="background: #84cc16">
+          lime-500<small>#84cc16</small>
+        </div>
+      </div>
       <p class="note">
-        <code>lime-500</code> = “Bookmarked &amp; Reviewing” tile border,
-        <code>lime-400</code> = reading/part highlights,
-        <code>cyan-400/500</code> = hint chips and hovers, neon
-        <code>#2effff</code> = the app's accent.
+        Why these two: the neon accent is already the app's main highlight (20+
+        hover states), and <code>lime-500</code> is the “Bookmarked &amp;
+        Reviewing” tile border. Keeping <code>lime-500</code> (not
+        <code>lime-400</code>) leaves more room for a light green.
       </p>
 
-      <h2>N5: pick a light green</h2>
+      <table class="t" id="audit"></table>
+      <p class="note" style="margin-top: 12px">
+        Left alone: the theme-color picker (<code
+          >use-change-theme-color.ts</code
+        >
+        lists lime-500 and cyan-700 as colors the user picks), and the
+        <code>#2effff</code> already in <code>glyph-graph-kh.css</code>,
+        <code>generic-cn.ts</code> and the AI prompts (it's the same neon).
+      </p>
+
+      <!-- =============================================== -->
+      <h2>Can we use lime for a level?</h2>
+      <div class="cols">
+        <div class="card">
+          <b>My take: keep lime reserved, use a green next to it</b>
+          <ul class="b">
+            <li>
+              Lime on a tile border already means “Bookmarked &amp; Reviewing”.
+              If grade 2 or N5 were lime, switching the tile-border setting
+              would make the same color mean two things.
+            </li>
+            <li>
+              After the cleanup there's only one lime (<code>lime-500</code>),
+              so <code>green-300</code> is 14 away from it: different enough.
+            </li>
+            <li>
+              Today grade 2 <i>is</i> <code>lime-500</code>, so this clash
+              already exists; the redesign removes it.
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <b>Is sky-400 too close to cyan?</b>
+          <ul class="b">
+            <li>
+              <b>Today, yes:</b> 7 from <code>cyan-400</code>, 6 from
+              <code>cyan-500</code>.
+            </li>
+            <li>
+              <b>After the cleanup, no:</b> 18 from the neon accent, the only
+              cyan left.
+            </li>
+            <li>
+              So the cleanup is what makes <code>sky-400</code> usable. Bluer
+              shades are in the picker below if you want extra margin.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- =============================================== -->
+      <h2>N5: light green</h2>
       <p class="note">
-        N4 also moves, from <code>green-500</code> to <code>green-600</code>:
-        <code>green-500</code> is only 8 away from the lime “Bookmarked &amp;
-        Reviewing” border.
+        Bright row = distance after the cleanup. Faded row = against the colors
+        being removed. Lime and cyan sit on either side of green, so no light
+        green can be far from both; these are the best balances.
       </p>
       <div class="opts" id="n5opts"></div>
 
-      <h2>N3: pick a bright blue</h2>
-      <p class="note">
-        The v2 blue (<code>sky-400</code>) was 6–7 away from cyan: too close.
-        Bluer options:
-      </p>
+      <h2>N3: bright blue</h2>
       <div class="opts" id="blueopts"></div>
 
+      <!-- =============================================== -->
       <h2>The palette</h2>
-      <h3>Level colors (JLPT and tags)</h3>
-      <div class="row" id="lvl"></div>
-      <h3>Jouyou grade</h3>
+      <h3>JLPT</h3>
+      <div class="row" id="jlpt"></div>
+      <h3>Jouyou grade · 3 = royal blue, 9 = N1 red</h3>
       <div class="row" id="grade"></div>
+      <h3>Other level colors</h3>
+      <div class="row" id="extra"></div>
 
+      <!-- =============================================== -->
       <h2>Every tag</h2>
-      <p class="note">
-        Rounded-square dot, no tint.
-        <b>JLPT, Shin, Bun and the Top 6k lists</b> also get a border in their
-        color; the rest keep today's gray border. Core and K Lvl lose their
-        emojis, every textbook uses 📚, Kaishi is 🌱🌱.
-      </p>
-      <table class="all" id="all"></table>
+      <table class="t" id="all"></table>
 
       <h2>In the app</h2>
       <div class="row" style="align-items: flex-start; gap: 20px">
@@ -360,7 +444,7 @@
           <div class="tiles" id="tilesJ"></div>
           <h3>Tiles: border = Jouyou grade</h3>
           <div class="tiles" id="tilesG"></div>
-          <h3>Next to the taken colors</h3>
+          <h3>Next to lime-500 and the neon accent</h3>
           <div class="tiles" id="tilesT"></div>
         </div>
         <div>
@@ -374,35 +458,35 @@
       </div>
 
       <h2>Open questions</h2>
-      <ul class="b" style="max-width: 820px">
+      <ul class="b" style="max-width: 840px">
         <li>
-          <b>Blue on blue tiles:</b> tile backgrounds are navy, so a deeper blue
-          border is a bit harder to see than <code>sky-400</code> was. Check the
-          tile rows with each blue option.
+          <b>Light theme:</b> neon and <code>lime-500</code> are unreadable as
+          <i>text</i> on white, which is why light mode uses
+          <code>text-cyan-600</code>, <code>text-lime-600/700</code>. Keep those
+          as light-mode-only text shades, or change them too?
         </li>
         <li>
-          <b>🌱🌱 Kaishi next to 🌱 basic:</b> both use 🌱, so a basic word in
-          Kaishi shows 🌱🌱 and 🌱 side by side. OK, or change basic's emoji?
+          <b>Frequency colors</b> (<code>kanji-section-constants.ts</code>): ↑↑↑
+          is <code>cyan-300</code> and ↑↑ is <code>cyan-500</code>, two steps of
+          a scale. With one cyan, ↑↑↑ = neon and ↑↑ needs another color
+          (<code>sky-400</code>?).
         </li>
         <li>
-          <b>Grade 1 = N5 green, grade 4 = N3 blue:</b> they share colors with
-          JLPT. Fine since only one meaning shows at a time, or should grades
-          get their own shades?
+          <b>Grade 3 royal blue next to grade 4 sky:</b> 16 apart, OK. Azure
+          would be only 11 from sky, so I used royal blue.
         </li>
         <li>
-          <b>Quartet / Tobira</b> still pink (intermediate, ~N3–N2),
-          <b>7.3k Words / WK / KIC</b> still neutral: confirm.
+          <b>Bookmarked border</b> reuses the N5 color in code; it should keep
+          its own <code>green-500</code>.
         </li>
         <li>
-          <b>Bookmarked border</b> reuses the N5 color in code. With a pale N5
-          it would turn pale too, unless it keeps its own
-          <code>green-500</code>.
+          <b>Quartet / Tobira</b> 📙, <b>Minna 2</b> 📘: the book color now
+          carries the level. Confirm.
         </li>
       </ul>
     </main>
 
     <script>
-      // ---------- color distance (OKLab) ----------
       const lin = (c) => {
         c /= 255;
         return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -433,100 +517,152 @@
           100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])
         );
       };
+      const $ = (id) => document.getElementById(id);
 
-      const TAKEN = [
+      const AFTER = [
         ["lime-500", "#84cc16"],
+        ["neon", "#2effff"],
+      ];
+      const BEFORE = [
         ["lime-400", "#a3e635"],
         ["cyan-400", "#22d3ee"],
         ["cyan-500", "#06b6d4"],
-        ["neon", "#2effff"],
       ];
       const N4 = "#16a34a",
+        ROYAL = "#3b82f6",
         VIOLET = "#a78bfa",
         PINK = "#ec4899",
         RED = "#f87171",
         GRAY = "#9ca3af";
+
       const N5_OPTS = [
         [
-          "Pale mint",
-          "#bbf7d0",
-          "green-200",
-          "Recommended: farthest from lime and cyan while still clearly green.",
-        ],
-        ["Honeydew", "#c6f6d5", "custom", "Even paler; almost white on dark."],
-        [
-          "Pale sage",
-          "#b8d8b8",
-          "custom",
-          "Muted, grayish green. Calm, but a bit dull.",
-        ],
-        [
-          "Celadon",
-          "#ace1af",
-          "custom",
-          "Soft green, slightly closer to lime-400.",
-        ],
-        [
-          "green-300 (v2)",
-          "#86efac",
           "green-300",
-          "What you didn't like. Shown for comparison.",
+          "#86efac",
+          "Recommended. The one you liked; fine once lime-400 is gone.",
+        ],
+        [
+          "Soft green",
+          "#93dca8",
+          "A little calmer; equally far from lime and neon.",
+        ],
+        ["Mint", "#7ee6a6", "A touch deeper and more saturated."],
+        [
+          "Light mint",
+          "#a3f0bc",
+          "Paler; farthest from lime, closest to neon.",
         ],
       ];
       const BLUE_OPTS = [
         [
-          "Royal blue",
-          "#3b82f6",
-          "blue-500",
-          "Recommended: farthest from cyan.",
-        ],
-        ["Azure", "#4f8ef7", "custom", "A touch lighter; still clear of cyan."],
-        [
-          "Cornflower",
-          "#6c9cff",
-          "custom",
-          "Lightest, but close to light violet.",
-        ],
-        [
-          "sky-400 (v2)",
-          "#38bdf8",
           "sky-400",
-          "Too close to cyan. Shown for comparison.",
+          "#38bdf8",
+          "Recommended. The one you liked; fine once cyan-400/500 are gone.",
+        ],
+        [
+          "Deeper sky",
+          "#2aaef5",
+          "Between sky-400 and sky-500: more margin from neon.",
+        ],
+        [
+          "Light azure",
+          "#4fb0ff",
+          "Bluer still; closest to royal blue (grade 3).",
         ],
       ];
       let n5 = N5_OPTS[0][1],
         blue = BLUE_OPTS[0][1];
-      const $ = (id) => document.getElementById(id);
 
-      const distLine = (hex, extra) =>
-        [...TAKEN, ...extra]
+      const AUDIT = [
+        ["Cyan → neon accent"],
+        [
+          "<code>HeatmapGrid.tsx</code>",
+          "hover <code>bg-cyan-400</code>",
+          "hover <code>bg-neon-accent</code>",
+        ],
+        [
+          "<code>cn-fns.ts</code>",
+          "hover <code>border-cyan-500</code>",
+          "hover <code>border-neon-accent</code>",
+        ],
+        [
+          "<code>HintChip.tsx</code>",
+          "<code>border-cyan-500</code>, dark <code>text-cyan-300</code>",
+          "<code>border-neon-accent</code>, dark <code>text-neon-accent</code>",
+        ],
+        [
+          "<code>kanji-section-constants.ts</code>",
+          "↑↑↑ <code>text-cyan-300</code>, ↑↑ <code>text-cyan-500</code>",
+          "<span class='q'>?</span> ↑↑↑ neon, ↑↑ another color (see questions)",
+        ],
+        [
+          "<code>jouyou-grade.ts</code>",
+          "grade 4 <code>cyan-400</code>",
+          "goes away with the new grade colors",
+        ],
+        ["Lime → lime-500"],
+        [
+          "<code>KanjiTilesSettings.tsx</code>, <code>MasteryCard.tsx</code>, <code>KanjiReadingBadge.tsx</code>",
+          "<code>border-lime-500 dark:border-lime-400</code>",
+          "<code>border-lime-500</code> (drop the dark variant)",
+        ],
+        [
+          "<code>SingleKanjiPart.tsx</code>",
+          "<code>border-lime-400</code>, <code>bg-lime-400/5</code>",
+          "<code>border-lime-500</code>, <code>bg-lime-500/5</code>",
+        ],
+        [
+          "<code>kanji-item-button-hooks.tsx</code>",
+          "<code>!bg-lime-400</code>",
+          "<code>!bg-lime-500</code>",
+        ],
+        [
+          "<code>use-heatmap-metric.ts</code>",
+          "reviewing <code>bg-lime-400</code>",
+          "<code>bg-lime-500</code>",
+        ],
+        [
+          "<code>jouyou-grade.ts</code>",
+          "grade 2 <code>lime-500</code>",
+          "goes away with the new grade colors",
+        ],
+        ["Light theme text (unchanged?)"],
+        [
+          "<code>HintChip</code>, <code>StudyNoteVocabButton</code>, <code>AiExplanationMarkdown</code>, <code>editorHighlightClasses</code>",
+          "<code>text-cyan-600</code>, <code>text-lime-600/700</code> on white",
+          "<span class='q'>?</span> keep: neon/lime-500 text is unreadable on white",
+        ],
+      ];
+      $("audit").innerHTML =
+        `<tr><th>File</th><th>Now</th><th>Proposed</th></tr>` +
+        AUDIT.map((r) =>
+          r.length === 1
+            ? `<tr class="grp"><td colspan="3">${r[0]}</td></tr>`
+            : `<tr><td>${r[0]}</td><td class="m">${r[1]}</td><td>${r[2]}</td></tr>`
+        ).join("");
+
+      const dl = (hex, set) =>
+        set
           .map(([n, h]) => {
             const d = dist(hex, h);
-            return `<span>${n} <b class="${d < 12 ? "bad" : "ok"}">${d}</b></span>`;
+            return `<span>${n} <span class="${d < 12 ? "bad" : "good"}">${d}</span></span>`;
           })
           .join("");
-
-      const fgOn = (hex) =>
-        ["#16a34a", "#3b82f6", "#7c3aed", "#ec4899", "#4f8ef7"].includes(hex)
-          ? "#fff"
-          : "#0a0a0a";
-      const sw = (t, hex, sub) =>
-        `<div class="sw" style="background:${hex};color:${fgOn(hex)}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span></div>`;
-
       function picker(el, opts, current, extra, onPick) {
         el.innerHTML = opts
           .map(
-            ([name, hex, tw, why], i) => `
+            ([name, hex, why], i) => `
     <div class="opt ${hex === current ? "on" : ""}" data-i="${i}">
-      <div class="head"><span class="big" style="background:${hex}"></span>${name} <small style="color:#a3a3a3;font-weight:500">${tw} ${hex}</small></div>
+      <div class="head"><span class="big" style="background:${hex}"></span>${name} <small style="color:#a3a3a3;font-weight:500">${hex}</small></div>
       <div class="tiles sm">
         <div><div class="tile" style="border-color:${hex}">学</div><div class="tcap">this</div></div>
         <div><div class="tile d" style="border-color:#84cc16">本</div><div class="tcap">lime-500</div></div>
         <div><div class="tile" style="border-color:${hex}">日</div><div class="tcap">this</div></div>
-        <div><div class="tile dd" style="border-color:#22d3ee">人</div><div class="tcap">cyan-400</div></div>
+        <div><div class="tile dd" style="border-color:#2effff">人</div><div class="tcap">neon</div></div>
       </div>
       <div style="font-size:13px;margin-top:8px;color:#d4d4d4">${why}</div>
-      <div class="dist">${distLine(hex, extra)}</div>
+      <div class="dist">${dl(hex, [...AFTER, ...extra])}</div>
+      <div class="dist before">removed: ${dl(hex, BEFORE)}</div>
     </div>`
           )
           .join("");
@@ -539,15 +675,18 @@
         );
       }
 
-      const sq = (hex) => `<span class="sq" style="background:${hex}"></span>`;
-      // border: true = colored border (JLPT, Shin, Bun, Top 6k)
-      const tag = (label, hex, { border = false, solid = false } = {}) => {
-        if (!hex) return `<span class="tag">${label}</span>`;
-        const style = border
-          ? `style="border-color:${hex};${solid ? "box-shadow:0 0 0 1px " + hex : ""}"`
-          : "";
-        return `<span class="tag ${solid ? "solid" : ""} ${border ? "lvl" : ""}" ${style}>${sq(hex)}${label}</span>`;
-      };
+      const fgOn = (h) => ([N4, ROYAL, PINK].includes(h) ? "#fff" : "#0a0a0a");
+      const sw = (t, h, sub) =>
+        `<div class="sw" style="background:${h};color:${fgOn(h)}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span></div>`;
+      const sq = (h) => `<span class="sq" style="background:${h}"></span>`;
+
+      // Badge styles
+      const jlptB = (l, h) => `<span class="tag solid">${sq(h)}${l}</span>`; // white, dot, no colored border
+      const seriesB = (l, h) =>
+        `<span class="tag" style="border-color:${h};background:color-mix(in srgb, ${h} 18%, #0a0a0a)">${sq(h)}${l}</span>`; // Shin/Bun: dot + border + tint
+      const dotB = (l, h) => `<span class="tag">${sq(h)}${l}</span>`; // Core, K Lvl
+      const plainB = (l) => `<span class="tag">${l}</span>`; // Kaishi, tiers, textbooks, neutral
+      const fgB = (l) => `<span class="tag fgb">${l}</span>`; // Top 6k lists
 
       function render() {
         const L = { lg: n5, g: N4, b: blue, v: VIOLET, p: PINK, r: RED };
@@ -561,14 +700,13 @@
         const GR = [
           ["1", n5],
           ["2", N4],
-          ["3", "#fde047"],
+          ["3", ROYAL],
           ["4", blue],
-          ["5", "#7c3aed"],
+          ["5", VIOLET],
           ["6", PINK],
-          ["9", "#fb923c"],
+          ["9", RED],
         ];
 
-        $("taken").innerHTML = TAKEN.map(([n, h]) => sw(n, h, h)).join("");
         picker(
           $("n5opts"),
           N5_OPTS,
@@ -580,142 +718,129 @@
           $("blueopts"),
           BLUE_OPTS,
           blue,
-          [["violet-400", VIOLET]],
+          [
+            ["grade 3 royal", ROYAL],
+            ["violet-400", VIOLET],
+          ],
           (v) => (blue = v)
         );
 
-        $("lvl").innerHTML = [
-          ["Light green", L.lg],
-          ["Green", L.g],
-          ["Bright blue", L.b],
-          ["Light violet", L.v],
-          ["Pink", L.p],
-          ["Red", L.r],
-          ["Gray", GRAY],
-        ]
-          .map(([n, h]) => sw(n, h, h))
-          .join("");
+        $("jlpt").innerHTML =
+          JL.map(([l, h]) => sw(l, h, h)).join("") + sw("~", GRAY, "gray-400");
         $("grade").innerHTML =
-          GR.map(([n, h]) => sw("Grade " + n, h, h)).join("") +
+          GR.map(([l, h]) => sw("Grade " + l, h, h)).join("") +
           sw("~", GRAY, "none");
+        $("extra").innerHTML = sw("Light violet", VIOLET, "K Lvl 4");
 
         const ROWS = [
-          ["JLPT (colored border)"],
-          ...JL.map(([l, h]) => [l, h, { border: true, solid: true }, ""]),
-          ["Shin / Bun (colored border, follow JLPT)"],
-          ["Bun N5", L.lg, { border: true }, ""],
-          ["Shin N4", L.g, { border: true }, ""],
-          ["Bun N4", L.g, { border: true }, ""],
-          ["Shin N3", L.b, { border: true }, ""],
-          ["Bun N3", L.b, { border: true }, ""],
-          ["Shin N2", L.p, { border: true }, ""],
-          ["Bun N2", L.p, { border: true }, ""],
-          ["Shin N1", L.r, { border: true }, ""],
-          ["Bun N1", L.r, { border: true }, ""],
-          ["Top frequency lists (colored border)"],
-          ["Top 6k Jiten Moe", L.b, { border: true }, ""],
-          ["Top 6k JPDB", L.b, { border: true }, ""],
-          ["Frequency tier"],
-          ["🌱 basic", L.lg, {}, ""],
-          ["☘️ common", L.b, {}, ""],
-          ["🌷 fluent", L.p, {}, ""],
-          ["Beginner deck"],
-          ["🌱🌱 Kaishi 1.5k", L.lg, {}, "new emoji"],
-          ["Textbooks (all 📚)"],
-          ["📚 Minna 1", L.g, {}, "N5"],
-          ["📚 Genki", L.g, {}, "N5–N4"],
-          ["📚 Minna 2", L.b, {}, "N4"],
-          [
-            "📚 Quartet",
-            L.p,
-            {},
-            "<span class='q'>?</span> intermediate, ~N3–N2",
-          ],
-          [
-            "📚 Tobira",
-            L.p,
-            {},
-            "<span class='q'>?</span> intermediate, ~N3–N2",
-          ],
-          ["Core (no emoji)"],
-          ["Core 1", L.g, {}, ""],
-          ["Core 2", L.b, {}, ""],
-          ["Core 3", L.p, {}, ""],
-          ["K Lvl (no emoji)"],
-          ["K Lvl 1", L.lg, {}, ""],
-          ["K Lvl 2", L.g, {}, ""],
-          ["K Lvl 3", L.b, {}, ""],
-          ["K Lvl 4", L.v, {}, "light violet bridge"],
-          ["K Lvl 5", L.p, {}, ""],
-          ["Neutral (today's badge, unchanged)"],
-          ["WK", null, {}, ""],
-          ["KIC", null, {}, ""],
-          ["7.3k Words", null, {}, ""],
-          ["👍 Handpicked", null, {}, ""],
-          ["👀 Reviewed", null, {}, ""],
-          ["⚠️ Variant", null, {}, ""],
-          ["👤 Name", null, {}, ""],
+          ["JLPT · white badge, square dot, no colored border"],
+          ...JL.map(([l, h]) => [jlptB(l, h), ""]),
+          ["Shin / Bun · square dot, colored border, tint"],
+          ...[
+            ["Bun N5", L.lg],
+            ["Shin N4", L.g],
+            ["Bun N4", L.g],
+            ["Shin N3", L.b],
+            ["Bun N3", L.b],
+            ["Shin N2", L.p],
+            ["Bun N2", L.p],
+            ["Shin N1", L.r],
+            ["Bun N1", L.r],
+          ].map(([l, h]) => [seriesB(l, h), ""]),
+          ["Core / K Lvl · square dot, gray border"],
+          [dotB("Core 1", L.g), ""],
+          [dotB("Core 2", L.b), ""],
+          [dotB("Core 3", L.p), ""],
+          [dotB("K Lvl 1", L.lg), ""],
+          [dotB("K Lvl 2", L.g), ""],
+          [dotB("K Lvl 3", L.b), ""],
+          [dotB("K Lvl 4", L.v), "light violet bridge"],
+          [dotB("K Lvl 5", L.p), ""],
+          ["Textbooks · no dot, the book color is the level"],
+          [plainB("📗 Genki"), "green · N5–N4"],
+          [plainB("📗 Minna 1"), "green · N5"],
+          [plainB("📘 Minna 2"), "blue · N4"],
+          [plainB("📙 Quartet"), "orange · intermediate"],
+          [plainB("📙 Tobira"), "orange · intermediate"],
+          ["Kaishi / frequency tier · no dot, emoji only"],
+          [plainB("🌱🌱 Kaishi 1.5k"), ""],
+          [plainB("🌱 basic"), ""],
+          [plainB("☘️ common"), ""],
+          [plainB("🌷 fluent"), ""],
+          ["Top frequency lists · no dot, white (foreground) border"],
+          [fgB("Top 6k Jiten Moe"), ""],
+          [fgB("Top 6k JPDB"), ""],
+          ["Neutral · today's badge, unchanged"],
+          ...[
+            "WK",
+            "KIC",
+            "7.3k Words",
+            "👍 Handpicked",
+            "👀 Reviewed",
+            "⚠️ Variant",
+            "👤 Name",
+          ].map((l) => [plainB(l), ""]),
         ];
         $("all").innerHTML =
-          `<tr><th>Badge</th><th>Color</th><th>Note</th></tr>` +
+          `<tr><th>Badge</th><th>Note</th></tr>` +
           ROWS.map((r) =>
             r.length === 1
-              ? `<tr class="grp"><td colspan="3">${r[0]}</td></tr>`
-              : `<tr><td>${tag(r[0], r[1], r[2])}</td><td class="why">${r[1] || "—"}</td><td class="why">${r[3]}</td></tr>`
+              ? `<tr class="grp"><td colspan="2">${r[0]}</td></tr>`
+              : `<tr><td>${r[0]}</td><td class="m">${r[1]}</td></tr>`
           ).join("");
 
-        const B = { border: true };
         const groups = [
           [
-            tag("N3", L.b, { border: true, solid: true }),
-            tag("🌱 basic", L.lg),
-            tag("📚 Minna 1", L.g),
-            tag("📚 Quartet", L.p),
-            tag("Shin N2", L.p, B),
-            tag("K Lvl 3", L.b),
-            tag("Bun N4", L.g, B),
-            tag("Core 1", L.g),
-            tag("WK"),
-            tag("KIC"),
-            tag("Top 6k JPDB", L.b, B),
-            tag("Top 6k Jiten Moe", L.b, B),
+            jlptB("N3", L.b),
+            plainB("🌱 basic"),
+            plainB("📗 Minna 1"),
+            plainB("📙 Quartet"),
+            seriesB("Shin N2", L.p),
+            dotB("K Lvl 3", L.b),
+            seriesB("Bun N4", L.g),
+            dotB("Core 1", L.g),
+            plainB("WK"),
+            plainB("KIC"),
+            fgB("Top 6k JPDB"),
+            fgB("Top 6k Jiten Moe"),
           ],
           [
-            tag("N2", L.p, { border: true, solid: true }),
-            tag("☘️ common", L.b),
-            tag("Bun N3", L.b, B),
-            tag("K Lvl 3", L.b),
-            tag("Core 2", L.b),
-            tag("WK"),
-            tag("7.3k Words"),
-            tag("KIC"),
-            tag("Top 6k Jiten Moe", L.b, B),
+            jlptB("N2", L.p),
+            plainB("☘️ common"),
+            seriesB("Bun N3", L.b),
+            dotB("K Lvl 3", L.b),
+            dotB("Core 2", L.b),
+            plainB("WK"),
+            plainB("7.3k Words"),
+            plainB("KIC"),
+            fgB("Top 6k Jiten Moe"),
           ],
           [
-            tag("N1", L.r, { border: true, solid: true }),
-            tag("☘️ common", L.b),
-            tag("📚 Minna 1", L.g),
-            tag("Bun N1", L.r, B),
-            tag("K Lvl 4", L.v),
-            tag("Core 3", L.p),
-            tag("WK"),
-            tag("7.3k Words"),
-            tag("KIC"),
+            jlptB("N1", L.r),
+            plainB("☘️ common"),
+            plainB("📗 Minna 1"),
+            seriesB("Bun N1", L.r),
+            dotB("K Lvl 4", L.v),
+            dotB("Core 3", L.p),
+            plainB("WK"),
+            plainB("7.3k Words"),
+            plainB("KIC"),
           ],
           [
-            tag("🌷 fluent", L.p),
-            tag("K Lvl 5", L.p),
-            tag("7.3k Words"),
-            tag("KIC"),
+            plainB("🌷 fluent"),
+            dotB("K Lvl 5", L.p),
+            plainB("7.3k Words"),
+            plainB("KIC"),
           ],
           [
-            tag("N5", L.lg, { border: true, solid: true }),
-            tag("🌱🌱 Kaishi 1.5k", L.lg),
-            tag("🌱 basic", L.lg),
-            tag("📚 Genki", L.g),
-            tag("Bun N5", L.lg, B),
-            tag("K Lvl 1", L.lg),
-            tag("📚 Minna 2", L.b),
+            jlptB("N5", L.lg),
+            plainB("🌱🌱 Kaishi 1.5k"),
+            plainB("🌱 basic"),
+            plainB("📗 Genki"),
+            seriesB("Bun N5", L.lg),
+            dotB("K Lvl 1", L.lg),
+            plainB("📘 Minna 2"),
+            plainB("📙 Tobira"),
           ],
         ];
         $("col").innerHTML = groups
@@ -728,10 +853,11 @@
     <b>Levels: more basic → more advanced</b>
     <div class="row" style="justify-content:center;margin:10px 0 12px;gap:4px">${[L.lg, L.g, L.b, L.v, L.p, L.r].map((h) => `<span style="width:34px;height:8px;border-radius:99px;background:${h}"></span>`).join("")}</div>
     <div style="display:grid;gap:6px;justify-items:center">
-      <span>${tag("Core 1", L.g)} → ${tag("Core 3", L.p)}</span>
-      <span>${tag("Shin N4", L.g, B)} → ${tag("Shin N1", L.r, B)}</span>
-      <span>${tag("Bun N5", L.lg, B)} → ${tag("Bun N1", L.r, B)}</span>
-      <span>${tag("K Lvl 1", L.lg)} → ${tag("K Lvl 5", L.p)}</span>
+      <span>${plainB("📗 Minna 1")} → ${plainB("📘 Minna 2")} → ${plainB("📙 Quartet")}</span>
+      <span>${dotB("Core 1", L.g)} → ${dotB("Core 3", L.p)}</span>
+      <span>${seriesB("Shin N4", L.g)} → ${seriesB("Shin N1", L.r)}</span>
+      <span>${seriesB("Bun N5", L.lg)} → ${seriesB("Bun N1", L.r)}</span>
+      <span>${dotB("K Lvl 1", L.lg)} → ${dotB("K Lvl 5", L.p)}</span>
     </div>`;
 
         const kanji = "化反夫欠田正広兄皮皿礼付庁句弁穴".split("");
@@ -752,13 +878,13 @@
           .join("");
         const mix = [
           [n5, "N5"],
-          ["#84cc16", "lime"],
+          ["#84cc16", "lime-500"],
           [N4, "N4"],
-          ["#a3e635", "lime-400"],
+          ["#2effff", "neon"],
           [blue, "N3"],
-          ["#22d3ee", "cyan"],
+          [ROYAL, "grade 3"],
           [VIOLET, "violet"],
-          ["#06b6d4", "cyan-500"],
+          [RED, "N1 / gr 9"],
         ];
         $("tilesT").innerHTML = mix
           .map(
