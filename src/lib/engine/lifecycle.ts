@@ -18,6 +18,10 @@ const RETRY_INTERVAL_MS = 60_000;
  */
 const CATCH_UP_BASE_DELAY_MS = 30_000;
 const CATCH_UP_MAX_DELAY_MS = 30 * 60_000;
+/** The session is refreshed with me() this long before it expires. */
+const SESSION_REFRESH_MARGIN_MS = 5 * 60_000;
+/** setTimeout can't wait longer than ~24.8 days; check again after a day. */
+const MAX_TIMER_MS = 24 * 60 * 60_000;
 
 /** How long to wait after `failures` failed catch-ups in a row. */
 const catchUpDelayMs = (failures: number) =>
@@ -30,6 +34,15 @@ const ownerIdOf = (snapshot: QuerySnapshot<AuthStatus>) => {
   if (status.status === "no_active_session") return GUEST_OWNER_ID;
   if (status.status === "active_session") return status.userId;
   return undefined;
+};
+
+/** The logged-in session's deadline in ms, or undefined when not logged in. */
+const expiresAtOf = (snapshot: QuerySnapshot<AuthStatus>) => {
+  if (snapshot.status !== "ready" || !snapshot.result.ok) return undefined;
+  const status = snapshot.result.value;
+  if (status.status !== "active_session") return undefined;
+  const ms = Date.parse(status.expiresAt);
+  return Number.isNaN(ms) ? undefined : ms;
 };
 
 const isActive = (snapshot: QuerySnapshot<AuthStatus>) =>
@@ -45,8 +58,11 @@ const isActive = (snapshot: QuerySnapshot<AuthStatus>) =>
  *   and sync is idle, request a sync (debounced; requestSync() coalesces).
  * - Restored session at startup → requestSync(). A fresh login runs
  *   catchUp() itself (login dialog), so later sign-ins are not touched here.
- * - Back online / tab visible again → requestSync(); visible also refreshes
- *   the session with me() (host/guide/AUTH.md).
+ * - Back online / tab visible again → requestSync() and refresh the session
+ *   with me() (host/api/SESSION.md "Session expiry and sign-in recovery").
+ * - The session is also refreshed with me() at startup and a few minutes
+ *   before it expires. Past its deadline every write fails `stale_session`
+ *   until me() runs, even while online.
  * - Sync reports catch_up_required → catchUp() (host/guide/SYNC.md);
  *   requestSync() cannot resolve it. A failing catch-up is retried with
  *   exponential backoff (30s, 1m, 2m, … up to 30m), so it doesn't loop.
@@ -71,13 +87,46 @@ export const startEngineLifecycle = (api: EngineAPI) => {
     }, PUSH_DEBOUNCE_MS);
   };
 
+  let refreshing = false;
+  const refreshSession = async () => {
+    if (refreshing || !active() || !navigator.onLine) return;
+    refreshing = true;
+    await api.auth.me().catch(() => undefined);
+    refreshing = false;
+  };
+
+  // One timer per deadline: if me() keeps the same deadline (or fails), the
+  // timer isn't set again, so it can't loop; online / visible retry instead.
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  let refreshScheduledFor: number | undefined;
+  const scheduleSessionRefresh = () => {
+    const expiresAt = expiresAtOf(auth.getSnapshot());
+    if (expiresAt === refreshScheduledFor) return;
+    refreshScheduledFor = expiresAt;
+    clearTimeout(refreshTimer);
+    if (expiresAt === undefined) return;
+    const waitMs = expiresAt - SESSION_REFRESH_MARGIN_MS - Date.now();
+    if (waitMs > MAX_TIMER_MS) {
+      refreshTimer = setTimeout(() => {
+        refreshScheduledFor = undefined;
+        scheduleSessionRefresh();
+      }, MAX_TIMER_MS);
+      return;
+    }
+    refreshTimer = setTimeout(() => void refreshSession(), Math.max(0, waitMs));
+  };
+
   let sawFirstAuthStatus = false;
   auth.subscribe(() => {
     const snapshot = auth.getSnapshot();
     if (sawFirstAuthStatus || snapshot.status === "loading") return;
     sawFirstAuthStatus = true;
-    if (isActive(snapshot)) api.sync.requestSync();
+    if (!isActive(snapshot)) return;
+    api.sync.requestSync();
+    void refreshSession();
   });
+  auth.subscribe(scheduleSessionRefresh);
+  scheduleSessionRefresh();
 
   const readOwnerId = () => ownerIdOf(auth.getSnapshot());
   let keysCheckedFor: string | undefined;
@@ -134,13 +183,15 @@ export const startEngineLifecycle = (api: EngineAPI) => {
   window.addEventListener("online", () => {
     // Failures while the connection was flaky say nothing about now.
     resetCatchUpBackoff();
-    if (active()) api.sync.requestSync();
+    if (!active()) return;
+    void refreshSession();
+    api.sync.requestSync();
   });
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     if (!navigator.onLine || !active()) return;
-    void api.auth.me();
+    void refreshSession();
     api.sync.requestSync();
   });
 

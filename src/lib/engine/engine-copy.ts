@@ -5,7 +5,10 @@ import type { WriteBlocker } from "./use-account-status";
  * (design doc section 6). Unknown codes fall back to a generic message.
  */
 const CODE_COPY: Record<string, string> = {
-  stale_session: "Go online to continue.",
+  // The saved login is past its deadline (or another tab changed it). Online,
+  // lifecycle.ts refreshes it with me(); offline it waits for the connection.
+  stale_session:
+    "Your login needs refreshing. Make sure you're online, then try again.",
   entitlement_expired: "Your account can't save changes right now.",
   outbox_full:
     "Saving is paused: too many changes are waiting to upload. Go online and sync to continue.",
