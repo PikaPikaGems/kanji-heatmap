@@ -1,4 +1,5 @@
 import { JLTPTtypes } from "@/lib/jlpt";
+import { LevelColor } from "@/lib/level-colors";
 import { ANCHOR_TIER_LABELS } from "@/lib/kanji/anchor-words";
 
 // {w: '上', r: 'うえ, かみ', t: '🌱', e: '1. above 2. ...', j: 5, k: true, o: 'core1,genki'}
@@ -27,40 +28,113 @@ export const splitList = (value?: string) =>
 
 // Word-list tags in display priority order (first = shown first).
 // Tags in the same `series` are levels of one list; lower `level` = more basic.
+// `color` is the level color of the tint (User Preferences → "Color-tint word
+// tags"); Shin and Bun take theirs from `jlpt`. `dot` shows a level-color
+// square before the label.
 export const BOOK_TAGS: {
   id: string;
   label: string;
   jlpt?: JLTPTtypes;
+  color?: LevelColor;
+  dot?: boolean;
   series?: string;
   level?: number;
 }[] = [
-  { id: "genki", label: "📔 Genki" },
-  { id: "minna1", label: "📕 Minna 1", series: "minna", level: 1 },
-  { id: "minna2", label: "📗 Minna 2", series: "minna", level: 2 },
-  { id: "quartet", label: "📘 Quartet" },
-  { id: "tobira", label: "📒 Tobira" },
-  { id: "shin1", label: "Shin N1", jlpt: "n1", series: "shin", level: 4 },
-  { id: "bun1", label: "Bun N1", jlpt: "n1", series: "bun", level: 5 },
-  { id: "klvl1", label: "🌕 K Lvl 1", series: "klvl", level: 1 },
-  { id: "shin2", label: "Shin N2", jlpt: "n2", series: "shin", level: 3 },
-  { id: "bun2", label: "Bun N2", jlpt: "n2", series: "bun", level: 4 },
-  { id: "klvl2", label: "🌔 K Lvl 2", series: "klvl", level: 2 },
-  { id: "shin3", label: "Shin N3", jlpt: "n3", series: "shin", level: 2 },
-  { id: "bun3", label: "Bun N3", jlpt: "n3", series: "bun", level: 3 },
-  { id: "klvl3", label: "🌓 K Lvl 3", series: "klvl", level: 3 },
   { id: "shin4", label: "Shin N4", jlpt: "n4", series: "shin", level: 1 },
-  { id: "bun4", label: "Bun N4", jlpt: "n4", series: "bun", level: 2 },
-  { id: "klvl4", label: "🌒 K Lvl 4", series: "klvl", level: 4 },
+  { id: "shin3", label: "Shin N3", jlpt: "n3", series: "shin", level: 2 },
+  { id: "shin2", label: "Shin N2", jlpt: "n2", series: "shin", level: 3 },
+  { id: "shin1", label: "Shin N1", jlpt: "n1", series: "shin", level: 4 },
   { id: "bun5", label: "Bun N5", jlpt: "n5", series: "bun", level: 1 },
-  { id: "klvl5", label: "🌑 K Lvl 5", series: "klvl", level: 5 },
-  { id: "core1", label: "🥚 Core 1", series: "core", level: 1 },
-  { id: "core2", label: "🐣 Core 2", series: "core", level: 2 },
-  { id: "core3", label: "🐥 Core 3", series: "core", level: 3 },
-  { id: "wk", label: "WK" },
+  { id: "bun4", label: "Bun N4", jlpt: "n4", series: "bun", level: 2 },
+  { id: "bun3", label: "Bun N3", jlpt: "n3", series: "bun", level: 3 },
+  { id: "bun2", label: "Bun N2", jlpt: "n2", series: "bun", level: 4 },
+  { id: "bun1", label: "Bun N1", jlpt: "n1", series: "bun", level: 5 },
+  { id: "jpdb6k", label: "Top 6k JPDB", color: "skyBlue" },
+  { id: "jiten6k", label: "Top 6k Jiten Moe", color: "skyBlue" },
+  {
+    id: "core1",
+    label: "Core 1",
+    color: "green",
+    dot: true,
+    series: "core",
+    level: 1,
+  },
+  {
+    id: "core2",
+    label: "Core 2",
+    color: "skyBlue",
+    dot: true,
+    series: "core",
+    level: 2,
+  },
+  {
+    id: "core3",
+    label: "Core 3",
+    color: "pink",
+    dot: true,
+    series: "core",
+    level: 3,
+  },
+  {
+    id: "klvl1",
+    label: "K Lvl 1",
+    color: "mint",
+    dot: true,
+    series: "klvl",
+    level: 1,
+  },
+  {
+    id: "klvl2",
+    label: "K Lvl 2",
+    color: "green",
+    dot: true,
+    series: "klvl",
+    level: 2,
+  },
+  {
+    id: "klvl3",
+    label: "K Lvl 3",
+    color: "skyBlue",
+    dot: true,
+    series: "klvl",
+    level: 3,
+  },
+  {
+    id: "klvl4",
+    label: "K Lvl 4",
+    color: "violet",
+    dot: true,
+    series: "klvl",
+    level: 4,
+  },
+  {
+    id: "klvl5",
+    label: "K Lvl 5",
+    color: "pink",
+    dot: true,
+    series: "klvl",
+    level: 5,
+  },
+  { id: "genki", label: "📗 Genki", color: "green" },
+  {
+    id: "minna1",
+    label: "📗 Minna 1",
+    color: "green",
+    series: "minna",
+    level: 1,
+  },
+  {
+    id: "minna2",
+    label: "📘 Minna 2",
+    color: "skyBlue",
+    series: "minna",
+    level: 2,
+  },
+  { id: "tobira", label: "📙 Tobira", color: "pink" },
+  { id: "quartet", label: "📙 Quartet", color: "pink" },
   { id: "kklc", label: "7.3k Words" },
   { id: "kic", label: "KIC" },
-  { id: "jpdb6k", label: "Top 6k JPDB" },
-  { id: "jiten6k", label: "Top 6k Jiten Moe" },
+  { id: "wk", label: "WK" },
 ];
 
 /**
