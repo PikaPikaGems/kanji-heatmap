@@ -47,6 +47,7 @@ const SECTION_OF_FIELD: Record<keyof ReviewSettings, SectionId> = {
   requestRetention: "intervals",
   maximumIntervalDays: "intervals",
   enableFuzz: "intervals",
+  allowModelOverride: "steps",
   learningStepsMinutes: "steps",
   relearningStepsMinutes: "steps",
   modelWeights: "advanced",
@@ -162,6 +163,13 @@ export const FsrsSettingsForm = ({
     edit({ learningStepsMinutes: [], relearningStepsMinutes: [] });
   };
 
+  const restoreDefaults = () => {
+    // Preserve the saved step policy until the form offers a control for it.
+    const patch = { ...fitIntervalToSlider(defaults) };
+    delete patch.allowModelOverride;
+    edit(patch);
+  };
+
   const saveSettings = async () => {
     if (blocker !== null || busy) return;
     setSave({ kind: "busy" });
@@ -265,7 +273,7 @@ export const FsrsSettingsForm = ({
           <ResetToDefaultsButton
             className="-ml-1"
             disabled={busy}
-            onClick={() => edit(fitIntervalToSlider(defaults))}
+            onClick={restoreDefaults}
           >
             Restore all defaults
           </ResetToDefaultsButton>
