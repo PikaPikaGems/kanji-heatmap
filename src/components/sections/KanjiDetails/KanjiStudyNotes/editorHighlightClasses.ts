@@ -13,6 +13,6 @@ export const EDITOR_HIGHLIGHT_CLASSES: Record<MarkdownHighlightKind, string> = {
   quote: "italic text-muted-foreground",
   list: "text-violet-700 dark:text-violet-400",
   code: "text-emerald-700 dark:text-emerald-400",
-  directive: "text-lime-700 dark:text-lime-400",
+  directive: "text-lime-700 dark:text-lime-500",
   japanese: "text-theme-color-with-opacity-100 font-bold",
 };

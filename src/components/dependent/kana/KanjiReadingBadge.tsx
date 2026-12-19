@@ -25,7 +25,7 @@ export const KanjiReadingBadge = ({
     className={cn(
       className,
       !official && "border-dashed",
-      phonetic && "border-2 border-lime-500 dark:border-lime-400"
+      phonetic && "border-2 border-lime-500"
     )}
   />
 );
