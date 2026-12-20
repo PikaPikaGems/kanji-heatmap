@@ -5,7 +5,7 @@ import {
 } from "@/kanji-worker/kanji-worker-hooks";
 import { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
-/** KH parts: our own parts breakdown, with the sound part last. */
+/** KH parts: our own parts breakdown, in order, with the sound part marked. */
 export const KanjiPartsBreakdown = ({
   kanji,
   showNotAvailable = true,
@@ -29,12 +29,14 @@ export const KanjiPartsBreakdown = ({
   }
 
   const info = data.data as HoverItemReturnData;
+  const phonetic = info.phonetic;
 
-  const parts = info.parts
-    .filter((item) => item.part !== kanji)
-    .filter((item) => item.part !== info.phonetic?.phonetic);
+  const parts = info.parts.filter((item) => item.part !== kanji);
+  // The sound part keeps its place among the parts (期: 其 月); it is added
+  // last only when it isn't one of them (喩: 兪).
+  const phoneticIsPart = parts.some((item) => item.part === phonetic?.phonetic);
 
-  const hasParts = parts.length > 0 || info.phonetic;
+  const hasParts = parts.length > 0 || phonetic;
 
   if (!hasParts) {
     if (!showNotAvailable) {
@@ -48,21 +50,34 @@ export const KanjiPartsBreakdown = ({
     <>
       {hasParts && (
         <div className="flex flex-wrap justify-center gap-2">
-          {parts.map((item) => (
+          {parts.map((item) => {
+            if (item.part === phonetic?.phonetic) {
+              return (
+                <SingleKanjiPart
+                  key={item.part}
+                  kanji={phonetic.phonetic}
+                  keyword={phonetic.keyword}
+                  phonetics={phonetic.sound}
+                  isKanji={phonetic.isKanji}
+                />
+              );
+            }
+            return (
+              <SingleKanjiPart
+                key={item.part}
+                kanji={item.part}
+                keyword={item.keyword}
+                note={item.note}
+                isKanji={item.isKanji}
+              />
+            );
+          })}
+          {phonetic && !phoneticIsPart && (
             <SingleKanjiPart
-              key={item.part}
-              kanji={item.part}
-              keyword={item.keyword}
-              note={item.note}
-              isKanji={item.isKanji}
-            />
-          ))}
-          {info.phonetic && (
-            <SingleKanjiPart
-              kanji={info.phonetic.phonetic}
-              keyword={info.phonetic.keyword}
-              phonetics={info.phonetic.sound}
-              isKanji={info.phonetic.isKanji}
+              kanji={phonetic.phonetic}
+              keyword={phonetic.keyword}
+              phonetics={phonetic.sound}
+              isKanji={phonetic.isKanji}
             />
           )}
         </div>
