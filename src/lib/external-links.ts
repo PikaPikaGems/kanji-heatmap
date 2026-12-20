@@ -244,6 +244,8 @@ export const otherOutLinks = {
     "https://github.com/mifunetoshiro/kanjium/blob/master/data/source_files/kanjidict.txt",
   /** Source of the nanori in the kanji drawer's General section. */
   kanjidic2: "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project",
+  /** Orders the nanori: how many of its names use each one. */
+  jmnedict: "https://www.edrdg.org/enamdict/enamdict_doc.html",
   edrdgLicence: "https://www.edrdg.org/edrdg/licence.html",
   lorenziJishoOpen:
     "https://raw.githubusercontent.com/hlorenzi/jisho-open/main/backend/src/data/kanji_structural_category.ts",

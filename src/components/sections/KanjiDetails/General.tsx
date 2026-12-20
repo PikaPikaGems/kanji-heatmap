@@ -303,10 +303,18 @@ export const General = ({
             Readings used in names, beyond the kunyomi and onyomi above
             <br />美 → よしみ
           </p>
+          <p>Most used in names first.</p>
           <p>
             From{" "}
             <ExternalTextLink href={otherOutLinks.kanjidic2} text="KANJIDIC2" />{" "}
-            by the EDRDG, under{" "}
+            and{" "}
+            <ExternalTextLink href={otherOutLinks.jmnedict} text="JMnedict" />{" "}
+            by the EDRDG and{" "}
+            <ExternalTextLink
+              href={otherOutLinks.jmdictFurigana}
+              text="JmdictFurigana"
+            />{" "}
+            under{" "}
             <ExternalTextLink
               href={otherOutLinks.edrdgLicence}
               text="CC BY-SA 4.0"
