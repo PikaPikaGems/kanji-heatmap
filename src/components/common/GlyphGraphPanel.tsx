@@ -14,10 +14,7 @@ import {
   type GlyphData,
   type GlyphGraph,
 } from "kanji-glyph-graph/core";
-import type {
-  GlyphGraphLayout,
-  GlyphGraphShowKey,
-} from "kanji-glyph-graph/dom";
+import type { GlyphGraphLayout } from "kanji-glyph-graph/dom";
 import "kanji-glyph-graph/style.css";
 import "./glyph-graph-kh.css";
 import { SectionLoading } from "@/components/common/SectionLoading";
@@ -26,7 +23,8 @@ import {
   SegmentedTabsList,
   type SegmentedTabOption,
 } from "@/components/ui/segmented-tabs";
-import { Switch } from "@/components/ui/switch";
+import { GlyphGraphShowFields } from "@/components/common/GlyphGraphShowFields";
+import { useGlyphGraphShow } from "@/hooks/use-glyph-graph-show";
 import { Tabs } from "@/components/ui/tabs";
 import {
   useGetKanjiInfoFn,
@@ -95,7 +93,6 @@ type GraphView = {
   type: BreakdownType;
   level: number | "all";
   layout: GlyphGraphLayout;
-  show: Record<GlyphGraphShowKey, boolean>;
   /** The tapped part's path; "" is the kanji. */
   selected: string | null;
   /** Parts opened past the level. */
@@ -113,13 +110,6 @@ const LAYOUTS: SegmentedTabOption<GlyphGraphLayout>[] = [
   { value: "list", label: <ListTree />, name: "List" },
   { value: "tree", label: <Network />, name: "Tree" },
   { value: "bubbles", label: <Orbit />, name: "Bubbles" },
-];
-const SHOW: [GlyphGraphShowKey, string][] = [
-  ["partKeyword", "Names"],
-  ["partCharacter", "Characters"],
-  ["svgStrokeOrder", "Stroke numbers"],
-  ["strokeOrderRange", "Stroke ranges"],
-  ["wrapIndicator", "Wraps"],
 ];
 
 /** One row of the app's tabs, its own Radix Tabs. */
@@ -146,28 +136,9 @@ const ToolTabs = <T extends string>({
 );
 
 /** The dashed cog, at the lower left: switches for what each part shows. */
-const ShowSettings = ({
-  show,
-  onChange,
-}: {
-  show: GraphView["show"];
-  onChange: (show: GraphView["show"]) => void;
-}) => (
+const ShowSettings = () => (
   <SettingsPopover label="Parts graph settings" heading="Parts graph">
-    <div className="flex flex-col gap-3 text-left">
-      {SHOW.map(([key, text]) => (
-        <label
-          key={key}
-          className="flex items-center gap-2 text-xs font-bold cursor-pointer select-none"
-        >
-          <Switch
-            checked={show[key]}
-            onCheckedChange={(on) => onChange({ ...show, [key]: on })}
-          />
-          {text}
-        </label>
-      ))}
-    </div>
+    <GlyphGraphShowFields />
   </SettingsPopover>
 );
 
@@ -186,16 +157,10 @@ const Graph = ({
     type: "I",
     level: 1,
     layout: defaultLayout ?? "tree",
-    show: {
-      partKeyword: true,
-      partCharacter: true,
-      svgStrokeOrder: true,
-      strokeOrderRange: true,
-      wrapIndicator: true,
-    },
     selected: null,
     open: new Set(),
   });
+  const [show] = useGlyphGraphShow();
   const getKanjiInfo = useGetKanjiInfoFn();
   const label = (char: string) => getKanjiInfo?.(char)?.keyword;
 
@@ -267,7 +232,7 @@ const Graph = ({
           level={view.level}
           selected={view.selected}
           open={view.open}
-          show={view.show}
+          show={show}
           getKanjiPartLabel={label}
           getSingleStrokeLabel={label}
           showPartTypeIconLabel={null}
@@ -279,10 +244,7 @@ const Graph = ({
         />
       </div>
       <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t shrink-0">
-        <ShowSettings
-          show={view.show}
-          onChange={(show) => setView({ ...view, show })}
-        />
+        <ShowSettings />
         {footer}
       </div>
     </div>
