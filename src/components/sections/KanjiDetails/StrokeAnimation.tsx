@@ -15,9 +15,6 @@ import {
 import { otherOutLinks } from "@/lib/external-links";
 import { Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Accordion } from "@/components/ui/accordion";
-import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
-import { PartsGraph } from "./PartsGraph";
 
 // Below `sm` DrawingPad sits 8px higher (`my-2` vs `sm:m-4`; only the top
 // differs, its gap to the buttons stays 16px) and shrinks to
@@ -259,12 +256,6 @@ export const StrokeAnimationWithPracticeMode = ({
           <StrokeAnimation kanji={kanji} />
         )}
       </div>
-      {/* Closed at first: it loads the parts graph only when opened. */}
-      <Accordion type="multiple" className="px-4 text-left">
-        <SubsectionAccordionItem title="Kanji Parts Breakdown">
-          <PartsGraph kanji={kanji} />
-        </SubsectionAccordionItem>
-      </Accordion>
     </div>
   );
 };
