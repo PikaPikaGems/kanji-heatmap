@@ -5,8 +5,7 @@ import {
   KanjiStructuralDataKanjium,
   KanjiStructuralDataList,
 } from "./StructuralCategory";
-import { ReactNode, useState } from "react";
-import { Maximize2 } from "lucide-react";
+import { ReactNode } from "react";
 import { PrimaryDataSources } from "@/components/common/PrimaryDataSources";
 import {
   similarKanjiSourceLinks,
@@ -19,12 +18,7 @@ import { useResolvedComponent } from "./use-resolved-component";
 import { TableCellFixed } from "./TableCellFixed";
 import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
-import {
-  GlyphGraphModal,
-  LazyGlyphGraphPanel,
-} from "@/components/common/GlyphGraphModal";
-import { TextActionButton } from "@/components/common/AiActionButtons";
-import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
+import { PartsGraph } from "./PartsGraph";
 
 const TableCellGrow = ({ children }: { children: ReactNode }) => (
   <TableCell className="pl-3">{children}</TableCell>
@@ -119,44 +113,12 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
   </>
 );
 
-/**
- * The parts graph as a list, with a button that opens it in the card's
- * bigger parts graph modal (which starts as a tree).
- */
-export const PartsGraph = ({ kanji }: { kanji: string }) => {
-  const [modalOpen, setModalOpen] = useState(false);
-  const keyword = useGetKanjiInfoFn()?.(kanji)?.keyword ?? "";
-  return (
-    <>
-      <LazyGlyphGraphPanel
-        kanji={kanji}
-        details="GlyphGraphPanel in StructureInfo"
-        defaultLayout="list"
-        footer={
-          <TextActionButton
-            icon={<Maximize2 size={14} />}
-            onClick={() => setModalOpen(true)}
-          >
-            Expand view
-          </TextActionButton>
-        }
-      />
-      <GlyphGraphModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        kanji={kanji}
-        keyword={keyword}
-      />
-    </>
-  );
-};
-
 const PARTS_GRAPH = "Kanji Parts Breakdown";
 const VISUALLY_SIMILAR = "Visually Similar Kanji";
 const COMPONENT_BREAKDOWN = "Component Breakdown (External)";
 
 /**
- * Kanji Parts Breakdown (the card's parts graph panel, as a list), Visually
+ * Kanji Parts Breakdown (the card's parts graph panel), Visually
  * Similar Kanji (only when the kanji has look-alikes) and Component
  * Breakdown, each its own collapsible part like the dashboard's
  * subsections. The first two start open; the outside sources start closed.

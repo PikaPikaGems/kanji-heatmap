@@ -1,6 +1,8 @@
 import { SectionLoading } from "@/components/common/SectionLoading";
-import { lazy, ReactNode, Suspense } from "react";
-import { Bug, Volume2 } from "lucide-react";
+import { lazy, ReactNode, Suspense, useState } from "react";
+import { Bug, Maximize2, Volume2 } from "lucide-react";
+import { TextActionButton } from "@/components/common/AiActionButtons";
+import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
 import { ErrorBoundary } from "@/components/error";
 import SimpleAccordion from "@/components/common/SimpleAccordion";
@@ -120,6 +122,37 @@ const StrokeAnimation = lazy(() => import("./StrokeAnimation"));
 const KanjiEssay = lazy(() => import("./KanjiEssay"));
 const VisualMnemonics = lazy(() => import("./VisualMnemonics"));
 
+/**
+ * Stroke order and writing practice, with "Expand view" at the very bottom
+ * that opens it in the Writing Practice modal (only here, in the drawer).
+ */
+const StrokeOrderAccordion = ({ kanji }: { kanji: string }) => {
+  const [modalOpen, setModalOpen] = useState(false);
+
+  return (
+    <SimpleAccordion trigger={`Stroke Order · Writing Practice`}>
+      <ErrorBoundary details="StrokeAnimation in KanjiDetails">
+        <Suspense fallback={<StrokeAnimationLoadingScreen />}>
+          <StrokeAnimation kanji={kanji} />
+        </Suspense>
+      </ErrorBoundary>
+      <div className="flex justify-end px-4 pb-2">
+        <TextActionButton
+          icon={<Maximize2 size={14} />}
+          onClick={() => setModalOpen(true)}
+        >
+          Expand view
+        </TextActionButton>
+      </div>
+      <WritingPracticeModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        kanji={kanji}
+      />
+    </SimpleAccordion>
+  );
+};
+
 const RepresentativeStudyWordAccordion = ({ kanji }: { kanji: string }) => (
   <SimpleAccordion trigger={useAnchorWordsTitle(kanji)} defaultOpen={false}>
     <RepresentativeStudyWord kanji={kanji} />
@@ -159,11 +192,10 @@ export const KanjiDetails = ({
       <SimpleAccordion trigger={"General Information"} defaultOpen={true}>
         <General kanji={kanji} />
       </SimpleAccordion>
-      <SimpleAccordion trigger={`Stroke Order · Writing Practice`}>
-        <ErrorBoundary details="StrokeAnimation in KanjiDetails">
-          <Suspense fallback={<StrokeAnimationLoadingScreen />}>
-            <StrokeAnimation kanji={kanji} />
-          </Suspense>
+      <StrokeOrderAccordion kanji={kanji} />
+      <SimpleAccordion trigger={"Character Structure"}>
+        <ErrorBoundary details="StructuralComposition in KanjiDetails">
+          <StructureInfo kanji={kanji} />
         </ErrorBoundary>
       </SimpleAccordion>
       <SimpleAccordion trigger={`Textbook Vocabulary Containing ${kanji}`}>
@@ -177,11 +209,6 @@ export const KanjiDetails = ({
         </ErrorBoundary>
       </SimpleAccordion>
       <ReadingUsefulnessAccordion kanji={kanji} />
-      <SimpleAccordion trigger={"Character Structure"}>
-        <ErrorBoundary details="StructuralComposition in KanjiDetails">
-          <StructureInfo kanji={kanji} />
-        </ErrorBoundary>
-      </SimpleAccordion>
       {isAiToolReady(aiSettings, "kanjiEssay") && (
         <SimpleAccordion trigger="Kanji Essay">
           <ErrorBoundary details="KanjiEssay in KanjiDetails">

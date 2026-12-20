@@ -4,6 +4,8 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { EngineAPI, KanjiNoteView } from "engine-contract";
 import type { ActionStatus } from "@/components/dependent/account/action-status";
 import { NoticeAction, UserNotice } from "@/components/common/UserNotice";
+import { NoteCard, NoteRow } from "@/components/common/NoteCard";
+import { Lock } from "lucide-react";
 import { copyForCode, copyForError } from "@/lib/engine/engine-copy";
 import { snapshotValue } from "@/lib/engine/store-cache";
 import type { WriteBlocker } from "@/lib/engine/use-account-status";
@@ -317,10 +319,12 @@ const LoadedActiveStudyNotes = ({
     const notices: ReactNode[] = [];
     if (editing && lock === "unavailable") {
       notices.push(
-        <UserNotice key="lock" icon="🔒">
-          This note is read-only because it&apos;s open for editing in another
-          tab. Edit it there, or close that tab to edit it here.
-        </UserNotice>
+        <NoteCard key="lock" title="Note">
+          <NoteRow icon={Lock}>
+            This note is read-only because it&apos;s open for editing in another
+            tab. Edit it there, or close that tab to edit it here.
+          </NoteRow>
+        </NoteCard>
       );
     }
     if (editing && writeBlocker != null) {

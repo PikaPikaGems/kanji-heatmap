@@ -1,10 +1,4 @@
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  Infinity as InfinityIcon,
-  ListTree,
-  Network,
-  Orbit,
-} from "lucide-react";
 import { KanjiGlyphGraph } from "kanji-glyph-graph/react";
 import {
   codeOf,
@@ -14,18 +8,17 @@ import {
   type GlyphData,
   type GlyphGraph,
 } from "kanji-glyph-graph/core";
-import type { GlyphGraphLayout } from "kanji-glyph-graph/dom";
 import "kanji-glyph-graph/style.css";
 import "./glyph-graph-kh.css";
 import { SectionLoading } from "@/components/common/SectionLoading";
 import { SettingsPopover } from "@/components/common/SettingsPopover";
-import {
-  SegmentedTabsList,
-  type SegmentedTabOption,
-} from "@/components/ui/segmented-tabs";
 import { GlyphGraphShowFields } from "@/components/common/GlyphGraphShowFields";
 import { useGlyphGraphShow } from "@/hooks/use-glyph-graph-show";
-import { Tabs } from "@/components/ui/tabs";
+import { GlyphGraphToolbar } from "@/components/common/GlyphGraphToolbar";
+import {
+  useGlyphGraphDefaults,
+  type GlyphGraphDefaults,
+} from "@/hooks/use-glyph-graph-defaults";
 import {
   useGetKanjiInfoFn,
   useKanjiInfo,
@@ -86,13 +79,8 @@ const useGlyphGraphData = (kanji: string) => {
   return loaded;
 };
 
-type BreakdownType = "I" | "II";
-
 /** What the graph shows; the tools above it set all but the last two. */
-type GraphView = {
-  type: BreakdownType;
-  level: number | "all";
-  layout: GlyphGraphLayout;
+type GraphView = GlyphGraphDefaults & {
   /** The tapped part's path; "" is the kanji. */
   selected: string | null;
   /** Parts opened past the level. */
@@ -100,40 +88,9 @@ type GraphView = {
 };
 
 export type GlyphGraphPanelOptions = {
-  /** The layout it opens in: tree unless given. */
-  defaultLayout?: GlyphGraphLayout;
   /** Shown at the right of the cog, below the graph. */
   footer?: ReactNode;
 };
-
-const LAYOUTS: SegmentedTabOption<GlyphGraphLayout>[] = [
-  { value: "list", label: <ListTree />, name: "List" },
-  { value: "tree", label: <Network />, name: "Tree" },
-  { value: "bubbles", label: <Orbit />, name: "Bubbles" },
-];
-
-/** One row of the app's tabs, its own Radix Tabs. */
-const ToolTabs = <T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: SegmentedTabOption<T>[];
-  onChange: (value: T) => void;
-}) => (
-  <Tabs value={value} onValueChange={(next) => onChange(next as T)}>
-    <SegmentedTabsList
-      compact
-      label={label}
-      value={value}
-      options={options}
-      className="font-bold [&_svg]:size-4"
-    />
-  </Tabs>
-);
 
 /** The dashed cog, at the lower left: switches for what each part shows. */
 const ShowSettings = () => (
@@ -146,20 +103,19 @@ const Graph = ({
   graph,
   strokes,
   soundPart,
-  defaultLayout,
   footer,
 }: {
   graph: GlyphGraph;
   strokes: string[];
   soundPart: string | undefined;
 } & GlyphGraphPanelOptions) => {
-  const [view, setView] = useState<GraphView>({
-    type: "I",
-    level: 1,
-    layout: defaultLayout ?? "tree",
+  // Starts as User Preferences → Kanji Parts Breakdown says.
+  const [defaults] = useGlyphGraphDefaults();
+  const [view, setView] = useState<GraphView>(() => ({
+    ...defaults,
     selected: null,
     open: new Set(),
-  });
+  }));
   const [show] = useGlyphGraphShow();
   const getKanjiInfo = useGetKanjiInfoFn();
   const label = (char: string) => getKanjiInfo?.(char)?.keyword;
@@ -168,58 +124,27 @@ const Graph = ({
   const max = depth(
     view.type === "II" ? (graph.typeII ?? graph.typeI) : graph.typeI
   );
-  const level =
-    view.level === "all" || view.level >= max ? "all" : String(view.level);
 
   return (
     // The tabs stay on top and the cog at the lower left; the graph
     // scrolls between them.
     <div className="flex flex-col flex-1 min-h-0 pt-1">
-      <div className="flex flex-wrap items-center justify-center gap-1.5 mb-4 shrink-0">
-        <ToolTabs
-          label="Layout"
-          value={view.layout}
-          options={LAYOUTS}
-          onChange={(layout) => setView({ ...view, layout })}
-        />
-        <ToolTabs
-          label="Level"
-          value={level}
-          options={[
-            ...[1, 2, 3].map((n) => ({
-              value: String(n),
-              label: String(n),
-              name: `Level ${n}`,
-              disabled: n >= max,
-            })),
-            { value: "all", label: <InfinityIcon />, name: "All levels" },
-          ]}
-          onChange={(next) =>
+      <div className="mb-4 shrink-0">
+        <GlyphGraphToolbar
+          value={view}
+          maxLevel={max}
+          onChange={(change) =>
             setView({
               ...view,
-              level: next === "all" ? "all" : Number(next),
-              open: new Set(),
+              ...change,
+              // A new level or tree starts closed; the other tree has other
+              // paths, so it starts with nothing selected.
+              ...(change.level !== undefined && { open: new Set() }),
+              ...(change.type !== undefined && {
+                selected: null,
+                open: new Set(),
+              }),
             })
-          }
-        />
-        <ToolTabs
-          label="Breakdown type"
-          value={view.type}
-          options={[
-            {
-              value: "I",
-              label: "I",
-              name: "Type I: parts may wrap around others",
-            },
-            {
-              value: "II",
-              label: "II",
-              name: "Type II: only strokes written in a row",
-            },
-          ]}
-          // The other tree has other paths: start it fresh.
-          onChange={(type) =>
-            setView({ ...view, type, selected: null, open: new Set() })
           }
         />
       </div>
