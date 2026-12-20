@@ -8,7 +8,7 @@ import { BasicLoading } from "@/components/common/BasicLoading";
 import { FrequencyInfo } from "./FrequencyInfo";
 import { General } from "./General";
 import { KanjiKeyboardShortcuts } from "./KanjiKeyboardShortcuts";
-import { ReadingFrequencyCategory as ReadingUsefulnessTable } from "./ReadingFrequencyCategory";
+import { ReadingUsefulness } from "./ReadingFrequencyCategory";
 import { SampleVocabulary } from "./SampleVocabulary";
 import { TextbookVocabulary } from "./TextbookVocabulary";
 import { Badge } from "@/components/ui/badge";
@@ -17,8 +17,8 @@ import { ExternalKanjiLinks } from "@/components/common/ExternalKanjiLinks";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { StructureInfo } from "./StructureInfo";
 import { RepresentativeStudyWord } from "./RepresentativeStudyWord";
+import { useAnchorWordsTitle } from "./section-titles";
 import { BottomBar } from "@/components/common/BottomBar";
-import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import { KanjiWordStatusActions } from "./KanjiWordStatusActions";
 import { StudyNotesAccordion } from "./StudyNotesAccordion";
 import { YourProgressAccordion } from "./YourProgressAccordion";
@@ -120,29 +120,15 @@ const StrokeAnimation = lazy(() => import("./StrokeAnimation"));
 const KanjiEssay = lazy(() => import("./KanjiEssay"));
 const VisualMnemonics = lazy(() => import("./VisualMnemonics"));
 
-const RepresentativeStudyWordAccordion = ({ kanji }: { kanji: string }) => {
-  const anchors = useKanjiAnchorWords(kanji);
-  const words = anchors
-    ? [anchors.main.word, anchors.secondary?.word].filter(Boolean).join(" · ")
-    : "";
-
-  return (
-    <>
-      <SimpleAccordion
-        trigger={`${anchors?.secondary ? "Anchor Words" : "Anchor Word"}${words ? `: ${words}` : ""}`}
-        defaultOpen={false}
-      >
-        <RepresentativeStudyWord kanji={kanji} />
-      </SimpleAccordion>
-    </>
-  );
-};
+const RepresentativeStudyWordAccordion = ({ kanji }: { kanji: string }) => (
+  <SimpleAccordion trigger={useAnchorWordsTitle(kanji)} defaultOpen={false}>
+    <RepresentativeStudyWord kanji={kanji} />
+  </SimpleAccordion>
+);
 
 const ReadingUsefulnessAccordion = ({ kanji }: { kanji: string }) => (
   <SimpleAccordion trigger="Reading Usefulness">
-    <ErrorBoundary details="ReadingFrequencyCategory in KanjiDetails">
-      <ReadingUsefulnessTable kanji={kanji} />
-    </ErrorBoundary>
+    <ReadingUsefulness kanji={kanji} />
   </SimpleAccordion>
 );
 

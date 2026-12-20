@@ -15,6 +15,7 @@ import { useCurrentOwner } from "@/lib/engine/content-owner";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
+import { usePopoverActions } from "@/components/dependent/routing/popover-actions-context";
 
 /**
  * "✨ AI Explain" on its own line between the gloss and the action icons,
@@ -97,7 +98,8 @@ interface VocabPopoverContentProps {
   definitionLoading?: boolean;
   /**
    * Inside a game: the kanji are plain cards, not links, and there is no
-   * "Explore in the wild" list, so a player stays in the game.
+   * "Explore in the wild" list, so a player stays in the game. Also so
+   * inside the game's kanji info modal (PopoverActionsContext off).
    */
   inPractice?: boolean;
   /** Put before the reading in the gloss line, e.g. ⚓⚓ for a main anchor word. */
@@ -111,9 +113,11 @@ export const VocabPopoverContent = ({
   definition: englishDefinition,
   optionalSection,
   definitionLoading: englishLoading = false,
-  inPractice = false,
+  inPractice: inPracticeProp = false,
   readingPrefix,
 }: VocabPopoverContentProps) => {
+  const popoverActions = usePopoverActions();
+  const inPractice = inPracticeProp || !popoverActions;
   // "Prefer Indonesian vocabulary glosses": the Indonesian gloss, when the
   // word has one, stands in for the English one in every word popover.
   const indonesianGloss = useIndonesianGloss(word);

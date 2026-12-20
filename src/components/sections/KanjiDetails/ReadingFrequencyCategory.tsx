@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { DefaultErrorFallback } from "@/components/error";
+import { DefaultErrorFallback, ErrorBoundary } from "@/components/error";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
 import { WordFrequencyTags } from "./WordFrequencyTags";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
@@ -125,3 +125,10 @@ export const ReadingFrequencyCategory = ({ kanji }: { kanji: string }) => {
     </div>
   );
 };
+
+/** Reading Usefulness, as the kanji drawer and the game's kanji modal show it. */
+export const ReadingUsefulness = ({ kanji }: { kanji: string }) => (
+  <ErrorBoundary details="ReadingFrequencyCategory in KanjiDetails">
+    <ReadingFrequencyCategory kanji={kanji} />
+  </ErrorBoundary>
+);
