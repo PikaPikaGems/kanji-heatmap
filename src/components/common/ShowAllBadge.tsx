@@ -10,7 +10,7 @@ export const ShowAllBadge = ({
   label,
   onClick,
   className,
-  children = "...",
+  children = "· · ·",
 }: {
   /** Screen-reader name, e.g. "Show all readings". */
   label: string;

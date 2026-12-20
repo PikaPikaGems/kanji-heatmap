@@ -103,11 +103,11 @@ const IndonesianMeaningsRow = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** Nanori shown before "...": a kanji with at most one more shows them all. */
+/** Nanori shown before "· · ·": a kanji with at most one more shows them all. */
 const COLLAPSED_NANORI = 3;
 
 /**
- * A kanji's nanori, cut to three and "..." when there are five or more.
+ * A kanji's nanori, cut to three and "· · ·" when there are five or more.
  * Plain badges: the solid / dashed (official or not) distinction is only for
  * onyomi and kunyomi.
  */
@@ -118,7 +118,7 @@ const NanoriBadges = ({ nanori }: { nanori: string[] }) => {
   const visible = collapsed ? nanori.slice(0, COLLAPSED_NANORI) : nanori;
 
   return (
-    // Keyed so the full list fades in when "..." opens it.
+    // Keyed so the full list fades in when "· · ·" opens it.
     <div
       key={String(showAll)}
       className={cn(
@@ -314,7 +314,7 @@ export const General = ({
           </p>
         </div>
       ),
-      // Keyed by kanji so "..." closes again on the next kanji.
+      // Keyed by kanji so "· · ·" closes again on the next kanji.
       items:
         data.nanori.length === 0
           ? []

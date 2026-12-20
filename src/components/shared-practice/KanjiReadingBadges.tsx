@@ -84,9 +84,7 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
           label="Show all readings"
           onClick={() => setShowAll(true)}
           className="m-0.5 px-2 py-0.5 text-base"
-        >
-          · · ·
-        </ShowAllBadge>
+        />
       )}
     </div>
   );
