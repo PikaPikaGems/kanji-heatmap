@@ -166,6 +166,11 @@ export const KanjiDetails = ({
           </Suspense>
         </ErrorBoundary>
       </SimpleAccordion>
+      <SimpleAccordion trigger={"Character Structure"}>
+        <ErrorBoundary details="StructuralComposition in KanjiDetails">
+          <StructureInfo kanji={kanji} />
+        </ErrorBoundary>
+      </SimpleAccordion>
       <SimpleAccordion trigger={`Textbook Vocabulary Containing ${kanji}`}>
         <ErrorBoundary details="TextbookVocabulary in KanjiDetails">
           <TextbookVocabulary kanji={kanji} />
@@ -177,11 +182,6 @@ export const KanjiDetails = ({
         </ErrorBoundary>
       </SimpleAccordion>
       <ReadingUsefulnessAccordion kanji={kanji} />
-      <SimpleAccordion trigger={"Character Structure"}>
-        <ErrorBoundary details="StructuralComposition in KanjiDetails">
-          <StructureInfo kanji={kanji} />
-        </ErrorBoundary>
-      </SimpleAccordion>
       {isAiToolReady(aiSettings, "kanjiEssay") && (
         <SimpleAccordion trigger="Kanji Essay">
           <ErrorBoundary details="KanjiEssay in KanjiDetails">
