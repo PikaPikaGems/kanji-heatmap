@@ -4,7 +4,6 @@ import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
 import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { General } from "@/components/sections/KanjiDetails/General";
-import { ComponentBreakdown } from "@/components/sections/KanjiDetails/StructureInfo";
 import { PartsGraph } from "@/components/sections/KanjiDetails/PartsGraph";
 import { PopoverActionsContext } from "@/components/dependent/routing/popover-actions-context";
 import { useSimilarKanjiList } from "@/components/sections/KanjiDetails/use-similar-kanji-list";
@@ -43,9 +42,10 @@ const StrokeAnimation = lazy(
  * "More information" about a kanji from inside a game, in the kanji drawer's
  * own pieces and order: General Information (without its actions, with
  * Selected Examples), Stroke Order · Writing Practice, Kanji Parts
- * Breakdown, Visually Similar Kanji (when it has any), Component Breakdown,
- * Anchor Words, Textbook Vocabulary, Sample Words, Reading Usefulness,
- * Memory Notes and Mastery (when the account UI shows) and Frequency Ranks.
+ * Breakdown, Visually Similar Kanji (when it has any), Anchor Words,
+ * Textbook Vocabulary, Sample Words, Reading Usefulness, Memory Notes and
+ * Mastery (when the account UI shows) and Frequency Ranks. The drawer's
+ * Component Breakdown (External) is left out.
  * Nothing in it leads out of the game: PopoverActionsContext is off.
  */
 
@@ -110,7 +110,6 @@ const GENERAL = "General Information";
 const STROKE_ORDER = "Stroke Order · Writing Practice";
 const READING_USEFULNESS = "Reading Usefulness";
 const PARTS_GRAPH = "Kanji Parts Breakdown";
-const BREAKDOWN = "Component Breakdown (External)";
 const SIMILAR = "Visually Similar Kanji";
 const FREQUENCY = "Frequency Ranks";
 
@@ -155,9 +154,6 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
             <SimilarKanjiTiles key={kanji} similars={similars} />
           </SubsectionAccordionItem>
         )}
-        <SubsectionAccordionItem title={BREAKDOWN}>
-          <ComponentBreakdown kanji={kanji} />
-        </SubsectionAccordionItem>
         <SubsectionAccordionItem title={anchorWordsTitle}>
           <RepresentativeStudyWord kanji={kanji} />
         </SubsectionAccordionItem>
