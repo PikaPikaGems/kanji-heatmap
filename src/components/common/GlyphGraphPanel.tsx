@@ -177,26 +177,6 @@ const Graph = ({
     <div className="flex flex-col flex-1 min-h-0 pt-1">
       <div className="flex flex-wrap items-center justify-center gap-1.5 mb-4 shrink-0">
         <ToolTabs
-          label="Breakdown type"
-          value={view.type}
-          options={[
-            {
-              value: "I",
-              label: "I",
-              name: "Type I: parts may wrap around others",
-            },
-            {
-              value: "II",
-              label: "II",
-              name: "Type II: only strokes written in a row",
-            },
-          ]}
-          // The other tree has other paths: start it fresh.
-          onChange={(type) =>
-            setView({ ...view, type, selected: null, open: new Set() })
-          }
-        />
-        <ToolTabs
           label="Layout"
           value={view.layout}
           options={LAYOUTS}
@@ -220,6 +200,26 @@ const Graph = ({
               level: next === "all" ? "all" : Number(next),
               open: new Set(),
             })
+          }
+        />
+        <ToolTabs
+          label="Breakdown type"
+          value={view.type}
+          options={[
+            {
+              value: "I",
+              label: "I",
+              name: "Type I: parts may wrap around others",
+            },
+            {
+              value: "II",
+              label: "II",
+              name: "Type II: only strokes written in a row",
+            },
+          ]}
+          // The other tree has other paths: start it fresh.
+          onChange={(type) =>
+            setView({ ...view, type, selected: null, open: new Set() })
           }
         />
       </div>
