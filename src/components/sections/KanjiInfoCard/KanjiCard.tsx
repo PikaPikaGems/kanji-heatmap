@@ -95,16 +95,17 @@ export const KanjiCardBare = ({ kanji }: { kanji: string }) => {
 };
 
 /**
- * "🌱 高い (たかい)": one anchor word, kept on one line. The word and its
- * reading (not the tier emoji) have a muted dotted underline; a click (or
- * tap) opens the word's vocab popover and says the word out loud.
+ * "🌱 高い (たかい)": one anchor word, kept on one line, after its tier emoji
+ * (👤 for a name, as its "👤 Name" tag). The word and its reading (not the
+ * emoji) have a muted dotted underline; a click (or tap) opens the word's
+ * vocab popover and says the word out loud.
  */
 const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
   const reading = word.readings.join("・");
   const { speak, status } = useSpeakWithStatus(word.word);
   return (
     <span className="whitespace-nowrap">
-      {word.tier}{" "}
+      {word.tags.includes("name") ? "👤" : word.tier}{" "}
       <ExampleWordPopover
         word={word.word}
         readingOverride={reading}
