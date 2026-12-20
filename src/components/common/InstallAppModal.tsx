@@ -4,12 +4,16 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Download, UploadIcon } from "lucide-react";
+import { Download, UploadIcon, XCircle } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { outLinks } from "@/lib/external-links";
 import { promptInstall, useInstallStatus } from "@/lib/pwa-install";
+import { SpanBadge } from "@/components/ui/badge";
+import { useLocalStorageFlag } from "@/hooks/use-local-storage";
+
+const INSTALLED_BADGE_DISMISSED_KEY = "installed-app-badge-dismissed";
 
 const FIND_ADD_TO_HOME_SCREEN = (
   <>
@@ -90,9 +94,10 @@ export const InstallAppModalTrigger = forwardRef<
 InstallAppModalTrigger.displayName = "InstallAppModalTrigger";
 
 /**
- * The sidebar's and kanji drawer's install entry: "App installed 🥳" in the
- * installed app, a one-tap install where the browser offers it (Android,
- * desktop Chrome/Edge), and the iOS install guide everywhere else.
+ * The sidebar's and kanji drawer's install entry: a "Yay! Installed! 🥳"
+ * badge in the installed app (until dismissed), a one-tap
+ * install where the browser offers it (Android, desktop Chrome/Edge), and
+ * the iOS install guide everywhere else.
  */
 export const InstallAppEntry = ({
   onOpenGuide,
@@ -100,11 +105,24 @@ export const InstallAppEntry = ({
   onOpenGuide: () => void;
 }) => {
   const status = useInstallStatus();
-  if (status === "installed") {
+  const [badgeDismissed, setBadgeDismissed] = useLocalStorageFlag(
+    INSTALLED_BADGE_DISMISSED_KEY
+  );
+  if (status === "installed" && !badgeDismissed) {
     return (
-      <span className="text-xs leading-loose whitespace-nowrap">
-        <strong>App installed 🥳</strong>
-      </span>
+      <SpanBadge variant="outline" className="gap-1.5 whitespace-nowrap">
+        Yay! Installed! 🥳
+        <button
+          type="button"
+          aria-label="Dismiss"
+          title="Dismiss"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => setBadgeDismissed(true)}
+          className="-mr-1 rounded-full opacity-60 hover:opacity-100"
+        >
+          <XCircle className="w-3.5 h-3.5" />
+        </button>
+      </SpanBadge>
     );
   }
   if (status === "can-prompt") {
