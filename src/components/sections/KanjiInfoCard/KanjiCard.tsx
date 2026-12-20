@@ -141,7 +141,7 @@ const RepWordKanji = ({ kanji }: { kanji: string }) => {
   if (anchors == null) return null;
 
   return (
-    <div className="flex flex-wrap justify-center px-2 m-auto text-sm text-center gap-x-1.5 kanji-font">
+    <div className="flex flex-wrap justify-center px-2 m-auto text-sm text-center gap-x-1.5 gap-y-2.5 kanji-font">
       <AnchorWordLine word={anchors.main} />
       {anchors.secondary && (
         <>
