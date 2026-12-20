@@ -253,6 +253,37 @@ export const General = ({
       )),
     },
   ];
+  // Absent when kanji_nanori.json could not be loaded: leave the row out.
+  if (data.nanori != null) {
+    readingRows.push({
+      label: "Extra Nanori",
+      description: (
+        <div className="space-y-2">
+          <p>
+            Readings used in names, beyond the kunyomi and onyomi above
+            <br />美 → よしみ
+          </p>
+          <p>
+            From{" "}
+            <ExternalTextLink href={otherOutLinks.kanjidic2} text="KANJIDIC2" />{" "}
+            by the EDRDG, under{" "}
+            <ExternalTextLink
+              href={otherOutLinks.edrdgLicence}
+              text="CC BY-SA 4.0"
+            />
+          </p>
+        </div>
+      ),
+      items: data.nanori.map((nanori) => (
+        <KanjiReadingBadge
+          key={nanori}
+          kana={nanori}
+          official={false}
+          className="text-lg"
+        />
+      )),
+    });
+  }
   if (examples != null) {
     readingRows.push({
       label: "Examples",

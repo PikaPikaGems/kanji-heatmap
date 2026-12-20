@@ -242,6 +242,9 @@ export const otherOutLinks = {
   yenckenKanjiConfusion: "https://lars.yencken.org/datasets/kanji-confusion/",
   kanjium:
     "https://github.com/mifunetoshiro/kanjium/blob/master/data/source_files/kanjidict.txt",
+  /** Source of the nanori in the kanji drawer's General section. */
+  kanjidic2: "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project",
+  edrdgLicence: "https://www.edrdg.org/edrdg/licence.html",
   lorenziJishoOpen:
     "https://raw.githubusercontent.com/hlorenzi/jisho-open/main/backend/src/data/kanji_structural_category.ts",
   yagaysKanjiVgRadical:
