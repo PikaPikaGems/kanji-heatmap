@@ -98,13 +98,11 @@ export const KanjiPopover = ({
         contentClassName="w-auto min-w-28 max-w-[min(17rem,calc(100vw-1.5rem))] p-0"
         content={
           <div className="flex flex-col items-center p-4 text-center">
-            {/* The same badges as the kanji drawer's general information,
-                then its frequency ranks, as on the kanji card. */}
+            {/* The same badges as the kanji drawer's general information. */}
             <div className="flex flex-wrap justify-center">
               {jlpt && <JLPTBadge jlpt={jlpt} />}
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
             </div>
-            <FrequencyBadges frequency={frequency} />
             <span
               className="mt-2 leading-none text-8xl kanji-font text-foreground"
               lang="ja"
@@ -114,6 +112,8 @@ export const KanjiPopover = ({
             <span className="mt-3 text-sm font-bold text-foreground">
               {keyword}
             </span>
+            {/* Its frequency ranks, as on the kanji card. */}
+            <FrequencyBadges frequency={frequency} />
             <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
