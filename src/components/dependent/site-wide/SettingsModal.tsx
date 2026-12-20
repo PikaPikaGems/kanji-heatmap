@@ -36,6 +36,11 @@ import { usePreferIndonesianGlosses } from "@/hooks/use-prefer-indonesian-glosse
 import { IndonesianMeaningsCredit } from "@/components/common/IndonesianMeaningsCredit";
 import { StrokeAnimationSettingsFields } from "@/components/common/StrokeAnimationSettingsFields";
 import { GlyphGraphShowFields } from "@/components/common/GlyphGraphShowFields";
+import { GlyphGraphToolbar } from "@/components/common/GlyphGraphToolbar";
+import {
+  useGlyphGraphDefaults,
+  type GlyphGraphDefaults,
+} from "@/hooks/use-glyph-graph-defaults";
 import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
@@ -299,6 +304,33 @@ const IndonesianGlossesRow = () => {
   );
 };
 
+/** The parts graph toolbar as every graph starts: layout, level, type. */
+const GlyphGraphDefaultsField = () => {
+  const [defaults, setDefault] = useGlyphGraphDefaults();
+
+  return (
+    <div className="mb-4 text-left">
+      <span className="block mb-1 text-sm font-semibold">Starting view</span>
+      <p className="mb-3 text-xs text-muted-foreground">
+        Layout, level and breakdown type each parts graph opens with.
+      </p>
+      <div className="flex justify-start">
+        <GlyphGraphToolbar
+          value={defaults}
+          onChange={(change) => {
+            for (const [key, value] of Object.entries(change)) {
+              setDefault(
+                key as keyof GlyphGraphDefaults,
+                value as GlyphGraphDefaults[keyof GlyphGraphDefaults]
+              );
+            }
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
 /**
  * The app-wide User Preferences dialog, mounted once in App and opened with
  * `openUserPreferences(section)`.
@@ -359,7 +391,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, kanji tiles, Japanese voice, stroke animation, kanji glyph graph and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, stroke animation, kanji parts breakdown and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion
@@ -407,7 +439,8 @@ export const SettingsModal = ({
           <StrokeAnimationSettingsFields />
         </SimpleAccordion>
 
-        <SimpleAccordion trigger="Kanji Glyph Graph">
+        <SimpleAccordion trigger="Kanji Parts Breakdown">
+          <GlyphGraphDefaultsField />
           <p className="mb-3 text-xs text-left text-muted-foreground">
             What each part of the parts graph shows. Also in the graph&apos;s
             own settings.
