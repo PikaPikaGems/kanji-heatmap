@@ -123,8 +123,8 @@ importers:
         specifier: github:PikaPikaGems/experimental-engine-contract#f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28
         version: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28
       kanji-glyph-graph:
-        specifier: github:PikaPikaGems/kanji-glyph-graph#ff0632ad2a753ab7245ea64b3a87d8c648cdae6b
-        version: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/ff0632ad2a753ab7245ea64b3a87d8c648cdae6b(react@18.3.1)
+        specifier: github:PikaPikaGems/kanji-glyph-graph#56890d2ff195634d06fabc2a0a8d42a4822d4410
+        version: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/56890d2ff195634d06fabc2a0a8d42a4822d4410(react@18.3.1)
       lucide-react:
         specifier: ^1.55.0
         version: 1.55.0(@types/react@18.3.18)(react@18.3.1)
@@ -282,7 +282,7 @@ importers:
     optionalDependencies:
       kanjicanvas:
         specifier: github:asdfjkl/kanjicanvas
-        version: https://codeload.github.com/asdfjkl/kanjicanvas/tar.gz/a9214105f156def3b96930e5fcf10b7652b7a1f7
+        version: git+https://git@github.com:asdfjkl/kanjicanvas.git#a9214105f156def3b96930e5fcf10b7652b7a1f7
 
 packages:
 
@@ -3801,8 +3801,8 @@ packages:
     resolution: {integrity: sha512-ZZow9HBI5O6EPgSJLUb8n2NKgmVWTwCvHGwFuJlMjvLFqlGG6pjirPhtdsseaLZjSibD8eegzmYpUZwoIlj2cQ==}
     engines: {node: '>=4.0'}
 
-  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/ff0632ad2a753ab7245ea64b3a87d8c648cdae6b:
-    resolution: {tarball: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/ff0632ad2a753ab7245ea64b3a87d8c648cdae6b}
+  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/56890d2ff195634d06fabc2a0a8d42a4822d4410:
+    resolution: {tarball: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/56890d2ff195634d06fabc2a0a8d42a4822d4410}
     version: 0.0.0
     peerDependencies:
       react: '>=18'
@@ -3810,8 +3810,8 @@ packages:
       react:
         optional: true
 
-  kanjicanvas@https://codeload.github.com/asdfjkl/kanjicanvas/tar.gz/a9214105f156def3b96930e5fcf10b7652b7a1f7:
-    resolution: {tarball: https://codeload.github.com/asdfjkl/kanjicanvas/tar.gz/a9214105f156def3b96930e5fcf10b7652b7a1f7}
+  kanjicanvas@git+https://git@github.com:asdfjkl/kanjicanvas.git#a9214105f156def3b96930e5fcf10b7652b7a1f7:
+    resolution: {commit: a9214105f156def3b96930e5fcf10b7652b7a1f7, repo: git@github.com:asdfjkl/kanjicanvas.git, type: git}
     version: 0.0.0
 
   keyv@4.5.4:
@@ -8981,11 +8981,11 @@ snapshots:
       object.assign: 4.1.7
       object.values: 1.2.1
 
-  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/ff0632ad2a753ab7245ea64b3a87d8c648cdae6b(react@18.3.1):
+  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/56890d2ff195634d06fabc2a0a8d42a4822d4410(react@18.3.1):
     optionalDependencies:
       react: 18.3.1
 
-  kanjicanvas@https://codeload.github.com/asdfjkl/kanjicanvas/tar.gz/a9214105f156def3b96930e5fcf10b7652b7a1f7:
+  kanjicanvas@git+https://git@github.com:asdfjkl/kanjicanvas.git#a9214105f156def3b96930e5fcf10b7652b7a1f7:
     optional: true
 
   keyv@4.5.4:
