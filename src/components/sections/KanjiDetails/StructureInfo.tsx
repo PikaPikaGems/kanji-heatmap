@@ -19,6 +19,11 @@ import { TableCellFixed } from "./TableCellFixed";
 import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { PartsGraph } from "./PartsGraph";
+import {
+  cnSimilarKanjiTile,
+  SimilarKanjiTileContent,
+} from "./SimilarKanjiTile";
+import { cn } from "@/lib/utils";
 
 const TableCellGrow = ({ children }: { children: ReactNode }) => (
   <TableCell className="pl-3">{children}</TableCell>
@@ -31,15 +36,13 @@ const SimilarKanjiLink = ({ kanji }: { kanji: string }) => {
   return <GlobalKanjiLink kanji={kanji} keyword={resolved?.keyword ?? "..."} />;
 };
 
-// A big kanji button that opens a popover with its kanji link.
+// A look-alike, its kanji in a dotted box with its keyword underneath; the
+// whole tile is a button that opens a popover with its kanji link.
 const KanjiPopoverButton = ({ kanji }: { kanji: string }) => (
   <GenericPopover
     trigger={
-      <button
-        type="button"
-        className="flex items-center justify-center text-5xl transition-colors border-2 border-dotted size-[4.5rem] kanji-font rounded-2xl hover:border-solid hover:border-neon-accent"
-      >
-        {kanji}
+      <button type="button" className={cn(cnSimilarKanjiTile, "group")}>
+        <SimilarKanjiTileContent kanji={kanji} boxed />
       </button>
     }
     content={
@@ -53,7 +56,7 @@ const KanjiPopoverButton = ({ kanji }: { kanji: string }) => (
 /** Up to ten look-alikes, five per row, fewer on narrow screens. */
 const SimilarKanjis = ({ similars }: { similars: string[] }) => (
   <>
-    <div className="flex flex-wrap gap-2 py-2 max-w-[25rem] animate-fade-in">
+    <div className="flex flex-wrap py-2 gap-x-2 gap-y-5 max-w-[25rem] animate-fade-in">
       {similars.map((similarKanji) => (
         <KanjiPopoverButton key={similarKanji} kanji={similarKanji} />
       ))}
@@ -63,7 +66,7 @@ const SimilarKanjis = ({ similars }: { similars: string[] }) => (
 );
 
 /** The kanji's parts as each of the five outside sources breaks it down. */
-export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
+const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
   <>
     <Table key={kanji} className="border-b animate-fade-in">
       <TableBody>

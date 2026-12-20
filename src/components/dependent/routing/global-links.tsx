@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PartGlyph } from "@/components/common/PartGlyph";
+import { CopyableGlyph } from "@/components/common/CopyableGlyph";
 import { cnTextLink } from "@/lib/generic-cn";
 import { Badge } from "@/components/ui/badge";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
@@ -172,7 +173,7 @@ export const RadicalSearchAction = ({ radical }: { radical: string }) => {
   );
 };
 
-const ComponentSearchAction = ({ component }: { component: string }) => (
+export const ComponentSearchAction = ({ component }: { component: string }) => (
   <PopoverAction
     to={componentSearchHref(component)}
     icon={<ComponentSearchIcon size={14} />}
@@ -199,13 +200,17 @@ const OpenKanjiAction = ({
 };
 
 /**
- * The big character at the top left of a part or radical popover. Wider
- * than square for a part with * (戈*), so the * fits beside it.
+ * The big character at the top left of a part or radical popover; a click
+ * (or tap) copies it, without the * of a part we name ourselves (戈* copies
+ * 戈). Wider than square for a part with *, so the * fits beside it.
  */
 const PopoverGlyphBox = ({ glyph }: { glyph: string }) => (
-  <div className="flex items-center justify-center p-2 text-4xl leading-none h-14 min-w-14 shrink-0 rounded-xl bg-foreground/5 kanji-font">
+  <CopyableGlyph
+    text={glyph.length > 1 ? glyph.replace(/\*$/, "") : glyph}
+    className="flex items-center justify-center p-2 text-4xl leading-none h-14 min-w-14 shrink-0 rounded-xl bg-foreground/5 kanji-font"
+  >
     <PartGlyph part={glyph} />
-  </div>
+  </CopyableGlyph>
 );
 
 export const ComponentPopoverContent = ({

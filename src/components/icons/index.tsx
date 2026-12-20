@@ -42,6 +42,8 @@ import {
   BookOpen,
   Square,
   RefreshCw,
+  Eye,
+  Shapes,
 } from "lucide-react";
 export {
   GithubIcon,
@@ -86,4 +88,6 @@ export {
   BookOpen,
   Square,
   RefreshCw,
+  Eye,
+  Shapes,
 };
