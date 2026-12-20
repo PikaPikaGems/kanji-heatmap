@@ -1,6 +1,9 @@
 import { PracticeButton } from "@/components/ui/practice-button";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { SpeakButton } from "@/components/common/SpeakButton";
+import { PracticeWordPopover } from "@/components/shared-practice/PracticeWordPopover";
+import { Button } from "@/components/ui/button";
+import { Eye } from "@/components/icons";
 import { useArmedConfirmKey } from "@/hooks/use-armed-confirm-key";
 
 /** Inline answer reveal shown in place of the input controls. */
@@ -8,6 +11,7 @@ export const AnswerFeedback = ({
   correct,
   reading,
   word,
+  englishGloss,
   onNext,
 }: {
   correct: boolean;
@@ -33,6 +37,19 @@ export const AnswerFeedback = ({
     >
       <div className="flex flex-wrap items-center justify-center gap-1 animate-practice-bounce-soft">
         <p>{correct ? "🎉 ·" : ""}</p>
+        {/* The word's vocab popover, as the writing games' answer words open. */}
+        <PracticeWordPopover
+          word={{ word, reading, englishGloss }}
+          trigger={
+            <Button
+              variant="outline"
+              size="iconXl"
+              aria-label={`Show ${word}'s details`}
+            >
+              <Eye />
+            </Button>
+          }
+        />
         <SpeakButton word={word} iconType="volume-2" />
         {readings.map((r) => (
           <RomajiBadge key={r} kana={r} />

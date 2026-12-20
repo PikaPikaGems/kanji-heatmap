@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { VocabPopoverContent } from "@/components/common/VocabPopoverContent";
 import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
@@ -16,6 +17,7 @@ export const PracticeWordPopover = ({
   fallbackGloss,
   readingPrefix,
   className,
+  trigger,
 }: {
   word: PracticeWord;
   /** Shown when the word has no gloss of its own. */
@@ -23,6 +25,8 @@ export const PracticeWordPopover = ({
   /** Put before the reading in the popover, e.g. ⚓⚓ for a main anchor word. */
   readingPrefix?: string;
   className?: string;
+  /** Replaces the word pill, e.g. the reading games' eye button. */
+  trigger?: ReactNode;
 }) => {
   const gloss = word.englishGloss || fallbackGloss;
   const wordKanjis = useWordKanjis(word.word);
@@ -32,16 +36,18 @@ export const PracticeWordPopover = ({
       modal
       focusOnOpen={false}
       trigger={
-        <button
-          type="button"
-          lang="ja"
-          className={cn(
-            "px-3.5 py-2.5 transition-colors border border-dashed rounded-2xl cursor-pointer kanji-font border-foreground/30 hover:bg-foreground/10 hover:border-foreground/60 active:bg-foreground/20",
-            className
-          )}
-        >
-          {word.word}
-        </button>
+        trigger ?? (
+          <button
+            type="button"
+            lang="ja"
+            className={cn(
+              "px-3.5 py-2.5 transition-colors border border-dashed rounded-2xl cursor-pointer kanji-font border-foreground/30 hover:bg-foreground/10 hover:border-foreground/60 active:bg-foreground/20",
+              className
+            )}
+          >
+            {word.word}
+          </button>
+        )
       }
       content={
         <VocabPopoverContent
