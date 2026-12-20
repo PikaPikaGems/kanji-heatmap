@@ -4,8 +4,12 @@ import {
   useKanjiInfo,
 } from "@/kanji-worker/kanji-worker-hooks";
 import { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
+import { groupCopies } from "@/lib/kanji/kanji-breakdown";
 
-/** KH parts: our own parts breakdown, in order, with the sound part marked. */
+/**
+ * KH parts: our own parts breakdown, in order, with the sound part marked and
+ * a repeated part shown once with its count.
+ */
 export const KanjiPartsBreakdown = ({
   kanji,
   showNotAvailable = true,
@@ -31,7 +35,9 @@ export const KanjiPartsBreakdown = ({
   const info = data.data as HoverItemReturnData;
   const phonetic = info.phonetic;
 
-  const parts = info.parts.filter((item) => item.part !== kanji);
+  // A part the kanji has more than once shows once, with its count (林: 木
+  // ×2).
+  const parts = groupCopies(info.parts.filter((item) => item.part !== kanji));
   // The sound part keeps its place among the parts (期: 其 月); it is added
   // last only when it isn't one of them (喩: 兪).
   const phoneticIsPart = parts.some((item) => item.part === phonetic?.phonetic);
@@ -49,7 +55,8 @@ export const KanjiPartsBreakdown = ({
   return (
     <>
       {hasParts && (
-        <div className="flex flex-wrap justify-center gap-2">
+        // Room above for a part's ×N badge, clear of the word cards.
+        <div className="flex flex-wrap justify-center gap-2 mt-3">
           {parts.map((item) => {
             if (item.part === phonetic?.phonetic) {
               return (
@@ -59,6 +66,7 @@ export const KanjiPartsBreakdown = ({
                   keyword={phonetic.keyword}
                   phonetics={phonetic.sound}
                   isKanji={phonetic.isKanji}
+                  copies={item.copies}
                 />
               );
             }
@@ -69,6 +77,7 @@ export const KanjiPartsBreakdown = ({
                 keyword={item.keyword}
                 note={item.note}
                 isKanji={item.isKanji}
+                copies={item.copies}
               />
             );
           })}
