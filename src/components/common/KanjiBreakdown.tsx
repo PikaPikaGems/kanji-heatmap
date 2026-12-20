@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { BreakdownPiece } from "@/lib/kanji/kanji-breakdown";
 import { cn } from "@/lib/utils";
 import { PartGlyph } from "@/components/common/PartGlyph";
+import { CopiesBadge } from "@/components/common/CopiesBadge";
 
 const isMultiCharacter = (piece: BreakdownPiece) => [...piece.part].length > 1;
 
@@ -59,6 +60,8 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
             <PartGlyph part={piece.part} />
           </span>
           <Keyword piece={piece} />
+          {/* A part the kanji has more than once: its ×N, below its keyword. */}
+          <CopiesBadge copies={piece.copies} className="static" />
         </span>
       ))}
     </span>

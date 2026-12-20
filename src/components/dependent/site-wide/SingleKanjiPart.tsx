@@ -11,6 +11,7 @@ import {
 import { isKnownRadical } from "@/lib/radicals";
 import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
 import { PartGlyph } from "@/components/common/PartGlyph";
+import { CopiesBadge } from "@/components/common/CopiesBadge";
 
 export const SoundHint = ({
   kanji,
@@ -43,6 +44,7 @@ export const SingleKanjiPart = ({
   note,
   phonetics = [],
   isKanji,
+  copies = 1,
 }: {
   kanji: string;
   keyword?: string;
@@ -50,6 +52,8 @@ export const SingleKanjiPart = ({
   note?: string;
   phonetics?: string[];
   isKanji: boolean;
+  /** How many times the kanji has the part: 2+ shows a ×N badge (林: 木). */
+  copies?: number;
 }) => {
   const radicals = useRadicals();
   const getKanjiInfo = useGetKanjiInfoFn();
@@ -87,7 +91,14 @@ export const SingleKanjiPart = ({
     </div>
   );
 
-  const triggerClassName = `flex flex-col my-1 kanji-font text-3xl border-2 rounded-2xl p-2 ${canOpenPopover ? "hover:border-solid hover:border-neon-accent" : "cursor-default"} ${phonetics.length > 0 ? " border-lime-500" : "border-dotted"}`;
+  const glyph = (
+    <>
+      <PartGlyph part={kanji} />
+      <CopiesBadge copies={copies} className="-top-2.5 -right-1.5" />
+    </>
+  );
+
+  const triggerClassName = `relative flex flex-col my-1 kanji-font text-3xl border-2 rounded-2xl p-2 ${canOpenPopover ? "hover:border-solid hover:border-neon-accent" : "cursor-default"} ${phonetics.length > 0 ? " border-lime-500" : "border-dotted"}`;
 
   if (!canOpenPopover) {
     if (phonetics.length > 0) {
@@ -96,7 +107,7 @@ export const SingleKanjiPart = ({
           modal
           trigger={
             <button type="button" className={triggerClassName}>
-              <PartGlyph part={kanji} />
+              {glyph}
             </button>
           }
           content={
@@ -107,11 +118,7 @@ export const SingleKanjiPart = ({
         />
       );
     }
-    return (
-      <div className={triggerClassName}>
-        <PartGlyph part={kanji} />
-      </div>
-    );
+    return <div className={triggerClassName}>{glyph}</div>;
   }
 
   return (
@@ -119,7 +126,7 @@ export const SingleKanjiPart = ({
       modal
       trigger={
         <button type="button" className={triggerClassName}>
-          <PartGlyph part={kanji} />
+          {glyph}
         </button>
       }
       content={content}
