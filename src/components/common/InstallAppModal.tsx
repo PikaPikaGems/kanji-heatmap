@@ -94,8 +94,8 @@ export const InstallAppModalTrigger = forwardRef<
 InstallAppModalTrigger.displayName = "InstallAppModalTrigger";
 
 /**
- * The sidebar's and kanji drawer's install entry: a "Yay! Kanji Heatmap
- * Installed! 🥳" badge in the installed app (until dismissed), a one-tap
+ * The sidebar's and kanji drawer's install entry: a "Yay! Installed! 🥳"
+ * badge in the installed app (until dismissed), a one-tap
  * install where the browser offers it (Android, desktop Chrome/Edge), and
  * the iOS install guide everywhere else.
  */
@@ -111,7 +111,7 @@ export const InstallAppEntry = ({
   if (status === "installed" && !badgeDismissed) {
     return (
       <SpanBadge variant="outline" className="gap-1.5 whitespace-nowrap">
-        Yay! Kanji Heatmap Installed! 🥳
+        Yay! Installed! 🥳
         <button
           type="button"
           aria-label="Dismiss"
