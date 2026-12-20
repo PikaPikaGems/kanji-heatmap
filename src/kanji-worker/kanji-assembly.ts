@@ -123,7 +123,8 @@ export const extractKanjiHoverData = (
 
 export const extractKanjiGeneralData = (
   main: KanjiMainInfo,
-  generalInfo: KanjiGeneralInfo
+  generalInfo: KanjiGeneralInfo,
+  nanori?: string[]
 ) => {
   const { allKun, allOn, officialOn, officialKun, meanings } = generalInfo;
   const { jouyouGrade, wk, rtk, strokes, kklcIndex, topoTwitterIndex, jlpt } =
@@ -136,6 +137,8 @@ export const extractKanjiGeneralData = (
       wanakana.toKatakana(item)
     ),
     officialKun: Array.from(officialKun ?? []),
+    // Only when kanji_nanori.json loaded (an empty list is "has none").
+    ...(nanori != null && { nanori }),
     meanings,
     jouyouGrade,
     wk,

@@ -17,7 +17,7 @@ worker — testing this requires `vite build` + `vite preview` as a second
 Playwright project (own `webServer` entry), plus
 `context.setOffline(true)` flows.
 
-Key scenario worth having: `/json/*.json` uses **StaleWhileRevalidate
+Key scenario worth having: `/json/v2/*.json` uses **CacheFirst (versioned URLs)
 and is not precached** — a first-ever visit that goes offline has no
 kanji data (documented trade-off in the config comments). A test should
 pin both sides: online-then-offline works; cold-offline shows the

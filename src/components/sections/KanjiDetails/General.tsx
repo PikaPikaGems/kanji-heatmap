@@ -11,7 +11,10 @@ import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { BasicLoading } from "@/components/common/BasicLoading";
 
 import { KanjiReadingBadge } from "@/components/dependent/kana/KanjiReadingBadge";
-import { ReactNode } from "react";
+import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
+import { ShowAllBadge } from "@/components/common/ShowAllBadge";
+import { ReactNode, useState } from "react";
+import { cn } from "@/lib/utils";
 import { JLPTBadge } from "@/components/common/jlpt/JLPTBadge";
 import { JouyouGradeBadge } from "@/components/common/JouyouGradeBadge";
 import { GenericPopover } from "@/components/common/GenericPopover";
@@ -97,6 +100,43 @@ const IndonesianMeaningsRow = ({ kanji }: { kanji: string }) => {
         </div>
       </TableCellGrow>
     </TableRow>
+  );
+};
+
+/** Nanori shown before "· · ·": a kanji with at most one more shows them all. */
+const COLLAPSED_NANORI = 3;
+
+/**
+ * A kanji's nanori, cut to three and "· · ·" when there are five or more.
+ * Plain badges: the solid / dashed (official or not) distinction is only for
+ * onyomi and kunyomi.
+ */
+const NanoriBadges = ({ nanori }: { nanori: string[] }) => {
+  const [showAll, setShowAll] = useState(false);
+
+  const collapsed = !showAll && nanori.length > COLLAPSED_NANORI + 1;
+  const visible = collapsed ? nanori.slice(0, COLLAPSED_NANORI) : nanori;
+
+  return (
+    // Keyed so the full list fades in when "· · ·" opens it.
+    <div
+      key={String(showAll)}
+      className={cn(
+        "flex flex-wrap gap-1.5",
+        showAll && "animate-fade-in-fast"
+      )}
+    >
+      {visible.map((reading) => (
+        <RomajiBadge key={reading} kana={reading} className="text-lg" />
+      ))}
+      {collapsed && (
+        <ShowAllBadge
+          label={`Show ${nanori.length - visible.length} more nanori`}
+          onClick={() => setShowAll(true)}
+          className="m-1 py-1 sm:py-2 px-3 text-lg sm:text-xl"
+        />
+      )}
+    </div>
   );
 };
 
@@ -253,6 +293,42 @@ export const General = ({
       )),
     },
   ];
+  // Absent when kanji_nanori.json could not be loaded: leave the row out.
+  if (data.nanori != null) {
+    readingRows.push({
+      label: "Extra Nanori",
+      description: (
+        <div className="space-y-2">
+          <p>
+            Readings used in names, beyond the kunyomi and onyomi above
+            <br />美 → よしみ
+          </p>
+          <p>Most used in names first.</p>
+          <p>
+            From{" "}
+            <ExternalTextLink href={otherOutLinks.kanjidic2} text="KANJIDIC2" />{" "}
+            and{" "}
+            <ExternalTextLink href={otherOutLinks.jmnedict} text="JMnedict" />{" "}
+            by the EDRDG and{" "}
+            <ExternalTextLink
+              href={otherOutLinks.jmdictFurigana}
+              text="JmdictFurigana"
+            />{" "}
+            under{" "}
+            <ExternalTextLink
+              href={otherOutLinks.edrdgLicence}
+              text="CC BY-SA 4.0"
+            />
+          </p>
+        </div>
+      ),
+      // Keyed by kanji so "· · ·" closes again on the next kanji.
+      items:
+        data.nanori.length === 0
+          ? []
+          : [<NanoriBadges key={kanji} nanori={data.nanori} />],
+    });
+  }
   if (examples != null) {
     readingRows.push({
       label: "Examples",

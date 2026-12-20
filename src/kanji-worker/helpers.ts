@@ -9,6 +9,7 @@ import {
   ComponentsMap,
   GeneralInfoResponseType,
   IndonesianMeaningsResponseType,
+  NanoriResponseType,
   KanjiGeneralInfo,
   KanjiHoverInfo,
   KanjiMainInfo,
@@ -42,6 +43,10 @@ export const fetchMainKanjiInfo = createFetch<MainKanjiInfoResponseType>(
 
 export const fetchGeneralKanjiInfo = createFetch<GeneralInfoResponseType>(
   assetsPaths.EXTENDED_GENERAL_FILE_PATH
+);
+
+export const fetchKanjiNanori = createFetch<NanoriResponseType>(
+  assetsPaths.KANJI_NANORI_FILE
 );
 
 export const fetchKanjiParts = createFetch<KanjiPartsResponseType>(
