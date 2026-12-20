@@ -5,12 +5,12 @@ import { useStorageValue } from "./use-storage-value";
 const LOCAL_STORAGE_KANJI_HOVER_PREVIEW_KEY = "kanji-hover-preview";
 
 const readKanjiHoverPreview = () =>
-  localStorage.getItem(LOCAL_STORAGE_KANJI_HOVER_PREVIEW_KEY) !== "off";
+  localStorage.getItem(LOCAL_STORAGE_KANJI_HOVER_PREVIEW_KEY) === "on";
 
 /**
  * User Preferences → Kanji Tiles → "Preview kanji on hover": whether a
- * heatmap grid tile shows its kanji card while the pointer rests on it (on by
- * default). Stays in sync across hook instances and tabs via useStorageValue.
+ * heatmap grid tile shows its kanji card while the pointer rests on it (off
+ * by default). Stays in sync across hook instances and tabs via useStorageValue.
  */
 export const useKanjiHoverPreview = () => {
   const preview = useStorageValue(

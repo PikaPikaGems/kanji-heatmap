@@ -323,7 +323,7 @@ const HoverPreviewRow = () => {
   const [preview, setPreview] = useKanjiHoverPreview();
 
   return (
-    <div className="mb-4">
+    <div>
       <SwitchRow
         label="Preview kanji on hover"
         checked={preview}
@@ -345,6 +345,8 @@ export const KanjiTilesSettings = () => {
 
   return (
     <div className="text-left">
+      <HoverPreviewRow />
+      <DottedSeparator className="my-3 border-muted-foreground/30" />
       {/* Same switch as the Item Presentation popover. */}
       <div className="mb-2">
         <ItemTypeSwitch
@@ -355,7 +357,6 @@ export const KanjiTilesSettings = () => {
         />
       </div>
       <TilesPreview />
-      <HoverPreviewRow />
 
       <div className="mb-4">
         <span className="block mb-2 text-sm font-semibold">Accent edge</span>
