@@ -185,6 +185,7 @@ export const WordTagBadges = ({
   isName = false,
   showEmptyState = false,
   maxVisible = 3,
+  showAllUpTo = maxVisible,
   className,
 }: {
   entry: CommonWordEntry;
@@ -192,6 +193,8 @@ export const WordTagBadges = ({
   isName?: boolean;
   showEmptyState?: boolean;
   maxVisible?: number;
+  /** Every tag shows, with no "...", when there are at most this many. */
+  showAllUpTo?: number;
   className?: string;
 }) => {
   const [showAll, setShowAll] = useState(false);
@@ -202,7 +205,8 @@ export const WordTagBadges = ({
     return showEmptyState ? <>-</> : null;
   }
 
-  const visibleTags = showAll ? tags : tags.slice(0, maxVisible);
+  const visibleTags =
+    showAll || tags.length <= showAllUpTo ? tags : tags.slice(0, maxVisible);
   const hiddenCount = tags.length - visibleTags.length;
 
   return (

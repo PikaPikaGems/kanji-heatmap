@@ -88,10 +88,12 @@ export const WordRow = ({ entry }: { entry: CommonWordEntry }) => {
         </TableCell>
         <TableCell className="gap-2 px-4 text-sm text-center text-muted-foreground">
           <div className="w-48 mx-auto">
+            {/* Four tags fit: show them all rather than three and "...". */}
             <WordTagBadges
               entry={entry}
               className="justify-center"
               showEmptyState
+              showAllUpTo={4}
             />
           </div>
         </TableCell>
