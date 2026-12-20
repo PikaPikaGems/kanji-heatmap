@@ -190,13 +190,11 @@ export const KanjiDetails = ({
           <SampleVocabulary kanji={kanji} />
         </ErrorBoundary>
       </SimpleAccordion>
+      <ReadingUsefulnessAccordion kanji={kanji} />
       <SimpleAccordion trigger={"Character Structure"}>
         <ErrorBoundary details="StructuralComposition in KanjiDetails">
           <StructureInfo kanji={kanji} />
         </ErrorBoundary>
-      </SimpleAccordion>
-      <SimpleAccordion trigger={"Frequency Ranks"}>
-        <FrequencyInfo freqRankInfo={data?.frequency} kanji={kanji} />
       </SimpleAccordion>
       {isAiToolReady(aiSettings, "kanjiEssay") && (
         <SimpleAccordion trigger="Kanji Essay">
@@ -228,7 +226,9 @@ export const KanjiDetails = ({
       <RepresentativeStudyWordAccordion kanji={kanji} />
       <StudyNotesAccordion kanji={kanji} />
       <YourProgressAccordion kanji={kanji} />
-      <ReadingUsefulnessAccordion kanji={kanji} />
+      <SimpleAccordion trigger={"Frequency Ranks"}>
+        <FrequencyInfo freqRankInfo={data?.frequency} kanji={kanji} />
+      </SimpleAccordion>
       <SimpleAccordion
         trigger={`External Links for ${kanji}`}
         defaultOpen={true}
