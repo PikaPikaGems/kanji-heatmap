@@ -8,11 +8,11 @@ export const externalLinks: { name: string; url: (x: string) => string }[] = [
     name: "Nadeshiko",
     url: (kanji: string) => `https://nadeshiko.co/en/kanji/${kanji}`,
   },
-  { name: "JPDB.io", url: jpdbFn },
   {
     name: "Jiten.Moe",
     url: jitenMoeFn,
   },
+  { name: "JPDB.io", url: jpdbFn },
   {
     name: "Kanshudo",
     url: kanshudoFn,
