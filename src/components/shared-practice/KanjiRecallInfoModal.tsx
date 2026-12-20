@@ -4,10 +4,8 @@ import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
 import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { General } from "@/components/sections/KanjiDetails/General";
-import {
-  ComponentBreakdown,
-  PartsGraph,
-} from "@/components/sections/KanjiDetails/StructureInfo";
+import { ComponentBreakdown } from "@/components/sections/KanjiDetails/StructureInfo";
+import { PartsGraph } from "@/components/sections/KanjiDetails/PartsGraph";
 import { PopoverActionsContext } from "@/components/dependent/routing/popover-actions-context";
 import { useSimilarKanjiList } from "@/components/sections/KanjiDetails/use-similar-kanji-list";
 import { SimilarKanjiTiles } from "./SimilarKanjiTiles";
@@ -17,6 +15,8 @@ import { PracticeWordPopover } from "./PracticeWordPopover";
 import type { PracticeWord } from "./types";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import { ErrorBoundary } from "@/components/error";
+import { lazy, Suspense } from "react";
+import { StrokeAnimationLoadingScreen } from "@/components/sections/KanjiDetails/StrokeAnimationLoadingScreen";
 import { TextbookVocabulary } from "@/components/sections/KanjiDetails/TextbookVocabulary";
 import { SampleVocabulary } from "@/components/sections/KanjiDetails/SampleVocabulary";
 import { ReadingUsefulness } from "@/components/sections/KanjiDetails/ReadingFrequencyCategory";
@@ -35,14 +35,18 @@ import type {
   KanjiWordDetails,
 } from "@/lib/kanji/kanji-info-types";
 
+const StrokeAnimation = lazy(
+  () => import("@/components/sections/KanjiDetails/StrokeAnimation")
+);
+
 /*
  * "More information" about a kanji from inside a game, in the kanji drawer's
  * own pieces and order: General Information (without its actions, with
- * Selected Examples), Textbook Vocabulary, Sample Words, Reading Usefulness,
- * Kanji Parts Breakdown, Visually Similar Kanji (when it has any),
- * Component Breakdown, Anchor
- * Words, Memory Notes and Mastery (when the account UI shows) and Frequency
- * Ranks. Nothing in it leads out of the game: PopoverActionsContext is off.
+ * Selected Examples), Stroke Order · Writing Practice, Kanji Parts
+ * Breakdown, Visually Similar Kanji (when it has any), Component Breakdown,
+ * Textbook Vocabulary, Sample Words, Reading Usefulness, Anchor Words,
+ * Memory Notes and Mastery (when the account UI shows) and Frequency Ranks.
+ * Nothing in it leads out of the game: PopoverActionsContext is off.
  */
 
 /** Most words the Examples row shows. */
@@ -103,6 +107,7 @@ const ExampleWords = ({
 };
 
 const GENERAL = "General Information";
+const STROKE_ORDER = "Stroke Order · Writing Practice";
 const READING_USEFULNESS = "Reading Usefulness";
 const PARTS_GRAPH = "Kanji Parts Breakdown";
 const BREAKDOWN = "Component Breakdown (External)";
@@ -134,6 +139,25 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
             />
           </div>
         </SubsectionAccordionItem>
+        <SubsectionAccordionItem title={STROKE_ORDER}>
+          <ErrorBoundary details="StrokeAnimation in KanjiRecallInfoModal">
+            <Suspense fallback={<StrokeAnimationLoadingScreen />}>
+              <StrokeAnimation key={kanji} kanji={kanji} />
+            </Suspense>
+          </ErrorBoundary>
+        </SubsectionAccordionItem>
+        <SubsectionAccordionItem title={PARTS_GRAPH}>
+          {/* Keyed: another kanji starts with a fresh view. */}
+          <PartsGraph key={kanji} kanji={kanji} />
+        </SubsectionAccordionItem>
+        {similars.length > 0 && (
+          <SubsectionAccordionItem title={SIMILAR}>
+            <SimilarKanjiTiles key={kanji} similars={similars} />
+          </SubsectionAccordionItem>
+        )}
+        <SubsectionAccordionItem title={BREAKDOWN}>
+          <ComponentBreakdown kanji={kanji} />
+        </SubsectionAccordionItem>
         <SubsectionAccordionItem
           title={`Textbook Vocabulary Containing ${kanji}`}
         >
@@ -148,18 +172,6 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
         </SubsectionAccordionItem>
         <SubsectionAccordionItem title={READING_USEFULNESS}>
           <ReadingUsefulness kanji={kanji} />
-        </SubsectionAccordionItem>
-        <SubsectionAccordionItem title={PARTS_GRAPH}>
-          {/* Keyed: another kanji starts with a fresh view. */}
-          <PartsGraph key={kanji} kanji={kanji} />
-        </SubsectionAccordionItem>
-        {similars.length > 0 && (
-          <SubsectionAccordionItem title={SIMILAR}>
-            <SimilarKanjiTiles key={kanji} similars={similars} />
-          </SubsectionAccordionItem>
-        )}
-        <SubsectionAccordionItem title={BREAKDOWN}>
-          <ComponentBreakdown kanji={kanji} />
         </SubsectionAccordionItem>
         <SubsectionAccordionItem title={anchorWordsTitle}>
           <RepresentativeStudyWord kanji={kanji} />
