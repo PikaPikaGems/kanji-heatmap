@@ -374,7 +374,7 @@ const AnchorWordsModal = ({
 );
 
 /**
- * The kanji's anchor words; below them "View in modal" (the same thing in a
+ * The kanji's anchor words; below them "Expand view" (the same thing in a
  * modal) and "What is an Anchor Word?".
  */
 export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
@@ -397,7 +397,7 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
           icon={<Maximize2 size={14} />}
           onClick={() => setModalOpen(true)}
         >
-          View in modal
+          Expand view
         </TextActionButton>
         <WhatIsARepresentativeStudyWord />
       </div>
