@@ -1,8 +1,7 @@
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
-import { Accordion } from "@/components/ui/accordion";
-import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
+import SimpleAccordion from "@/components/common/SimpleAccordion";
 import { General } from "@/components/sections/KanjiDetails/General";
 import { PartsGraph } from "@/components/sections/KanjiDetails/PartsGraph";
 import { PopoverActionsContext } from "@/components/dependent/routing/popover-actions-context";
@@ -124,68 +123,60 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
     // Its popovers say what a part or word is, with no actions or links
     // that lead elsewhere in the app, so a player stays in the round.
     <PopoverActionsContext.Provider value={false}>
-      <Accordion
-        type="multiple"
-        defaultValue={[GENERAL]}
-        className="text-left animate-fade-in-fast"
-      >
-        <SubsectionAccordionItem title={GENERAL}>
-          <div className="-mt-4">
-            <General
-              kanji={kanji}
-              showActions={false}
-              examples={<ExampleWords kanji={kanji} info={info} />}
-            />
-          </div>
-        </SubsectionAccordionItem>
-        <SubsectionAccordionItem title={STROKE_ORDER}>
+      <div className="text-left animate-fade-in-fast">
+        <SimpleAccordion trigger={GENERAL} defaultOpen>
+          <General
+            kanji={kanji}
+            showActions={false}
+            examples={<ExampleWords kanji={kanji} info={info} />}
+          />
+        </SimpleAccordion>
+        <SimpleAccordion trigger={STROKE_ORDER}>
           <ErrorBoundary details="StrokeAnimation in KanjiRecallInfoModal">
             <Suspense fallback={<StrokeAnimationLoadingScreen />}>
               <StrokeAnimation key={kanji} kanji={kanji} />
             </Suspense>
           </ErrorBoundary>
-        </SubsectionAccordionItem>
-        <SubsectionAccordionItem title={PARTS_GRAPH}>
+        </SimpleAccordion>
+        <SimpleAccordion trigger={PARTS_GRAPH}>
           {/* Keyed: another kanji starts with a fresh view. */}
           <PartsGraph key={kanji} kanji={kanji} />
-        </SubsectionAccordionItem>
+        </SimpleAccordion>
         {similars.length > 0 && (
-          <SubsectionAccordionItem title={SIMILAR}>
+          <SimpleAccordion trigger={SIMILAR}>
             <SimilarKanjiTiles key={kanji} similars={similars} />
-          </SubsectionAccordionItem>
+          </SimpleAccordion>
         )}
-        <SubsectionAccordionItem title={anchorWordsTitle}>
+        <SimpleAccordion trigger={anchorWordsTitle}>
           <RepresentativeStudyWord kanji={kanji} />
-        </SubsectionAccordionItem>
-        <SubsectionAccordionItem
-          title={`Textbook Vocabulary Containing ${kanji}`}
-        >
+        </SimpleAccordion>
+        <SimpleAccordion trigger={`Textbook Vocabulary Containing ${kanji}`}>
           <ErrorBoundary details="TextbookVocabulary in KanjiRecallInfoModal">
             <TextbookVocabulary kanji={kanji} />
           </ErrorBoundary>
-        </SubsectionAccordionItem>
-        <SubsectionAccordionItem title={`Sample Words Starting with ${kanji}`}>
+        </SimpleAccordion>
+        <SimpleAccordion trigger={`Sample Words Starting with ${kanji}`}>
           <ErrorBoundary details="SampleVocabulary in KanjiRecallInfoModal">
             <SampleVocabulary kanji={kanji} />
           </ErrorBoundary>
-        </SubsectionAccordionItem>
-        <SubsectionAccordionItem title={READING_USEFULNESS}>
+        </SimpleAccordion>
+        <SimpleAccordion trigger={READING_USEFULNESS}>
           <ReadingUsefulness kanji={kanji} />
-        </SubsectionAccordionItem>
+        </SimpleAccordion>
         {showAccount && (
-          <SubsectionAccordionItem title={studyNotesTitle(kanji)}>
+          <SimpleAccordion trigger={studyNotesTitle(kanji)}>
             <StudyNotes kanji={kanji} />
-          </SubsectionAccordionItem>
+          </SimpleAccordion>
         )}
         {showAccount && (
-          <SubsectionAccordionItem title={masteryTitle(kanji)}>
+          <SimpleAccordion trigger={masteryTitle(kanji)}>
             <KanjiMastery kanji={kanji} />
-          </SubsectionAccordionItem>
+          </SimpleAccordion>
         )}
-        <SubsectionAccordionItem title={FREQUENCY}>
+        <SimpleAccordion trigger={FREQUENCY}>
           <FrequencyInfo kanji={kanji} freqRankInfo={info?.frequency} />
-        </SubsectionAccordionItem>
-      </Accordion>
+        </SimpleAccordion>
+      </div>
     </PopoverActionsContext.Provider>
   );
 };
