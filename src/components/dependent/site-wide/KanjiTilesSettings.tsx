@@ -24,6 +24,8 @@ import {
   useItemSettingsDispatch,
 } from "@/providers/item-settings-hooks";
 import { cn } from "@/lib/utils";
+import { SwitchRow } from "@/components/common/SwitchRow";
+import { useKanjiHoverPreview } from "@/hooks/use-kanji-hover-preview";
 
 type TileOverrides = Parameters<typeof useItemBtnCn>[1];
 
@@ -317,6 +319,25 @@ const ResetTilesButton = () => {
   );
 };
 
+const HoverPreviewRow = () => {
+  const [preview, setPreview] = useKanjiHoverPreview();
+
+  return (
+    <div>
+      <SwitchRow
+        label="Preview kanji on hover"
+        checked={preview}
+        onCheckedChange={setPreview}
+        aria-label="Preview kanji on hover"
+      />
+      <p className="ml-[52px] text-xs text-muted-foreground">
+        Shows a kanji&apos;s card when you rest the pointer on its tile in the
+        heatmap.
+      </p>
+    </div>
+  );
+};
+
 /** User Preferences → Kanji Tiles. */
 export const KanjiTilesSettings = () => {
   const { cardType } = useItemSettings();
@@ -324,6 +345,8 @@ export const KanjiTilesSettings = () => {
 
   return (
     <div className="text-left">
+      <HoverPreviewRow />
+      <DottedSeparator className="my-3 border-muted-foreground/30" />
       {/* Same switch as the Item Presentation popover. */}
       <div className="mb-2">
         <ItemTypeSwitch

@@ -110,7 +110,7 @@ export const InstallAppEntry = ({
   if (status === "can-prompt") {
     return (
       <InstallAppModalTrigger onClick={promptInstall}>
-        Install App ♥️
+        Install Kanji Heatmap ♥️
       </InstallAppModalTrigger>
     );
   }

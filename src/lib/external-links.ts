@@ -4,11 +4,15 @@ export const kanshudoFn = (kanji: string) =>
 
 export const jitenMoeFn = (kanji: string) => `https://jiten.moe/kanji/${kanji}`;
 export const externalLinks: { name: string; url: (x: string) => string }[] = [
-  { name: "JPDB.io", url: jpdbFn },
+  {
+    name: "Nadeshiko",
+    url: (kanji: string) => `https://nadeshiko.co/en/kanji/${kanji}`,
+  },
   {
     name: "Jiten.Moe",
     url: jitenMoeFn,
   },
+  { name: "JPDB.io", url: jpdbFn },
   {
     name: "Kanshudo",
     url: kanshudoFn,
@@ -104,6 +108,10 @@ export const externalLinks: { name: string; url: (x: string) => string }[] = [
     url: (kanji: string) => `https://hanabira.org/kanji/${kanji}`,
   },
   {
+    name: "Kana Mastery",
+    url: (kanji: string) => `https://kanamastery.com/kanji/${kanji}`,
+  },
+  {
     name: "Romaji Desu",
     url: (kanji: string) => `https://www.romajidesu.com/kanji/${kanji}`,
   },
@@ -197,10 +205,6 @@ export const externalLinks: { name: string; url: (x: string) => string }[] = [
     name: "Immersion Kit",
     url: (kanji: string) =>
       `https://www.immersionkit.com/dictionary?keyword=${kanji}`,
-  },
-  {
-    name: "Nadeshiko",
-    url: (kanji: string) => `https://nadeshiko.co/search/${kanji}`,
   },
 ];
 
@@ -367,5 +371,9 @@ export const vocabExternalLinks = [
   {
     name: "Sentence Search",
     url: (word: string) => `https://sentencesearch.neocities.org/#${word}`,
+  },
+  {
+    name: "Furigana.info",
+    url: (word: string) => `https://furigana.info/w/${word}`,
   },
 ];

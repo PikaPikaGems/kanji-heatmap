@@ -7,7 +7,7 @@ import {
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { SwitchRow } from "@/components/common/SwitchRow";
 import {
   Select,
   SelectContent,
@@ -35,6 +35,7 @@ import { downloadIndonesianWordMeanings } from "@/providers/indonesian-word-mean
 import { usePreferIndonesianGlosses } from "@/hooks/use-prefer-indonesian-glosses";
 import { IndonesianMeaningsCredit } from "@/components/common/IndonesianMeaningsCredit";
 import { StrokeAnimationSettingsFields } from "@/components/common/StrokeAnimationSettingsFields";
+import { GlyphGraphShowFields } from "@/components/common/GlyphGraphShowFields";
 import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
@@ -169,24 +170,6 @@ const JapaneseVoiceSection = () => {
     </SimpleAccordion>
   );
 };
-
-/** A switch with its label, as the Presentation section lists them. */
-const SwitchRow = ({
-  label,
-  children,
-  ...switchProps
-}: ComponentProps<typeof Switch> & {
-  label: string;
-  children?: ReactNode;
-}) => (
-  <div className="flex items-center py-2">
-    <Switch {...switchProps} />
-    <span className="flex items-center gap-1.5 px-2 text-sm font-semibold">
-      {label}
-      {children}
-    </span>
-  </div>
-);
 
 const WordTagTintRow = () => {
   const [tinted, setTinted] = useWordTagTint();
@@ -376,7 +359,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, kanji tiles, Japanese voice, stroke animation and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, stroke animation, kanji glyph graph and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion
@@ -422,6 +405,14 @@ export const SettingsModal = ({
             Used for kanji details, writing practice, and production practice.
           </p>
           <StrokeAnimationSettingsFields />
+        </SimpleAccordion>
+
+        <SimpleAccordion trigger="Kanji Glyph Graph">
+          <p className="mb-3 text-xs text-left text-muted-foreground">
+            What each part of the parts graph shows. Also in the graph&apos;s
+            own settings.
+          </p>
+          <GlyphGraphShowFields />
         </SimpleAccordion>
 
         <SimpleAccordion trigger="Preferred Languages">

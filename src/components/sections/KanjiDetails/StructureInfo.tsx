@@ -123,7 +123,7 @@ export const ComponentBreakdown = ({ kanji }: { kanji: string }) => (
  * The parts graph as a list, with a button that opens it in the card's
  * bigger parts graph modal (which starts as a tree).
  */
-const PartsGraph = ({ kanji }: { kanji: string }) => {
+export const PartsGraph = ({ kanji }: { kanji: string }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const keyword = useGetKanjiInfoFn()?.(kanji)?.keyword ?? "";
   return (

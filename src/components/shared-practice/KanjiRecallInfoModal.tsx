@@ -4,7 +4,10 @@ import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
 import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { General } from "@/components/sections/KanjiDetails/General";
-import { ComponentBreakdown } from "@/components/sections/KanjiDetails/StructureInfo";
+import {
+  ComponentBreakdown,
+  PartsGraph,
+} from "@/components/sections/KanjiDetails/StructureInfo";
 import { PopoverActionsContext } from "@/components/dependent/routing/popover-actions-context";
 import { useSimilarKanjiList } from "@/components/sections/KanjiDetails/use-similar-kanji-list";
 import { SimilarKanjiTiles } from "./SimilarKanjiTiles";
@@ -13,6 +16,20 @@ import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import { PracticeWordPopover } from "./PracticeWordPopover";
 import type { PracticeWord } from "./types";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
+import { ErrorBoundary } from "@/components/error";
+import { TextbookVocabulary } from "@/components/sections/KanjiDetails/TextbookVocabulary";
+import { SampleVocabulary } from "@/components/sections/KanjiDetails/SampleVocabulary";
+import { ReadingUsefulness } from "@/components/sections/KanjiDetails/ReadingFrequencyCategory";
+import { RepresentativeStudyWord } from "@/components/sections/KanjiDetails/RepresentativeStudyWord";
+import { StudyNotes } from "@/components/sections/KanjiDetails/StudyNotesAccordion";
+import { KanjiMastery } from "@/components/sections/KanjiDetails/YourProgressAccordion";
+import {
+  masteryTitle,
+  studyNotesTitle,
+  useAnchorWordsTitle,
+} from "@/components/sections/KanjiDetails/section-titles";
+import { isAccountUiHidden } from "@/lib/engine/account-ui";
+import { useAccountStatus } from "@/lib/engine/use-account-status";
 import type {
   HoverItemReturnData,
   KanjiWordDetails,
@@ -20,9 +37,12 @@ import type {
 
 /*
  * "More information" about a kanji from inside a game, in the kanji drawer's
- * own pieces: General Information (without its actions), Selected Examples,
- * Component Breakdown, Visually Similar Kanji (when it has any) and Frequency
- * Ranks.
+ * own pieces and order: General Information (without its actions, with
+ * Selected Examples), Textbook Vocabulary, Sample Words, Reading Usefulness,
+ * Kanji Parts Breakdown, Visually Similar Kanji (when it has any),
+ * Component Breakdown, Anchor
+ * Words, Memory Notes and Mastery (when the account UI shows) and Frequency
+ * Ranks. Nothing in it leads out of the game: PopoverActionsContext is off.
  */
 
 /** Most words the Examples row shows. */
@@ -83,6 +103,8 @@ const ExampleWords = ({
 };
 
 const GENERAL = "General Information";
+const READING_USEFULNESS = "Reading Usefulness";
+const PARTS_GRAPH = "Kanji Parts Breakdown";
 const BREAKDOWN = "Component Breakdown (External)";
 const SIMILAR = "Visually Similar Kanji";
 const FREQUENCY = "Frequency Ranks";
@@ -91,38 +113,72 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
   const hover = useKanjiInfo(kanji, "hover-card");
   const info = hover.data as HoverItemReturnData | null;
   const similars = useSimilarKanjiList(kanji);
+  const anchorWordsTitle = useAnchorWordsTitle(kanji);
+  const showAccount = !isAccountUiHidden(useAccountStatus());
 
   return (
-    <Accordion
-      type="multiple"
-      defaultValue={[GENERAL]}
-      className="text-left animate-fade-in-fast"
-    >
-      <SubsectionAccordionItem title={GENERAL}>
-        <div className="-mt-4">
-          <General
-            kanji={kanji}
-            showActions={false}
-            examples={<ExampleWords kanji={kanji} info={info} />}
-          />
-        </div>
-      </SubsectionAccordionItem>
-      <SubsectionAccordionItem title={BREAKDOWN}>
-        {/* Its part popovers say what a part is, with no actions that
-            lead elsewhere in the app, so a player stays in the round. */}
-        <PopoverActionsContext.Provider value={false}>
-          <ComponentBreakdown kanji={kanji} />
-        </PopoverActionsContext.Provider>
-      </SubsectionAccordionItem>
-      {similars.length > 0 && (
-        <SubsectionAccordionItem title={SIMILAR}>
-          <SimilarKanjiTiles key={kanji} similars={similars} />
+    // Its popovers say what a part or word is, with no actions or links
+    // that lead elsewhere in the app, so a player stays in the round.
+    <PopoverActionsContext.Provider value={false}>
+      <Accordion
+        type="multiple"
+        defaultValue={[GENERAL]}
+        className="text-left animate-fade-in-fast"
+      >
+        <SubsectionAccordionItem title={GENERAL}>
+          <div className="-mt-4">
+            <General
+              kanji={kanji}
+              showActions={false}
+              examples={<ExampleWords kanji={kanji} info={info} />}
+            />
+          </div>
         </SubsectionAccordionItem>
-      )}
-      <SubsectionAccordionItem title={FREQUENCY}>
-        <FrequencyInfo kanji={kanji} freqRankInfo={info?.frequency} />
-      </SubsectionAccordionItem>
-    </Accordion>
+        <SubsectionAccordionItem
+          title={`Textbook Vocabulary Containing ${kanji}`}
+        >
+          <ErrorBoundary details="TextbookVocabulary in KanjiRecallInfoModal">
+            <TextbookVocabulary kanji={kanji} />
+          </ErrorBoundary>
+        </SubsectionAccordionItem>
+        <SubsectionAccordionItem title={`Sample Words Starting with ${kanji}`}>
+          <ErrorBoundary details="SampleVocabulary in KanjiRecallInfoModal">
+            <SampleVocabulary kanji={kanji} />
+          </ErrorBoundary>
+        </SubsectionAccordionItem>
+        <SubsectionAccordionItem title={READING_USEFULNESS}>
+          <ReadingUsefulness kanji={kanji} />
+        </SubsectionAccordionItem>
+        <SubsectionAccordionItem title={PARTS_GRAPH}>
+          {/* Keyed: another kanji starts with a fresh view. */}
+          <PartsGraph key={kanji} kanji={kanji} />
+        </SubsectionAccordionItem>
+        {similars.length > 0 && (
+          <SubsectionAccordionItem title={SIMILAR}>
+            <SimilarKanjiTiles key={kanji} similars={similars} />
+          </SubsectionAccordionItem>
+        )}
+        <SubsectionAccordionItem title={BREAKDOWN}>
+          <ComponentBreakdown kanji={kanji} />
+        </SubsectionAccordionItem>
+        <SubsectionAccordionItem title={anchorWordsTitle}>
+          <RepresentativeStudyWord kanji={kanji} />
+        </SubsectionAccordionItem>
+        {showAccount && (
+          <SubsectionAccordionItem title={studyNotesTitle(kanji)}>
+            <StudyNotes kanji={kanji} />
+          </SubsectionAccordionItem>
+        )}
+        {showAccount && (
+          <SubsectionAccordionItem title={masteryTitle(kanji)}>
+            <KanjiMastery kanji={kanji} />
+          </SubsectionAccordionItem>
+        )}
+        <SubsectionAccordionItem title={FREQUENCY}>
+          <FrequencyInfo kanji={kanji} freqRankInfo={info?.frequency} />
+        </SubsectionAccordionItem>
+      </Accordion>
+    </PopoverActionsContext.Provider>
   );
 };
 

@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { WordTagBadges } from "@/components/sections/KanjiDetails/WordTagBadges";
 import { toTagsWordEntry } from "@/lib/kanji/anchor-words";
 import { useWordTags } from "@/providers/kanji-representative-word-hooks";
@@ -19,14 +20,14 @@ export const WordFrequencyTags = ({
 }) => {
   const found = useWordTags(word);
   if (found == null) return null;
+  // No wrapper: with no tags the badges render nothing, so a popover's
+  // gloss block can tell it is empty.
   return (
-    <div className="animate-fade-in-fast">
-      <WordTagBadges
-        entry={toTagsWordEntry(word, found.tags, found.tier)}
-        isName={found.tags.includes("name")}
-        maxVisible={maxVisible}
-        className={className}
-      />
-    </div>
+    <WordTagBadges
+      entry={toTagsWordEntry(word, found.tags, found.tier)}
+      isName={found.tags.includes("name")}
+      maxVisible={maxVisible}
+      className={cn("animate-fade-in-fast", className)}
+    />
   );
 };

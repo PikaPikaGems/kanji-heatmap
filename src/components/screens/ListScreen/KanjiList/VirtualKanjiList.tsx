@@ -2,6 +2,7 @@ import { WindowVirtualizer } from "virtua";
 import React, { useState } from "react";
 import { HoverKanji } from "@/components/sections/KanjiHoverItem";
 import { useVirtualListDims } from "./useVirtualDims";
+import { useKanjiHoverPreview } from "@/hooks/use-kanji-hover-preview";
 
 const KanjiListRaw = ({
   kanjiKeys = [],
@@ -12,6 +13,8 @@ const KanjiListRaw = ({
 }) => {
   const [hoveredKanji, setHoveredKanji] = useState<string | null>(null);
   const { cols, rows } = useVirtualListDims(kanjiKeys.length, size);
+  // User Preferences → Kanji Tiles → "Preview kanji on hover".
+  const [hoverPreview] = useKanjiHoverPreview();
 
   return (
     <div className="w-full animate-fade-in">
@@ -32,7 +35,7 @@ const KanjiListRaw = ({
                   <HoverKanji
                     key={key}
                     trigger={key}
-                    isOpen={hoveredKanji === key}
+                    isOpen={hoverPreview && hoveredKanji === key}
                     setOpen={setHoveredKanji}
                   />
                 );

@@ -36,6 +36,7 @@ import { VocabActions } from "@/components/common/VocabActions";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useAiExplainSettings } from "@/hooks/use-ai-explain";
 import { isAiToolReady } from "@/lib/ai-explain/preferences";
+import { usePopoverActions } from "@/components/dependent/routing/popover-actions-context";
 
 const AnchorWordDetails = lazy(() => import("./AiContent/AnchorWordDetails"));
 
@@ -141,8 +142,12 @@ const WhatIsARepresentativeStudyWord = () => {
   );
 };
 
-/** One anchor word's table: the word, readings, gloss, tags, tier, links. */
+/**
+ * One anchor word's table: the word, readings, gloss, tags, tier, links. No
+ * Links row inside the game's kanji info modal (PopoverActionsContext off).
+ */
 const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
+  const showLinks = usePopoverActions();
   const { word, readings, englishGloss, tier, tags } = anchor;
   const reading = readings.join("・");
   // Null unless "Prefer Indonesian vocabulary glosses" is on and the word has one.
@@ -223,11 +228,15 @@ const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
         description: "Hear, copy or share the word.",
         content: <VocabActions word={word} kana={reading} />,
       },
-      {
-        label: "Links",
-        description: `Look up ${word} in dictionaries and see it used in the wild.`,
-        content: <AnchorWordLinks word={word} />,
-      },
+      ...(showLinks
+        ? [
+            {
+              label: "Links",
+              description: `Look up ${word} in dictionaries and see it used in the wild.`,
+              content: <AnchorWordLinks word={word} />,
+            },
+          ]
+        : []),
     ];
 
   return (
@@ -365,7 +374,7 @@ const AnchorWordsModal = ({
 );
 
 /**
- * The kanji's anchor words; below them "View in modal" (the same thing in a
+ * The kanji's anchor words; below them "Expand view" (the same thing in a
  * modal) and "What is an Anchor Word?".
  */
 export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
@@ -388,7 +397,7 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
           icon={<Maximize2 size={14} />}
           onClick={() => setModalOpen(true)}
         >
-          View in modal
+          Expand view
         </TextActionButton>
         <WhatIsARepresentativeStudyWord />
       </div>
