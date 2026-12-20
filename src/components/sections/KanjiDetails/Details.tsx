@@ -198,6 +198,7 @@ export const KanjiDetails = ({
           <StructureInfo kanji={kanji} />
         </ErrorBoundary>
       </SimpleAccordion>
+      <RepresentativeStudyWordAccordion kanji={kanji} />
       <SimpleAccordion trigger={`Textbook Vocabulary Containing ${kanji}`}>
         <ErrorBoundary details="TextbookVocabulary in KanjiDetails">
           <TextbookVocabulary kanji={kanji} />
@@ -236,7 +237,6 @@ export const KanjiDetails = ({
           </ErrorBoundary>
         </SimpleAccordion>
       )}
-      <RepresentativeStudyWordAccordion kanji={kanji} />
       <StudyNotesAccordion kanji={kanji} />
       <YourProgressAccordion kanji={kanji} />
       <SimpleAccordion trigger={"Frequency Ranks"}>
