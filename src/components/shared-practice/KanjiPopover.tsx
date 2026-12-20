@@ -1,6 +1,7 @@
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { JLPTBadge } from "@/components/common/jlpt/JLPTBadge";
 import { JouyouGradeBadge } from "@/components/common/JouyouGradeBadge";
+import { FrequencyBadges } from "@/components/common/freq/FrequencyBadges";
 import { toJouyouGrade } from "@/lib/jouyou-grade";
 import type { GetBasicKanjiInfo } from "@/lib/kanji/kanji-worker-types";
 import { cn } from "@/lib/utils";
@@ -52,8 +53,8 @@ const PartsButton = ({ kanji }: { kanji: string }) => {
 type KanjiBasicInfo = NonNullable<ReturnType<GetBasicKanjiInfo>>;
 
 /**
- * A kanji in running text that opens a popover with its level badges, it
- * enlarged, its keyword and its readings. Below a dotted rule, one row of
+ * A kanji in running text that opens a popover with its frequency and level
+ * badges, it enlarged, its keyword and its readings. Below a dotted rule, one row of
  * icon buttons: the parts graph (filled, so it stands out), an eye for a
  * modal of its words and parts, a brush for stroke-order practice, and
  * blocks for a popover of its parts.
@@ -69,7 +70,7 @@ export const KanjiPopover = ({
   className?: string;
   style?: CSSProperties;
 }) => {
-  const { keyword, jlpt, jouyouGrade } = info;
+  const { keyword, jlpt, jouyouGrade, frequency } = info;
   const hasJouyou = toJouyouGrade(jouyouGrade) !== -1;
   const [view, setView] = useState<KanjiPopoverView>("closed");
   return (
@@ -97,7 +98,9 @@ export const KanjiPopover = ({
         contentClassName="w-auto min-w-28 max-w-[min(17rem,calc(100vw-1.5rem))] p-0"
         content={
           <div className="flex flex-col items-center p-4 text-center">
-            {/* Same badges as the kanji drawer's general information. */}
+            {/* Its frequency ranks, as on the kanji card, then the same
+                badges as the kanji drawer's general information. */}
+            <FrequencyBadges frequency={frequency} />
             <div className="flex flex-wrap justify-center">
               {jlpt && <JLPTBadge jlpt={jlpt} />}
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
