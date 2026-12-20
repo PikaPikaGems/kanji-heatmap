@@ -46,7 +46,7 @@ const ActiveBookmarkButton = ({ kanji }: { kanji: string }) => {
     );
   };
 
-  const label = bookmarked ? "✓ Bookmarked" : "Bookmark";
+  const label = bookmarked ? "✓ Bookmarked" : "Bookmark ⭐️";
   return (
     <div className="flex flex-col items-end">
       {blocker ? (
