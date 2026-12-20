@@ -38,9 +38,6 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
     ...pieces.filter((piece) => !isMultiCharacter(piece)),
     ...pieces.filter(isMultiCharacter),
   ];
-  // A part the kanji has more than once gets its ×N centered above it, on a
-  // row every part keeps (empty for the rest) so the glyphs stay in line.
-  const hasCopies = pieces.some((piece) => piece.copies > 1);
   return (
     <span className="flex flex-wrap items-start justify-center gap-x-2 gap-y-4 max-w-56">
       {ordered.map((piece) => (
@@ -56,11 +53,6 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
               : undefined
           }
         >
-          {hasCopies && (
-            <span className="h-4">
-              <CopiesBadge copies={piece.copies} className="static block" />
-            </span>
-          )}
           <span
             className="text-4xl leading-none whitespace-nowrap kanji-font"
             lang="ja"
@@ -68,6 +60,8 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
             <PartGlyph part={piece.part} />
           </span>
           <Keyword piece={piece} />
+          {/* A part the kanji has more than once: its ×N, below its keyword. */}
+          <CopiesBadge copies={piece.copies} className="static" />
         </span>
       ))}
     </span>

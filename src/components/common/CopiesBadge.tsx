@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 /**
  * How many times a kanji has a part (林: 木 ×2), as a small pill.
  * `className` places it: on a chip's top right corner (the chip is
- * `relative`), or `static` above a bare glyph so it hides no stroke.
+ * `relative`), or `static` below a part's keyword so it hides no stroke.
  * Nothing for a part the kanji has once.
  */
 export const CopiesBadge = ({
