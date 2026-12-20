@@ -16,43 +16,11 @@ import { CardLoadingScreen } from "@/components/common/CardLoadingScreen";
 import { KanjiPartsBreakdown } from "../KanjiDetails/KanjiPartsBreakdown";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import type { AnchorWord } from "@/lib/kanji/anchor-words";
-import { HintChip } from "@/components/common/HintChip";
 import { useSpeakWithStatus } from "@/hooks/use-jp-speak";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
 import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
 import { cn } from "@/lib/utils";
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
-import { useFlashHint } from "@/hooks/use-flash-hint";
-
-/** The card's big kanji; a double click (or double tap) copies it. */
-const CopyableBigKanji = ({ kanji }: { kanji: string }) => {
-  const { copy } = useCopyToClipboard();
-  const hint = useFlashHint();
-
-  return (
-    <span className="relative inline-block">
-      <span
-        className="inline-block px-3 -mx-3 text-[140px] leading-none kanji-font select-none cursor-copy rounded-[2.5rem] transition-colors duration-200 hover:bg-foreground/10"
-        title="Double-click to copy"
-        onDoubleClick={(e) => {
-          void copy(kanji, e);
-          hint.show(`Copied ${kanji}`);
-        }}
-      >
-        {kanji}
-      </span>
-      {hint.hint && (
-        <HintChip
-          key={hint.hint.key}
-          className="-translate-x-1/2 left-1/2 -bottom-2"
-          onDone={hint.done}
-        >
-          {hint.hint.text}
-        </HintChip>
-      )}
-    </span>
-  );
-};
+import { CopyableGlyph } from "@/components/common/CopyableGlyph";
 
 const transformKanjiWordDetails = (
   kanji: string,
@@ -184,7 +152,11 @@ export const KanjiCard = ({
     <KanjiCardLayout
       main={
         <div className="relative py-2 pl-2 mr-4 rounded-3xl">
-          <CopyableBigKanji kanji={kanji} />
+          {/* A click (or tap) copies the kanji. */}
+          <CopyableGlyph
+            text={kanji}
+            className="inline-block px-3 -mx-3 text-[140px] leading-none kanji-font rounded-[2.5rem]"
+          />
           <div className="mt-4 font-bold uppercase -translate-y-1 text-md">
             {info.keyword}
           </div>
