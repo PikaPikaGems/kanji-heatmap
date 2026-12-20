@@ -1,21 +1,16 @@
 import { PrimaryDataSources } from "@/components/common/PrimaryDataSources";
-import { useResolvedComponent } from "@/components/sections/KanjiDetails/use-resolved-component";
+import {
+  cnSimilarKanjiTile,
+  SimilarKanjiTileContent,
+} from "@/components/sections/KanjiDetails/SimilarKanjiTile";
 import { similarKanjiSourceLinks } from "@/lib/external-links";
 
 /** A look-alike with its keyword underneath; nothing to tap. */
-const SimilarKanjiTile = ({ kanji }: { kanji: string }) => {
-  const keyword = useResolvedComponent(kanji)?.keyword;
-  return (
-    <div className="flex flex-col items-center gap-1.5 w-[4.5rem]">
-      <span className="text-5xl leading-none kanji-font" lang="ja">
-        {kanji}
-      </span>
-      <span className="text-[10px] leading-tight tracking-wide text-center uppercase text-muted-foreground">
-        {keyword && keyword !== "..." ? keyword : " "}
-      </span>
-    </div>
-  );
-};
+const SimilarKanjiTile = ({ kanji }: { kanji: string }) => (
+  <div className={cnSimilarKanjiTile}>
+    <SimilarKanjiTileContent kanji={kanji} />
+  </div>
+);
 
 /**
  * The game info modal's Visually Similar Kanji: the drawer's look-alikes,
