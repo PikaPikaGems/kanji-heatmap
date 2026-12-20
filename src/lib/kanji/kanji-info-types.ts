@@ -35,6 +35,12 @@ export type GeneralKanjiItem = {
   /** The readings of allOn and allKun that the jōyō table lists, spelled the same. */
   officialOn: string[];
   officialKun: string[];
+  /**
+   * KANJIDIC2's nanori (readings used in names), mostly ones that are not
+   * already onyomi or kunyomi. Empty when the kanji has none; absent when
+   * kanji_nanori.json could not be loaded (offline before it was cached).
+   */
+  nanori?: string[];
   meanings: string[];
   jouyouGrade: number;
   wk: number;

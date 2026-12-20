@@ -26,6 +26,7 @@ import {
   fetchIndonesianKanjiMeanings,
   fetchIndonesianWordMeanings,
   fetchKanjiDecomposition,
+  fetchKanjiNanori,
   fetchKanjiParts,
   fetchKanjiReadingDetails,
   fetchKanjiWords,
@@ -119,6 +120,14 @@ const loadGeneralInfo = lazyDataset(
   (): Promise<Record<string, KanjiGeneralInfo>> =>
     fetchGeneralKanjiInfo().then((raw) =>
       mapValues(raw, transformToGeneralKanjiInfo)
+    )
+);
+
+/** Each kanji's nanori, split once from "a,b": the General section only. */
+const loadNanori = lazyDataset(
+  (): Promise<Record<string, string[]>> =>
+    fetchKanjiNanori().then((raw) =>
+      mapValues(raw, (joined) => joined.split(","))
     )
 );
 
@@ -436,9 +445,12 @@ const handleKanjiHover = requirePayload(async (kanji: string) => {
 });
 
 const handleKanjiGeneral = requirePayload(async (kanji: string) => {
-  const [main, generalMap] = await Promise.all([
+  const [main, generalMap, nanoriMap] = await Promise.all([
     requireKanji(kanji),
     loadGeneralInfo(),
+    // Optional: without it (offline before it was cached) the section still
+    // shows, only without the nanori row.
+    loadNanori().catch(() => null),
   ]);
 
   const generalInfo = generalMap[kanji];
@@ -446,7 +458,8 @@ const handleKanjiGeneral = requirePayload(async (kanji: string) => {
     throw new Error("No information about this Kanji");
   }
 
-  return extractKanjiGeneralData(main, generalInfo);
+  const nanori = nanoriMap == null ? undefined : (nanoriMap[kanji] ?? []);
+  return extractKanjiGeneralData(main, generalInfo, nanori);
 });
 
 const handleKanjiSimilar = requirePayload(async (kanji: string) => {
@@ -605,6 +618,7 @@ const HANDLERS: {
       loadKanjiParts(),
       loadWordMeanings(),
       loadGeneralInfo(),
+      loadNanori(),
       loadSimilar(),
       loadDecomposition(),
       loadAnchorWordsDetails(),

@@ -161,6 +161,12 @@ export type ReadingDetailsResponseType = Record<
 export type IndonesianMeaningsResponseType = Record<string, string>;
 
 /**
+ * public/json/v2/kanji_nanori.json: kanji → its KANJIDIC2 nanori joined by
+ * commas ("はる,よし,よしみ,り"). Kanji without any are absent.
+ */
+export type NanoriResponseType = Record<string, string>;
+
+/**
  * The search settings plus a personal preference that is not URL state:
  * whether a "meanings" search also matches Indonesian meanings.
  */
