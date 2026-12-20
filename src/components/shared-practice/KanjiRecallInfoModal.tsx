@@ -44,7 +44,7 @@ const StrokeAnimation = lazy(
  * own pieces and order: General Information (without its actions, with
  * Selected Examples), Stroke Order · Writing Practice, Kanji Parts
  * Breakdown, Visually Similar Kanji (when it has any), Component Breakdown,
- * Textbook Vocabulary, Sample Words, Reading Usefulness, Anchor Words,
+ * Anchor Words, Textbook Vocabulary, Sample Words, Reading Usefulness,
  * Memory Notes and Mastery (when the account UI shows) and Frequency Ranks.
  * Nothing in it leads out of the game: PopoverActionsContext is off.
  */
@@ -158,6 +158,9 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
         <SubsectionAccordionItem title={BREAKDOWN}>
           <ComponentBreakdown kanji={kanji} />
         </SubsectionAccordionItem>
+        <SubsectionAccordionItem title={anchorWordsTitle}>
+          <RepresentativeStudyWord kanji={kanji} />
+        </SubsectionAccordionItem>
         <SubsectionAccordionItem
           title={`Textbook Vocabulary Containing ${kanji}`}
         >
@@ -172,9 +175,6 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
         </SubsectionAccordionItem>
         <SubsectionAccordionItem title={READING_USEFULNESS}>
           <ReadingUsefulness kanji={kanji} />
-        </SubsectionAccordionItem>
-        <SubsectionAccordionItem title={anchorWordsTitle}>
-          <RepresentativeStudyWord kanji={kanji} />
         </SubsectionAccordionItem>
         {showAccount && (
           <SubsectionAccordionItem title={studyNotesTitle(kanji)}>
