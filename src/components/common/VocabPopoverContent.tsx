@@ -136,9 +136,12 @@ export const VocabPopoverContent = ({
       <WordKanjiLinks wordKanjis={wordKanjis} linked={!inPractice} />
 
       {(definition || optionalSection || definitionLoading) && (
-        <>
+        // optionalSection (e.g. frequency tags) can render nothing: then the
+        // block is empty, and it hides with its separator so two separators
+        // don't stack.
+        <div className="[&:has(>[data-gloss]:empty)]:hidden">
           <DottedSeparator />
-          <div className="my-2">
+          <div data-gloss className="my-2">
             {optionalSection}
             {definitionLoading && <GlossSkeleton />}
             {definition && (
@@ -150,7 +153,7 @@ export const VocabPopoverContent = ({
               </div>
             )}
           </div>
-        </>
+        </div>
       )}
       <WordAiExplain word={word} english={englishDefinition} />
       <DottedSeparator />
