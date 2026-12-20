@@ -173,7 +173,7 @@ export const RadicalSearchAction = ({ radical }: { radical: string }) => {
   );
 };
 
-const ComponentSearchAction = ({ component }: { component: string }) => (
+export const ComponentSearchAction = ({ component }: { component: string }) => (
   <PopoverAction
     to={componentSearchHref(component)}
     icon={<ComponentSearchIcon size={14} />}
