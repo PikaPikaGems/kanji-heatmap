@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { URL_PARAMS } from "@/lib/settings/url-params";
 import { outLinks } from "@/lib/external-links";
 import ChangeFontButton from "./ChangeFontButton";
-import { DotIcon, Search } from "../../icons";
+import { DotIcon, Shapes } from "../../icons";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import {
   ComponentSearchAction,
@@ -65,7 +65,7 @@ const KanjiSearchButton = ({ kanji }: { kanji: string }) => {
           size="iconXl"
           aria-label={`Search kanji by ${kanji}`}
         >
-          <Search />
+          <Shapes />
         </Button>
       }
       content={

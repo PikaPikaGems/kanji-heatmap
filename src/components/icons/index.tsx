@@ -43,6 +43,7 @@ import {
   Square,
   RefreshCw,
   Eye,
+  Shapes,
 } from "lucide-react";
 export {
   GithubIcon,
@@ -88,4 +89,5 @@ export {
   Square,
   RefreshCw,
   Eye,
+  Shapes,
 };
