@@ -11,15 +11,15 @@
  */
 export const LEVEL_COLORS = {
   mint: {
-    cn: "bg-emerald-400",
-    cnBorder: "border-emerald-400",
-    cnTint: "border-emerald-400 bg-emerald-400/15",
+    cn: "bg-emerald-300",
+    cnBorder: "border-emerald-300",
+    cnTint: "border-emerald-300 bg-emerald-300/15",
     color: "mint",
   },
   green: {
-    cn: "bg-green-600",
-    cnBorder: "border-green-600",
-    cnTint: "border-green-600 bg-green-600/15",
+    cn: "bg-green-700",
+    cnBorder: "border-green-700",
+    cnTint: "border-green-700 bg-green-700/15",
     color: "green",
   },
   royalBlue: {
