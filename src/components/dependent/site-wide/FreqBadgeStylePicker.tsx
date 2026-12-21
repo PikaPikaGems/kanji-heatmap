@@ -4,7 +4,7 @@ import {
   useFreqBadgeStyle,
   type FreqBadgeStyle,
 } from "@/hooks/use-freq-badge-style";
-import { cn } from "@/lib/utils";
+import { PreferenceChoiceCard } from "@/components/common/PreferenceChoiceCard";
 
 const STYLE_CHOICES: { style: FreqBadgeStyle; name: string }[] = [
   { style: "split", name: "Split" },
@@ -24,30 +24,20 @@ export const FreqBadgeStylePicker = () => {
     <div className="text-left">
       <span className="block mb-2 text-sm font-semibold">Frequency Badges</span>
       <div className="grid grid-cols-4 gap-2">
-        {STYLE_CHOICES.map(({ style, name }) => {
-          const selected = current === style;
-          return (
-            <button
-              key={style}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => setStyle(style)}
-              className={cn(
-                "flex flex-col items-center gap-2 px-1 pt-3 pb-2.5 border rounded-2xl transition-colors",
-                selected
-                  ? "border-muted-foreground bg-foreground/[0.04] text-foreground"
-                  : "border-border text-muted-foreground hover:border-muted-foreground"
-              )}
-            >
-              <FrequencyBadgeFace
-                variant={style}
-                icon={<NetflixIcon />}
-                rank={33}
-              />
-              <span className="text-xs font-medium">{name}</span>
-            </button>
-          );
-        })}
+        {STYLE_CHOICES.map(({ style, name }) => (
+          <PreferenceChoiceCard
+            key={style}
+            name={name}
+            selected={current === style}
+            onSelect={() => setStyle(style)}
+          >
+            <FrequencyBadgeFace
+              variant={style}
+              icon={<NetflixIcon />}
+              rank={33}
+            />
+          </PreferenceChoiceCard>
+        ))}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
         Shown in the kanji details reference card.

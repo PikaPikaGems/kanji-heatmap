@@ -45,6 +45,7 @@ import { useVoiceEngine } from "@/hooks/use-ai-voice";
 import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
 import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
+import { LevelColorsPicker } from "./LevelColorsPicker";
 import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
@@ -415,6 +416,8 @@ export const SettingsModal = ({
             </span>
             <ColorGrid />
           </div>
+
+          <LevelColorsPicker />
 
           <FreqBadgeStylePicker />
 
