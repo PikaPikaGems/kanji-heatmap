@@ -123,8 +123,8 @@ importers:
         specifier: github:PikaPikaGems/experimental-engine-contract#f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28
         version: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28
       kanji-glyph-graph:
-        specifier: github:PikaPikaGems/kanji-glyph-graph#38b14a5329ad4865b76a8c929c7003aea434c8e8
-        version: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/38b14a5329ad4865b76a8c929c7003aea434c8e8(react@18.3.1)
+        specifier: github:PikaPikaGems/kanji-glyph-graph#be546e8384cc5ba09c207eeae1349e6d9a7af386
+        version: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/be546e8384cc5ba09c207eeae1349e6d9a7af386(react@18.3.1)
       lucide-react:
         specifier: ^1.55.0
         version: 1.55.0(@types/react@18.3.18)(react@18.3.1)
@@ -3801,8 +3801,8 @@ packages:
     resolution: {integrity: sha512-ZZow9HBI5O6EPgSJLUb8n2NKgmVWTwCvHGwFuJlMjvLFqlGG6pjirPhtdsseaLZjSibD8eegzmYpUZwoIlj2cQ==}
     engines: {node: '>=4.0'}
 
-  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/38b14a5329ad4865b76a8c929c7003aea434c8e8:
-    resolution: {tarball: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/38b14a5329ad4865b76a8c929c7003aea434c8e8}
+  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/be546e8384cc5ba09c207eeae1349e6d9a7af386:
+    resolution: {tarball: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/be546e8384cc5ba09c207eeae1349e6d9a7af386}
     version: 0.0.0
     peerDependencies:
       react: '>=18'
@@ -8981,7 +8981,7 @@ snapshots:
       object.assign: 4.1.7
       object.values: 1.2.1
 
-  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/38b14a5329ad4865b76a8c929c7003aea434c8e8(react@18.3.1):
+  kanji-glyph-graph@https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/be546e8384cc5ba09c207eeae1349e6d9a7af386(react@18.3.1):
     optionalDependencies:
       react: 18.3.1
 
