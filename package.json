@@ -65,7 +65,7 @@
     "dexie": "4.4.4",
     "dmak": "^0.3.1",
     "engine-contract": "github:PikaPikaGems/experimental-engine-contract#f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28",
-    "kanji-glyph-graph": "github:PikaPikaGems/kanji-glyph-graph#be546e8384cc5ba09c207eeae1349e6d9a7af386",
+    "kanji-glyph-graph": "github:PikaPikaGems/kanji-glyph-graph#cf4bacdc609ae02b68ecfc42418e11ca34967a56",
     "lucide-react": "^1.55.0",
     "marked": "^18.0.6",
     "onnxruntime-web": "^1.27.0",
