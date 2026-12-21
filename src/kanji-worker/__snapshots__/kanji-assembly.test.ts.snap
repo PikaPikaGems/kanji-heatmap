@@ -61,7 +61,7 @@ exports[`extractKanjiGeneralData (characterization against real data) > 朝: all
 }
 `;
 
-exports[`extractKanjiHoverData (characterization against real data) > 一: no phonetic, no parts 1`] = `
+exports[`extractKanjiHoverData (characterization against real data) > 一: no phonetic, lists itself as its one part 1`] = `
 {
   "frequency": {
     "aozoraChar": 2,
@@ -140,7 +140,13 @@ exports[`extractKanjiHoverData (characterization against real data) > 一: no ph
     },
   },
   "on": "いち",
-  "parts": [],
+  "parts": [
+    {
+      "isKanji": true,
+      "keyword": "one",
+      "part": "一",
+    },
+  ],
   "phonetic": undefined,
   "rtk": 1,
   "strokes": 1,

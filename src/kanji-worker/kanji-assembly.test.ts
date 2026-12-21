@@ -117,11 +117,13 @@ describe("extractKanjiHoverData (characterization against real data)", () => {
     ]);
   });
 
-  it("一: no phonetic, no parts", () => {
+  it("一: no phonetic, lists itself as its one part", () => {
     const result = hoverDataFor("一");
 
     expect(result.phonetic).toBeUndefined();
-    expect(result.parts).toEqual([]);
+    expect(result.parts).toEqual([
+      { part: "一", keyword: mainInfoMap["一"].keyword, isKanji: true },
+    ]);
     expect(result).toMatchSnapshot();
   });
 
