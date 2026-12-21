@@ -1,4 +1,4 @@
-import { LEVEL_COLORS } from "@/lib/level-colors";
+import { GRADE_LEVEL_COLORS } from "@/lib/level-colors";
 
 /** Jouyou school-grade bands used in kanji_extended.json. */
 
@@ -7,16 +7,16 @@ export type JouyouGrade = (typeof JOUYOU_GRADE_ARR)[number];
 
 export const JouyouGradeListItems: Record<
   JouyouGrade,
-  { cn: string; color: string; label: string; cnBorder: string }
+  { cn: string; label: string; cnBorder: string }
 > = {
-  1: { ...LEVEL_COLORS.mint, label: "1" },
-  2: { ...LEVEL_COLORS.green, label: "2" },
-  3: { ...LEVEL_COLORS.royalBlue, label: "3" },
-  4: { ...LEVEL_COLORS.skyBlue, label: "4" },
-  5: { ...LEVEL_COLORS.violet, label: "5" },
-  6: { ...LEVEL_COLORS.pink, label: "6" },
-  9: { ...LEVEL_COLORS.rust, label: "9" },
-  [-1]: { ...LEVEL_COLORS.gray, label: "Not in Jouyou" },
+  1: { ...GRADE_LEVEL_COLORS[1], label: "1" },
+  2: { ...GRADE_LEVEL_COLORS[2], label: "2" },
+  3: { ...GRADE_LEVEL_COLORS[3], label: "3" },
+  4: { ...GRADE_LEVEL_COLORS[4], label: "4" },
+  5: { ...GRADE_LEVEL_COLORS[5], label: "5" },
+  6: { ...GRADE_LEVEL_COLORS[6], label: "6" },
+  9: { ...GRADE_LEVEL_COLORS[9], label: "9" },
+  [-1]: { ...GRADE_LEVEL_COLORS[-1], label: "Not in Jouyou" },
 };
 
 export const toJouyouGrade = (raw: number | null | undefined): JouyouGrade => {
