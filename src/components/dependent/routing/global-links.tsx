@@ -201,12 +201,13 @@ const OpenKanjiAction = ({
 
 /**
  * The big character at the top left of a part or radical popover; a click
- * (or tap) copies it, without the * of a part we name ourselves (戈* copies
- * 戈). Wider than square for a part with *, so the * fits beside it.
+ * (or tap) copies it, without the stars of a part we name ourselves (戈*
+ * copies 戈, 𧘇** copies 𧘇). Wider than square for a part with stars, so
+ * they fit beside it.
  */
 const PopoverGlyphBox = ({ glyph }: { glyph: string }) => (
   <CopyableGlyph
-    text={glyph.length > 1 ? glyph.replace(/\*$/, "") : glyph}
+    text={glyph.length > 1 ? glyph.replace(/\*+$/, "") : glyph}
     className="flex items-center justify-center p-2 text-4xl leading-none h-14 min-w-14 shrink-0 rounded-xl bg-foreground/5 kanji-font"
   >
     <PartGlyph part={glyph} />
