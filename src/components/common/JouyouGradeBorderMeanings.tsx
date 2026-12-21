@@ -10,7 +10,6 @@ export const JouyouGradeBordersMeanings = () => {
             <SquareListItem
               key={item.value}
               cn={`${item.cn} m-1`}
-              color={item.color}
               label={item.label}
             />
           );

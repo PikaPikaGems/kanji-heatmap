@@ -1,4 +1,4 @@
-import { LEVEL_COLORS } from "@/lib/level-colors";
+import { JLPT_LEVEL_COLORS } from "@/lib/level-colors";
 
 export const JLPT_TYPE_ARR = ["n5", "n4", "n3", "n2", "n1", "none"] as const;
 export type JLTPTtypes = (typeof JLPT_TYPE_ARR)[number];
@@ -20,18 +20,17 @@ export const JLPTListItems: Record<
   JLTPTtypes,
   {
     cn: string;
-    color: string;
     label: string;
     cnBorder: string;
     cnTint: string;
   }
 > = {
-  n1: { ...LEVEL_COLORS.rust, label: "N1" },
-  n2: { ...LEVEL_COLORS.pink, label: "N2" },
-  n3: { ...LEVEL_COLORS.skyBlue, label: "N3" },
-  n4: { ...LEVEL_COLORS.green, label: "N4" },
-  n5: { ...LEVEL_COLORS.mint, label: "N5" },
-  none: { ...LEVEL_COLORS.gray, label: "Not in JLPT" },
+  n1: { ...JLPT_LEVEL_COLORS.n1, label: "N1" },
+  n2: { ...JLPT_LEVEL_COLORS.n2, label: "N2" },
+  n3: { ...JLPT_LEVEL_COLORS.n3, label: "N3" },
+  n4: { ...JLPT_LEVEL_COLORS.n4, label: "N4" },
+  n5: { ...JLPT_LEVEL_COLORS.n5, label: "N5" },
+  none: { ...JLPT_LEVEL_COLORS.none, label: "Not in JLPT" },
 };
 
 export const JLPTOptions = JLPT_TYPE_ARR.map((k) => {

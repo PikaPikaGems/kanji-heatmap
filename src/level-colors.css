@@ -1,0 +1,99 @@
+/*
+ * The level colors (src/lib/level-colors.ts) of each color set in User
+ * Preferences → Presentation → "Level Colors"
+ * (src/lib/settings/level-color-scheme.ts), as space-separated RGB so
+ * Tailwind's opacity modifiers work (bg-level-mint/15).
+ *
+ * The set's name goes in data-level-colors on <html>; a swatch can set its
+ * own to show another set. Each set declares every variable, because a
+ * variable that points at another one is worked out where it is declared.
+ *
+ * --level-<slot>: the leveled word tags' colors (named after Modern's).
+ * --level-jlpt-*, --level-grade-*: JLPT levels and Jouyou grades.
+ */
+
+/* Classic: the colors from before Modern, and the default. */
+:root,
+[data-level-colors="classic"] {
+  --level-mint: 34 197 94; /* green-500 */
+  --level-green: 250 204 21; /* yellow-400 */
+  --level-royal-blue: 59 130 246; /* blue-500 */
+  --level-sky-blue: 96 165 250; /* blue-400 */
+  --level-violet: 167 139 250; /* violet-400 */
+  --level-pink: 244 114 182; /* pink-400 */
+  --level-rust: 248 113 113; /* red-400 */
+  --level-gray: 156 163 175; /* gray-400 */
+
+  --level-jlpt-n5: 34 197 94; /* green-500 */
+  --level-jlpt-n4: 250 204 21; /* yellow-400 */
+  --level-jlpt-n3: 96 165 250; /* blue-400 */
+  --level-jlpt-n2: 244 114 182; /* pink-400 */
+  --level-jlpt-n1: 248 113 113; /* red-400 */
+  --level-jlpt-none: 156 163 175; /* gray-400 */
+
+  --level-grade-1: 34 197 94; /* green-500 */
+  --level-grade-2: 132 204 22; /* lime-500 */
+  --level-grade-3: 250 204 21; /* yellow-400 */
+  --level-grade-4: 34 211 238; /* cyan-400 */
+  --level-grade-5: 96 165 250; /* blue-400 */
+  --level-grade-6: 244 114 182; /* pink-400 */
+  --level-grade-9: 251 146 60; /* orange-400 */
+  --level-grade-none: 156 163 175; /* gray-400 */
+}
+
+/* Modern: greens and blues, never lime or cyan (those mean "Bookmarked &
+   Reviewing" and the neon accent). JLPT and Jouyou share one scale. */
+[data-level-colors="modern"] {
+  --level-mint: 110 231 183; /* emerald-300 */
+  --level-green: 21 128 61; /* green-700 */
+  --level-royal-blue: 59 130 246; /* blue-500 */
+  --level-sky-blue: 56 189 248; /* sky-400 */
+  --level-violet: 167 139 250; /* violet-400 */
+  --level-pink: 236 72 153; /* pink-500 */
+  --level-rust: 194 85 45; /* #c2552d */
+  --level-gray: 156 163 175; /* gray-400 */
+
+  --level-jlpt-n5: var(--level-mint);
+  --level-jlpt-n4: var(--level-green);
+  --level-jlpt-n3: var(--level-sky-blue);
+  --level-jlpt-n2: var(--level-pink);
+  --level-jlpt-n1: var(--level-rust);
+  --level-jlpt-none: var(--level-gray);
+
+  --level-grade-1: var(--level-mint);
+  --level-grade-2: var(--level-green);
+  --level-grade-3: var(--level-royal-blue);
+  --level-grade-4: var(--level-sky-blue);
+  --level-grade-5: var(--level-violet);
+  --level-grade-6: var(--level-pink);
+  --level-grade-9: var(--level-rust);
+  --level-grade-none: var(--level-gray);
+}
+
+/* Color-blind safe: the Okabe–Ito palette, on Modern's shared scale. */
+[data-level-colors="color-blind"] {
+  --level-mint: 0 158 115; /* bluish green */
+  --level-green: 240 228 66; /* yellow */
+  --level-royal-blue: 230 159 0; /* orange */
+  --level-sky-blue: 86 180 233; /* sky blue */
+  --level-violet: 0 114 178; /* blue */
+  --level-pink: 204 121 167; /* reddish purple */
+  --level-rust: 213 94 0; /* vermillion */
+  --level-gray: 156 163 175; /* gray-400 */
+
+  --level-jlpt-n5: var(--level-mint);
+  --level-jlpt-n4: var(--level-green);
+  --level-jlpt-n3: var(--level-sky-blue);
+  --level-jlpt-n2: var(--level-pink);
+  --level-jlpt-n1: var(--level-rust);
+  --level-jlpt-none: var(--level-gray);
+
+  --level-grade-1: var(--level-mint);
+  --level-grade-2: var(--level-green);
+  --level-grade-3: var(--level-royal-blue);
+  --level-grade-4: var(--level-sky-blue);
+  --level-grade-5: var(--level-violet);
+  --level-grade-6: var(--level-pink);
+  --level-grade-9: var(--level-rust);
+  --level-grade-none: var(--level-gray);
+}

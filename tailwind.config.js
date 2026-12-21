@@ -44,8 +44,31 @@ export default {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         "neon-accent": "#2effff",
-        // N1 and grade 9 (src/lib/level-colors.ts)
-        rust: "#c2552d",
+        // The level colors of the picked color set (src/level-colors.css).
+        level: {
+          mint: "rgb(var(--level-mint) / <alpha-value>)",
+          green: "rgb(var(--level-green) / <alpha-value>)",
+          "royal-blue": "rgb(var(--level-royal-blue) / <alpha-value>)",
+          "sky-blue": "rgb(var(--level-sky-blue) / <alpha-value>)",
+          violet: "rgb(var(--level-violet) / <alpha-value>)",
+          pink: "rgb(var(--level-pink) / <alpha-value>)",
+          rust: "rgb(var(--level-rust) / <alpha-value>)",
+          gray: "rgb(var(--level-gray) / <alpha-value>)",
+          "jlpt-n5": "rgb(var(--level-jlpt-n5) / <alpha-value>)",
+          "jlpt-n4": "rgb(var(--level-jlpt-n4) / <alpha-value>)",
+          "jlpt-n3": "rgb(var(--level-jlpt-n3) / <alpha-value>)",
+          "jlpt-n2": "rgb(var(--level-jlpt-n2) / <alpha-value>)",
+          "jlpt-n1": "rgb(var(--level-jlpt-n1) / <alpha-value>)",
+          "jlpt-none": "rgb(var(--level-jlpt-none) / <alpha-value>)",
+          "grade-1": "rgb(var(--level-grade-1) / <alpha-value>)",
+          "grade-2": "rgb(var(--level-grade-2) / <alpha-value>)",
+          "grade-3": "rgb(var(--level-grade-3) / <alpha-value>)",
+          "grade-4": "rgb(var(--level-grade-4) / <alpha-value>)",
+          "grade-5": "rgb(var(--level-grade-5) / <alpha-value>)",
+          "grade-6": "rgb(var(--level-grade-6) / <alpha-value>)",
+          "grade-9": "rgb(var(--level-grade-9) / <alpha-value>)",
+          "grade-none": "rgb(var(--level-grade-none) / <alpha-value>)",
+        },
       },
       keyframes: {
         "accordion-down": {
