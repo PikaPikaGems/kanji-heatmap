@@ -21,7 +21,7 @@ const HOW_IT_WORKS = [
   {
     question: "Can I trust it?",
     answer:
-      "It's a good guess, not a rule. Hints are right for about 8 in 10 kanji. The sound can shift a little: 住 is じゅう, not ちゅう.",
+      "It's a good guess, not a rule. Hints are right for about 8 in 10 kanji.",
   },
   {
     question: "How do we choose them?",
