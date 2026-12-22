@@ -47,7 +47,7 @@ export const LazyGlyphGraphPanel = ({
   details: string;
 } & GlyphGraphPanelOptions) => (
   <ErrorBoundary details={details}>
-    <Suspense fallback={<SectionLoading label="Loading parts graph" />}>
+    <Suspense fallback={<SectionLoading label="Loading parts graph" delayed />}>
       <GlyphGraphPanel kanji={kanji} {...options} />
     </Suspense>
   </ErrorBoundary>

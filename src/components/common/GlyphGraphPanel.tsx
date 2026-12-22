@@ -195,7 +195,7 @@ const GlyphGraphPanel = ({
   const hoverDone = hover.status === "success" || hover.status === "error";
 
   if (loaded.status === "loading" || !hoverDone) {
-    return <SectionLoading label="Loading parts graph" />;
+    return <SectionLoading label="Loading parts graph" delayed />;
   }
   if (loaded.status === "error") {
     return (
