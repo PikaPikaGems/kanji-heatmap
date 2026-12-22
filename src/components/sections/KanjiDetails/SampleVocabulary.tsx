@@ -16,7 +16,7 @@ export const SampleVocabulary = ({ kanji }: { kanji: string }) => {
   }
 
   if (error || !data || data.length === 0) {
-    return <VocabularyUnavailable kanji={kanji} error={error} />;
+    return <VocabularyUnavailable kanji={kanji} failed={error !== null} />;
   }
 
   return (

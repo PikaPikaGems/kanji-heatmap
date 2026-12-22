@@ -3,20 +3,6 @@ import { useState, useEffect, useCallback } from "react";
 // Define the possible status values
 type Status = "idle" | "pending" | "success" | "error";
 
-/** A fetch the server answered with an error status, e.g. 404. */
-class HttpError extends Error {
-  constructor(
-    message: string,
-    readonly status: number
-  ) {
-    super(message);
-  }
-}
-
-/** True when a fetch failed because the file doesn't exist (not a bad connection). */
-export const isNotFoundError = (error: Error | null) =>
-  error instanceof HttpError && error.status === 404;
-
 /**
  * A custom hook for asynchronous operations, specifically designed for fetching JSON files
  *
@@ -89,9 +75,8 @@ export const useJsonFetch = <T>(
   const fetchJson = useCallback(async (): Promise<T> => {
     const response = await fetch(path);
     if (!response.ok) {
-      throw new HttpError(
-        `Failed to fetch JSON: ${response.status} ${response.statusText}`,
-        response.status
+      throw new Error(
+        `Failed to fetch JSON: ${response.status} ${response.statusText}`
       );
     }
     return response.json() as Promise<T>;

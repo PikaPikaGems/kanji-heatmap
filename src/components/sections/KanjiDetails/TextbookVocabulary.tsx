@@ -18,7 +18,7 @@ export const TextbookVocabulary = ({ kanji }: { kanji: string }) => {
   }
 
   if (error || !data || Object.keys(data[kanji] ?? {}).length === 0) {
-    return <VocabularyUnavailable kanji={kanji} error={error} />;
+    return <VocabularyUnavailable kanji={kanji} failed={error !== null} />;
   }
 
   const commonWordData = toCommonWordEntries(data[kanji]);
