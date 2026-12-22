@@ -13,13 +13,13 @@ import {
 import { useVisualViewport } from "@/hooks/use-visual-viewport";
 import { cn } from "@/lib/utils";
 
-/** Above the kanji Vaul drawer (`z-50`) so compose covers the sheet. */
-const FULLSCREEN_Z = "z-[60]";
-
 /**
  * Phone-friendly compose surface: pinned to the visual viewport so the
  * soft keyboard does not cover the textarea (unlike editing inside a
  * drawer or modal). Focuses the first textarea when it opens.
+ *
+ * Same `z-50` as every drawer and dialog, so whichever opened last is on top:
+ * this covers the kanji drawer, and the login dialog it can open covers this.
  */
 export const FullscreenEditorDialog = ({
   open,
@@ -42,11 +42,10 @@ export const FullscreenEditorDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
-        <DialogOverlay className={FULLSCREEN_Z} />
+        <DialogOverlay />
         <DialogPrimitive.Content
           className={cn(
-            FULLSCREEN_Z,
-            "fixed inset-x-0 flex flex-col gap-0 overflow-hidden border-0 bg-background p-0 shadow-none outline-none",
+            "fixed inset-x-0 z-50 flex flex-col gap-0 overflow-hidden border-0 bg-background p-0 shadow-none outline-none",
             "duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out",
             "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             "data-[state=open]:slide-in-from-bottom-2 data-[state=closed]:slide-out-to-bottom-2"

@@ -23,6 +23,7 @@ import {
   useItemSettings,
   useItemSettingsDispatch,
 } from "@/providers/item-settings-hooks";
+import { cnSelectedChoiceCard } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 import { SwitchRow } from "@/components/common/SwitchRow";
 import { useKanjiHoverPreview } from "@/hooks/use-kanji-hover-preview";
@@ -135,7 +136,7 @@ const AccentEdgePicker = () => {
             className={cn(
               "flex flex-col items-center gap-1.5 px-1 py-3 border-2 rounded-2xl transition-colors",
               selected
-                ? "border-lime-500 bg-lime-500/10"
+                ? cnSelectedChoiceCard
                 : "border-border hover:border-muted-foreground"
             )}
           >
