@@ -1,11 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { KanjiGlyphGraph } from "kanji-glyph-graph/react";
 import {
-  codeOf,
   depth,
   graphFromData,
   strokesFromSvg,
-  type GlyphData,
   type GlyphGraph,
 } from "kanji-glyph-graph/core";
 import "kanji-glyph-graph/style.css";
@@ -23,7 +21,7 @@ import {
   useGetKanjiInfoFn,
   useKanjiInfo,
 } from "@/kanji-worker/kanji-worker-hooks";
-import assetsPaths from "@/lib/assets-paths";
+import KANJI_WORKER_SINGLETON from "@/kanji-worker/kanji-worker-promise-wrapper";
 import { cnWarningText } from "@/lib/generic-cn";
 import { localKanjiSvgUrl } from "@/lib/kanji-svg-url";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
@@ -49,19 +47,22 @@ const useGlyphGraphData = (kanji: string) => {
   // cannot load on mount.
   useEffect(() => {
     const controller = new AbortController();
-    const get = async (url: string) => {
+    const loadSvg = async () => {
+      const url = localKanjiSvgUrl(kanji);
       const response = await fetch(url, { signal: controller.signal });
       if (!response.ok) throw new Error(`${url}: ${response.status}`);
-      return response;
+      return response.text();
     };
     const load = async () => {
       try {
         const [data, svg] = await Promise.all([
-          get(`${assetsPaths.GLYPH_GRAPH}${codeOf(kanji)}.json`).then(
-            (response) => response.json() as Promise<GlyphData>
-          ),
-          get(localKanjiSvgUrl(kanji)).then((response) => response.text()),
+          KANJI_WORKER_SINGLETON.request({
+            type: "glyph-graph",
+            payload: kanji,
+          }),
+          loadSvg(),
         ]);
+        if (data == null) throw new Error(`No parts graph for ${kanji}`);
         if (controller.signal.aborted) return;
         setLoaded({
           status: "ready",

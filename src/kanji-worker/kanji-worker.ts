@@ -23,6 +23,7 @@ import { decodeFurigana } from "@/lib/furigana";
 import {
   fetchComponents,
   fetchGeneralKanjiInfo,
+  fetchGlyphGraphs,
   fetchIndonesianKanjiMeanings,
   fetchIndonesianWordMeanings,
   fetchKanjiDecomposition,
@@ -189,6 +190,9 @@ const loadRadicalPopoverText = lazyDataset(
 const loadStructures = lazyDataset(
   (): Promise<MultiKanjiStructureData> => fetchMultiKanjiStructures()
 );
+
+/** Every kanji's parts graph data: the parts graph only. */
+const loadGlyphGraphs = lazyDataset(fetchGlyphGraphs);
 
 /** Read only by the details "Reading Usefulness" section. */
 const loadReadingDetails = lazyDataset(
@@ -497,6 +501,10 @@ const handleKanjiStructure = requirePayload(async (kanji: string) => {
   return structures[kanji] ?? null;
 });
 
+const handleGlyphGraph = requirePayload(
+  async (kanji: string) => (await loadGlyphGraphs())[kanji] ?? null
+);
+
 /**
  * One kanji's anchor words with their tags, ranks and tier. Per kanji, so the
  * drawer never copies the whole word files to the main thread.
@@ -623,6 +631,7 @@ const HANDLERS: {
       loadDecomposition(),
       loadAnchorWordsDetails(),
       loadWordTags(),
+      loadGlyphGraphs(),
       loadStructures(),
       loadReadingDetails(),
       loadSphmnComponents(),
@@ -636,6 +645,7 @@ const HANDLERS: {
   "word-tags": handleWordTags,
   "word-basics": handleWordBasics,
   "similar-map": () => loadSimilar(),
+  "glyph-graph": handleGlyphGraph,
   "kanji-structure": handleKanjiStructure,
   "kanji-reading-details": handleKanjiReadingDetails,
   "indonesian-kanji-meanings-load": async () => {

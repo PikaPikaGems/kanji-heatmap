@@ -6,16 +6,18 @@ const ASSETS_BASE_URL = (import.meta.env.VITE_ENV_ASSET_URL ?? "").replace(
 
 /**
  * A core data file's URL with its content hash, `/json/v2/kanji_main.json?v=<hash>`.
- * vite.config.ts hashes every file in public/json/v2 at build time, so a build
- * only ever asks for the data it was built with: the service worker caches
- * these URLs for good, and a changed file gets a new URL. Unit tests define no
- * hashes and get the plain path.
+ * vite.config.ts hashes these files at build time, so a build only ever asks
+ * for the data it was built with: the service worker caches these URLs for
+ * good, and a changed file gets a new URL. Unit tests define no hashes and get
+ * the plain path.
  */
-const coreJson = (file: string) => {
-  const version = __JSON_V2_VERSIONS__[file];
-  if (version == null) return `/json/v2/${file}`;
-  return `/json/v2/${file}?v=${version}`;
+const versionedJson = (dir: string, file: string) => {
+  const version = __CORE_JSON_VERSIONS__[file];
+  if (version == null) return `${dir}${file}`;
+  return `${dir}${file}?v=${version}`;
 };
+
+const coreJson = (file: string) => versionedJson("/json/v2/", file);
 
 const assetsPaths = {
   MAIN_KANJI_INFO_FILE_PATH: coreJson("kanji_main.json"),
@@ -53,8 +55,9 @@ const assetsPaths = {
   ICON_SVG: "/img/v3/app-logo.svg",
   SPEED_KATAKANA_CHALLENGE_SET: "/json/katakana/challenge-set-", // append `<setNumber>.json`
   FILL_THE_KANJI_SET: "/json/fill-the-kanji/", // append `<setId>/<chunk>.json`
-  // From kanji-glyph-graph (scripts/copy-glyph-graph-data.mjs).
-  GLYPH_GRAPH: "/glyph-graph/", // append `<5-hex code>.json`
+  // Every kanji's parts graph, from kanji-glyph-graph
+  // (scripts/copy-glyph-graph-data.mjs).
+  GLYPH_GRAPH_FILE: versionedJson("/json/", "glyph-graph.json"),
   SPEED_KATAKANA_CORRECT_SOUND: "/sounds/correct.mp3",
 };
 

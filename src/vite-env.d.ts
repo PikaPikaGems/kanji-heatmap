@@ -13,8 +13,8 @@ interface ImportMetaEnv {
 /** True when the build includes the optional study engine (vite.config.ts). */
 declare const __STUDY_ENGINE_INCLUDED__: boolean;
 
-/** Content hash of each file in public/json/v2, by file name (vite.config.ts). */
-declare const __JSON_V2_VERSIONS__: Record<string, string>;
+/** Content hash of each core data file, by file name (vite.config.ts). */
+declare const __CORE_JSON_VERSIONS__: Record<string, string>;
 
 interface ImportMeta {
   readonly env: ImportMetaEnv;

@@ -3,6 +3,7 @@ import type {
   AnchorWordBasics,
   KanjiAnchorWords,
 } from "./anchor-words";
+import type { GlyphData } from "kanji-glyph-graph/core";
 import { JLTPTtypes } from "../jlpt";
 import type { RadicalPopoverDetails, RadicalsRuntime } from "../radicals";
 import type {
@@ -323,6 +324,8 @@ export interface WorkerApi {
     payload: string;
     response: MultiKanjiStructureEntry | null;
   };
+  /** One kanji's parts graph data; null outside the main set. */
+  "glyph-graph": { payload: string; response: GlyphData | null };
   /** One radical's popover text and sounds; null when it has neither. */
   "radical-popover-text": {
     payload: string;
