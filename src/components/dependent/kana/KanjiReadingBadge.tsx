@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /**
  * One reading of a kanji. A reading the jōyō table (常用漢字表) lists for the
  * kanji keeps the badge's solid border; any other reading's is dashed. An
- * onyomi that the phonetic component gives (間 → カン from 門) gets a thicker
+ * onyomi that the phonetic component gives (語 → ゴ from 五) gets a thicker
  * lime border, the lime of the sound hint in the kanji drawer.
  */
 export const KanjiReadingBadge = ({
