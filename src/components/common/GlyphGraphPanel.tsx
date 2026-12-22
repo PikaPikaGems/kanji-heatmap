@@ -8,9 +8,13 @@ import {
 } from "kanji-glyph-graph/core";
 import "kanji-glyph-graph/style.css";
 import "./glyph-graph-kh.css";
+import { DefaultErrorFallback } from "@/components/error";
+import { OfflineCard } from "@/components/error/OfflineCard";
+import { PracticeButton } from "@/components/ui/practice-button";
 import { SectionLoading } from "@/components/common/SectionLoading";
 import { SettingsPopover } from "@/components/common/SettingsPopover";
 import { GlyphGraphShowFields } from "@/components/common/GlyphGraphShowFields";
+import { useNetworkState } from "@/hooks/use-network-state";
 import { useGlyphGraphShow } from "@/hooks/use-glyph-graph-show";
 import { GlyphGraphToolbar } from "@/components/common/GlyphGraphToolbar";
 import {
@@ -22,7 +26,6 @@ import {
   useKanjiInfo,
 } from "@/kanji-worker/kanji-worker-hooks";
 import KANJI_WORKER_SINGLETON from "@/kanji-worker/kanji-worker-promise-wrapper";
-import { cnWarningText } from "@/lib/generic-cn";
 import { localKanjiSvgUrl } from "@/lib/kanji-svg-url";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
@@ -41,9 +44,10 @@ type Loaded =
 /** The kanji's graph and its strokes (from the SVG the app ships). */
 const useGlyphGraphData = (kanji: string) => {
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   // Effect needed: fetches the kanji's graph and stroke drawing when the
-  // modal opens, with cancellation on close; render and event handlers
+  // modal opens (and again on "Try again"), with cancellation on close; render and event handlers
   // cannot load on mount.
   useEffect(() => {
     const controller = new AbortController();
@@ -75,9 +79,13 @@ const useGlyphGraphData = (kanji: string) => {
     };
     void load();
     return () => controller.abort();
-  }, [kanji]);
+  }, [kanji, attempt]);
 
-  return loaded;
+  const retry = () => {
+    setLoaded({ status: "loading" });
+    setAttempt((n) => n + 1);
+  };
+  return { loaded, retry };
 };
 
 /** What the graph shows; the tools above it set all but the last two. */
@@ -180,6 +188,30 @@ const Graph = ({
   );
 };
 
+/** The app's error screen, or its offline card, in place of the graph. */
+const GraphUnavailable = ({
+  kanji,
+  onRetry,
+}: {
+  kanji: string;
+  onRetry: () => void;
+}) => {
+  const { online } = useNetworkState();
+  if (!online) {
+    return <OfflineCard message={`Go online to see the parts of ${kanji}.`} />;
+  }
+  return (
+    <DefaultErrorFallback
+      message={`Couldn't load the parts of ${kanji}.`}
+      actions={
+        <PracticeButton variant="secondary" onClick={onRetry}>
+          Try again
+        </PracticeButton>
+      }
+    />
+  );
+};
+
 /**
  * The parts graph and its tools, once the kanji's data and its sound part
  * have loaded: the graph reads its functions when its view changes, so the
@@ -189,7 +221,7 @@ const GlyphGraphPanel = ({
   kanji,
   ...options
 }: { kanji: string } & GlyphGraphPanelOptions) => {
-  const loaded = useGlyphGraphData(kanji);
+  const { loaded, retry } = useGlyphGraphData(kanji);
   const hover = useKanjiInfo(kanji, "hover-card");
 
   const hoverDone = hover.status === "success" || hover.status === "error";
@@ -199,9 +231,10 @@ const GlyphGraphPanel = ({
   }
   if (loaded.status === "error") {
     return (
-      <p className={`py-8 text-sm text-center ${cnWarningText}`}>
-        Couldn&apos;t load the parts graph for {kanji}.
-      </p>
+      // Scrolls itself, like the graph: the modal's body doesn't.
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <GraphUnavailable kanji={kanji} onRetry={retry} />
+      </div>
     );
   }
   return (
