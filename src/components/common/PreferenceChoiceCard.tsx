@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cnSelectedChoiceCard } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,9 +22,9 @@ export const PreferenceChoiceCard = ({
     aria-pressed={selected}
     onClick={onSelect}
     className={cn(
-      "flex flex-col items-center gap-2 px-1 pt-3 pb-2.5 border rounded-2xl transition-colors",
+      "flex flex-col items-center gap-2 px-0.5 pt-3 pb-2.5 border-2 rounded-2xl transition-colors",
       selected
-        ? "border-muted-foreground bg-foreground/[0.04] text-foreground"
+        ? cn(cnSelectedChoiceCard, "text-foreground")
         : "border-border text-muted-foreground hover:border-muted-foreground"
     )}
   >

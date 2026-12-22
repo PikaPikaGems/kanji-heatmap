@@ -32,3 +32,6 @@ export const cnWarningTextColor = "text-yellow-600 dark:text-yellow-400";
 
 /** Warning / error text: always bold, in the warning color. */
 export const cnWarningText = `font-bold ${cnWarningTextColor}`;
+
+/** The picked card in a User Preferences picker (Accent edge, Level Colors, ...). */
+export const cnSelectedChoiceCard = "border-lime-500 bg-lime-500/10";
