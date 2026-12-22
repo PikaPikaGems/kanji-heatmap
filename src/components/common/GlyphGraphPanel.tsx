@@ -93,9 +93,9 @@ export type GlyphGraphPanelOptions = {
 };
 
 /** The dashed cog, at the lower right: switches for what each part shows. */
-const ShowSettings = () => (
+const ShowSettings = ({ wrapsDisabled }: { wrapsDisabled: boolean }) => (
   <SettingsPopover label="Parts graph settings" heading="Parts graph">
-    <GlyphGraphShowFields />
+    <GlyphGraphShowFields wrapsDisabled={wrapsDisabled} />
   </SettingsPopover>
 );
 
@@ -172,7 +172,7 @@ const Graph = ({
         {footer}
         {/* On the right without a footer (the modal) too. */}
         <div className="ml-auto">
-          <ShowSettings />
+          <ShowSettings wrapsDisabled={view.type === "II"} />
         </div>
       </div>
     </div>

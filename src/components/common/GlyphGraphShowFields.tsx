@@ -34,8 +34,13 @@ const SHOW: { key: GlyphGraphShowKey; label: string; tip: string }[] = [
 /**
  * Switches for what each part of the parts graph shows, each with a tip: in
  * the graph's cog and in User Preferences → Kanji Parts Breakdown.
+ * `wrapsDisabled`: the graph shows Type II, where no part wraps.
  */
-export const GlyphGraphShowFields = () => {
+export const GlyphGraphShowFields = ({
+  wrapsDisabled = false,
+}: {
+  wrapsDisabled?: boolean;
+}) => {
   const [show, setShow] = useGlyphGraphShow();
 
   return (
@@ -45,6 +50,7 @@ export const GlyphGraphShowFields = () => {
           <FlagSwitch
             label={label}
             checked={show[key]}
+            disabled={key === "wrapIndicator" && wrapsDisabled}
             onCheckedChange={(on) => setShow(key, on)}
           />
           <InfoTip title={label}>{tip}</InfoTip>
