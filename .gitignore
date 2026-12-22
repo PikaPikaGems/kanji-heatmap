@@ -23,7 +23,7 @@ public/yomiage/
 # Parts graph data and the kanji stroke-order SVGs, copied in from the
 # kanji-glyph-graph package by scripts/copy-glyph-graph-data.mjs
 # (public/svg/font-tiles/ is ours and stays committed).
-public/glyph-graph/
+public/json/glyph-graph.json
 /public/svg/*.svg
 
 dist-ssr

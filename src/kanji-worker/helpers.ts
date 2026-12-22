@@ -23,6 +23,7 @@ import {
   WordReadingsResponseType,
 } from "@/lib/kanji/kanji-worker-types";
 import type { RadicalPopoverText, RadicalsFile } from "@/lib/radicals";
+import type { GlyphData } from "kanji-glyph-graph/core";
 import type { SphmnComponentsFile } from "@/lib/sphmn-components";
 import assetsPaths from "@/lib/assets-paths";
 import type {
@@ -100,6 +101,10 @@ export const fetchKanjiDecomposition = createFetch<Record<string, string>>(
 
 export const fetchSimilarKanjis = createFetch<Record<string, string[]>>(
   assetsPaths.SIMILAR_KANJIS
+);
+
+export const fetchGlyphGraphs = createFetch<Record<string, GlyphData>>(
+  assetsPaths.GLYPH_GRAPH_FILE
 );
 
 export const fetchIndonesianKanjiMeanings =

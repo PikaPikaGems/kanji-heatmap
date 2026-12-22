@@ -1,18 +1,19 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { KanjiGlyphGraph } from "kanji-glyph-graph/react";
 import {
-  codeOf,
   depth,
   graphFromData,
   strokesFromSvg,
-  type GlyphData,
   type GlyphGraph,
 } from "kanji-glyph-graph/core";
 import "kanji-glyph-graph/style.css";
 import "./glyph-graph-kh.css";
+import { DefaultErrorFallback } from "@/components/error";
+import { OfflineCard } from "@/components/error/OfflineCard";
 import { SectionLoading } from "@/components/common/SectionLoading";
 import { SettingsPopover } from "@/components/common/SettingsPopover";
 import { GlyphGraphShowFields } from "@/components/common/GlyphGraphShowFields";
+import { useNetworkState } from "@/hooks/use-network-state";
 import { useGlyphGraphShow } from "@/hooks/use-glyph-graph-show";
 import { GlyphGraphToolbar } from "@/components/common/GlyphGraphToolbar";
 import {
@@ -23,8 +24,7 @@ import {
   useGetKanjiInfoFn,
   useKanjiInfo,
 } from "@/kanji-worker/kanji-worker-hooks";
-import assetsPaths from "@/lib/assets-paths";
-import { cnWarningText } from "@/lib/generic-cn";
+import KANJI_WORKER_SINGLETON from "@/kanji-worker/kanji-worker-promise-wrapper";
 import { localKanjiSvgUrl } from "@/lib/kanji-svg-url";
 import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
@@ -49,19 +49,22 @@ const useGlyphGraphData = (kanji: string) => {
   // cannot load on mount.
   useEffect(() => {
     const controller = new AbortController();
-    const get = async (url: string) => {
+    const loadSvg = async () => {
+      const url = localKanjiSvgUrl(kanji);
       const response = await fetch(url, { signal: controller.signal });
       if (!response.ok) throw new Error(`${url}: ${response.status}`);
-      return response;
+      return response.text();
     };
     const load = async () => {
       try {
         const [data, svg] = await Promise.all([
-          get(`${assetsPaths.GLYPH_GRAPH}${codeOf(kanji)}.json`).then(
-            (response) => response.json() as Promise<GlyphData>
-          ),
-          get(localKanjiSvgUrl(kanji)).then((response) => response.text()),
+          KANJI_WORKER_SINGLETON.request({
+            type: "glyph-graph",
+            payload: kanji,
+          }),
+          loadSvg(),
         ]);
+        if (data == null) throw new Error(`No parts graph for ${kanji}`);
         if (controller.signal.aborted) return;
         setLoaded({
           status: "ready",
@@ -179,6 +182,17 @@ const Graph = ({
   );
 };
 
+/** In place of the graph: the vocabulary sections' error screen or offline card. */
+const GraphUnavailable = ({ kanji }: { kanji: string }) => {
+  const { online } = useNetworkState();
+  if (!online) {
+    return <OfflineCard message={`Go online to see the parts of ${kanji}.`} />;
+  }
+  return (
+    <DefaultErrorFallback message={`Couldn't load the parts of ${kanji}.`} />
+  );
+};
+
 /**
  * The parts graph and its tools, once the kanji's data and its sound part
  * have loaded: the graph reads its functions when its view changes, so the
@@ -194,13 +208,14 @@ const GlyphGraphPanel = ({
   const hoverDone = hover.status === "success" || hover.status === "error";
 
   if (loaded.status === "loading" || !hoverDone) {
-    return <SectionLoading label="Loading parts graph" />;
+    return <SectionLoading label="Loading parts graph" delayed />;
   }
   if (loaded.status === "error") {
     return (
-      <p className={`py-8 text-sm text-center ${cnWarningText}`}>
-        Couldn&apos;t load the parts graph for {kanji}.
-      </p>
+      // Scrolls itself, like the graph: the modal's body doesn't.
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <GraphUnavailable kanji={kanji} />
+      </div>
     );
   }
   return (

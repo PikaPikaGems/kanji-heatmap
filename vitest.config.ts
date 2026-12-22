@@ -10,7 +10,7 @@ export default defineConfig({
     __BUILD_TIMESTAMP__: JSON.stringify("test"),
     __STUDY_ENGINE_INCLUDED__: JSON.stringify(false),
     // No hashes: tests fetch the plain /json/v2/<file> paths.
-    __JSON_V2_VERSIONS__: JSON.stringify({}),
+    __CORE_JSON_VERSIONS__: JSON.stringify({}),
   },
   resolve: {
     alias: {

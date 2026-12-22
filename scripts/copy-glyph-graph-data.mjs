@@ -1,7 +1,7 @@
 // Puts kanji-glyph-graph's files where the app loads them:
 //
-//   data/*.json         → public/glyph-graph/  (the parts graph modal, ~60 KB
-//                         gzipped in all, at /glyph-graph/<code>.json)
+//   data/*.json         → public/json/glyph-graph.json  (the parts graph, all
+//                         kanji in one file by character, ~70 KB gzipped)
 //   kanjivg-svg/*.svg   → public/svg/          (the stroke-order drawings, at
 //                         /svg/<code>.svg; public/svg/font-tiles/ is ours and
 //                         stays)
@@ -14,7 +14,9 @@ import path from "node:path";
 
 const PACKAGE = "node_modules/kanji-glyph-graph";
 const GRAPH_FROM = `${PACKAGE}/data`;
-const GRAPH_DEST = "public/glyph-graph";
+const GRAPH_DEST = "public/json/glyph-graph.json";
+// Where the graphs were before, one file per kanji: cleared from old checkouts.
+const OLD_GRAPH_DEST = "public/glyph-graph";
 const SVG_FROM = `${PACKAGE}/kanjivg-svg`;
 const SVG_DEST = "public/svg";
 const KANJI_SVG = /^[0-9a-f]{5}\.svg$/;
@@ -26,8 +28,17 @@ for (const from of [GRAPH_FROM, SVG_FROM]) {
   }
 }
 
-fs.rmSync(GRAPH_DEST, { recursive: true, force: true });
-fs.cpSync(GRAPH_FROM, GRAPH_DEST, { recursive: true });
+fs.rmSync(OLD_GRAPH_DEST, { recursive: true, force: true });
+const graphs = {};
+for (const name of fs.readdirSync(GRAPH_FROM).sort()) {
+  const code = /^([0-9a-f]{5})\.json$/.exec(name)?.[1];
+  if (code == null) continue;
+  graphs[String.fromCodePoint(parseInt(code, 16))] = JSON.parse(
+    fs.readFileSync(path.join(GRAPH_FROM, name), "utf8")
+  );
+}
+fs.mkdirSync(path.dirname(GRAPH_DEST), { recursive: true });
+fs.writeFileSync(GRAPH_DEST, JSON.stringify(graphs));
 
 fs.mkdirSync(SVG_DEST, { recursive: true });
 for (const name of fs.readdirSync(SVG_DEST)) {
@@ -39,5 +50,5 @@ for (const name of svgs) {
 }
 
 console.log(
-  `[glyph-graph] copied ${fs.readdirSync(GRAPH_DEST).length} files to ${GRAPH_DEST}/ and ${svgs.length} SVGs to ${SVG_DEST}/`
+  `[glyph-graph] wrote ${Object.keys(graphs).length} kanji to ${GRAPH_DEST} and copied ${svgs.length} SVGs to ${SVG_DEST}/`
 );

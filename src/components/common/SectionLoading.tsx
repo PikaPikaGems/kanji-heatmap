@@ -7,16 +7,23 @@ import { cn } from "@/lib/utils";
  */
 export const SectionLoading = ({
   label = "Loading",
+  delayed = false,
   className,
 }: {
   /** Read by screen readers, e.g. "Loading essay". */
   label?: string;
+  /** Fades in after a beat, so quick loads never flash it. */
+  delayed?: boolean;
   className?: string;
 }) => (
   <div
     role="status"
     aria-label={label}
-    className={cn("flex items-center justify-center w-full h-48", className)}
+    className={cn(
+      "flex items-center justify-center w-full h-48",
+      delayed && "animate-[fade-in_0.2s_ease-out_200ms_both]",
+      className
+    )}
   >
     <Loader2 className="size-7 animate-spin" />
   </div>

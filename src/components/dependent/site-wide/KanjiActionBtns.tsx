@@ -69,7 +69,7 @@ const KanjiSearchButton = ({ kanji }: { kanji: string }) => {
         </Button>
       }
       content={
-        <div className="flex flex-col px-2 py-1" data-vaul-no-drag>
+        <div className="flex flex-col px-4 py-3" data-vaul-no-drag>
           {isRadical && <RadicalSearchAction radical={kanji} />}
           {componentEntry != null && (
             <ComponentSearchAction component={kanji} />

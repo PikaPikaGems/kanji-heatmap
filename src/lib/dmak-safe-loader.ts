@@ -1,12 +1,13 @@
+import { kanjiSvgCode } from "@/lib/kanji-svg-url";
+
 /**
- * Stock dmak crashes when an SVG loads (HTTP 200) but has no `kvg:{code}` root:
- * it calls getElementById, gets null, then immediately reads `.childNodes`.
+ * Stock dmak fetches the SVG itself, and crashes when it has no `kvg:{code}`
+ * root: it calls getElementById, gets null, then immediately reads
+ * `.childNodes`.
  *
- * It also crashes when the React host unmounts before the async SVG fetch
- * finishes: prepare() still runs and Raphael throws "SVG container not found."
- *
- * Replaces window.DmakLoader with a guarded loader, and no-ops prepare() when
- * the target element is already gone.
+ * Replaces window.DmakLoader with one that reads the SVG text KanjiDMAK has
+ * already fetched, so the file is requested once and dmak draws right away,
+ * while its element is still on the page.
  */
 
 type StrokePath = {
@@ -15,49 +16,9 @@ type StrokePath = {
   text?: { value: string | null; x: string; y: string };
 };
 
-type LoaderCallbacks = {
-  done: (index: number, data: StrokePath[]) => void;
-  error: (msg: string) => void;
-};
-
-type DmakLike = {
-  options: { element: string | HTMLElement };
-  prepare: (data: StrokePath[][]) => void;
-  pause?: () => void;
-};
-
-type DmakConstructor = {
-  fn: { prepare: (this: DmakLike, data: StrokePath[][]) => void };
-  __kanjiHeatmapGuards?: boolean;
-};
-
-/** Instances torn down by React (Strict Mode remount / unmount) before SVG XHR finishes. */
-const abandonedDmakInstances = new WeakSet<object>();
-
-/** Pause + ignore later prepare/render from this instance; clear host SVG separately. */
-export function abandonDmak(dmak: object | null | undefined) {
-  if (dmak == null) return;
-  abandonedDmakInstances.add(dmak);
-  try {
-    (dmak as DmakLike).pause?.();
-  } catch {
-    // ignore — may be mid-load / already torn down
-  }
-}
-
-function resolveElement(
-  element: string | HTMLElement | null | undefined
-): HTMLElement | null {
-  if (element == null) return null;
-  if (typeof element === "string") {
-    return document.getElementById(element);
-  }
-  return element.isConnected ? element : null;
-}
-
-function parseResponse(response: string, code: string): StrokePath[] {
+function parseSvg(svg: string, code: string): StrokePath[] {
   const data: StrokePath[] = [];
-  const dom = new DOMParser().parseFromString(response, "application/xml");
+  const dom = new DOMParser().parseFromString(svg, "application/xml");
   const texts = dom.querySelectorAll("text");
   const groups: (string | null)[] = [];
 
@@ -100,87 +61,20 @@ function parseResponse(response: string, code: string): StrokePath[] {
   return data;
 }
 
-function loadSvg(
-  uri: string,
-  index: number,
-  charCode: string,
-  callbacks: LoaderCallbacks
-) {
-  const code = `00000${charCode}`.slice(-5);
+/** dmak creates it with its `uri` option, which holds the SVG text here. */
+class SvgTextDmakLoader {
+  svg: string;
 
-  if (code === "00020" || code === "03000") {
-    callbacks.done(index, []);
-    return;
+  constructor(svg: string) {
+    this.svg = svg;
   }
 
-  const xhr = new XMLHttpRequest();
-  xhr.open("GET", `${uri}${code}.svg`, true);
-  xhr.onreadystatechange = () => {
-    if (xhr.readyState !== 4) return;
-    if (xhr.status === 200) {
-      callbacks.done(index, parseResponse(xhr.response, code));
-    } else {
-      // Non-200 includes status 0 (offline / network error). Always complete
-      // so Dmak.prepare runs instead of hanging on a blank host forever.
-      callbacks.error(xhr.statusText || "network");
-      callbacks.done(index, []);
-    }
-  };
-  xhr.send();
-}
-
-class SafeDmakLoader {
-  uri: string;
-
-  constructor(uri: string) {
-    this.uri = uri;
+  load(kanji: string, callback: (paths: StrokePath[][]) => void) {
+    callback([parseSvg(this.svg, kanjiSvgCode(kanji))]);
   }
-
-  load(text: string, callback: (paths: StrokePath[][]) => void) {
-    const paths: StrokePath[][] = [];
-    const nbChar = text.length;
-    let done = 0;
-
-    const callbacks: LoaderCallbacks = {
-      done: (index, data) => {
-        paths[index] = data;
-        done++;
-        if (done === nbChar) {
-          callback(paths);
-        }
-      },
-      error: (msg) => {
-        console.warn("DmakLoader error", msg);
-      },
-    };
-
-    for (let i = 0; i < nbChar; i++) {
-      loadSvg(this.uri, i, text.charCodeAt(i).toString(16), callbacks);
-    }
-  }
-}
-
-function installPrepareGuard() {
-  const Dmak = (window as unknown as { Dmak?: DmakConstructor }).Dmak;
-  if (!Dmak?.fn?.prepare || Dmak.__kanjiHeatmapGuards) return;
-
-  const originalPrepare = Dmak.fn.prepare;
-  Dmak.fn.prepare = function (data) {
-    // Strict Mode remounts keep the same host div: an abandoned instance's
-    // late XHR must not append a second SVG. Also skip if the host is gone.
-    if (
-      abandonedDmakInstances.has(this) ||
-      !resolveElement(this.options.element)
-    ) {
-      return;
-    }
-    return originalPrepare.call(this, data);
-  };
-  Dmak.__kanjiHeatmapGuards = true;
 }
 
 export function installSafeDmakLoader() {
-  (window as unknown as { DmakLoader: typeof SafeDmakLoader }).DmakLoader =
-    SafeDmakLoader;
-  installPrepareGuard();
+  (window as unknown as { DmakLoader: typeof SvgTextDmakLoader }).DmakLoader =
+    SvgTextDmakLoader;
 }

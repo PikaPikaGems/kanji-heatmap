@@ -92,8 +92,8 @@ these files. How to run it and copy its output is documented with the data
 build.
 
 The stroke-order SVGs (`public/svg/<code>.svg`) and the parts graph
-(`public/glyph-graph/`) come from the `kanji-glyph-graph` package pinned in
-`package.json`: `scripts/copy-glyph-graph-data.mjs` copies them in on
+(`public/json/glyph-graph.json`) come from the `kanji-glyph-graph` package pinned in
+`package.json`: `scripts/copy-glyph-graph-data.mjs` puts them there on
 `pnpm run dev` and `pnpm build`, and they are not committed. The data build
 pins the same commit (stroke counts and KH parts come from it too) and won't
 copy its output here while the two pins differ.
