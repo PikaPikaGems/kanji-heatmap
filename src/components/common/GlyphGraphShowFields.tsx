@@ -6,27 +6,27 @@ import { useGlyphGraphShow } from "@/hooks/use-glyph-graph-show";
 const SHOW: { key: GlyphGraphShowKey; label: string; tip: string }[] = [
   {
     key: "partKeyword",
-    label: "Names",
+    label: "Part keywords",
     tip: "The English keyword of each part, e.g. “ball” for 玉.",
   },
   {
     key: "partCharacter",
-    label: "Characters",
-    tip: "Each part as a typed character, next to its name.",
+    label: "Part characters",
+    tip: "Each part as a typed character, next to its keyword.",
   },
   {
     key: "svgStrokeOrder",
-    label: "Stroke numbers",
+    label: "Stroke order on drawings",
     tip: "Small numbers on the drawings, showing the order the strokes are written in.",
   },
   {
     key: "strokeOrderRange",
-    label: "Stroke ranges",
+    label: "Stroke range of each part (#3–7)",
     tip: "Which of the kanji’s strokes make up each part, e.g. #3–7 for the 3rd to the 7th stroke.",
   },
   {
     key: "wrapIndicator",
-    label: "Wraps",
+    label: "Mark wrap-around parts (*)",
     tip: "Marks a part that wraps around the next one with *, e.g. 囗 around 玉 in 国. Only shows in the Type I breakdown: Type II never has parts that wrap.",
   },
 ];
