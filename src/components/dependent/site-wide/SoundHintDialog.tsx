@@ -58,8 +58,8 @@ const KanjiTiles = ({
 
 /**
  * Which kanji a sound hint is right for, and how sound hints work. Opened
- * from the hint in a part's popover. The kanji start open: they are what the
- * hint's "Right for 4 of 5 kanji" was tapped for.
+ * from the hint in a part's popover. Only the kanji it is right for
+ * start open: they are what "Right for 4 of 5 kanji" was tapped for.
  */
 export const SoundHintDialogContent = ({
   part,
@@ -109,7 +109,6 @@ export const SoundHintDialogContent = ({
       {info.wrong.length > 0 && (
         <SimpleAccordion
           trigger={`❌ Not right for ${info.wrong.length} of ${total} kanji`}
-          defaultOpen
         >
           <KanjiTiles
             kanjis={info.wrong}
