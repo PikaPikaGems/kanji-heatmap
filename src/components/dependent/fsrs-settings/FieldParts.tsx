@@ -1,16 +1,11 @@
 import type { ReactNode } from "react";
-import { Info } from "lucide-react";
 import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { InfoTip } from "@/components/common/InfoTip";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
@@ -36,22 +31,6 @@ export const SettingsSection = ({
       {children}
     </AccordionContent>
   </AccordionItem>
-);
-
-/** Small "i" button; tapping it opens a short explanation. */
-const InfoTip = ({ title, children }: { title: string; children: string }) => (
-  <Popover>
-    <PopoverTrigger asChild>
-      <button
-        type="button"
-        aria-label={`About ${title}`}
-        className="rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Info className="size-4" aria-hidden />
-      </button>
-    </PopoverTrigger>
-    <PopoverContent className="p-3 text-xs w-60">{children}</PopoverContent>
-  </Popover>
 );
 
 /** Field title with its info tip and, optionally, the current value. */

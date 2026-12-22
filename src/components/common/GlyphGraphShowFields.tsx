@@ -1,35 +1,54 @@
 import type { GlyphGraphShowKey } from "kanji-glyph-graph/dom";
-import { Switch } from "@/components/ui/switch";
+import { FlagSwitch } from "@/components/common/FlagSwitch";
+import { InfoTip } from "@/components/common/InfoTip";
 import { useGlyphGraphShow } from "@/hooks/use-glyph-graph-show";
 
-const SHOW: [GlyphGraphShowKey, string][] = [
-  ["partKeyword", "Names"],
-  ["partCharacter", "Characters"],
-  ["svgStrokeOrder", "Stroke numbers"],
-  ["strokeOrderRange", "Stroke ranges"],
-  ["wrapIndicator", "Wraps"],
+const SHOW: { key: GlyphGraphShowKey; label: string; tip: string }[] = [
+  {
+    key: "partKeyword",
+    label: "Names",
+    tip: "The English keyword of each part, e.g. “ball” for 玉.",
+  },
+  {
+    key: "partCharacter",
+    label: "Characters",
+    tip: "Each part as a typed character, next to its name.",
+  },
+  {
+    key: "svgStrokeOrder",
+    label: "Stroke numbers",
+    tip: "Small numbers on the drawings, showing the order the strokes are written in.",
+  },
+  {
+    key: "strokeOrderRange",
+    label: "Stroke ranges",
+    tip: "Which of the kanji’s strokes make up each part, e.g. #3–7 for the 3rd to the 7th stroke.",
+  },
+  {
+    key: "wrapIndicator",
+    label: "Wraps",
+    tip: "Marks a part that wraps around the next one with *, e.g. 囗 around 玉 in 国. Only shows in the Type I breakdown: Type II never has parts that wrap.",
+  },
 ];
 
 /**
- * Switches for what each part of the parts graph shows: in the graph's cog
- * and in User Preferences → Kanji Glyph Graph.
+ * Switches for what each part of the parts graph shows, each with a tip: in
+ * the graph's cog and in User Preferences → Kanji Parts Breakdown.
  */
 export const GlyphGraphShowFields = () => {
   const [show, setShow] = useGlyphGraphShow();
 
   return (
     <div className="flex flex-col gap-3 text-left">
-      {SHOW.map(([key, text]) => (
-        <label
-          key={key}
-          className="flex items-center gap-2 text-xs font-bold cursor-pointer select-none"
-        >
-          <Switch
+      {SHOW.map(({ key, label, tip }) => (
+        <div key={key} className="flex items-center gap-1.5">
+          <FlagSwitch
+            label={label}
             checked={show[key]}
             onCheckedChange={(on) => setShow(key, on)}
           />
-          {text}
-        </label>
+          <InfoTip title={label}>{tip}</InfoTip>
+        </div>
       ))}
     </div>
   );
