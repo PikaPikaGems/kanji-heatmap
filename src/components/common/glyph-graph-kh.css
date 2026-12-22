@@ -163,8 +163,8 @@
 }
 .kh-gg .gg-badge b {
   font-family:
-    var(--kanji-font), "KH Parts Sans", "Klee One", "Noto Sans JP", system-ui,
-    sans-serif;
+    var(--kanji-font), "KH Parts Sans", "KH Parts Sans Extra", "Klee One",
+    "Noto Sans JP", system-ui, sans-serif;
   font-weight: 600;
 }
 .kh-gg .gg-badge small {
