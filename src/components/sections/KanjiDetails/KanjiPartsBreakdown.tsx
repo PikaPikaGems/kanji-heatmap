@@ -55,8 +55,10 @@ export const KanjiPartsBreakdown = ({
   return (
     <>
       {hasParts && (
-        // Room above for a part's ×N badge, clear of the word cards.
-        <div className="flex flex-wrap justify-center gap-2 mt-3">
+        // Room above for a part's ×N badge, clear of the word cards. Keyed by
+        // kanji: opening another kanji from a part's popover closes it, even
+        // when both kanji have that part (注 → 住: 主).
+        <div key={kanji} className="flex flex-wrap justify-center gap-2 mt-3">
           {parts.map((item) => {
             if (item.part === phonetic?.phonetic) {
               return (
