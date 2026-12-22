@@ -86,6 +86,22 @@ export type KanjiHoverInfo = {
   phonetic?: string;
 };
 
+/** sound_parts.json: a sound part's kanji, each list joined into a string. */
+export type SoundPartsResponseType = Record<
+  string,
+  [right: string, wrong: string, ownReading: string]
+>;
+
+/** How well a sound part's hint holds for the kanji that use it. */
+export type SoundPartInfo = {
+  /** Kanji read with its sound (voicing is fine: 住 じゅう for ちゅう). */
+  right: string[];
+  /** Kanji that use the part but aren't read so. */
+  wrong: string[];
+  /** The part's own reading when it is another one (主 しゅ), else "". */
+  ownReading: string;
+};
+
 /** One entry of a component in components.json. */
 export type ComponentInfo = {
   /** Keyword; absent when no source has one for this component. */
@@ -330,6 +346,11 @@ export interface WorkerApi {
   "radical-popover-text": {
     payload: string;
     response: RadicalPopoverDetails | null;
+  };
+  /** One sound part's kanji; null for a part that is not a sound part. */
+  "sound-part": {
+    payload: string;
+    response: SoundPartInfo | null;
   };
   /** Component drawer: `[component, match count, strokes]` in drawer order. */
   "sphmn-drawer": {

@@ -10,6 +10,7 @@ import {
   SearchRequest,
   VocabInfoResponse,
   WorkerApi,
+  SoundPartInfo,
 } from "@/lib/kanji/kanji-worker-types";
 import type { VocabExtendedInfo } from "@/lib/kanji/kanji-info-types";
 import {
@@ -34,6 +35,7 @@ import {
   fetchMainKanjiInfo,
   fetchMultiKanjiStructures,
   fetchRadicalPopoverText,
+  fetchSoundParts,
   fetchRadicals,
   fetchSimilarKanjis,
   fetchSphmnComponents,
@@ -137,6 +139,9 @@ const loadKanjiParts = lazyDataset(
   (): Promise<Record<string, KanjiHoverInfo>> =>
     fetchKanjiParts().then((raw) => mapValues(raw, transformToHoverKanjiInfo))
 );
+
+/** Each sound part's kanji: the sound hint in a part's popover. */
+const loadSoundParts = lazyDataset(fetchSoundParts);
 
 /**
  * Each kanji's anchor and sample words. Asked for right after `init` (the
@@ -605,6 +610,15 @@ const handleRadicalPopoverText = requirePayload(
   }
 );
 
+const handleSoundPart = requirePayload(
+  async (part: string): Promise<SoundPartInfo | null> => {
+    const entry = (await loadSoundParts())[part];
+    if (entry == null) return null;
+    const [right, wrong, ownReading] = entry;
+    return { right: [...right], wrong: [...wrong], ownReading };
+  }
+);
+
 const HANDLERS: {
   [K in KanjiWorkerRequestName]: (
     payload: WorkerApi[K]["payload"]
@@ -624,6 +638,7 @@ const HANDLERS: {
     await Promise.allSettled([
       loadAnchorIndex(),
       loadKanjiParts(),
+      loadSoundParts(),
       loadWordMeanings(),
       loadGeneralInfo(),
       loadNanori(),
@@ -659,6 +674,7 @@ const HANDLERS: {
   },
   "indonesian-word-meaning": handleIndonesianWordMeaning,
   "radical-popover-text": handleRadicalPopoverText,
+  "sound-part": handleSoundPart,
   "sphmn-drawer": handleSphmnDrawer,
   "retrieve-vocab-info": handleRetrieveVocabInfo,
   search: handleSearch,

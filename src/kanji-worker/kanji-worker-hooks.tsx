@@ -14,6 +14,7 @@ import {
   GetBasicKanjiInfo,
   SearchRequest,
   SearchResponse,
+  SoundPartInfo,
 } from "@/lib/kanji/kanji-worker-types";
 import type { RadicalPopoverDetails, RadicalsRuntime } from "@/lib/radicals";
 import type { AnchorIndex } from "@/lib/kanji/anchor-words";
@@ -330,6 +331,18 @@ export const useRadicalPopoverText = (radical: string) => {
     false
   );
   return { status: state.status, data: state.data ?? null };
+};
+
+/** A sound part's kanji: which ones its hint is right for. */
+export const useSoundPart = (part: string) => {
+  const ready = useIsKanjiWorkerReady();
+  const state = useWorkerQuery<SoundPartInfo | null>(
+    ready ? () => requestWorker({ type: "sound-part", payload: part }) : null,
+    [ready, part],
+    // Never show one part's kanji for another part.
+    false
+  );
+  return state.data ?? null;
 };
 
 export const useSimilarKanjis = (kanji: string) => {

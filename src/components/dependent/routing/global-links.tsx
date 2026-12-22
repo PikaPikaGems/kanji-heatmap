@@ -305,7 +305,14 @@ const GlobalComponentLink = ({
   />
 );
 
-export const RadicalPopoverContent = ({ radical }: { radical: string }) => {
+export const RadicalPopoverContent = ({
+  radical,
+  showSounds = true,
+}: {
+  radical: string;
+  /** False when a sound hint next to it already gives the sounds. */
+  showSounds?: boolean;
+}) => {
   const { info, keyword, isKanji, name } = useRadicalSummary(radical);
   const { data: text } = useRadicalPopoverText(radical);
   const componentEntry = useComponentSearchEntry(radical);
@@ -334,9 +341,11 @@ export const RadicalPopoverContent = ({ radical }: { radical: string }) => {
             )}
             {/* Only with checked sound examples: the sound-parts data alone is
                 a learner hint, and some families in it are wrong (戈 さい). */}
-            {text?.sounds != null && (text.sound ?? []).length > 0 && (
-              <p>🔊 {text.sounds.join("・")}</p>
-            )}
+            {showSounds &&
+              text?.sounds != null &&
+              (text.sound ?? []).length > 0 && (
+                <p>🔊 {text.sounds.join("・")}</p>
+              )}
           </div>
         )}
       </div>
