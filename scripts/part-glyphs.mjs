@@ -12,6 +12,9 @@
 //   node scripts/part-glyphs.mjs --needed
 //                                       print the characters the parts font
 //                                       must hold (scripts/build-parts-font.py)
+//   node scripts/part-glyphs.mjs --needed-extra
+//                                       the same for the extra parts font:
+//                                       what the parts font lacks too
 import fs from "node:fs";
 import path from "node:path";
 import * as fontkit from "fontkit";
@@ -19,6 +22,8 @@ import { appFontFaces, kanjiFontFallbacks } from "./lib/japanese-fonts.mjs";
 
 /** The family of public/font/KHPartsSans-Regular.subset.woff2. */
 const PARTS_FONT = "KH Parts Sans";
+/** The family of public/font/KHPartsSansExtra-Regular.subset.woff2. */
+const EXTRA_FONT = "KH Parts Sans Extra";
 const JSON_DIR = "public/json/v2";
 const GRAPH_DIR = "node_modules/kanji-glyph-graph/data";
 
@@ -98,11 +103,16 @@ const SOURCES = [
 
 const faces = appFontFaces();
 const fallbacks = kanjiFontFallbacks();
-const needed = process.argv.includes("--needed");
-// The parts font is built from what the others lack.
-const families = needed
-  ? fallbacks.filter((family) => family !== PARTS_FONT)
-  : fallbacks;
+const neededExtra = process.argv.includes("--needed-extra");
+const needed = neededExtra || process.argv.includes("--needed");
+// Each parts font is built from what the fonts before it lack: the parts font
+// from what the picked fonts lack, the extra one from what that lacks too.
+const skipped = neededExtra
+  ? [EXTRA_FONT]
+  : needed
+    ? [PARTS_FONT, EXTRA_FONT]
+    : [];
+const families = fallbacks.filter((family) => !skipped.includes(family));
 const fonts = families.map((family) => fontkit.openSync(faces.get(family)));
 const drawable = (char) =>
   fonts.some((font) => font.hasGlyphForCodePoint(char.codePointAt(0)));
