@@ -1,7 +1,6 @@
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { PartGlyph } from "@/components/common/PartGlyph";
-import { Accordion } from "@/components/ui/accordion";
-import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
+import SimpleAccordion from "@/components/common/SimpleAccordion";
 import { RecapTile } from "@/components/shared-practice/RecapTile";
 import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
 import type { SoundPartInfo } from "@/lib/kanji/kanji-worker-types";
@@ -43,7 +42,7 @@ const KanjiTiles = ({
 }) => {
   const getKanjiInfo = useGetKanjiInfoFn();
   return (
-    <div className="flex flex-wrap gap-2 text-center">
+    <div className="flex flex-wrap gap-2 px-2 text-center">
       {kanjis.map((kanji) => (
         <div key={kanji} onClick={onOpenKanji}>
           <RecapTile
@@ -74,8 +73,6 @@ export const SoundHintDialogContent = ({
   onOpenKanji: () => void;
 }) => {
   const total = info.right.length + info.wrong.length;
-  const rightTitle = `✅ Right for ${info.right.length} of ${total} kanji`;
-  const wrongTitle = `❌ Not right for ${info.wrong.length} of ${total} kanji`;
   return (
     <ScrollableDialogContent
       size="md"
@@ -91,10 +88,10 @@ export const SoundHintDialogContent = ({
         </span>
       }
       description={`Kanji the sound hint of ${part} is right for`}
-      bodyClassName="px-6 text-left"
+      bodyClassName="text-left"
     >
       {info.ownReading !== "" && (
-        <p className="mb-2 text-sm text-muted-foreground">
+        <p className="px-2 mb-2 text-sm text-muted-foreground">
           On its own,{" "}
           <span className="kanji-font">
             <PartGlyph part={part} />
@@ -103,30 +100,34 @@ export const SoundHintDialogContent = ({
           <span className="font-bold text-foreground">{info.ownReading}</span>.
         </p>
       )}
-      <Accordion type="multiple" defaultValue={[rightTitle, wrongTitle]}>
-        <SubsectionAccordionItem title={rightTitle}>
-          <KanjiTiles kanjis={info.right} right onOpenKanji={onOpenKanji} />
-        </SubsectionAccordionItem>
-        {info.wrong.length > 0 && (
-          <SubsectionAccordionItem title={wrongTitle}>
-            <KanjiTiles
-              kanjis={info.wrong}
-              right={false}
-              onOpenKanji={onOpenKanji}
-            />
-          </SubsectionAccordionItem>
-        )}
-        <SubsectionAccordionItem title="How sound hints work">
-          <dl className="space-y-3">
-            {HOW_IT_WORKS.map(({ question, answer }) => (
-              <div key={question}>
-                <dt className="font-bold">{question}</dt>
-                <dd className="text-muted-foreground">{answer}</dd>
-              </div>
-            ))}
-          </dl>
-        </SubsectionAccordionItem>
-      </Accordion>
+      <SimpleAccordion
+        trigger={`✅ Right for ${info.right.length} of ${total} kanji`}
+        defaultOpen
+      >
+        <KanjiTiles kanjis={info.right} right onOpenKanji={onOpenKanji} />
+      </SimpleAccordion>
+      {info.wrong.length > 0 && (
+        <SimpleAccordion
+          trigger={`❌ Not right for ${info.wrong.length} of ${total} kanji`}
+          defaultOpen
+        >
+          <KanjiTiles
+            kanjis={info.wrong}
+            right={false}
+            onOpenKanji={onOpenKanji}
+          />
+        </SimpleAccordion>
+      )}
+      <SimpleAccordion trigger="How sound hints work">
+        <dl className="px-2 space-y-3">
+          {HOW_IT_WORKS.map(({ question, answer }) => (
+            <div key={question}>
+              <dt className="font-bold">{question}</dt>
+              <dd className="text-muted-foreground">{answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </SimpleAccordion>
     </ScrollableDialogContent>
   );
 };
