@@ -26,7 +26,7 @@ const HOW_IT_WORKS = [
   {
     question: "How do we choose them?",
     answer:
-      "A part must help at least 2 kanji, and be right for at least half of the kanji that use it.",
+      "A part must help at least 2 kanji, and be right for at least half of the kanji that use it. One exception: 寺 is right for only 3 of 7, but it helps with 時 and 持, which are very common.",
   },
 ];
 
