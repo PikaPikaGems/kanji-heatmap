@@ -375,7 +375,7 @@ const pwaConfig = {
       after one online visit, the data works offline.
 
       Separate rules (katakana and fill-the-kanji have their own, below)
-      because these are different populations sharing one LRU otherwise: 21
+      because these are different populations sharing one LRU otherwise: 22
       core data files against 200 speed-katakana challenge sets. A single
       cache capped at 50 entries meant playing a few rounds of speed katakana
       could evict kanji_main.json — the file the whole app waits on at startup
@@ -387,7 +387,7 @@ const pwaConfig = {
         // for <file>.json?v=<content hash> (src/lib/assets-paths.ts, hashes
         // from coreJsonVersions above), so a URL's content never changes:
         // CacheFirst with no age limit. A changed file is a new URL, fetched once; the
-        // old one waits for maxEntries to evict it (~2× the 21 files).
+        // old one waits for maxEntries to evict it (~2× the 22 files).
         // `(\?.*)?$`: Workbox matches the whole URL, query included.
         urlPattern: /\/json\/(?!katakana\/|fill-the-kanji\/).*\.json(\?.*)?$/i,
         handler: "CacheFirst" as const,
