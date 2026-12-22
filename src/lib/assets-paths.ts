@@ -22,6 +22,7 @@ const assetsPaths = {
   EXTENDED_GENERAL_FILE_PATH: coreJson("kanji_extended_general.json"),
   KANJI_NANORI_FILE: coreJson("kanji_nanori.json"),
   KANJI_PARTS_FILE: coreJson("kanji_parts.json"),
+  SOUND_PARTS_FILE: coreJson("sound_parts.json"),
   COMPONENTS_FILE: coreJson("components.json"),
   RADICALS_FILE: coreJson("radicals.json"),
   RADICAL_POPOVER_TEXT_FILE: coreJson("radical_popover_text.json"),

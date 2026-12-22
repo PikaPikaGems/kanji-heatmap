@@ -277,7 +277,7 @@ export const General = ({
           </p>
           <p>
             <strong>Lime:</strong> from the sound part
-            <br />間 → カン (from 門)
+            <br />語 → ゴ (from 五)
           </p>
           {officialReadingNote}
         </div>

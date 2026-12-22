@@ -17,6 +17,7 @@ import {
   MainKanjiInfoItemType,
   MainKanjiInfoResponseType,
   ReadingDetailsResponseType,
+  SoundPartsResponseType,
   StructuresResponseType,
   WordMeaningsResponseType,
   WordReadingsResponseType,
@@ -51,6 +52,10 @@ export const fetchKanjiNanori = createFetch<NanoriResponseType>(
 
 export const fetchKanjiParts = createFetch<KanjiPartsResponseType>(
   assetsPaths.KANJI_PARTS_FILE
+);
+
+export const fetchSoundParts = createFetch<SoundPartsResponseType>(
+  assetsPaths.SOUND_PARTS_FILE
 );
 
 export const fetchComponents = createFetch<ComponentsMap>(

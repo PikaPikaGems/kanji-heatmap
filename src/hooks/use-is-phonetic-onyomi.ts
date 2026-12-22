@@ -3,8 +3,8 @@ import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 import { translateValue } from "@/lib/wanakana-adapter";
 
 /**
- * Whether an onyomi is one the kanji's phonetic component gives (間 → カン
- * from 門). Those readings get a lime border (KanjiReadingBadge). Always
+ * Whether an onyomi is one the kanji's phonetic component gives (語 → ゴ
+ * from 五). Those readings get a lime border (KanjiReadingBadge). Always
  * false until the hover-card data loads.
  */
 export const useIsPhoneticOnyomi = (kanji: string) => {

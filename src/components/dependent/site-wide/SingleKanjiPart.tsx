@@ -1,5 +1,4 @@
 import { GenericPopover } from "@/components/common/GenericPopover";
-import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import {
   ComponentPopoverContent,
   RadicalPopoverContent,
@@ -12,31 +11,7 @@ import { isKnownRadical } from "@/lib/radicals";
 import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
 import { PartGlyph } from "@/components/common/PartGlyph";
 import { CopiesBadge } from "@/components/common/CopiesBadge";
-
-export const SoundHint = ({
-  kanji,
-  phonetics,
-}: {
-  kanji: string;
-  phonetics: string[];
-}) => {
-  return (
-    <div className="px-2 py-1.5 mx-auto mb-2 text-left border max-w-64 rounded-xl border-lime-500/40 bg-lime-500/5">
-      <p className="font-normal leading-snug text-center whitespace-normal text-muted-foreground">
-        Sound hint for kanji with <span className="kanji-font">{kanji}</span>:
-      </p>
-      <div className="flex flex-wrap justify-center">
-        {phonetics.map((phonetic) => (
-          <RomajiBadge
-            key={phonetic}
-            kana={phonetic}
-            className="m-0.5 px-2 py-0.5 sm:py-0.5 text-base sm:text-base"
-          />
-        ))}
-      </div>
-    </div>
-  );
-};
+import { SoundHint } from "./SoundHint";
 
 export const SingleKanjiPart = ({
   kanji,
@@ -69,16 +44,13 @@ export const SingleKanjiPart = ({
 
   const content = (
     <div className="p-2 text-xs font-bold">
-      {/* The reading is the family's, not necessarily this kanji's: 門
-              is もん, but kanji with 門 (間 簡 閑) are read かん. */}
-      {phonetics.length > 0 && (
-        <SoundHint kanji={kanji} phonetics={phonetics} />
-      )}
-
       {/* A radical opens the radical popover even when it is also a
               kanji (夕); the popover links to the kanji. */}
       {isKnownRadical(kanji, radicals) ? (
-        <RadicalPopoverContent radical={kanji} />
+        <RadicalPopoverContent
+          radical={kanji}
+          showSounds={phonetics.length === 0}
+        />
       ) : (
         <ComponentPopoverContent
           component={kanji}
@@ -87,6 +59,9 @@ export const SingleKanjiPart = ({
           isKanji={isKanji}
           searchable={componentEntry != null}
         />
+      )}
+      {phonetics.length > 0 && (
+        <SoundHint part={kanji} sounds={phonetics} className="mt-3" />
       )}
     </div>
   );
@@ -112,7 +87,7 @@ export const SingleKanjiPart = ({
           }
           content={
             <div className="m-2">
-              <SoundHint kanji={kanji} phonetics={phonetics} />
+              <SoundHint part={kanji} sounds={phonetics} />
             </div>
           }
         />
