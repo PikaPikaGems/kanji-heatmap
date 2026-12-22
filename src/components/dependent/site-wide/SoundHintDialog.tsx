@@ -31,15 +31,17 @@ const HOW_IT_WORKS = [
   },
 ];
 
-/** "Right for 4 kanji" over their tiles; each opens its kanji. */
+/** "✅ Right for 4 of 5 kanji" over their tiles; each opens its kanji. */
 const KanjiGroup = ({
   label,
   kanjis,
+  total,
   right,
   onOpenKanji,
 }: {
   label: string;
   kanjis: string[];
+  total: number;
   right: boolean;
   onOpenKanji: () => void;
 }) => {
@@ -47,9 +49,8 @@ const KanjiGroup = ({
   if (kanjis.length === 0) return null;
   return (
     <section>
-      <h3 className="mb-2 text-sm text-muted-foreground">
-        <span className="font-bold text-foreground">{label}</span> for{" "}
-        {kanjis.length} kanji
+      <h3 className="mb-2 text-sm font-bold">
+        {label} for {kanjis.length} of {total} kanji
       </h3>
       <div className="flex flex-wrap gap-2 text-center">
         {kanjis.map((kanji) => (
@@ -109,14 +110,16 @@ export const SoundHintDialogContent = ({
         </p>
       )}
       <KanjiGroup
-        label="Right"
+        label="✅ Right"
         kanjis={info.right}
+        total={info.right.length + info.wrong.length}
         right
         onOpenKanji={onOpenKanji}
       />
       <KanjiGroup
-        label="Not right"
+        label="❌ Not right"
         kanjis={info.wrong}
+        total={info.right.length + info.wrong.length}
         right={false}
         onOpenKanji={onOpenKanji}
       />
