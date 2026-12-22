@@ -21,7 +21,7 @@ const SHOW: { key: GlyphGraphShowKey; label: string; tip: string }[] = [
   },
   {
     key: "strokeOrderRange",
-    label: "Stroke range of each part (#3–7)",
+    label: "Stroke range of each part",
     tip: "Which of the kanji’s strokes make up each part, e.g. #3–7 for the 3rd to the 7th stroke.",
   },
   {
