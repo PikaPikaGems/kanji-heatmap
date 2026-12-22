@@ -21,7 +21,7 @@ export const SectionLoading = ({
     aria-label={label}
     className={cn(
       "flex items-center justify-center w-full h-48",
-      delayed && "animate-[fade-in_0.2s_ease-out_300ms_both]",
+      delayed && "animate-[fade-in_0.2s_ease-out_200ms_both]",
       className
     )}
   >
