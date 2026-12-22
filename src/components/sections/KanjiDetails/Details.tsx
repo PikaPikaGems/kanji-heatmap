@@ -136,7 +136,7 @@ const StrokeOrderAccordion = ({ kanji }: { kanji: string }) => {
           <StrokeAnimation kanji={kanji} />
         </Suspense>
       </ErrorBoundary>
-      <div className="flex justify-end px-4 pb-2">
+      <div className="flex justify-start px-4 pb-2">
         <TextActionButton
           icon={<Maximize2 size={14} />}
           onClick={() => setModalOpen(true)}

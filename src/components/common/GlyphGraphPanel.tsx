@@ -88,11 +88,11 @@ type GraphView = GlyphGraphDefaults & {
 };
 
 export type GlyphGraphPanelOptions = {
-  /** Shown at the right of the cog, below the graph. */
+  /** Shown at the left of the cog, below the graph. */
   footer?: ReactNode;
 };
 
-/** The dashed cog, at the lower left: switches for what each part shows. */
+/** The dashed cog, at the lower right: switches for what each part shows. */
 const ShowSettings = () => (
   <SettingsPopover label="Parts graph settings" heading="Parts graph">
     <GlyphGraphShowFields />
@@ -126,7 +126,7 @@ const Graph = ({
   );
 
   return (
-    // The tabs stay on top and the cog at the lower left; the graph
+    // The tabs stay on top and the cog at the lower right; the graph
     // scrolls between them.
     <div className="flex flex-col flex-1 min-h-0 pt-1">
       <div className="mb-4 shrink-0">
@@ -168,9 +168,12 @@ const Graph = ({
           onChange={(change) => setView((now) => ({ ...now, ...change }))}
         />
       </div>
-      <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t shrink-0">
-        <ShowSettings />
+      <div className="flex items-center gap-2 pt-3 mt-3 border-t shrink-0">
         {footer}
+        {/* On the right without a footer (the modal) too. */}
+        <div className="ml-auto">
+          <ShowSettings />
+        </div>
       </div>
     </div>
   );
