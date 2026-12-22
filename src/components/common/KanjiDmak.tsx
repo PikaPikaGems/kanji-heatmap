@@ -4,8 +4,8 @@ import "dmak";
 import { useEffect, useId, useState } from "react";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { PlayCircle, Snail } from "@/components/icons";
-import { abandonDmak, installSafeDmakLoader } from "@/lib/dmak-safe-loader";
-import { resolveKanjiSvgBaseUri } from "@/lib/kanji-svg-url";
+import { installSafeDmakLoader } from "@/lib/dmak-safe-loader";
+import { fetchKanjiSvg } from "@/lib/kanji-svg-url";
 import {
   StrokeOrderLoading,
   StrokeOrderUnavailable,
@@ -14,11 +14,11 @@ import { StrokeAnimationSettingsPopover } from "./StrokeAnimationSettingsPopover
 import { useStrokeAnimationSettings } from "@/hooks/use-stroke-animation-settings";
 import { AnimationSpeed, dmakStepForSpeed } from "./kanji-dmak-speeds";
 
-// Stock dmak crashes on null kvg: root — install our guarded loader once.
+// Stock dmak fetches the SVG again and crashes on a null kvg: root — install
+// our loader, which reads the text fetched below, once.
 installSafeDmakLoader();
 
-// "loading" lasts until dmak has fetched and parsed the strokes, not just
-// until the probe finds a reachable SVG: dmak fetches it again itself.
+// "loading" lasts until dmak has parsed the strokes.
 type SvgLoadStatus = "loading" | "ready" | "error";
 
 export const KanjiDMAK = ({
@@ -42,22 +42,26 @@ export const KanjiDMAK = ({
   const kanjiId = `${id}-${kanji}-draw`;
   const [retryKey, setRetryKey] = useState(0);
   const [status, setStatus] = useState<SvgLoadStatus>("loading");
-  const [svgBaseUri, setSvgBaseUri] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{ kanji: string; svg: string } | null>(
+    null
+  );
+  // Never hand dmak the previous kanji's SVG while the next one loads.
+  const svg = loaded?.kanji === kanji ? loaded.svg : null;
   const [{ showStrokeOrderNumbers }] = useStrokeAnimationSettings();
 
-  // Needed: probe local/CDN reachability; no render-time API for this.
+  // Needed: fetch the SVG (local, else CDN); no render-time API for this.
   useEffect(() => {
     const controller = new AbortController();
     setStatus("loading");
-    // Reset so a retry re-creates dmak even when the uri comes back the same.
-    setSvgBaseUri(null);
+    // Reset so a retry re-creates dmak even when the SVG comes back the same.
+    setLoaded(null);
     onUnavailableChange?.(false);
 
-    resolveKanjiSvgBaseUri(kanji, controller.signal)
-      .then((baseUri) => {
+    fetchKanjiSvg(kanji, controller.signal)
+      .then((found) => {
         if (controller.signal.aborted) return;
-        setSvgBaseUri(baseUri);
-        if (baseUri == null) {
+        setLoaded(found && { kanji, svg: found.svg });
+        if (found == null) {
           setStatus("error");
           onUnavailableChange?.(true);
         }
@@ -74,14 +78,14 @@ export const KanjiDMAK = ({
 
   // Needed: dmak + Raphael mount into a DOM node; no declarative equivalent.
   useEffect(() => {
-    if (!svgBaseUri) return;
-    let cancelled = false;
+    if (svg == null) return;
 
     (window as any).Raphael = Raphael;
 
     const dmak = new (window as any).Dmak(kanji, {
       element: kanjiId,
-      uri: svgBaseUri,
+      // Our loader (dmak-safe-loader.ts) takes the SVG text here, not a uri.
+      uri: svg,
       height: size,
       width: size,
       step: step,
@@ -94,10 +98,9 @@ export const KanjiDMAK = ({
       },
 
       grid: { show: gridShow },
-      // Runs after dmak's own fetch. No strokes means that fetch failed or
-      // the SVG had no kvg root; show the retry state instead of a blank box.
+      // No strokes means the SVG could not be parsed; show the retry state
+      // instead of a blank box.
       loaded: (strokes: unknown[]) => {
-        if (cancelled) return;
         const ok = strokes.length > 0;
         setStatus(ok ? "ready" : "error");
         if (!ok) onUnavailableChange?.(true);
@@ -105,14 +108,13 @@ export const KanjiDMAK = ({
     });
 
     return () => {
-      cancelled = true;
-      abandonDmak(dmak);
+      dmak.pause();
       // Strict Mode re-runs this effect on the same host — clear leftover SVG.
       document.getElementById(kanjiId)?.replaceChildren();
       // Keep window.Raphael set; other KanjiDMAK instances may still need it.
     };
   }, [
-    svgBaseUri,
+    svg,
     onUnavailableChange,
     kanji,
     kanjiId,

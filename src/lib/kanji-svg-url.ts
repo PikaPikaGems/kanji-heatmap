@@ -29,30 +29,40 @@ export function kanjiSvgUrl(kanji: string): string {
   return `${kanjiSvgBaseUri()}${kanjiSvgCode(kanji)}.svg`;
 }
 
-async function isValidKanjiSvgResponse(
+/** The response's SVG text; null when it is missing or not a KanjiVG file. */
+async function readKanjiSvg(
   res: Response,
   code: string
-): Promise<boolean> {
-  if (!res.ok) return false;
+): Promise<string | null> {
+  if (!res.ok) return null;
   const body = await res.text();
   // KanjiVG roots look like id="kvg:05c71" — reject empty / wrong payloads.
-  return body.includes(`kvg:${code}`);
+  return body.includes(`kvg:${code}`) ? body : null;
 }
 
 /**
- * Tries the committed local SVG first, then falls back to the CDN. Returns
- * the base uri that worked (for dmak's `uri` option) or null if neither did.
+ * Tries the local SVG first, then falls back to the CDN. Returns the SVG text
+ * and the base uri it came from, or null if neither had it.
  */
-export async function resolveKanjiSvgBaseUri(
+export async function fetchKanjiSvg(
   kanji: string,
   signal: AbortSignal
-): Promise<string | null> {
+): Promise<{ baseUri: string; svg: string } | null> {
   const code = kanjiSvgCode(kanji);
 
   for (const baseUri of [LOCAL_KANJI_SVG_BASE_URI, kanjiSvgBaseUri()]) {
     const res = await fetch(`${baseUri}${code}.svg`, { signal });
-    if (await isValidKanjiSvgResponse(res, code)) return baseUri;
+    const svg = await readKanjiSvg(res, code);
+    if (svg != null) return { baseUri, svg };
   }
 
   return null;
+}
+
+/** Just the base uri `fetchKanjiSvg` found the SVG at. */
+export async function resolveKanjiSvgBaseUri(
+  kanji: string,
+  signal: AbortSignal
+): Promise<string | null> {
+  return (await fetchKanjiSvg(kanji, signal))?.baseUri ?? null;
 }
