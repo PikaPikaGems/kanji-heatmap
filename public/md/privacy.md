@@ -21,7 +21,7 @@ If you log in to a Kanji Heatmap Premium account:
 
 AI content you generate is not part of your account: it stays in your browser, kept separate for each account that logs in on that device.
 
-To delete your account and its data, email [admin@pikapikagems.com](mailto:admin@pikapikagems.com).
+To delete your account and its data, email [kanjiheatmap@pikapikagems.com](mailto:kanjiheatmap@pikapikagems.com).
 
 ## Third-Party Services: Cloudflare
 
