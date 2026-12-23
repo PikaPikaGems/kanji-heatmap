@@ -50,7 +50,7 @@ const SoundHintScore = ({
 
 /**
  * The sound hint in a sound part's popover. The sound is the one kanji with
- * the part have, not always the part's own: 主 is しゅ, but 注 柱 駐 are ちゅう.
+ * the part have, not always the part's own: 意 is い, but 億 憶 臆 are おく.
  */
 export const SoundHint = ({
   part,
