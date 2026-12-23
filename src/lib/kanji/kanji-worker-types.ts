@@ -94,7 +94,7 @@ export type SoundPartsResponseType = Record<
 
 /** How well a sound part's hint holds for the kanji that use it. */
 export type SoundPartInfo = {
-  /** Kanji read with its sound (voicing is fine: 住 じゅう for ちゅう). */
+  /** Kanji with exactly its sound as one of their onyomi. */
   right: string[];
   /** Kanji that use the part but aren't read so. */
   wrong: string[];
