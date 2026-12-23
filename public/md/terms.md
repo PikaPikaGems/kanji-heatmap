@@ -38,6 +38,6 @@ We may update these Terms of Use at any time. Changes will be posted here with a
 
 Questions? Reach out at:
 
-- [admin@pikapikagems.com](mailto:admin@pikapikagems.com)
+- [kanjiheatmap@pikapikagems.com](mailto:kanjiheatmap@pikapikagems.com)
 - [Discord](https://discord.gg/Ash8ZrGb4s)
 - [GitHub](https://github.com/PikaPikaGems/user-feedback/issues/2)
