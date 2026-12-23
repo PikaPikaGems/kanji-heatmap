@@ -98,7 +98,7 @@ export type SoundPartInfo = {
   right: string[];
   /** Kanji that use the part but aren't read so. */
   wrong: string[];
-  /** The part's own reading when it is another one (主 しゅ), else "". */
+  /** The part's own reading when it is another one (意 い), else "". */
   ownReading: string;
 };
 
