@@ -209,6 +209,30 @@ button {
   --animate-fade-in: fade-in 1s ease-out forwards;
 }
 
+/*
+ * A kanji tile rises a little under a mouse. Not on touch screens, where hover
+ * sticks after a tap.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .tile-hover-lift:hover:not(:active) {
+    transform: translateY(-2px);
+  }
+
+  /* Covers the 2px the tile leaves below it (its own bottom border, then 2px).
+     Without it, a mouse on the bottom edge would make the tile jitter. */
+  .tile-hover-lift:hover:not(:active)::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    box-sizing: content-box;
+    height: 2px;
+    border: 0 solid transparent;
+    border-bottom-width: inherit;
+  }
+}
+
 .animate-english-flash {
   animation: english-flash 1.2s ease-out forwards;
 }

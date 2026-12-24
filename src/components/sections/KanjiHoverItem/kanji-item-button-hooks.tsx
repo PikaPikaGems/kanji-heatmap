@@ -25,8 +25,9 @@ import { JLTPTtypes } from "@/lib/jlpt";
 import { TileColorContext } from "./tile-color-context";
 import { cnHatched } from "@/lib/generic-cn";
 
-// Corners, border widths and padding come from the tile settings below.
-const baseCn = `animate-fade-in-fast h-95 w-full text-2xl ml-1 bg-opacity-100 z-0 hover:border-neon-accent transition-all transition-discrete duration-500`;
+// Corners, border widths and padding come from the tile settings below. Hover
+// never recolors the border: its color has a meaning (bookmarked, JLPT, …).
+const baseCn = `animate-fade-in-fast h-95 w-full text-2xl ml-1 bg-opacity-100 z-0 transition-all transition-discrete duration-150`;
 export const loadingCn = `${baseCn} p-1.5 rounded-lg border-4 animate-pulse duration-1000 h-full !bg-lime-500 !border-3 border-white dark:border-black`;
 
 type CardType = ItemSettings["cardType"];
@@ -260,7 +261,7 @@ export const useItemBtnCn = (
   const cornersCn = (TILE_CORNERS_CN[tileCorners] ??
     TILE_CORNERS_CN[defaultItemSettingsValue.tileCorners])[itemType];
   const shapeCn = `${getShapeBorderCn(settings, itemType)} ${cornersCn}`;
-  const btnCnRaw = `${baseCn} ${shapeCn} ${border} ${bgColor} ${textColor}${tileColor?.dimmed ? hatchedCn : ""}`;
+  const btnCnRaw = `${baseCn} tile-hover-lift ${shapeCn} ${border} ${bgColor} ${textColor}${tileColor?.dimmed ? hatchedCn : ""}`;
 
   return itemType === "compact"
     ? `${btnCnRaw} kanji-font`

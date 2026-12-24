@@ -390,7 +390,10 @@ export const RadicalsResultsPreview = ({
   return (
     <VList
       horizontal
-      className="w-full h-full scrollbar-thin"
+      // Starts 2px higher (the items' pt-0.5 makes up for it), so a tile that
+      // lifts on hover isn't cut off at the top.
+      className="w-full -mt-0.5 scrollbar-thin"
+      style={{ height: "calc(100% + 2px)" }}
       // Each item is a fixed RESULT_ITEM_WIDTH, so telling VList up front avoids
       // a measure-then-reflow pass on open.
       itemSize={RESULT_ITEM_WIDTH}
@@ -403,7 +406,7 @@ export const RadicalsResultsPreview = ({
           // pr-1 leaves room for the ml-1 that KanjiItemSimpleButton carries, so
           // the item occupies exactly RESULT_ITEM_WIDTH and matches the spacing
           // the flex row produced before this was virtualised.
-          className="h-full pr-1"
+          className="h-full pt-0.5 pr-1"
           style={{ width: RESULT_ITEM_WIDTH }}
         >
           <KanjiItemSimpleButton kanji={kanji} onClick={onClick} />
