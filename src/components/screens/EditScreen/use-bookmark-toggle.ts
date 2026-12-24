@@ -38,27 +38,42 @@ export const useBookmarkToggle = (): TileToggle => {
   const bookmarks = useBookmarkedKanji();
   // Kanji still being saved: a second tap would read the old bookmark state.
   const saving = useRef(new Set<string>());
+  const isOpen = useRef(false);
 
   // Effect needed: the message lives in an external store (the bottom banner
-  // reads it), so it has to be cleared when the screen goes away.
-  useEffect(() => () => setBookmarkError(null), []);
+  // reads it), so it has to be cleared when the screen goes away. A save that
+  // fails after that stays quiet, or its message would show on other pages.
+  useEffect(() => {
+    isOpen.current = true;
+    return () => {
+      isOpen.current = false;
+      setBookmarkError(null);
+    };
+  }, []);
+
+  const showSaveError = (kanji: string, reason: string) => {
+    if (isOpen.current) setBookmarkError(`Couldn't save ${kanji}. ${reason}`);
+  };
 
   const save = async (kanji: string) => {
     if (!api || saving.current.has(kanji)) return;
     saving.current.add(kanji);
-    const result = bookmarks.kanji.has(kanji)
-      ? await api.bookmarks.remove(kanji)
-      : await api.bookmarks.add(kanji);
-    saving.current.delete(kanji);
-    if (!result.ok) {
-      setBookmarkError(
-        `Couldn't save ${kanji}. ${copyForCode(result.error.code)}`
-      );
+    try {
+      const result = bookmarks.kanji.has(kanji)
+        ? await api.bookmarks.remove(kanji)
+        : await api.bookmarks.add(kanji);
+      if (!result.ok) showSaveError(kanji, copyForCode(result.error.code));
+    } catch (error) {
+      // The engine throws for storage errors other than a full device.
+      console.error("Couldn't save a bookmark", error);
+      showSaveError(kanji, "Something went wrong. Try again.");
+    } finally {
+      saving.current.delete(kanji);
     }
   };
 
   const toggle = (kanji: string) => {
-    if (blocker === "loading" || bookmarks.status === "loading") return;
+    if (blocker === "loading") return;
     setBookmarkError(null);
     if (blocker) {
       const openDialog = BLOCKER_DIALOGS[blocker];
@@ -71,6 +86,9 @@ export const useBookmarkToggle = (): TileToggle => {
           : copyForWriteBlocker(blocker)
       );
     }
+    // After the blockers: bookmarks also stay loading until the account's data
+    // has downloaded, and that has its own dialog.
+    if (bookmarks.status === "loading") return;
     if (bookmarks.status !== "ready") {
       return setBookmarkError("Couldn't load your bookmarks.");
     }
