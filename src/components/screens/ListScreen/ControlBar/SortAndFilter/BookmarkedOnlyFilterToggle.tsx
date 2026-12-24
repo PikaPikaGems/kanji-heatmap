@@ -1,12 +1,7 @@
 import { useShowBookmarkFilterToggle } from "@/lib/engine/use-bookmark-filter-toggle";
-import { useUrlLocation } from "@/hooks/routing-hooks";
-import { editBookmarksPageMeta } from "@/lib/pages/nav-links";
 import { FilterToggleRow } from "./FilterToggleRow";
 
-/**
- * Hidden in builds without the study engine (bookmarks live in the account),
- * and on /edit, where a tile would vanish as soon as it is un-bookmarked.
- */
+/** Hidden in builds without the study engine (bookmarks live in the account). */
 export const BookmarkedOnlyFilterToggle = ({
   checked,
   onChange,
@@ -15,8 +10,7 @@ export const BookmarkedOnlyFilterToggle = ({
   onChange: (checked: boolean) => void;
 }) => {
   const show = useShowBookmarkFilterToggle();
-  const location = useUrlLocation();
-  if (!show || location === editBookmarksPageMeta.href) return null;
+  if (!show) return null;
 
   return (
     <FilterToggleRow
