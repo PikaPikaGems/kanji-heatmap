@@ -9,12 +9,14 @@ import { useCallback } from "react";
 export const SettledSearchInput = () => {
   const dispatch = useSearchSettingsDispatch();
   const settings = useSearchSettings();
+  // Set in the glyph drawer; a new text keeps it, another search type drops it.
+  const { directPartsOnly } = settings.textSearch;
 
   const onSettle = useCallback(
     (text: string, searchType: SearchType) => {
-      dispatch("textSearch", { text, type: searchType });
+      dispatch("textSearch", { text, type: searchType, directPartsOnly });
     },
-    [dispatch]
+    [dispatch, directPartsOnly]
   );
 
   return (

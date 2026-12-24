@@ -8,13 +8,13 @@ import ChangeFontButton from "./ChangeFontButton";
 import { DotIcon, Shapes } from "../../icons";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import {
-  ComponentSearchAction,
+  PartSearchActions,
   RadicalSearchAction,
 } from "../routing/global-links";
 import { NextPrevLinks } from "../routing/NextPrevLinks";
 import { useRadicals } from "@/kanji-worker/kanji-worker-hooks";
 import { isKnownRadical } from "@/lib/radicals";
-import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
+import { usePartSearches } from "@/components/sections/KanjiDetails/use-part-searches";
 import { SITE_SHARE_TEXT, useShareOrCopy } from "@/hooks/use-share-or-copy";
 import { GlyphGraphButton } from "@/components/common/GlyphGraphModal";
 
@@ -47,15 +47,14 @@ const ShareKanjiButton = ({ kanji }: { kanji: string }) => {
 };
 
 /**
- * One search button that opens a popover with "Search kanji by radical 五"
- * and "Search kanji by component 五", each only when the kanji is in that
- * search's drawer; no button when it is in neither.
+ * One search button that opens a popover with a link to each search that finds
+ * the kanji (by radical, by glyph, by part (Scott)); no button when none does.
  */
 const KanjiSearchButton = ({ kanji }: { kanji: string }) => {
   const radicals = useRadicals();
-  const componentEntry = useComponentSearchEntry(kanji);
+  const isSearchable = usePartSearches(kanji).any;
   const isRadical = isKnownRadical(kanji, radicals);
-  if (!isRadical && componentEntry == null) return null;
+  if (!isRadical && !isSearchable) return null;
   return (
     <GenericPopover
       modal
@@ -71,9 +70,7 @@ const KanjiSearchButton = ({ kanji }: { kanji: string }) => {
       content={
         <div className="flex flex-col px-4 py-3" data-vaul-no-drag>
           {isRadical && <RadicalSearchAction radical={kanji} />}
-          {componentEntry != null && (
-            <ComponentSearchAction component={kanji} />
-          )}
+          <PartSearchActions part={kanji} />
         </div>
       }
     />

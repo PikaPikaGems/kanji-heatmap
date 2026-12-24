@@ -98,6 +98,10 @@ const toSearchSettings = (sp: URLSearchParams): SearchSettings => {
     textSearch: {
       type: searchType,
       text,
+      directPartsOnly:
+        searchType === "glyphs" && sp.get(p.textSearch.directPartsOnly) === "1"
+          ? true
+          : undefined,
     },
     filterSettings: {
       strokeRange: {
@@ -168,6 +172,12 @@ const writeTextSearch = (prev: URLSearchParams, newVal: TextSearch) => {
     URL_PARAMS.textSearch.type,
     newVal.type,
     newVal.type === defaultSearchType
+  );
+  setOrDelete(
+    prev,
+    URL_PARAMS.textSearch.directPartsOnly,
+    "1",
+    newVal.type !== "glyphs" || newVal.directPartsOnly !== true
   );
   return prev;
 };

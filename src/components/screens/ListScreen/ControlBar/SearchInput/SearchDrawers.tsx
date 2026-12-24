@@ -12,6 +12,11 @@ const ComponentsControl = lazy(() =>
     default: m.ComponentsControl,
   }))
 );
+const GlyphsControl = lazy(() =>
+  import("./GlyphScreen/GlyphsControl").then((m) => ({
+    default: m.GlyphsControl,
+  }))
+);
 const HandwritingControl = lazy(() =>
   import("./HandwritingScreen/HandwritingControl").then((m) => ({
     default: m.HandwritingControl,
@@ -32,7 +37,7 @@ const DrawerChunkLoadingFallback = ({
 };
 
 /**
- * The lazily-loaded radical, component and handwriting drawers attached to the search
+ * The lazily-loaded radical, glyph, part and handwriting drawers attached to the search
  * input. Handwriting stays mounted while its search type is active (even
  * with the drawer closed) so drawn strokes survive close/reopen.
  */
@@ -72,7 +77,24 @@ export const SearchDrawers = ({
         </Suspense>
       )}
 
-      {(openDialogType === "components" || searchType === "components") && (
+      {(openDialogType === "glyphs" || searchType === "glyphs") && (
+        <Suspense
+          fallback={
+            <DrawerChunkLoadingFallback
+              onLoadingChange={onChunkLoadingChange}
+            />
+          }
+        >
+          <GlyphsControl
+            isOpen={openDialogType === "glyphs"}
+            onClose={onClose}
+            value={value}
+            onChange={(newStr) => onChange(newStr, "glyphs")}
+          />
+        </Suspense>
+      )}
+
+      {(openDialogType === "scott-parts" || searchType === "scott-parts") && (
         <Suspense
           fallback={
             <DrawerChunkLoadingFallback
@@ -81,10 +103,10 @@ export const SearchDrawers = ({
           }
         >
           <ComponentsControl
-            isOpen={openDialogType === "components"}
+            isOpen={openDialogType === "scott-parts"}
             onClose={onClose}
             value={value}
-            onChange={(newStr) => onChange(newStr, "components")}
+            onChange={(newStr) => onChange(newStr, "scott-parts")}
           />
         </Suspense>
       )}

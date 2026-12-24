@@ -7,7 +7,8 @@ import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { BookOpen, InfoIcon } from "@/components/icons";
 import {
-  ComponentSearchIcon,
+  GlyphSearchIcon,
+  ScottPartSearchIcon,
   RadicalSearchIcon,
 } from "@/components/common/SearchTypeIcon";
 import { useKanjiFromUrl, useUrlLocation } from "@/hooks/routing-hooks";
@@ -20,8 +21,12 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { RadicalDetailsDialogContent } from "@/components/dependent/site-wide/RadicalDetailsDialog";
 import { useRadicalSummary } from "@/components/dependent/site-wide/use-radical-summary";
 import { resolveRadicalForSearch } from "@/lib/radicals";
-import { componentSearchHref, radicalSearchHref } from "@/lib/search-hrefs";
-import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
+import {
+  glyphSearchHref,
+  radicalSearchHref,
+  scottPartSearchHref,
+} from "@/lib/search-hrefs";
+import { usePartSearches } from "@/components/sections/KanjiDetails/use-part-searches";
 import { usePopoverActions } from "./popover-actions-context";
 
 export const ComponentLink = ({
@@ -37,18 +42,18 @@ export const ComponentLink = ({
   type: "kanji" | "radical" | "unknown";
   isClickable?: boolean;
 }) => {
-  const componentEntry = useComponentSearchEntry(component);
+  const isSearchable = usePartSearches(component).any;
   const link = !isClickable ? (
     <FakeComponentLink radical={component} keyword={keyword} />
   ) : type === "kanji" ? (
-    componentEntry ? (
+    isSearchable ? (
       <GlobalComponentLink component={component} keyword={keyword} isKanji />
     ) : (
       <FakeComponentLink radical={component} keyword={keyword} />
     )
   ) : type === "radical" ? (
     <GlobalRadicalLink radical={component} keyword={keyword} />
-  ) : componentEntry ? (
+  ) : isSearchable ? (
     <GlobalComponentLink component={component} keyword={keyword} />
   ) : (
     <FakeComponentLink radical={component} keyword={keyword} />
@@ -173,14 +178,34 @@ export const RadicalSearchAction = ({ radical }: { radical: string }) => {
   );
 };
 
-export const ComponentSearchAction = ({ component }: { component: string }) => (
+const GlyphSearchAction = ({ glyph }: { glyph: string }) => (
   <PopoverAction
-    to={componentSearchHref(component)}
-    icon={<ComponentSearchIcon size={14} />}
+    to={glyphSearchHref(glyph)}
+    icon={<GlyphSearchIcon size={14} />}
   >
-    Search kanji by component {component}
+    Search kanji by glyph ♥️ <PartGlyph part={glyph} />
   </PopoverAction>
 );
+
+const ScottPartSearchAction = ({ part }: { part: string }) => (
+  <PopoverAction
+    to={scottPartSearchHref(part)}
+    icon={<ScottPartSearchIcon size={14} />}
+  >
+    Search kanji by part (Scott) <PartGlyph part={part} />
+  </PopoverAction>
+);
+
+/** A link to each search by parts that can find `part`: ours, then Scott's. */
+export const PartSearchActions = ({ part }: { part: string }) => {
+  const { byGlyph, byScottPart } = usePartSearches(part);
+  return (
+    <>
+      {byGlyph && <GlyphSearchAction glyph={part} />}
+      {byScottPart && <ScottPartSearchAction part={part} />}
+    </>
+  );
+};
 
 /** Opens the kanji page of a radical that is also a kanji (夕). */
 const OpenKanjiAction = ({
@@ -219,19 +244,17 @@ export const ComponentPopoverContent = ({
   keyword,
   note,
   isKanji,
-  searchable = true,
 }: {
   component: string;
   keyword?: string;
   /** What a * part is and how it differs from the character shown (戈*). */
   note?: string;
   isKanji: boolean;
-  /** False for a part component search doesn't index (𧘇*, メ): no search action. */
-  searchable?: boolean;
 }) => {
   const pathname = useUrlLocation();
   const urlState = useKanjiFromUrl(component);
-  const showActions = usePopoverActions() && (searchable || isKanji);
+  const isSearchable = usePartSearches(component).any;
+  const showActions = usePopoverActions() && (isSearchable || isKanji);
 
   return (
     <div className="max-w-xs p-1" data-vaul-no-drag>
@@ -256,7 +279,7 @@ export const ComponentPopoverContent = ({
         <>
           <DottedSeparator className="mx-1 mt-3" />
           <div className="flex flex-col px-1 pt-2">
-            {searchable && <ComponentSearchAction component={component} />}
+            <PartSearchActions part={component} />
             {isKanji && (
               <PopoverAction
                 to={`${pathname}?${urlState}`}
@@ -315,7 +338,6 @@ export const RadicalPopoverContent = ({
 }) => {
   const { info, keyword, isKanji, name } = useRadicalSummary(radical);
   const { data: text } = useRadicalPopoverText(radical);
-  const componentEntry = useComponentSearchEntry(radical);
   const showActions = usePopoverActions();
   return (
     <div className="max-w-xs p-1" data-vaul-no-drag>
@@ -367,7 +389,7 @@ export const RadicalPopoverContent = ({
               </Dialog>
             )}
             <RadicalSearchAction radical={radical} />
-            {componentEntry && <ComponentSearchAction component={radical} />}
+            <PartSearchActions part={radical} />
             {isKanji && keyword && (
               <OpenKanjiAction kanji={radical} keyword={keyword} />
             )}

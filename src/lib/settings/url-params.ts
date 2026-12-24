@@ -3,6 +3,8 @@ export const URL_PARAMS = {
   textSearch: {
     type: "search-type",
     text: "search-text",
+    /** "glyphs" search: match direct parts only. */
+    directPartsOnly: "search-direct-parts",
   },
   filterSettings: {
     strokeRange: { min: "filter-stroke-min", max: "filter-stroke-max" },

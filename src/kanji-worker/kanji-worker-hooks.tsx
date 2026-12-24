@@ -16,6 +16,7 @@ import {
   SearchResponse,
   SoundPartInfo,
 } from "@/lib/kanji/kanji-worker-types";
+import type { GlyphDrawerEntry } from "@/lib/glyph-search";
 import type { RadicalPopoverDetails, RadicalsRuntime } from "@/lib/radicals";
 import type { AnchorIndex } from "@/lib/kanji/anchor-words";
 import { isKanji } from "@/lib/utils";
@@ -367,8 +368,18 @@ export const useSimilarKanjis = (kanji: string) => {
   };
 };
 
+/** The glyph drawer: every glyph of our own breakdown, in most kanji first. */
+export const useGlyphDrawer = () => {
+  const ready = useIsKanjiWorkerReady();
+  const state = useWorkerQuery<GlyphDrawerEntry[]>(
+    ready ? () => requestWorker({ type: "glyph-drawer" }) : null,
+    [ready]
+  );
+  return { status: state.status, data: state.data ?? null };
+};
+
 /**
- * The component drawer: `[component, match count, strokes]`, most matches
+ * The Parts (Scott) drawer: `[component, match count, strokes]`, most matches
  * first.
  */
 export const useSphmnDrawer = () => {

@@ -24,6 +24,7 @@ import {
 } from "@/lib/kanji/kanji-worker-types";
 import type { RadicalPopoverText, RadicalsFile } from "@/lib/radicals";
 import type { GlyphData } from "kanji-glyph-graph/core";
+import type { GlyphSearchFile } from "@/lib/glyph-search";
 import type { SphmnComponentsFile } from "@/lib/sphmn-components";
 import assetsPaths from "@/lib/assets-paths";
 import type {
@@ -70,6 +71,10 @@ export const fetchRadicals = createFetch<RadicalsFile>(
 export const fetchRadicalPopoverText = createFetch<
   Record<string, RadicalPopoverText>
 >(assetsPaths.RADICAL_POPOVER_TEXT_FILE);
+
+export const fetchGlyphSearch = createFetch<GlyphSearchFile>(
+  assetsPaths.GLYPH_SEARCH_FILE
+);
 
 export const fetchSphmnComponents = createFetch<SphmnComponentsFile>(
   assetsPaths.SPHMN_COMPONENTS_FILE

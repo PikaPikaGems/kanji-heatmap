@@ -11,7 +11,7 @@ export type SphmnComponents = {
   /** Component → the kanji that contain it, not counting itself. */
   kanjiOf: Record<string, string[]>;
   /**
-   * Kanji → what component search matches it by: every component inside
+   * Kanji → what Parts (Scott) search matches it by: every component inside
    * it, plus the kanji itself when it is a component (寺 finds 寺).
    */
   searchIndex: Record<string, Set<string>>;

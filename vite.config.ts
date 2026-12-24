@@ -387,7 +387,7 @@ const pwaConfig = {
         // for <file>.json?v=<content hash> (src/lib/assets-paths.ts, hashes
         // from coreJsonVersions above), so a URL's content never changes:
         // CacheFirst with no age limit. A changed file is a new URL, fetched once; the
-        // old one waits for maxEntries to evict it (~2× the 22 files).
+        // old one waits for maxEntries to evict it (~2× the 23 files).
         // `(\?.*)?$`: Workbox matches the whole URL, query included.
         urlPattern: /\/json\/(?!katakana\/|fill-the-kanji\/).*\.json(\?.*)?$/i,
         handler: "CacheFirst" as const,

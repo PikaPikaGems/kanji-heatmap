@@ -7,6 +7,7 @@ import {
   useRadicals,
 } from "@/kanji-worker/kanji-worker-hooks";
 import { KANJI_COUNT } from "@/lib/options/constants";
+import { PartGlyph } from "@/components/common/PartGlyph";
 import { CircleX } from "@/components/icons";
 import { KanjiItemSimpleButton } from "@/components/sections/KanjiHoverItem/KanjiItemButton";
 import { ClearFiltersCTA } from "@/components/dependent/routing/ClearFiltersCTA";
@@ -40,7 +41,7 @@ const StrokeDivider = ({ stroke }: { stroke: string }) => {
 };
 
 /**
- * 253 of these render at once (979 in the component drawer), so it is
+ * 253 of these render at once (over 900 in the glyph drawer), so it is
  * memoised and every prop is a primitive or a stable callback. `onToggle` takes the radical rather than closing over
  * it, which is what lets one shared handler serve the whole grid — a per-button
  * arrow function would make the memo useless.
@@ -81,7 +82,7 @@ export const RadicalBtn = React.memo(function RadicalBtn({
         ${cn2}
       `}
     >
-      {radical}
+      <PartGlyph part={radical} />
     </button>
   );
 });
@@ -109,7 +110,9 @@ const ExpandedRadicalBtn = ({
         <CircleX className="absolute scale-75 top-1 right-1 hover:text-red-500" />
         <span className="sr-only">Close</span>
       </button>
-      <span className="block mb-1 text-4xl kanji-font">{radical}</span>
+      <span className="block mb-1 text-4xl kanji-font">
+        <PartGlyph part={radical} />
+      </span>
       {radicalKeyword != null && (
         <span
           className="
@@ -143,10 +146,10 @@ export const ResultPreviewTitle = () => {
 
 export const SelectRadicalTitle = ({
   count,
-  noun = "Radicals",
+  noun,
 }: {
   count: number;
-  noun?: string;
+  noun: string;
 }) => {
   if (count <= 0) {
     return <TitleLayout>Select {noun}</TitleLayout>;
@@ -169,8 +172,8 @@ export const RadicalScreenLayout = ({
   middle: ReactNode;
   bottom: ReactNode;
   count: number;
-  /** "Radicals" unless given; the component drawer says "Components". */
-  noun?: string;
+  /** What the parts are called: "Radicals", "Glyphs" or "Parts". */
+  noun: string;
 }) => {
   if (count === 0) {
     return (

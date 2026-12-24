@@ -33,14 +33,17 @@ export function SearchSettingsProvider({ children }: { children: ReactNode }) {
           const oldSearchText = prev.get(URL_PARAMS.textSearch.text) ?? "";
           const oldSearchType =
             prev.get(URL_PARAMS.textSearch.type) ?? defaultSearchType;
+          const oldDirectPartsOnly =
+            prev.get(URL_PARAMS.textSearch.directPartsOnly) === "1";
           // Skip only when nothing meaningful changed: still no search text AND
-          // the search type already matches what's in the URL. Otherwise a type
+          // the search type and its option already match what's in the URL. Otherwise a type
           // switch (e.g. radicals -> handwriting) with empty text would never
           // be written, leaving the URL stuck on the previous type.
           if (
             newVal.text === "" &&
             oldSearchText === "" &&
-            oldSearchType === newVal.type
+            oldSearchType === newVal.type &&
+            oldDirectPartsOnly === (newVal.directPartsOnly ?? false)
           ) {
             return prev;
           }

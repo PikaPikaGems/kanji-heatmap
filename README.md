@@ -95,8 +95,10 @@ The stroke-order SVGs (`public/svg/<code>.svg`) and the parts graph
 (`public/json/glyph-graph.json`) come from the `kanji-glyph-graph` package pinned in
 `package.json`: `scripts/copy-glyph-graph-data.mjs` puts them there on
 `pnpm run dev` and `pnpm build`, and they are not committed. The data build
-pins the same commit (stroke counts and KH parts come from it too) and won't
-copy its output here while the two pins differ.
+pins the same commit (stroke counts, KH parts and the glyph search come from it
+too) and won't copy its output here while the two pins differ. The copy also
+writes `scripts/data-built-from.json`, the commit the data was built from; CI
+(`pnpm check:data-pin`) fails when that isn't the commit pinned here.
 
 In Fill the Kanji, a batch is cut from the set in file order, so a data change
 that inserts or deletes sentences in the middle of a set moves sentences into

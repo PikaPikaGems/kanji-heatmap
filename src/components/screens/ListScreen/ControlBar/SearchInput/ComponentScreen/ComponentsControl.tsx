@@ -1,15 +1,8 @@
-import { ErrorBoundary } from "@/components/error";
-import { SmallUnexpectedErrorFallback } from "@/components/error/SmallUnexpectedErrorFallback";
-import { SearchDrawerShell } from "@/components/common/BottomSheet";
-import {
-  RadicalScreenLayout,
-  RadicalsResultsPreview,
-  RadicalsSelected,
-} from "../RadicalScreen/RadicalScreen";
+import { PartSearchDrawer } from "../RadicalScreen/PartSearchDrawer";
 import { ComponentScreenContent } from "./ComponentScreen";
 
 // Like RadicalsControl: the selection is the search text, one character per
-// component, and every change is reported back through `onChange`.
+// part, and every change is reported back through `onChange`.
 export const ComponentsControl = ({
   isOpen,
   onClose,
@@ -21,46 +14,23 @@ export const ComponentsControl = ({
   value: string;
   onChange: (newValue: string) => void;
 }) => {
+  const selected = [...value];
   return (
-    <SearchDrawerShell
+    <PartSearchDrawer
       isOpen={isOpen}
       onClose={onClose}
-      title="Component Search"
-      description="Search by Component"
+      title="Parts (Scott) Search"
+      description="Search by Part (Scott)"
+      noun="Parts"
+      // Most parts have no keyword; show just the glyph.
+      missingKeyword={null}
+      selected={selected}
+      onSelect={(next) => onChange(next.join(""))}
     >
-      <ErrorBoundary fallback={<SmallUnexpectedErrorFallback />}>
-        <RadicalScreenLayout
-          noun="Components"
-          count={[...value].length}
-          top={
-            <ErrorBoundary>
-              <ComponentScreenContent
-                value={new Set([...value])}
-                setValue={(components) => onChange([...components].join(""))}
-              />
-            </ErrorBoundary>
-          }
-          middle={
-            <ErrorBoundary fallback={<SmallUnexpectedErrorFallback />}>
-              <RadicalsSelected
-                value={[...value]}
-                // Most components have no keyword; show just the glyph.
-                missingKeyword={null}
-                onClick={(component) => {
-                  const components = new Set([...value]);
-                  components.delete(component);
-                  onChange([...components].join(""));
-                }}
-              />
-            </ErrorBoundary>
-          }
-          bottom={
-            <ErrorBoundary fallback={<SmallUnexpectedErrorFallback />}>
-              <RadicalsResultsPreview onClick={onClose} />
-            </ErrorBoundary>
-          }
-        />
-      </ErrorBoundary>
-    </SearchDrawerShell>
+      <ComponentScreenContent
+        value={new Set(selected)}
+        setValue={(next) => onChange([...next].join(""))}
+      />
+    </PartSearchDrawer>
   );
 };

@@ -11,7 +11,8 @@ export const SEARCH_TYPE_ARR = [
   "multi-kanji",
   "similar",
   "radicals",
-  "components",
+  "glyphs",
+  "scott-parts",
   "handwriting",
   "handwriting-alt",
   "handwriting-alt-2",
@@ -22,6 +23,11 @@ export type SearchType = (typeof SEARCH_TYPE_ARR)[number];
 export type TextSearch = {
   type: SearchType;
   text: string;
+  /**
+   * "glyphs" search only: match a kanji by the parts it splits into, not by
+   * the parts inside those. Absent means off.
+   */
+  directPartsOnly?: boolean;
 };
 
 export type FilterSettings = {

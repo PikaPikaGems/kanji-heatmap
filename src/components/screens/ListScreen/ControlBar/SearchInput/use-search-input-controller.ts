@@ -279,7 +279,9 @@ export const useSearchInputController = ({
     clearTimeout(timeoutRef.current);
     hasPendingSettleRef.current = false;
     const baseText =
-      searchType === "radicals" || searchType === "components"
+      searchType === "radicals" ||
+      searchType === "glyphs" ||
+      searchType === "scott-parts"
         ? ""
         : parsedValue;
     // Similar only wants kanji in the field — strip leftovers from prior types.
