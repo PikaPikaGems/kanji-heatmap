@@ -15,8 +15,6 @@ import { toSearchParams } from "@/lib/settings/search-settings-adapter";
 export const useHeaderNavSections = (): NavLinkSection[] => {
   const sections = useVisibleNavSections(headerNavSections);
   const { count, search } = useBookmarksSearch();
-  if (count === 0) return sections;
-
   const params = toSearchParams(new URLSearchParams(), "textSearch", search);
   const withBookmarks = (link: NavLinkItem): NavLinkItem =>
     link.href === editBookmarksPageMeta.href
