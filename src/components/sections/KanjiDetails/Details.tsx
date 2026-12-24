@@ -19,7 +19,7 @@ import { ExternalKanjiLinks } from "@/components/common/ExternalKanjiLinks";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { StructureInfo } from "./StructureInfo";
 import { RepresentativeStudyWord } from "./RepresentativeStudyWord";
-import { useAnchorWordsTitle } from "./section-titles";
+import { textbookVocabularyTitle, useAnchorWordsTitle } from "./section-titles";
 import { BottomBar } from "@/components/common/BottomBar";
 import { KanjiWordStatusActions } from "./KanjiWordStatusActions";
 import { StudyNotesAccordion } from "./StudyNotesAccordion";
@@ -199,7 +199,7 @@ export const KanjiDetails = ({
         </ErrorBoundary>
       </SimpleAccordion>
       <RepresentativeStudyWordAccordion kanji={kanji} />
-      <SimpleAccordion trigger={`Textbook Vocabulary Containing ${kanji}`}>
+      <SimpleAccordion trigger={textbookVocabularyTitle(kanji)}>
         <ErrorBoundary details="TextbookVocabulary in KanjiDetails">
           <TextbookVocabulary kanji={kanji} />
         </ErrorBoundary>
