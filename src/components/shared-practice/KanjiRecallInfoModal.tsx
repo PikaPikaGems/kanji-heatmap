@@ -24,6 +24,7 @@ import { KanjiMastery } from "@/components/sections/KanjiDetails/YourProgressAcc
 import {
   masteryTitle,
   studyNotesTitle,
+  textbookVocabularyTitle,
   useAnchorWordsTitle,
 } from "@/components/sections/KanjiDetails/section-titles";
 import { isAccountUiHidden } from "@/lib/engine/account-ui";
@@ -150,7 +151,7 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
         <SimpleAccordion trigger={anchorWordsTitle}>
           <RepresentativeStudyWord kanji={kanji} />
         </SimpleAccordion>
-        <SimpleAccordion trigger={`Textbook Vocabulary Containing ${kanji}`}>
+        <SimpleAccordion trigger={textbookVocabularyTitle(kanji)}>
           <ErrorBoundary details="TextbookVocabulary in KanjiRecallInfoModal">
             <TextbookVocabulary kanji={kanji} />
           </ErrorBoundary>

@@ -4,8 +4,8 @@ import { PracticeButton } from "@/components/ui/practice-button";
 import { PracticeBottomBar } from "./PracticeBottomBar";
 
 /** When Continue (or a lone Done) can be tapped, and when "I'm done" can. */
-const CONTINUE_UNLOCK_MS = 1500;
-const DONE_UNLOCK_MS = 3000;
+const CONTINUE_UNLOCK_MS = 1000;
+const DONE_UNLOCK_MS = 1500;
 
 /** Which of the end screen's buttons can be tapped yet. */
 type ButtonLock = "all" | "done-only" | "none";
@@ -13,8 +13,8 @@ type ButtonLock = "all" | "done-only" | "none";
 /**
  * On phones the answer drawer's Continue sits right where "I'm done" appears,
  * so a player tapping through quickly would leave by accident. The buttons
- * wait (showing a spinner) before they take taps: Continue 1.5 s, "I'm done"
- * 3 s.
+ * wait (showing a spinner) before they take taps: Continue 1 s, "I'm done"
+ * 1.5 s.
  */
 const useButtonLock = (): ButtonLock => {
   const [lock, setLock] = useState<ButtonLock>("all");
