@@ -4,7 +4,9 @@ import { useStorageValue } from "./use-storage-value";
 
 const LOCAL_STORAGE_THEME_COLOR_KEY = "theme-color";
 
-// Only store RGB values — one saturated swatch per hue family (24 = 4×6 grid)
+// Only store RGB values (28 = 4×7 grid). People's choice is saved by position:
+// add new colors at the end, and never reorder or remove one. Avoid colors near
+// the bookmark borders (green-500, lime-500), which would hide them.
 export const themeColorsRgb = [
   "25, 60, 184", // blue-700 (default)
   "9, 4, 251", // #0904FB
@@ -13,9 +15,9 @@ export const themeColorsRgb = [
   "0, 170, 255", // punchier sky
   "14, 116, 144", // cyan-700: readable with white text
   "20, 184, 166", // teal-500
-  "16, 185, 129", // emerald-500
-  "22, 163, 74", // green-600
-  "132, 204, 22", // lime-500
+  "17, 94, 89", // deep teal
+  "22, 101, 52", // forest green
+  "134, 25, 143", // plum
   // "250, 204, 21", // yellow-400
   "245, 158, 11", // amber-500
   "251, 146, 60", // amber-400
@@ -31,6 +33,10 @@ export const themeColorsRgb = [
   "147, 51, 234", // purple-600
   "168, 85, 247", // violet-500
   "124, 58, 237", // violet-600
+  "88, 28, 135", // grape
+  "157, 95, 140", // mauve
+  "240, 84, 84", // coral
+  "12, 74, 110", // deep sea blue
 ];
 
 const readThemeColorIndex = () => {
