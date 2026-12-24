@@ -15,7 +15,7 @@ import {
   failedOperationCopy,
   operationIcon,
   operationLabel,
-  recoverableText,
+  recoverableNoteText,
 } from "./operation-info";
 import { OperationIcon, OperationKanji } from "./OperationList";
 import { cnWarningText } from "@/lib/generic-cn";
@@ -54,9 +54,9 @@ const StatePill = ({ rejected }: { rejected: boolean }) => (
 );
 
 /**
- * One operation the engine could not upload. Rejected notes and pile words
- * keep their text on the record; it is only copied out or opened for the
- * person to save again, never re-queued here.
+ * One operation the engine could not upload. A rejected note keeps its text
+ * on the record, to copy out. Notes and pile words can open their kanji for
+ * the person to save again; nothing is re-queued here.
  */
 export const FailedOperationRow = ({
   op,
@@ -71,7 +71,9 @@ export const FailedOperationRow = ({
   const [status, setStatus] = useState<RowStatus>({ kind: "idle" });
   const kanji = op.subject?.kanji;
   const subject = describeSubject(op.subject);
-  const text = recoverableText(op);
+  const text = recoverableNoteText(op);
+  const canSaveAgain =
+    op.payload?.type === "note-save" || op.payload?.type === "review-pile-add";
   const rejected = op.state === "permanently-rejected";
   // Dismissing a rejected note throws away its only copy.
   const needsConfirm = rejected && op.operationType === "note-save";
@@ -158,7 +160,7 @@ export const FailedOperationRow = ({
               {copyStatus === "inactive" && "Copy text"}
             </TextActionButton>
           )}
-          {text !== null && kanji !== undefined && (
+          {canSaveAgain && kanji !== undefined && (
             <TextActionButton
               icon={<ExternalLink aria-hidden size={14} />}
               onClick={() => {

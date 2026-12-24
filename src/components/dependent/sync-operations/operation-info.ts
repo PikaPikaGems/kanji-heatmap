@@ -75,12 +75,14 @@ export const describeSubject = (
   return parts.join(" · ");
 };
 
-/** User-written text a rejected operation still holds, for "Copy text". */
-export const recoverableText = (op: RecentFailedOperation): string | null => {
-  if (op.payload?.type === "note-save") return op.payload.content;
-  if (op.payload?.type === "review-pile-add") return op.payload.word;
-  return null;
-};
+/**
+ * The note text a failed save still holds, for "Copy text". Review pile
+ * words have none: a word is quicker to add again than to copy and paste.
+ */
+export const recoverableNoteText = (
+  op: RecentFailedOperation
+): string | null =>
+  op.payload?.type === "note-save" ? op.payload.content : null;
 
 /**
  * Why a failed operation failed. A sync rejection carries no reason, so

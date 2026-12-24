@@ -175,7 +175,7 @@ const BookmarksBreakdownBody = () => {
 };
 
 export const BookmarksBreakdown = () => (
-  <DashboardPanel title="Bookmarks">
+  <DashboardPanel title="Bookmarks ⭐️">
     <BookmarksBreakdownBody />
   </DashboardPanel>
 );

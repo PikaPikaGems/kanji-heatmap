@@ -138,19 +138,11 @@ const skillLink = (item: NavLinkItem, skill: string): NavLinkItem => ({
 });
 
 /**
- * The practice FAB's two columns, Practice and Mastery ⭐️, each with a
+ * The practice FAB's two columns, Mastery ⭐️ and Practice, each with a
  * button per skill. The skill names match the dashboard heatmap's
  * checkboxes.
  */
 export const practiceFabColumns: NavLinkSection[] = [
-  {
-    heading: "Practice",
-    links: [
-      skillLink(writingPracticeNavLink, "Writing"),
-      skillLink(readingPracticeNavLink, "Reading I"),
-      skillLink(readingPractice2NavLink, "Reading II"),
-    ],
-  },
   {
     heading: "Mastery",
     starred: true,
@@ -158,6 +150,14 @@ export const practiceFabColumns: NavLinkSection[] = [
       skillLink(writingMasteryNavLink, "Writing"),
       skillLink(readingMasteryNavLink, "Reading I"),
       skillLink(readingMastery2NavLink, "Reading II"),
+    ],
+  },
+  {
+    heading: "Practice",
+    links: [
+      skillLink(writingPracticeNavLink, "Writing"),
+      skillLink(readingPracticeNavLink, "Reading I"),
+      skillLink(readingPractice2NavLink, "Reading II"),
     ],
   },
 ];
