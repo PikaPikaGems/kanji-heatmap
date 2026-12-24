@@ -1,0 +1,77 @@
+import { ArrowLeft, Bookmark } from "lucide-react";
+import { Link } from "@/components/dependent/routing";
+import {
+  ISLAND_ITEM_CN,
+  IslandFrame,
+} from "@/components/site-layout/IslandFrame";
+import { useBookmarksSearch } from "@/hooks/use-bookmarks-search";
+import { getLastIslandPage } from "@/lib/last-island-page";
+import { defaultSearchTextSettings } from "@/lib/settings/search-settings-adapter";
+import type { TextSearch } from "@/lib/settings/settings";
+import { cn } from "@/lib/utils";
+import {
+  useSearchSettings,
+  useSearchSettingsDispatch,
+} from "@/providers/search-settings-hooks";
+
+const hasSameKanji = (a: TextSearch, b: TextSearch) => {
+  if (a.type !== b.type) return false;
+  const kanji = new Set(a.text);
+  const others = new Set(b.text);
+  return kanji.size === others.size && [...kanji].every((k) => others.has(k));
+};
+
+/**
+ * Fills the search with the bookmarks. On only while the search is exactly
+ * the current bookmarks, so un-bookmarking one turns it off; tapping it while
+ * on clears the search.
+ */
+const BookmarksSearchButton = () => {
+  const { count, search } = useBookmarksSearch();
+  const { textSearch } = useSearchSettings();
+  const dispatch = useSearchSettingsDispatch();
+  const isOn = count > 0 && hasSameKanji(textSearch, search);
+
+  return (
+    <button
+      type="button"
+      aria-label={`Show my bookmarks (${count})`}
+      aria-pressed={isOn}
+      disabled={count === 0}
+      onClick={() =>
+        dispatch("textSearch", isOn ? defaultSearchTextSettings : search)
+      }
+      className={cn(
+        ISLAND_ITEM_CN,
+        "gap-1 px-3 text-xs font-extrabold border-2 border-transparent",
+        isOn
+          ? "bg-green-500 text-black border-b-[4px] border-green-700"
+          : "text-green-500 disabled:text-muted-foreground"
+      )}
+    >
+      <Bookmark className="fill-current size-3.5" aria-hidden="true" />
+      {count}
+    </button>
+  );
+};
+
+/** /edit's own island: back to the last page, and the bookmarks search. */
+export const EditIsland = () => (
+  <IslandFrame label="Edit bookmarks">
+    <Link
+      href={getLastIslandPage()}
+      aria-label="Back"
+      className={cn(
+        ISLAND_ITEM_CN,
+        "w-9 text-muted-foreground hover:text-foreground"
+      )}
+    >
+      <ArrowLeft className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
+    </Link>
+    <span
+      aria-hidden="true"
+      className="w-0.5 h-5 mx-0.5 rounded-full bg-foreground/15"
+    />
+    <BookmarksSearchButton />
+  </IslandFrame>
+);

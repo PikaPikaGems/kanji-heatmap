@@ -11,6 +11,7 @@ import { ItemCountBadge } from "../ListScreen/ControlBar/ItemCountBadge";
 import LoadingKanjis from "../ListScreen/KanjiList/LoadingKanjis";
 import { SuspendedKanjiList } from "../ListScreen/KanjiList/LazyKanjiList";
 import { ListScreenLayout } from "../ListScreen/ListScreenLayout";
+import { EditIsland } from "./EditIsland";
 import { StudyStatusBorders } from "./StudyStatusBorders";
 import { useBookmarkToggle } from "./use-bookmark-toggle";
 
@@ -51,12 +52,15 @@ const EditScreen = () => {
   }
 
   return (
-    <ListScreenLayout
-      controlBar={<ControlBar Popover={ItemPresentationPopover} />}
-      badge={<ItemCountBadge showBookmarked={false} />}
-    >
-      <EditTiles />
-    </ListScreenLayout>
+    <>
+      <ListScreenLayout
+        controlBar={<ControlBar Popover={ItemPresentationPopover} />}
+        badge={<ItemCountBadge showBookmarked={false} />}
+      >
+        <EditTiles />
+      </ListScreenLayout>
+      <EditIsland />
+    </>
   );
 };
 

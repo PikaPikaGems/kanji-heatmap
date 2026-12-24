@@ -7,7 +7,10 @@ import {
 } from "@/components/ui/popover";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { NotificationDot } from "@/components/common/NotificationDot";
-import { floatingIslandNavLinks } from "@/lib/pages/nav-links";
+import {
+  editBookmarksPageMeta,
+  floatingIslandNavLinks,
+} from "@/lib/pages/nav-links";
 import { dueNavHrefs } from "@/lib/pages/mode-nav-links";
 import { totalDue, useDueCount } from "@/lib/engine/use-due-count";
 import { useBgSrc } from "@/hooks/routing-hooks";
@@ -16,7 +19,10 @@ import { useScrollLockSettleRef } from "@/hooks/use-scroll-lock-fade-tick";
 import { cn } from "@/lib/utils";
 import { PracticeFabMenu } from "./PracticeFabMenu";
 
-const fabHrefs = new Set(floatingIslandNavLinks.map((link) => link.href));
+const fabHrefs = new Set<string>([
+  ...floatingIslandNavLinks.map((link) => link.href),
+  editBookmarksPageMeta.href,
+]);
 
 const prefetchPracticeRoutes = () => {
   void import("@/components/recognition-practice-v1/RecognitionPracticeV1");
