@@ -1,6 +1,5 @@
 import { lazy } from "react";
 import { Loader2 } from "lucide-react";
-import { PracticeButton } from "@/components/ui/practice-button";
 import useHtmlDocumentTitle from "@/hooks/use-html-document-title";
 import { useIsKanjiWorkerReady } from "@/kanji-worker/kanji-worker-hooks";
 import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks";
@@ -17,8 +16,7 @@ import { MasteryCenteredMessage } from "./MasteryCenteredMessage";
 import { MasteryMetricBadge } from "./MasteryMetricBadge";
 import { MasteryAccountBanner } from "./MasteryAccountBanner";
 import { MasteryTileColors } from "./MasteryTileColors";
-import { cnWarningText } from "@/lib/generic-cn";
-import { cn } from "@/lib/utils";
+import { PileFailedMessage } from "./PileFailedMessage";
 
 const MasteryPresentationPopover = lazy(
   () => import("./MasteryPresentationPopover")
@@ -62,14 +60,7 @@ const MasteryScreen = () => {
   if (account.kind === "active" && pile.status === "failed") {
     return (
       <MasteryCenteredMessage>
-        <p className={cn("max-w-sm text-sm", cnWarningText)}>
-          Couldn&apos;t load your progress.
-        </p>
-        {pile.retry && (
-          <PracticeButton variant="secondary" onClick={pile.retry}>
-            Try again
-          </PracticeButton>
-        )}
+        <PileFailedMessage retry={pile.retry} />
       </MasteryCenteredMessage>
     );
   }
