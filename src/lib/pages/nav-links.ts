@@ -1,4 +1,5 @@
 import {
+  Bookmark,
   ChartSpline,
   Eye,
   Flame,
@@ -186,6 +187,7 @@ export const headerNavSections: NavLinkSection[] = [
       writingMasteryNavLink,
       readingMasteryNavLink,
       readingMastery2NavLink,
+      { ...editBookmarksPageMeta, Icon: Bookmark },
     ],
   },
   practiceGamesSection,
