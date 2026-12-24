@@ -30,7 +30,7 @@ const DocLoadFailed = ({ onRetry }: { onRetry: () => void }) => {
     return <OfflineCard message="Go online to read this page." />;
   }
   return (
-    <div role="alert" className="py-8">
+    <div role="alert" className="py-8 my-auto">
       <ApologyCard title="This page couldn't load">
         <p className="max-w-sm -mt-2 text-sm leading-relaxed text-muted-foreground">
           Check your connection and try again.

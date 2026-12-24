@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import useHtmlDocumentTitle from "@/hooks/use-html-document-title";
 import { useIsKanjiWorkerReady } from "@/kanji-worker/kanji-worker-hooks";
+import { CenteredScreen } from "@/components/error/CenteredScreen";
 import { PageNotAvailable } from "@/components/error/PageNotAvailable";
 import { DefaultErrorFallback } from "@/components/error/DefaultErrorFallback";
 import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks";
@@ -16,7 +17,6 @@ import { SuspendedKanjiList } from "../ListScreen/KanjiList/LazyKanjiList";
 import { ListScreenLayout } from "../ListScreen/ListScreenLayout";
 import { EditIsland } from "./EditIsland";
 import { useEditTileColors } from "./use-edit-tile-colors";
-import { MasteryCenteredMessage } from "../MasteryScreen/MasteryCenteredMessage";
 import { MasteryTileColors } from "../MasteryScreen/MasteryTileColors";
 import { PileFailedMessage } from "../MasteryScreen/PileFailedMessage";
 import { StudyStatusBorders } from "./StudyStatusBorders";
@@ -71,17 +71,17 @@ const EditScreen = () => {
 
   if (account.kind === "unavailable" && account.reason === "failed") {
     return (
-      <MasteryCenteredMessage>
+      <CenteredScreen>
         <DefaultErrorFallback message={ENGINE_FAILED_COPY} />
-      </MasteryCenteredMessage>
+      </CenteredScreen>
     );
   }
 
   if (account.kind === "unavailable" && account.reason === "not-included") {
     return (
-      <div className="w-full pr-4 mt-14">
+      <CenteredScreen>
         <PageNotAvailable />
-      </div>
+      </CenteredScreen>
     );
   }
 

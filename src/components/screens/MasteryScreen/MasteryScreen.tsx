@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import useHtmlDocumentTitle from "@/hooks/use-html-document-title";
 import { useIsKanjiWorkerReady } from "@/kanji-worker/kanji-worker-hooks";
 import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks";
+import { CenteredScreen } from "@/components/error/CenteredScreen";
 import { AccountGateMessage } from "@/components/mastery-review/MasteryGateScreen";
 import { isEngineAbsent } from "@/lib/engine/account-ui";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
@@ -12,7 +13,6 @@ import { ItemCountBadge } from "../ListScreen/ControlBar/ItemCountBadge";
 import LoadingKanjis from "../ListScreen/KanjiList/LoadingKanjis";
 import { SuspendedKanjiList } from "../ListScreen/KanjiList/LazyKanjiList";
 import { ListScreenLayout } from "../ListScreen/ListScreenLayout";
-import { MasteryCenteredMessage } from "./MasteryCenteredMessage";
 import { MasteryMetricBadge } from "./MasteryMetricBadge";
 import { MasteryAccountBanner } from "./MasteryAccountBanner";
 import { MasteryTileColors } from "./MasteryTileColors";
@@ -51,17 +51,17 @@ const MasteryScreen = () => {
 
   if (account.kind === "error" || account.kind === "recovery") {
     return (
-      <MasteryCenteredMessage>
+      <CenteredScreen>
         <AccountGateMessage status={account} />
-      </MasteryCenteredMessage>
+      </CenteredScreen>
     );
   }
 
   if (account.kind === "active" && pile.status === "failed") {
     return (
-      <MasteryCenteredMessage>
+      <CenteredScreen>
         <PileFailedMessage retry={pile.retry} />
-      </MasteryCenteredMessage>
+      </CenteredScreen>
     );
   }
 

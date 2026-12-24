@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 
 import { KanjiWorkerProvider } from "@/kanji-worker/kanji-worker-provider";
-import { DefaultErrorFallback } from "@/components/error";
+import { CenteredScreen, DefaultErrorFallback } from "@/components/error";
 
 import { SearchSettingsProvider } from "./search-settings-provider";
 import { ItemSettingsProvider } from "./item-settings-provider";
@@ -15,9 +15,9 @@ export const KanjiFunctionalityProvider = ({
     <SearchSettingsProvider>
       <KanjiWorkerProvider
         fallback={
-          <div className="py-20">
+          <CenteredScreen>
             <DefaultErrorFallback message="Well, this is embarrassing. Something went wrong." />
-          </div>
+          </CenteredScreen>
         }
       >
         <ItemSettingsProvider>{children}</ItemSettingsProvider>

@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 
 const Wrapper = ({ children }: { children: ReactNode }) => {
   return (
-    <div className="flex justify-center w-full py-24 text-left ">
-      <div className="w-fit md:max-w-4xl">{children}</div>
+    <div className="flex justify-center flex-1 w-full py-24 text-left">
+      <div className="flex flex-col w-fit md:max-w-4xl">{children}</div>
     </div>
   );
 };

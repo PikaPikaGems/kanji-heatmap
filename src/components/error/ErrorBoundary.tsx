@@ -1,7 +1,11 @@
 import { Component, ErrorInfo, ReactNode } from "react";
+import { CenteredScreen } from "./CenteredScreen";
 import { DefaultErrorFallback } from "./DefaultErrorFallback";
 import { useNetworkState } from "@/hooks/use-network-state";
-import { DefaultOfflineFallback } from "./DefaultOfflineFallback";
+import {
+  DefaultOfflineFallback,
+  NOT_CACHED_OFFLINE_MESSAGE,
+} from "./DefaultOfflineFallback";
 
 interface ErrorBoundaryProps {
   fallback?: ReactNode;
@@ -66,6 +70,25 @@ const ErrorBoundary = (props: ErrorBoundaryProps) => {
       {...props}
       fallback={props.fallback ?? (offline ? <DefaultOfflineFallback /> : null)}
     />
+  );
+};
+
+/** Around a whole page: the same messages, centered on the screen. */
+export const PageErrorBoundary = ({ children }: { children: ReactNode }) => {
+  const { online } = useNetworkState();
+
+  return (
+    <ErrorBoundary
+      fallback={
+        <CenteredScreen>
+          <DefaultErrorFallback
+            message={online ? undefined : NOT_CACHED_OFFLINE_MESSAGE}
+          />
+        </CenteredScreen>
+      }
+    >
+      {children}
+    </ErrorBoundary>
   );
 };
 
