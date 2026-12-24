@@ -6,12 +6,16 @@ import { downloadNow } from "@/lib/engine/data-download-dialog";
 import {
   copyForCode,
   copyForWriteBlocker,
+  ENGINE_FAILED_COPY,
   UPDATE_BROWSER_COPY,
 } from "@/lib/engine/engine-copy";
 import { openLoginDialog } from "@/lib/engine/login-dialog";
 import { openRecoveryDialog } from "@/lib/engine/recovery-dialog";
 import { openSyncNowDialog } from "@/lib/engine/sync-now-dialog";
-import type { WriteBlocker } from "@/lib/engine/use-account-status";
+import {
+  useAccountStatus,
+  type WriteBlocker,
+} from "@/lib/engine/use-account-status";
 import { useEngineApi } from "@/lib/engine/use-engine-query";
 import { useBookmarkedKanji } from "@/lib/engine/use-kanji-sets";
 import { openWriteBlockedDialog } from "@/lib/engine/write-blocked-dialog";
@@ -29,6 +33,7 @@ const BLOCKER_DIALOGS: Partial<Record<WriteBlocker, () => void>> = {
 /** Adds or removes one kanji's bookmark per tap, saved right away. */
 export const useBookmarkToggle = (): TileToggle => {
   const api = useEngineApi();
+  const account = useAccountStatus();
   const blocker = useWriteBlocker();
   const bookmarks = useBookmarkedKanji();
   // Kanji still being saved: a second tap would read the old bookmark state.
@@ -58,6 +63,8 @@ export const useBookmarkToggle = (): TileToggle => {
     if (blocker) {
       const openDialog = BLOCKER_DIALOGS[blocker];
       if (openDialog) return openDialog();
+      // Also "unavailable", but a reload helps here, not a browser update.
+      if (account.kind === "error") return setBookmarkError(ENGINE_FAILED_COPY);
       return setBookmarkError(
         blocker === "unavailable"
           ? UPDATE_BROWSER_COPY
