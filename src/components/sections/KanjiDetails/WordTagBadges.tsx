@@ -40,18 +40,28 @@ type BookTag = ReturnType<typeof getBookTags>[number];
 type WordTag =
   | { kind: "kaishi" }
   | { kind: "jlpt"; jlpt: JLTPTtypes }
-  | { kind: "handpicked" }
-  | { kind: "reviewed" }
+  | { kind: "seen"; label: string }
   | { kind: "tier"; tier: string; label: string }
   | ({ kind: "book" } & BookTag)
   | { kind: "variant" }
   | { kind: "name" };
 
 /**
- * Tags in display priority: JLPT, variant, handpicked, reviewed or name,
- * Kaishi, frequency tier, word lists (in BOOK_TAGS order).
+ * Who checked an anchor word and whether they kept it: "seen-1.1" … "seen-2.2"
+ * (jp-misc-data `anchor-words/reviewed_words.py`). For the team only, until
+ * the anchor words are final.
  */
-const getWordTags = (entry: CommonWordEntry, isName: boolean): WordTag[] => {
+const SEEN_TAG_PREFIX = "seen-";
+
+/**
+ * Tags in display priority: JLPT, variant, seen, name, Kaishi, frequency
+ * tier, word lists (in BOOK_TAGS order).
+ */
+const getWordTags = (
+  entry: CommonWordEntry,
+  isName: boolean,
+  showSeenTag: boolean
+): WordTag[] => {
   const tags: WordTag[] = [];
 
   const jlptNum = entry.j ? Number(entry.j) : -1;
@@ -68,9 +78,12 @@ const getWordTags = (entry: CommonWordEntry, isName: boolean): WordTag[] => {
     tags.push({ kind: "variant" });
   }
 
-  const listTags = splitList(entry.o);
-  if (listTags.includes("handpicked")) tags.push({ kind: "handpicked" });
-  if (listTags.includes("reviewed")) tags.push({ kind: "reviewed" });
+  const seenTag = splitList(entry.o).find((tag) =>
+    tag.startsWith(SEEN_TAG_PREFIX)
+  );
+  if (showSeenTag && seenTag) {
+    tags.push({ kind: "seen", label: seenTag.slice(SEEN_TAG_PREFIX.length) });
+  }
   if (isName) tags.push({ kind: "name" });
 
   if (entry.k === true || entry.k === 1) tags.push({ kind: "kaishi" });
@@ -97,10 +110,10 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
       />
     );
   }
-  if (tag.kind === "handpicked" || tag.kind === "reviewed") {
+  if (tag.kind === "seen") {
     return (
       <Badge className="px-2 m-1 whitespace-nowrap" variant="outline">
-        {tag.kind === "handpicked" ? "👍 Handpicked" : "👀 Reviewed"}
+        👀 seen ({tag.label})
       </Badge>
     );
   }
@@ -183,6 +196,7 @@ const tagKey = (tag: WordTag) => (tag.kind === "book" ? tag.id : tag.kind);
 export const WordTagBadges = ({
   entry,
   isName = false,
+  showSeenTag = false,
   showEmptyState = false,
   maxVisible = 3,
   showAllUpTo = maxVisible,
@@ -191,6 +205,8 @@ export const WordTagBadges = ({
   entry: CommonWordEntry;
   /** A proper noun: shows a "Name" badge. */
   isName?: boolean;
+  /** Only the kanji drawer's anchor words show it. */
+  showSeenTag?: boolean;
   showEmptyState?: boolean;
   maxVisible?: number;
   /** Every tag shows, with no "...", when there are at most this many. */
@@ -199,7 +215,7 @@ export const WordTagBadges = ({
 }) => {
   const [showAll, setShowAll] = useState(false);
   const [tinted] = useWordTagTint();
-  const tags = getWordTags(entry, isName);
+  const tags = getWordTags(entry, isName, showSeenTag);
 
   if (tags.length === 0) {
     return showEmptyState ? <>-</> : null;

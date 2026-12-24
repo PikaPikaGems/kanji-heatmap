@@ -144,10 +144,11 @@ const WhatIsARepresentativeStudyWord = () => {
 
 /**
  * One anchor word's table: the word, readings, gloss, tags, tier, links. No
- * Links row inside the game's kanji info modal (PopoverActionsContext off).
+ * Links row and no "seen" tag inside the game's kanji info modal
+ * (PopoverActionsContext off).
  */
 const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
-  const showLinks = usePopoverActions();
+  const isInDrawer = usePopoverActions();
   const { word, readings, englishGloss, tier, tags } = anchor;
   const reading = readings.join("・");
   // Null unless "Prefer Indonesian vocabulary glosses" is on and the word has one.
@@ -201,17 +202,17 @@ const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
       },
       {
         label: "Tags",
-        description:
-          "Its JLPT level, whether it was handpicked or reviewed, and the word lists it is in.",
-        content:
-          tags.length > 0 ? (
-            <WordTagBadges
-              entry={toTagsWordEntry(anchor.word, tags)}
-              isName={tags.includes("name")}
-              maxVisible={Infinity}
-              className="-m-1"
-            />
-          ) : null,
+        description: "Its JLPT level and the word lists it is in.",
+        content: (
+          <WordTagBadges
+            entry={toTagsWordEntry(anchor.word, tags)}
+            isName={tags.includes("name")}
+            showSeenTag={isInDrawer}
+            showEmptyState
+            maxVisible={Infinity}
+            className="-m-1"
+          />
+        ),
       },
       {
         label: "Tier",
@@ -228,7 +229,7 @@ const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
         description: "Hear, copy or share the word.",
         content: <VocabActions word={word} kana={reading} />,
       },
-      ...(showLinks
+      ...(isInDrawer
         ? [
             {
               label: "Links",
