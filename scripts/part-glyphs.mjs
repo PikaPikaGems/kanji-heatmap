@@ -77,6 +77,11 @@ const SOURCES = [
     ours: true,
     chars: () => partChars(Object.keys(json("components"))),
   },
+  {
+    name: "Glyph search",
+    ours: true,
+    chars: () => partChars(json("glyph_search")),
+  },
   { name: "Radicals", ours: true, chars: () => partChars(json("radicals")) },
   {
     name: "Radical popovers",

@@ -13,6 +13,7 @@ import type {
   KanjiumEntry,
   MultiKanjiStructureEntry,
 } from "../kanji-section-constants";
+import type { GlyphDrawerEntry } from "../glyph-search";
 import type { SearchSettings } from "../settings/settings";
 import type { GeneralKanjiItem, HoverItemReturnData } from "./kanji-info-types";
 
@@ -351,6 +352,11 @@ export interface WorkerApi {
   "sound-part": {
     payload: string;
     response: SoundPartInfo | null;
+  };
+  /** Glyph drawer: every glyph, in most kanji first. */
+  "glyph-drawer": {
+    payload: undefined;
+    response: GlyphDrawerEntry[];
   };
   /** Parts (Scott) drawer: `[component, match count, strokes]` in drawer order. */
   "sphmn-drawer": {

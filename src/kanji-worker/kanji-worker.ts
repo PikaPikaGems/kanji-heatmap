@@ -25,6 +25,7 @@ import {
   fetchComponents,
   fetchGeneralKanjiInfo,
   fetchGlyphGraphs,
+  fetchGlyphSearch,
   fetchIndonesianKanjiMeanings,
   fetchIndonesianWordMeanings,
   fetchKanjiDecomposition,
@@ -62,6 +63,11 @@ import {
   searchByRadical,
   searchKanji,
 } from "./kanji-search";
+import {
+  prepareGlyphSearch,
+  splitGlyphs,
+  toGlyphDrawer,
+} from "@/lib/glyph-search";
 import { prepareSphmnComponents } from "@/lib/sphmn-components";
 import { SearchSettings } from "@/lib/settings/settings";
 import {
@@ -184,6 +190,11 @@ const loadSimilar = lazyDataset(
 /** Parts (Scott) search and the sph-mn rows of the kanji details. */
 const loadSphmnComponents = lazyDataset(() =>
   fetchSphmnComponents().then(prepareSphmnComponents)
+);
+
+/** Glyph search, its drawer, and the "by glyph" links of the kanji details. */
+const loadGlyphSearch = lazyDataset(() =>
+  fetchGlyphSearch().then(prepareGlyphSearch)
 );
 
 /** Read only by the radical popover. */
@@ -359,6 +370,25 @@ const handleSearch = requirePayload(async (settings: SearchRequest) => {
       pool,
       decomposition,
       radicals.strokeCountMap
+    );
+  }
+
+  if (
+    settings.textSearch.type === "glyphs" &&
+    settings.textSearch.text !== ""
+  ) {
+    const glyphs = await loadGlyphSearch();
+    if (kanjiByStrokeOrder.length === 0) {
+      kanjiByStrokeOrder = getSortedByStrokeCount(pool);
+    }
+    return searchByParts(
+      kanjiByStrokeOrder,
+      splitGlyphs(settings.textSearch.text),
+      settings,
+      pool,
+      settings.textSearch.directPartsOnly
+        ? glyphs.directSearchIndex
+        : glyphs.searchIndex
     );
   }
 
@@ -650,6 +680,7 @@ const HANDLERS: {
       loadStructures(),
       loadReadingDetails(),
       loadSphmnComponents(),
+      loadGlyphSearch(),
     ]);
     return null;
   },
@@ -675,6 +706,7 @@ const HANDLERS: {
   "indonesian-word-meaning": handleIndonesianWordMeaning,
   "radical-popover-text": handleRadicalPopoverText,
   "sound-part": handleSoundPart,
+  "glyph-drawer": async () => toGlyphDrawer((await loadGlyphSearch()).file),
   "sphmn-drawer": handleSphmnDrawer,
   "retrieve-vocab-info": handleRetrieveVocabInfo,
   search: handleSearch,

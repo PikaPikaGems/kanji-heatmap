@@ -141,8 +141,8 @@ const kanjiListSearch: SearchDescriptor = {
   match: (kanji, { kanjiSet }) => kanjiSet.has(kanji),
 };
 
-// similar has its own expansion path in filterKanji, and radicals and
-// scott-parts are handled by searchByRadical / searchByParts — inside plain
+// similar has its own expansion path in filterKanji, and radicals,
+// glyphs and scott-parts are handled by searchByRadical / searchByParts — inside plain
 // text filtering they all match everything.
 const matchEverything: SearchDescriptor = {
   normalize: keepRawText,
@@ -192,6 +192,7 @@ const SEARCH_DESCRIPTORS: Record<SearchType, SearchDescriptor> = {
   "handwriting-alt-2": kanjiListSearch,
   similar: matchEverything,
   radicals: matchEverything,
+  glyphs: matchEverything,
   "scott-parts": matchEverything,
 };
 
@@ -374,7 +375,7 @@ export const searchByRadical = (
 /**
  * Kanji that contain every part in `parts`, after the user's filters, plus
  * every part found in those kanji (which parts can still narrow the result).
- * Shared by radical search and Parts (Scott) search; `partsOfKanji` is the index
+ * Shared by the radical, glyph and Parts (Scott) searches; `partsOfKanji` is the index
  * that decides what "contains" means.
  */
 export const searchByParts = (

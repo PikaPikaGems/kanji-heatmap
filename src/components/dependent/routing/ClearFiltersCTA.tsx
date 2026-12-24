@@ -6,7 +6,8 @@ import { URL_PARAMS } from "@/lib/settings/url-params";
 import { Link } from "./router-adapter";
 import { ReactNode } from "react";
 
-// Create an url param with only the existing search-text and search-type
+// Create an url param with only the existing search-text and search-type (and
+// the glyph search's direct parts option, which is part of the search)
 // e.g search-text=xxx&search-type=meanings
 const useClearedUrl = (): string => {
   const [searchParams] = useSearchParams();
@@ -24,7 +25,15 @@ const useClearedUrl = (): string => {
     ? `&${URL_PARAMS.textSearch.type}=${searchType}`
     : "";
 
-  const link = `${textString}${typeString}`;
+  const directPartsOnly = searchParams.get(
+    URL_PARAMS.textSearch.directPartsOnly
+  );
+  const directPartsString =
+    directPartsOnly === "1"
+      ? `&${URL_PARAMS.textSearch.directPartsOnly}=1`
+      : "";
+
+  const link = `${textString}${typeString}${directPartsString}`;
   return encodeURI(link);
 };
 

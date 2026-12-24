@@ -28,6 +28,7 @@ const assetsPaths = {
   COMPONENTS_FILE: coreJson("components.json"),
   RADICALS_FILE: coreJson("radicals.json"),
   RADICAL_POPOVER_TEXT_FILE: coreJson("radical_popover_text.json"),
+  GLYPH_SEARCH_FILE: coreJson("glyph_search.json"),
   SPHMN_COMPONENTS_FILE: coreJson("sphmn_components.json"),
   // Each kanji's anchor and sample words, then each word's facts, once per word.
   KANJI_WORDS_FILE: coreJson("kanji_words.json"),
