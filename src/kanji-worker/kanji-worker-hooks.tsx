@@ -368,7 +368,7 @@ export const useSimilarKanjis = (kanji: string) => {
 };
 
 /**
- * The component drawer: `[component, match count, strokes]`, most matches
+ * The Parts (Scott) drawer: `[component, match count, strokes]`, most matches
  * first.
  */
 export const useSphmnDrawer = () => {

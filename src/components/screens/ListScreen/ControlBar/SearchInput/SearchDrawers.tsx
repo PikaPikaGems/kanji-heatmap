@@ -32,7 +32,7 @@ const DrawerChunkLoadingFallback = ({
 };
 
 /**
- * The lazily-loaded radical, component and handwriting drawers attached to the search
+ * The lazily-loaded radical, part and handwriting drawers attached to the search
  * input. Handwriting stays mounted while its search type is active (even
  * with the drawer closed) so drawn strokes survive close/reopen.
  */
@@ -72,7 +72,7 @@ export const SearchDrawers = ({
         </Suspense>
       )}
 
-      {(openDialogType === "components" || searchType === "components") && (
+      {(openDialogType === "scott-parts" || searchType === "scott-parts") && (
         <Suspense
           fallback={
             <DrawerChunkLoadingFallback
@@ -81,10 +81,10 @@ export const SearchDrawers = ({
           }
         >
           <ComponentsControl
-            isOpen={openDialogType === "components"}
+            isOpen={openDialogType === "scott-parts"}
             onClose={onClose}
             value={value}
-            onChange={(newStr) => onChange(newStr, "components")}
+            onChange={(newStr) => onChange(newStr, "scott-parts")}
           />
         </Suspense>
       )}

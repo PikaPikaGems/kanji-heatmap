@@ -68,7 +68,7 @@ const BandsSwitch = ({
 );
 
 /**
- * The component drawer: sph-mn's components, most matches first. Each button
+ * The Parts (Scott) drawer: sph-mn's components, most matches first. Each button
  * is the memoised RadicalBtn with one shared toggle handler, so a tap
  * re-renders only the buttons whose state changed, not all 979.
  */

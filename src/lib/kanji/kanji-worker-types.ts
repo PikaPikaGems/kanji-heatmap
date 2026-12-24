@@ -352,7 +352,7 @@ export interface WorkerApi {
     payload: string;
     response: SoundPartInfo | null;
   };
-  /** Component drawer: `[component, match count, strokes]` in drawer order. */
+  /** Parts (Scott) drawer: `[component, match count, strokes]` in drawer order. */
   "sphmn-drawer": {
     payload: undefined;
     response: [string, number, number | null][];

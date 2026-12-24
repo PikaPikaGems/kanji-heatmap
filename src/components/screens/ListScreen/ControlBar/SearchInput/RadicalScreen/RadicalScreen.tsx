@@ -40,7 +40,7 @@ const StrokeDivider = ({ stroke }: { stroke: string }) => {
 };
 
 /**
- * 253 of these render at once (979 in the component drawer), so it is
+ * 253 of these render at once (821 in the Parts (Scott) drawer), so it is
  * memoised and every prop is a primitive or a stable callback. `onToggle` takes the radical rather than closing over
  * it, which is what lets one shared handler serve the whole grid — a per-button
  * arrow function would make the memo useless.
@@ -169,7 +169,7 @@ export const RadicalScreenLayout = ({
   middle: ReactNode;
   bottom: ReactNode;
   count: number;
-  /** "Radicals" unless given; the component drawer says "Components". */
+  /** "Radicals" unless given; the Parts (Scott) drawer says "Parts". */
   noun?: string;
 }) => {
   if (count === 0) {

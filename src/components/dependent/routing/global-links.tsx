@@ -7,7 +7,7 @@ import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { BookOpen, InfoIcon } from "@/components/icons";
 import {
-  ComponentSearchIcon,
+  ScottPartSearchIcon,
   RadicalSearchIcon,
 } from "@/components/common/SearchTypeIcon";
 import { useKanjiFromUrl, useUrlLocation } from "@/hooks/routing-hooks";
@@ -20,7 +20,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { RadicalDetailsDialogContent } from "@/components/dependent/site-wide/RadicalDetailsDialog";
 import { useRadicalSummary } from "@/components/dependent/site-wide/use-radical-summary";
 import { resolveRadicalForSearch } from "@/lib/radicals";
-import { componentSearchHref, radicalSearchHref } from "@/lib/search-hrefs";
+import { scottPartSearchHref, radicalSearchHref } from "@/lib/search-hrefs";
 import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
 import { usePopoverActions } from "./popover-actions-context";
 
@@ -173,12 +173,12 @@ export const RadicalSearchAction = ({ radical }: { radical: string }) => {
   );
 };
 
-export const ComponentSearchAction = ({ component }: { component: string }) => (
+export const ScottPartSearchAction = ({ part }: { part: string }) => (
   <PopoverAction
-    to={componentSearchHref(component)}
-    icon={<ComponentSearchIcon size={14} />}
+    to={scottPartSearchHref(part)}
+    icon={<ScottPartSearchIcon size={14} />}
   >
-    Search kanji by component {component}
+    Search kanji by part (Scott) <PartGlyph part={part} />
   </PopoverAction>
 );
 
@@ -226,7 +226,7 @@ export const ComponentPopoverContent = ({
   /** What a * part is and how it differs from the character shown (戈*). */
   note?: string;
   isKanji: boolean;
-  /** False for a part component search doesn't index (𧘇*, メ): no search action. */
+  /** False for a part Parts (Scott) search doesn't index (𧘇*, メ): no search action. */
   searchable?: boolean;
 }) => {
   const pathname = useUrlLocation();
@@ -256,7 +256,7 @@ export const ComponentPopoverContent = ({
         <>
           <DottedSeparator className="mx-1 mt-3" />
           <div className="flex flex-col px-1 pt-2">
-            {searchable && <ComponentSearchAction component={component} />}
+            {searchable && <ScottPartSearchAction part={component} />}
             {isKanji && (
               <PopoverAction
                 to={`${pathname}?${urlState}`}
@@ -367,7 +367,7 @@ export const RadicalPopoverContent = ({
               </Dialog>
             )}
             <RadicalSearchAction radical={radical} />
-            {componentEntry && <ComponentSearchAction component={radical} />}
+            {componentEntry && <ScottPartSearchAction part={radical} />}
             {isKanji && keyword && (
               <OpenKanjiAction kanji={radical} keyword={keyword} />
             )}

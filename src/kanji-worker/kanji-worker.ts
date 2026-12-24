@@ -181,7 +181,7 @@ const loadSimilar = lazyDataset(
   (): Promise<Record<string, string[]>> => fetchSimilarKanjis()
 );
 
-/** Component search and the sph-mn rows of the kanji details. */
+/** Parts (Scott) search and the sph-mn rows of the kanji details. */
 const loadSphmnComponents = lazyDataset(() =>
   fetchSphmnComponents().then(prepareSphmnComponents)
 );
@@ -363,7 +363,7 @@ const handleSearch = requirePayload(async (settings: SearchRequest) => {
   }
 
   if (
-    settings.textSearch.type === "components" &&
+    settings.textSearch.type === "scott-parts" &&
     settings.textSearch.text !== ""
   ) {
     const sphmn = await loadSphmnComponents();
@@ -383,7 +383,7 @@ const handleSearch = requirePayload(async (settings: SearchRequest) => {
 });
 
 /**
- * The component drawer, in order, each with how many kanji component search
+ * The Parts (Scott) drawer, in order, each with how many kanji that search
  * returns for it (the kanji that contain it, plus itself when it's a kanji)
  * and its stroke count when known: the kanji's own, else the radical
  * drawer's.

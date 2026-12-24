@@ -25,12 +25,12 @@ export const ComponentsControl = ({
     <SearchDrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title="Component Search"
-      description="Search by Component"
+      title="Parts (Scott) Search"
+      description="Search by Part (Scott)"
     >
       <ErrorBoundary fallback={<SmallUnexpectedErrorFallback />}>
         <RadicalScreenLayout
-          noun="Components"
+          noun="Parts"
           count={[...value].length}
           top={
             <ErrorBoundary>

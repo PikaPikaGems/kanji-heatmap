@@ -11,7 +11,7 @@ export const SEARCH_TYPE_ARR = [
   "multi-kanji",
   "similar",
   "radicals",
-  "components",
+  "scott-parts",
   "handwriting",
   "handwriting-alt",
   "handwriting-alt-2",

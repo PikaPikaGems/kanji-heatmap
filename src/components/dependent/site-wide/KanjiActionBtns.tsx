@@ -8,7 +8,7 @@ import ChangeFontButton from "./ChangeFontButton";
 import { DotIcon, Shapes } from "../../icons";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import {
-  ComponentSearchAction,
+  ScottPartSearchAction,
   RadicalSearchAction,
 } from "../routing/global-links";
 import { NextPrevLinks } from "../routing/NextPrevLinks";
@@ -48,7 +48,7 @@ const ShareKanjiButton = ({ kanji }: { kanji: string }) => {
 
 /**
  * One search button that opens a popover with "Search kanji by radical 五"
- * and "Search kanji by component 五", each only when the kanji is in that
+ * and "Search kanji by part (Scott) 五", each only when the kanji is in that
  * search's drawer; no button when it is in neither.
  */
 const KanjiSearchButton = ({ kanji }: { kanji: string }) => {
@@ -71,9 +71,7 @@ const KanjiSearchButton = ({ kanji }: { kanji: string }) => {
       content={
         <div className="flex flex-col px-4 py-3" data-vaul-no-drag>
           {isRadical && <RadicalSearchAction radical={kanji} />}
-          {componentEntry != null && (
-            <ComponentSearchAction component={kanji} />
-          )}
+          {componentEntry != null && <ScottPartSearchAction part={kanji} />}
         </div>
       }
     />
