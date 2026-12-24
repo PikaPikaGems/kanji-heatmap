@@ -47,6 +47,8 @@ export type NavLinkItem = {
   Icon: NavLinkIcon;
   /** The full name when `title` is short, e.g. "Writing" under "Practice". */
   ariaLabel?: string;
+  /** Shown in brackets after the title, e.g. "Edit Bookmarks (50)". */
+  count?: number;
 };
 
 /** A group of menu links under an optional small heading. */

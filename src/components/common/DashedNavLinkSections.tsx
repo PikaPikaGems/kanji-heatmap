@@ -52,6 +52,7 @@ export const NavSectionLinks = ({
         <DashedNavLink
           href={item.href}
           title={item.title}
+          count={item.count}
           aria-label={item.ariaLabel}
           description={hideDescriptions ? undefined : item.description}
           Icon={item.Icon}
@@ -63,7 +64,7 @@ export const NavSectionLinks = ({
       );
 
       return (
-        <Fragment key={item.href}>
+        <Fragment key={item.title}>
           {wrapItem ? wrapItem(link, item) : link}
         </Fragment>
       );

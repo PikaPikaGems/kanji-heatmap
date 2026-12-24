@@ -30,14 +30,14 @@ const BookmarksSearchButton = () => {
   const { count, search } = useBookmarksSearch();
   const { textSearch } = useSearchSettings();
   const dispatch = useSearchSettingsDispatch();
-  const isOn = count > 0 && hasSameKanji(textSearch, search);
+  const isOn = !!count && hasSameKanji(textSearch, search);
 
   return (
     <button
       type="button"
-      aria-label={`Show my bookmarks (${count})`}
+      aria-label={`Show my bookmarks${count === undefined ? "" : ` (${count})`}`}
       aria-pressed={isOn}
-      disabled={count === 0}
+      disabled={!count}
       onClick={() =>
         dispatch("textSearch", isOn ? defaultSearchTextSettings : search)
       }
@@ -50,7 +50,12 @@ const BookmarksSearchButton = () => {
       )}
     >
       <Bookmark className="fill-current size-3.5" aria-hidden="true" />
-      {count}
+      {/* Room for two digits, so the pill doesn't resize as the number loads. */}
+      <span className="min-w-[2ch]">
+        {count !== undefined && (
+          <span className="animate-fade-in-fast">{count}</span>
+        )}
+      </span>
     </button>
   );
 };

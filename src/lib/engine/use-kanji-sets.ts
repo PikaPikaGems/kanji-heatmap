@@ -1,7 +1,11 @@
 import type { EngineAPI, Kanji, QueryStore } from "engine-contract";
 import { isEngineAbsent } from "./account-ui";
 import { useEngineState } from "./engine";
-import { BOOKMARKS_ALL_KEY, REVIEW_PILE_ALL_KEY } from "./store-cache";
+import {
+  BOOKMARKS_ALL_KEY,
+  keepLastReady,
+  REVIEW_PILE_ALL_KEY,
+} from "./store-cache";
 import { useEngineQuery } from "./use-engine-query";
 
 /**
@@ -51,11 +55,15 @@ const useKanjiSet = <T extends object>(
   return next;
 };
 
-/** Every bookmarked kanji (`bookmarks.watchAll()`, one cached store). */
+/**
+ * Every bookmarked kanji (`bookmarks.watchAll()`, one cached store). Kept while
+ * the store reloads around a sync, so counts and borders don't blink.
+ */
 export const useBookmarkedKanji = (): KanjiSetSnapshot =>
   useKanjiSet(
     BOOKMARKS_ALL_KEY,
-    (api) => api.bookmarks.watchAll(),
+    (api) =>
+      keepLastReady(api.bookmarks.watchAll(), { onlyWhileWatched: true }),
     (kanji) => kanji
   );
 

@@ -21,7 +21,7 @@ export const useHeaderNavSections = (): NavLinkSection[] => {
       ? {
           ...link,
           href: `${link.href}?${params}`,
-          title: `${link.title} (${count})`,
+          count,
         }
       : link;
 

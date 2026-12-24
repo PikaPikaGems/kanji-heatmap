@@ -7,10 +7,11 @@ const EVERY_KANJI = toSearchSettings(new URLSearchParams());
 
 /** Every bookmarked kanji as a multi-kanji search, in the grid's own order. */
 export const useBookmarksSearch = (): {
-  count: number;
+  /** Undefined until the bookmarks have loaded. */
+  count: number | undefined;
   search: TextSearch;
 } => {
-  const { kanji } = useBookmarkedKanji();
+  const { status, kanji } = useBookmarkedKanji();
   const gridOrder = new Set(useKanjiSearch(EVERY_KANJI).data ?? []);
   const ordered = [
     ...[...gridOrder].filter((k) => kanji.has(k)),
@@ -18,7 +19,7 @@ export const useBookmarksSearch = (): {
     ...[...kanji].filter((k) => !gridOrder.has(k)),
   ];
   return {
-    count: kanji.size,
+    count: status === "loading" ? undefined : kanji.size,
     search: { type: "multi-kanji", text: ordered.join("") },
   };
 };
