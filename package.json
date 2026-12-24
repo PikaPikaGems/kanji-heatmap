@@ -23,6 +23,7 @@
     "copy-yomiage-files": "node scripts/copy-yomiage-files.mjs",
     "build:font-tiles": "node scripts/build-font-tiles.mjs",
     "check:part-glyphs": "node scripts/part-glyphs.mjs",
+    "check:data-pin": "node scripts/check-data-pin.mjs",
     "gen:agents": "node scripts/gen-agents.mjs",
     "check:agents": "node scripts/gen-agents.mjs --check"
   },
