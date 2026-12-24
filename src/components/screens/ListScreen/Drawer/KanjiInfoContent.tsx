@@ -7,7 +7,7 @@ import { KanjiCard } from "@/components/sections/KanjiInfoCard/KanjiCard";
 import { KanjiDetails } from "@/components/sections/KanjiDetails/Details";
 import { KanjiActionsBtns } from "@/components/dependent/site-wide/KanjiActionBtns";
 import { useCrossfade } from "@/hooks/use-crossfade";
-import { ComponentSearchProvider } from "@/components/sections/KanjiDetails/ComponentSearchProvider";
+import { PartSearchProvider } from "@/components/sections/KanjiDetails/PartSearchProvider";
 
 const Layout = ({
   first,
@@ -54,7 +54,7 @@ export const KanjiInfoContent = ({ kanji }: { kanji: string }) => {
   const fade = { style: { opacity, transition: "opacity 180ms ease" } };
   const card = <KanjiCard key={displayed} kanji={displayed} showJlpt={false} />;
   return (
-    <ComponentSearchProvider>
+    <PartSearchProvider>
       <Layout
         actionBar={<KanjiActionsBtns kanji={kanji} />}
         first={<div {...fade}>{card}</div>}
@@ -64,6 +64,6 @@ export const KanjiInfoContent = ({ kanji }: { kanji: string }) => {
           </div>
         }
       />
-    </ComponentSearchProvider>
+    </PartSearchProvider>
   );
 };

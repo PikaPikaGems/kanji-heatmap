@@ -8,7 +8,7 @@ import {
   useRadicals,
 } from "@/kanji-worker/kanji-worker-hooks";
 import { isKnownRadical } from "@/lib/radicals";
-import { useComponentSearchEntry } from "@/components/sections/KanjiDetails/use-component-search-entry";
+import { usePartSearches } from "@/components/sections/KanjiDetails/use-part-searches";
 import { PartGlyph } from "@/components/common/PartGlyph";
 import { CopiesBadge } from "@/components/common/CopiesBadge";
 import { SoundHint } from "./SoundHint";
@@ -32,15 +32,13 @@ export const SingleKanjiPart = ({
 }) => {
   const radicals = useRadicals();
   const getKanjiInfo = useGetKanjiInfoFn();
-  const componentEntry = useComponentSearchEntry(kanji);
+  const isSearchable = usePartSearches(kanji).any;
   const componentKeyword = keyword ?? getKanjiInfo?.(kanji)?.keyword;
-  // A part opens when there is something to show: a radical, a component
-  // search, or just its name (𧘇*, メ). A phonetic component always opens,
+  // A part opens when there is something to show: a radical, a search that
+  // finds it, or just its name. A phonetic component always opens,
   // for its sound hint.
   const canOpenPopover =
-    isKnownRadical(kanji, radicals) ||
-    componentEntry != null ||
-    componentKeyword != null;
+    isKnownRadical(kanji, radicals) || isSearchable || componentKeyword != null;
 
   const content = (
     <div className="p-2 text-xs font-bold">
@@ -57,7 +55,6 @@ export const SingleKanjiPart = ({
           keyword={componentKeyword}
           note={note}
           isKanji={isKanji}
-          searchable={componentEntry != null}
         />
       )}
       {phonetics.length > 0 && (
