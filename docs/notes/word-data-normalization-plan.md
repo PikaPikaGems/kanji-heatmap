@@ -139,7 +139,7 @@ No step had one record per word, so each stored its own copy.
      reports how many words use it.
    - For a word with more than one reading where the builds disagree (館, 白熊), the gloss
      follows the reading the app shows (the anchor word's reading).
-2. **Raw outputs** (`kanji-heatmap-build-2/raw-data/anchor-words/`, `sample-words/`): write
+2. **Raw outputs** (`kanji-heatmap-build-alpha/raw-data/anchor-words/`, `sample-words/`): write
    one record per word, with readings, gloss, tags, tier and ranks, plus the per-kanji word
    lists. Update `raw-data/README.md`.
 3. **`generate-v2-json.mjs`** writes the seven files above:
