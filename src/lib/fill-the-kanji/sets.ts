@@ -15,7 +15,6 @@ export const FILL_THE_KANJI_SETS = [
     label: "💬 Travel and Emotions",
     unit: "sentences",
   },
-  { id: "onomatopoeia", label: "🔔 Onomatopoeia", unit: "sentences" },
   { id: "short-phrases", label: "⚡ Short Phrases", unit: "phrases" },
   { id: "n5", label: "🥚 N5 Grammar", unit: "sentences" },
   { id: "n4", label: "🐣 N4 Grammar", unit: "sentences" },
@@ -31,9 +30,6 @@ export const FILL_THE_KANJI_SETS = [
     label: "🏃 Essential Verbs and Counters",
     unit: "sentences",
   },
-  { id: "verbs-1", label: "🏃 Verbs 1", unit: "sentences" },
-  { id: "verbs-2", label: "🏃 Verbs 2", unit: "sentences" },
-  { id: "verbs-3", label: "🏃 Verbs 3", unit: "sentences" },
   { id: "emoji", label: "😀 Emoji", unit: "emoji" },
 ] as const;
 
@@ -46,7 +42,7 @@ export const FILL_THE_KANJI_SET_GROUPS: {
 }[] = [
   {
     title: "Everyday Japanese",
-    setIds: ["everyday", "travel-emotions", "onomatopoeia", "short-phrases"],
+    setIds: ["everyday", "travel-emotions", "short-phrases"],
   },
   {
     title: "Grammar Sentences",
@@ -58,12 +54,6 @@ export const FILL_THE_KANJI_SET_GROUPS: {
   },
   {
     title: "Verbs, Counters and Emojis",
-    setIds: [
-      "essential-verbs-counters",
-      "verbs-1",
-      "verbs-2",
-      "verbs-3",
-      "emoji",
-    ],
+    setIds: ["essential-verbs-counters", "emoji"],
   },
 ];

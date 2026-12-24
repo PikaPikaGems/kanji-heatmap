@@ -8,23 +8,19 @@
     "bytes": 273245
   },
   "fillTheKanji": {
-    "beginner-1": 685135,
-    "beginner-2": 796863,
-    "beginner-3": 505451,
+    "beginner-1": 685117,
+    "beginner-2": 796930,
+    "beginner-3": 505595,
     "emoji": 108496,
-    "essential-verbs-counters": 143694,
-    "everyday": 194134,
-    "intermediate": 563099,
-    "n1": 641488,
-    "n2": 568392,
-    "n3": 484989,
-    "n4": 321178,
-    "n5": 187446,
-    "onomatopoeia": 552839,
-    "short-phrases": 125877,
-    "travel-emotions": 180077,
-    "verbs-1": 411715,
-    "verbs-2": 367052,
-    "verbs-3": 213343
+    "essential-verbs-counters": 143767,
+    "everyday": 194194,
+    "intermediate": 562968,
+    "n1": 641564,
+    "n2": 568611,
+    "n3": 485163,
+    "n4": 321103,
+    "n5": 187531,
+    "short-phrases": 125996,
+    "travel-emotions": 179956
   }
 }
