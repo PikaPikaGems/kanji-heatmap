@@ -15,8 +15,8 @@ import {
 } from "./glyph-settings";
 
 const GROUP_BY_OPTIONS: { value: GlyphGroupBy; label: string }[] = [
-  { value: "kanji-count", label: "How many kanji" },
   { value: "type", label: "Glyph type" },
+  { value: "kanji-count", label: "How many kanji" },
   { value: "none", label: "None" },
 ];
 

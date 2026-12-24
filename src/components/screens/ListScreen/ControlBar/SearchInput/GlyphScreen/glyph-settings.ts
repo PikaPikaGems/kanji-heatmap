@@ -6,7 +6,7 @@ import {
 import type { PartGroup } from "../RadicalScreen/PartGroups";
 import { groupByKanjiCount, ungrouped } from "../RadicalScreen/group-parts";
 
-export type GlyphGroupBy = "kanji-count" | "type" | "none";
+export type GlyphGroupBy = "type" | "kanji-count" | "none";
 
 /** How the drawer lists the glyphs. It never changes the search results. */
 export type GlyphListSettings = {
@@ -15,7 +15,7 @@ export type GlyphListSettings = {
 };
 
 export const DEFAULT_GLYPH_LIST_SETTINGS: GlyphListSettings = {
-  groupBy: "kanji-count",
+  groupBy: "type",
   types: [...GLYPH_TYPE_ARR],
 };
 
