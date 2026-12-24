@@ -41,24 +41,40 @@ export const getCachedStore = <T>(
  * drops a store back to "loading" around every sync, which would make the
  * sync status and failed count blink (an error line vanishing and coming
  * back). Listeners only hear about snapshots they would actually see.
+ *
+ * `onlyWhileWatched` forgets the snapshot once nothing listens. Use it for an
+ * account's own data: after a logout that nothing on screen heard about, the
+ * next screen would otherwise start with the old account's data.
  */
-export const keepLastReady = <T>(store: QueryStore<T>): QueryStore<T> => {
+export const keepLastReady = <T>(
+  store: QueryStore<T>,
+  { onlyWhileWatched = false } = {}
+): QueryStore<T> => {
   let shown = store.getSnapshot();
+  let listenerCount = 0;
   const read = () => {
     const next = store.getSnapshot();
-    if (next.status !== "loading" || shown.status !== "ready") shown = next;
+    const canKeep = !onlyWhileWatched || listenerCount > 0;
+    if (next.status !== "loading" || shown.status !== "ready" || !canKeep) {
+      shown = next;
+    }
     return shown;
   };
   return {
     getSnapshot: read,
     subscribe: (listener) => {
       let seen = read();
-      return store.subscribe(() => {
+      listenerCount += 1;
+      const unsubscribe = store.subscribe(() => {
         const now = read();
         if (now === seen) return;
         seen = now;
         listener();
       });
+      return () => {
+        listenerCount -= 1;
+        unsubscribe();
+      };
     },
     refresh: () => store.refresh(),
   };

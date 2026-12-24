@@ -17,15 +17,14 @@ import { MeasureIntro } from "./MeasureIntro";
 import { BookmarkedHighlightSwitch } from "./BookmarkedHighlightSwitch";
 import { useHeatmapMetric } from "./use-heatmap-metric";
 
-/** Mastery's stand-in for the frequency "Background Color Meaning" section. */
-export const MasteryColorSection = () => {
+/** What /mastery colors its tiles by, shared with /edit. */
+export const MasteryColorSettings = () => {
   const [metric, setMetric] = useHeatmapMetric();
   const measure = getHeatmapMeasure(metric);
   const card = getHeatmapCardKind(metric);
 
   return (
     <>
-      <H2>Background Color Meaning</H2>
       {/* mx-1.5: room for the select's focus ring, which the popover clips. */}
       <div className="flex flex-col gap-2 mx-1.5">
         <BasicSelect
@@ -56,3 +55,11 @@ export const MasteryColorSection = () => {
     </>
   );
 };
+
+/** Mastery's stand-in for the frequency "Background Color Meaning" section. */
+export const MasteryColorSection = () => (
+  <>
+    <H2>Background Color Meaning</H2>
+    <MasteryColorSettings />
+  </>
+);

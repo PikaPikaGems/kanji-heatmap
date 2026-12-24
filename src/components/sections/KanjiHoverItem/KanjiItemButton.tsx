@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, useContext } from "react";
 import { ReportBugIconBtn } from "@/components/common/ReportBugIconBtn";
 import {
   loadingCn,
@@ -7,6 +7,7 @@ import {
 } from "./kanji-item-button-hooks";
 import { ExpandedBtnContent } from "./ExpandedBtnContent";
 import { useSetOpenedParam } from "@/hooks/routing-hooks";
+import { TileToggleContext } from "./tile-toggle-context";
 
 export const KanjiBtnErrorFallback = () => {
   return (
@@ -32,15 +33,19 @@ const KanjiItemButton = forwardRef<HTMLButtonElement, TriggerProps>(
     const { kanji, onClick, ...rest } = props;
     const btnCn = useItemBtnCn(kanji);
     const itemType = useItemType();
-    const setKanji = useSetOpenedParam();
+    const openKanji = useSetOpenedParam();
+    const tileToggle = useContext(TileToggleContext);
+    const onTap = tileToggle?.toggle ?? openKanji;
+    const pressed = tileToggle?.isOn(kanji);
 
     if (itemType === "compact") {
       return (
         <button
           className={`${btnCn}`}
+          aria-pressed={pressed}
           onClick={() => {
             onClick?.();
-            setKanji(kanji);
+            onTap(kanji);
           }}
           ref={ref}
           {...rest}
@@ -53,9 +58,10 @@ const KanjiItemButton = forwardRef<HTMLButtonElement, TriggerProps>(
     return (
       <button
         className={`${btnCn}`}
+        aria-pressed={pressed}
         onClick={() => {
           onClick?.();
-          setKanji(kanji);
+          onTap(kanji);
         }}
         ref={ref}
         {...rest}

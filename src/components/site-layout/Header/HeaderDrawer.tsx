@@ -4,8 +4,9 @@ import { Link } from "@/components/dependent/routing";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import { docPages } from "@/components/items/nav-items";
-import { cumUseGraphPageMeta, headerNavSections } from "@/lib/pages/nav-links";
-import { dueNavHrefs, useVisibleNavSections } from "@/lib/pages/mode-nav-links";
+import { cumUseGraphPageMeta } from "@/lib/pages/nav-links";
+import { dueNavHrefs } from "@/lib/pages/mode-nav-links";
+import { useHeaderNavSections } from "./use-header-nav-sections";
 import { type DueCounts, useDueCount } from "@/lib/engine/use-due-count";
 import { LinksOutItems } from "@/components/common/LinksOutItems";
 import { CollapsibleNavLinkSections } from "@/components/common/CollapsibleNavLinkSections";
@@ -86,7 +87,7 @@ const HeaderDrawerContent = ({
   due: DueCounts | null;
   onAction: (modal: OpenedModal) => void;
 }) => {
-  const navSections = useVisibleNavSections(headerNavSections);
+  const navSections = useHeaderNavSections();
   const noAccounts = hasNoAccounts(useAccountStatus());
   const tools = (
     <>

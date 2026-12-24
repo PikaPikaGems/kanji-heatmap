@@ -1,4 +1,5 @@
 import {
+  Bookmark,
   ChartSpline,
   Eye,
   Flame,
@@ -46,6 +47,8 @@ export type NavLinkItem = {
   Icon: NavLinkIcon;
   /** The full name when `title` is short, e.g. "Writing" under "Practice". */
   ariaLabel?: string;
+  /** Shown in brackets after the title, e.g. "Edit Bookmarks (50)". */
+  count?: number;
 };
 
 /** A group of menu links under an optional small heading. */
@@ -78,6 +81,12 @@ export const masteryPageMeta = {
   href: "/mastery",
   title: "Visualize Mastery",
   description: "See how well you know each kanji",
+} as const;
+
+export const editBookmarksPageMeta = {
+  href: "/edit",
+  title: "Edit Bookmarks",
+  description: "Tap kanji to add or remove bookmarks",
 } as const;
 
 /** Bottom floating island tabs (Dashboard / Explore / Mastery). */
@@ -180,6 +189,7 @@ export const headerNavSections: NavLinkSection[] = [
       writingMasteryNavLink,
       readingMasteryNavLink,
       readingMastery2NavLink,
+      { ...editBookmarksPageMeta, Icon: Bookmark },
     ],
   },
   practiceGamesSection,

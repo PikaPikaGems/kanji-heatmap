@@ -11,6 +11,7 @@ import {
 import { Redirect } from "wouter";
 
 import {
+  CenteredScreen,
   ErrorBoundary,
   PageNotFound,
   DefaultErrorFallback,
@@ -43,6 +44,7 @@ const {
   cumUseGraphPage,
   dashboardPage,
   masteryPage,
+  editBookmarksPage,
   aboutPage,
   creditsPage,
   termsPage,
@@ -67,9 +69,9 @@ const App = () => {
     <ErrorBoundary
       details="App"
       fallback={
-        <div className="w-full pr-4">
+        <CenteredScreen>
           <DefaultErrorFallback />
-        </div>
+        </CenteredScreen>
       }
     >
       <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
@@ -128,9 +130,9 @@ const App = () => {
                   <ErrorBoundary
                     details="App"
                     fallback={
-                      <div className="w-full pr-4 mt-14">
+                      <CenteredScreen>
                         <DefaultErrorFallback />
-                      </div>
+                      </CenteredScreen>
                     }
                   >
                     <PageFadeIn>
@@ -142,6 +144,10 @@ const App = () => {
                         <Route
                           path={masteryPage.href}
                           component={masteryPage.Component}
+                        />
+                        <Route
+                          path={editBookmarksPage.href}
+                          component={editBookmarksPage.Component}
                         />
                         <Route
                           path={cumUseGraphPage.href}
@@ -171,9 +177,9 @@ const App = () => {
                           <Redirect to="/about" />
                         </Route>
                         <Route path="*">
-                          <div className="w-full pr-4 mt-14">
+                          <CenteredScreen>
                             <PageNotFound />
-                          </div>
+                          </CenteredScreen>
                         </Route>
                       </Switch>
                     </PageFadeIn>

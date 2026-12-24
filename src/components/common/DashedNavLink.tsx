@@ -10,6 +10,8 @@ type IconComponent = ComponentType<
 type DashedNavLinkProps = {
   href: string;
   title: string;
+  /** In brackets after the title. Fades in, so it can arrive late. */
+  count?: number;
   description?: string;
   Icon?: IconComponent;
   onClick?: () => void;
@@ -29,6 +31,7 @@ export const DashedNavLink = forwardRef<HTMLAnchorElement, DashedNavLinkProps>(
     {
       href,
       title,
+      count,
       description,
       Icon,
       onClick,
@@ -60,7 +63,12 @@ export const DashedNavLink = forwardRef<HTMLAnchorElement, DashedNavLinkProps>(
           <span>
             {title.slice(0, lastWordStart)}
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              {title.slice(lastWordStart)}
+              <span>
+                {title.slice(lastWordStart)}
+                {count !== undefined && (
+                  <span className="animate-fade-in-fast"> ({count})</span>
+                )}
+              </span>
               {showDot && <NotificationDot />}
             </span>
           </span>
