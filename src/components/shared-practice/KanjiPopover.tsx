@@ -116,7 +116,11 @@ export const KanjiPopover = ({
               <KanjiReadingBadges kanji={kanji} />
             </div>
             {/* Its frequency ranks, as on the kanji card. */}
-            <FrequencyBadges frequency={frequency} />
+            {frequency && (
+              <div className="mt-2">
+                <FrequencyBadges frequency={frequency} />
+              </div>
+            )}
             {/* The parts graph, more information, writing practice and the
                 parts. */}
             <div className="flex items-center justify-center gap-2 mt-4 w-full">

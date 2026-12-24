@@ -68,9 +68,9 @@ const SourceDetails = ({
  * Why a word everyone knows can rank low or be missing from some lists
  * (#447), short enough to show under the table as it is.
  */
-const WhyRankingLooksOff = () => (
+const WhyRanksDiffer = () => (
   <div className="flex flex-col gap-1 text-xs text-pretty max-w-prose">
-    <p className="font-bold">Why doesn&apos;t this ranking look right?</p>
+    <p className="font-bold">Why are the ranks so different?</p>
     <p className="text-muted-foreground">
       Each list counts its own texts with its own tools. A common word can still
       rank low when it&apos;s usually written in digits or kana (8つ, たくさん),
@@ -148,7 +148,7 @@ export const AnchorWordFrequencyRanks = ({
         </TableBody>
       </Table>
       <div className="px-2 pt-1 pb-2">
-        <WhyRankingLooksOff />
+        <WhyRanksDiffer />
       </div>
     </div>
   );
