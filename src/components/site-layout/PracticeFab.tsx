@@ -13,6 +13,7 @@ import {
 } from "@/lib/pages/nav-links";
 import { dueNavHrefs } from "@/lib/pages/mode-nav-links";
 import { totalDue, useDueCount } from "@/lib/engine/use-due-count";
+import { useEditTileColors } from "@/components/screens/EditScreen/use-edit-tile-colors";
 import { useBgSrc } from "@/hooks/routing-hooks";
 import { useLocation } from "@/components/dependent/routing/router-hooks";
 import { useScrollLockSettleRef } from "@/hooks/use-scroll-lock-fade-tick";
@@ -37,10 +38,15 @@ export const PracticeFab = () => {
   const [open, setOpen] = useState(false);
   const bgSrc = useBgSrc();
   const hasBgMeaning = bgSrc !== "none";
+  const [editTileColors] = useEditTileColors();
+  const isFrequencyColored =
+    location === "/" ||
+    (location === editBookmarksPageMeta.href && editTileColors === "frequency");
   // Secondary (contrast) only when the page heatmap bg is meaningful.
-  // Today that applies on `/` only. Once `/mastery` ships a heatmap, include
-  // it here too. `/dashboard` (and other FAB routes) always stay primary.
-  const useSecondaryVariant = location === "/" && hasBgMeaning;
+  // Today that applies on `/` and `/edit` (colored by frequency). Once
+  // `/mastery` ships a heatmap, include it here too. `/dashboard` (and other
+  // FAB routes) always stay primary.
+  const useSecondaryVariant = isFrequencyColored && hasBgMeaning;
 
   const buttonRef = useScrollLockSettleRef<HTMLButtonElement>();
   const due = useDueCount();

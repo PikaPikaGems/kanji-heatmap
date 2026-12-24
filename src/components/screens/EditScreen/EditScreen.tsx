@@ -2,6 +2,7 @@ import { lazy } from "react";
 import useHtmlDocumentTitle from "@/hooks/use-html-document-title";
 import { useIsKanjiWorkerReady } from "@/kanji-worker/kanji-worker-hooks";
 import { PageNotAvailable } from "@/components/error/PageNotAvailable";
+import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks";
 import { TileToggleContext } from "@/components/sections/KanjiHoverItem/tile-toggle-context";
 import { isAccountUiHidden } from "@/lib/engine/account-ui";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
@@ -12,24 +13,33 @@ import LoadingKanjis from "../ListScreen/KanjiList/LoadingKanjis";
 import { SuspendedKanjiList } from "../ListScreen/KanjiList/LazyKanjiList";
 import { ListScreenLayout } from "../ListScreen/ListScreenLayout";
 import { EditIsland } from "./EditIsland";
+import { useEditTileColors } from "./use-edit-tile-colors";
+import { MasteryTileColors } from "../MasteryScreen/MasteryTileColors";
 import { StudyStatusBorders } from "./StudyStatusBorders";
 import { useBookmarkToggle } from "./use-bookmark-toggle";
 
-const ItemPresentationPopover = lazy(
-  () =>
-    import("../ListScreen/ControlBar/ItemPresentation/ItemPresentationPopover")
-);
+const EditPresentationPopover = lazy(() => import("./EditPresentationPopover"));
 
 const EditTiles = () => {
   const ready = useIsKanjiWorkerReady();
+  const anchorIndexReady = useGetAnchorIndexFn() != null;
+  const [tileColors] = useEditTileColors();
   const bookmarkToggle = useBookmarkToggle();
+  const isMastery = tileColors === "mastery";
 
-  if (!ready) return <LoadingKanjis />;
+  // Mastery colors wait for the anchor index, as on /mastery.
+  if (!ready || (isMastery && !anchorIndexReady)) return <LoadingKanjis />;
 
   return (
     <TileToggleContext.Provider value={bookmarkToggle}>
       <StudyStatusBorders>
-        <SuspendedKanjiList />
+        {isMastery ? (
+          <MasteryTileColors>
+            <SuspendedKanjiList />
+          </MasteryTileColors>
+        ) : (
+          <SuspendedKanjiList />
+        )}
       </StudyStatusBorders>
     </TileToggleContext.Provider>
   );
@@ -54,7 +64,7 @@ const EditScreen = () => {
   return (
     <>
       <ListScreenLayout
-        controlBar={<ControlBar Popover={ItemPresentationPopover} />}
+        controlBar={<ControlBar Popover={EditPresentationPopover} />}
         badge={<ItemCountBadge showBookmarked={false} />}
       >
         <EditTiles />

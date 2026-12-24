@@ -27,7 +27,8 @@ export const H2 = ({ children }: { children: ReactNode }) => (
   <h2 className="mt-4 mb-2 font-bold border-b-2 border-dotted">{children}</h2>
 );
 
-const BackgroundColorSection = () => {
+/** What `/` colors its tiles by, shared with /edit. */
+export const FrequencyColorSettings = () => {
   const initialState = useBgSrc();
   const dispatch = useBgSrcDispatch();
 
@@ -37,9 +38,6 @@ const BackgroundColorSection = () => {
 
   return (
     <>
-      <H2>
-        Background Color Meaning <FreqGradientInfoIcon />
-      </H2>
       <LabeledCheckbox
         label="Attach Background Color Meaning"
         value={shouldAttachMeaning}
@@ -68,6 +66,31 @@ const BackgroundColorSection = () => {
   );
 };
 
+/** Compact or expanded tiles, and the link to the tile style settings. */
+export const DesignSettings = () => {
+  const { cardType } = useItemSettings();
+  const dispatch = useItemSettingsDispatch();
+
+  return (
+    <>
+      <H2>Design</H2>
+      <ItemTypeSwitch
+        value={cardType !== "compact"}
+        setValue={(v) => {
+          dispatch("cardType", v === false ? "compact" : "expanded");
+        }}
+      />
+      {/* Style and roundness live in User Preferences → Kanji Tiles. */}
+      <TextActionButton
+        className="-ml-1 text-xs text-muted-foreground"
+        onClick={() => openUserPreferences("kanji-tiles")}
+      >
+        Customize kanji tiles…
+      </TextActionButton>
+    </>
+  );
+};
+
 /** Design and border color settings, shared with /mastery. */
 export const CardStateSettings = () => {
   const cardState = useItemSettings();
@@ -83,20 +106,7 @@ export const CardStateSettings = () => {
 
   return (
     <>
-      <H2>Design</H2>
-      <ItemTypeSwitch
-        value={cardState.cardType !== "compact"}
-        setValue={(v) => {
-          dispatch("cardType", v === false ? "compact" : "expanded");
-        }}
-      />
-      {/* Style and roundness live in User Preferences → Kanji Tiles. */}
-      <TextActionButton
-        className="-ml-1 text-xs text-muted-foreground"
-        onClick={() => openUserPreferences("kanji-tiles")}
-      >
-        Customize kanji tiles…
-      </TextActionButton>
+      <DesignSettings />
       <H2>Border Color Meaning</H2>
       {/* mx-1.5: room for the select's focus ring, which the popover clips. */}
       <div className="mx-1.5">
@@ -157,7 +167,10 @@ export const ItemPresentationSettingsContent = () => {
   return (
     <ItemPresentationSettingsFrame>
       <CardStateSettings />
-      <BackgroundColorSection />
+      <H2>
+        Background Color Meaning <FreqGradientInfoIcon />
+      </H2>
+      <FrequencyColorSettings />
     </ItemPresentationSettingsFrame>
   );
 };
