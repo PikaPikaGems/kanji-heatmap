@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect } from "react";
+import { useCallback } from "react";
 import { notifyStorage } from "@/lib/storage";
 import { useStorageValue } from "./use-storage-value";
 
@@ -45,13 +45,19 @@ const readThemeColorIndex = () => {
   return Math.min(Math.max(stored, 0), themeColorsRgb.length - 1);
 };
 
-/** Applies + persists a theme color index without notifying other instances. */
 const applyThemeColorStyle = (colorIndex: number) => {
   document.documentElement.style.setProperty(
     "--theme-color-selected",
     themeColorsRgb[colorIndex]
   );
-  localStorage.setItem(LOCAL_STORAGE_THEME_COLOR_KEY, colorIndex.toString());
+};
+
+/**
+ * Applies the saved theme color. Called once from main.tsx, before the first
+ * render: the color picker only mounts when opened, so it can't do this.
+ */
+export const startThemeColor = () => {
+  applyThemeColorStyle(readThemeColorIndex());
 };
 
 /**
@@ -67,13 +73,8 @@ export const useCurrentThemeColor = () => {
 
   const setThemeColor = useCallback((colorIndex: number) => {
     applyThemeColorStyle(colorIndex);
+    localStorage.setItem(LOCAL_STORAGE_THEME_COLOR_KEY, colorIndex.toString());
     notifyStorage(LOCAL_STORAGE_THEME_COLOR_KEY);
-  }, []);
-
-  // Layout effect needed: applies the persisted theme color to a CSS var on
-  // the root element before paint (avoids a color flash).
-  useLayoutEffect(() => {
-    applyThemeColorStyle(readThemeColorIndex());
   }, []);
 
   return [colorIndex, setThemeColor] as [number, (colorIndex: number) => void];
