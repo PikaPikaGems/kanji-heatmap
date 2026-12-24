@@ -11,6 +11,7 @@ import { SegmentedTabsList } from "@/components/ui/segmented-tabs";
 import { Tabs } from "@/components/ui/tabs";
 import { AnchorWordFrequencyRanks } from "./AnchorWordFrequencyRanks";
 import { Accordion } from "@/components/ui/accordion";
+import SimpleAccordion from "@/components/common/SimpleAccordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { WordTagBadges } from "./WordTagBadges";
 import { WordFrequencyTags } from "./WordFrequencyTags";
@@ -265,38 +266,72 @@ const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
 const GENERAL = "General";
 
 /**
- * One anchor word in collapsible parts, like Character Structure: General
- * (open at first), Frequency Ranks (when the word is in a list), Vocabulary
- * Details, and AI Explain (only with AI study tools set up).
+ * One anchor word in collapsible parts: General (open at first), Frequency
+ * Ranks (when the word is in a list), Vocabulary Details, and AI Explain (only
+ * with AI study tools set up). Small headers inside the kanji details' own
+ * Anchor Words section, like Character Structure; in the modal there is no
+ * section around them, so they get the kanji drawer's big headers.
  */
-const AnchorWordPanel = ({ anchor }: { anchor: AnchorWord }) => {
+const AnchorWordPanel = ({
+  anchor,
+  inModal,
+}: {
+  anchor: AnchorWord;
+  inModal: boolean;
+}) => {
   const [aiSettings] = useAiExplainSettings();
   const { word, readings, englishGloss, ranks } = anchor;
 
+  const sections: { title: string; content: ReactNode }[] = [
+    { title: GENERAL, content: <AnchorWordGeneral anchor={anchor} /> },
+    ...(hasAnchorRanks(ranks)
+      ? [
+          {
+            title: "Frequency Ranks",
+            content: <AnchorWordFrequencyRanks word={word} ranks={ranks} />,
+          },
+        ]
+      : []),
+    { title: "Vocabulary Details", content: <VocabDetailsComingSoon /> },
+    ...(isAiToolReady(aiSettings, "anchorWord")
+      ? [
+          {
+            title: "AI Explain",
+            content: (
+              <Suspense
+                fallback={<SectionLoading label="Loading AI controls" />}
+              >
+                <AnchorWordDetails
+                  word={word}
+                  reading={readings.join("・")}
+                  englishGloss={englishGloss}
+                />
+              </Suspense>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  if (inModal) {
+    return sections.map(({ title, content }) => (
+      <SimpleAccordion
+        key={title}
+        trigger={title}
+        defaultOpen={title === GENERAL}
+      >
+        {content}
+      </SimpleAccordion>
+    ));
+  }
+
   return (
     <Accordion type="multiple" defaultValue={[GENERAL]} className="pl-4">
-      <SubsectionAccordionItem title={GENERAL}>
-        <AnchorWordGeneral anchor={anchor} />
-      </SubsectionAccordionItem>
-      {hasAnchorRanks(ranks) && (
-        <SubsectionAccordionItem title="Frequency Ranks">
-          <AnchorWordFrequencyRanks word={word} ranks={ranks} />
+      {sections.map(({ title, content }) => (
+        <SubsectionAccordionItem key={title} title={title}>
+          {content}
         </SubsectionAccordionItem>
-      )}
-      <SubsectionAccordionItem title="Vocabulary Details">
-        <VocabDetailsComingSoon />
-      </SubsectionAccordionItem>
-      {isAiToolReady(aiSettings, "anchorWord") && (
-        <SubsectionAccordionItem title="AI Explain">
-          <Suspense fallback={<SectionLoading label="Loading AI controls" />}>
-            <AnchorWordDetails
-              word={word}
-              reading={readings.join("・")}
-              englishGloss={englishGloss}
-            />
-          </Suspense>
-        </SubsectionAccordionItem>
-      )}
+      ))}
     </Accordion>
   );
 };
@@ -306,14 +341,20 @@ type AnchorTab = "main" | "secondary";
 type KanjiAnchors = { main: AnchorWord; secondary: AnchorWord | null };
 
 /** One panel, or Main / Secondary tabs when there is a secondary word. */
-const AnchorWordTabs = ({ anchors }: { anchors: KanjiAnchors }) => {
+const AnchorWordTabs = ({
+  anchors,
+  inModal = false,
+}: {
+  anchors: KanjiAnchors;
+  inModal?: boolean;
+}) => {
   const [tab, setTab] = useState<AnchorTab>("main");
   const { main, secondary } = anchors;
   // Arrowing to a kanji without a secondary word falls back to the main one.
   const shown: AnchorTab = secondary ? tab : "main";
 
   if (!secondary) {
-    return <AnchorWordPanel anchor={main} />;
+    return <AnchorWordPanel anchor={main} inModal={inModal} />;
   }
 
   return (
@@ -332,7 +373,10 @@ const AnchorWordTabs = ({ anchors }: { anchors: KanjiAnchors }) => {
         />
       </div>
       <div key={shown} className="pt-2 animate-fade-in-fast">
-        <AnchorWordPanel anchor={shown === "main" ? main : secondary} />
+        <AnchorWordPanel
+          anchor={shown === "main" ? main : secondary}
+          inModal={inModal}
+        />
       </div>
     </Tabs>
   );
@@ -365,7 +409,7 @@ const AnchorWordsModal = ({
       bodyClassName="px-6"
     >
       <div className="space-y-3 text-left">
-        <AnchorWordTabs anchors={anchors} />
+        <AnchorWordTabs anchors={anchors} inModal />
         <div className="pt-6 pl-2">
           <WhatIsARepresentativeStudyWord />
         </div>
