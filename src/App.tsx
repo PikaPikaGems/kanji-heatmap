@@ -43,6 +43,7 @@ const {
   cumUseGraphPage,
   dashboardPage,
   masteryPage,
+  editBookmarksPage,
   aboutPage,
   creditsPage,
   termsPage,
@@ -142,6 +143,10 @@ const App = () => {
                         <Route
                           path={masteryPage.href}
                           component={masteryPage.Component}
+                        />
+                        <Route
+                          path={editBookmarksPage.href}
+                          component={editBookmarksPage.Component}
                         />
                         <Route
                           path={cumUseGraphPage.href}

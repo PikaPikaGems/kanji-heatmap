@@ -80,6 +80,12 @@ export const masteryPageMeta = {
   description: "See how well you know each kanji",
 } as const;
 
+export const editBookmarksPageMeta = {
+  href: "/edit",
+  title: "Edit Bookmarks",
+  description: "Tap kanji to add or remove bookmarks",
+} as const;
+
 /** Bottom floating island tabs (Dashboard / Explore / Mastery). */
 export const floatingIslandNavLinks: NavLinkItem[] = [
   { ...dashboardPageMeta, Icon: LayoutDashboard },

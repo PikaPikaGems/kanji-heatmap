@@ -9,6 +9,7 @@ import {
   FillTheKanjiScreen,
   DashboardScreen,
   MasteryScreen,
+  EditScreen,
 } from "@/components/screens";
 import {
   RecognitionPracticeV1Screen,
@@ -33,6 +34,7 @@ import {
 import {
   cumUseGraphPageMeta,
   dashboardPageMeta,
+  editBookmarksPageMeta,
   exploreKanjiPageMeta,
   masteryPageMeta,
 } from "@/lib/pages/nav-links";
@@ -55,6 +57,11 @@ const dashboardPage = {
 const masteryPage = {
   ...masteryPageMeta,
   Component: MasteryScreen,
+};
+
+const editBookmarksPage = {
+  ...editBookmarksPageMeta,
+  Component: EditScreen,
 };
 
 const aboutPage = {
@@ -126,6 +133,7 @@ const pageItems = {
   cumUseGraphPage,
   dashboardPage,
   masteryPage,
+  editBookmarksPage,
   aboutPage,
   creditsPage,
   termsPage,

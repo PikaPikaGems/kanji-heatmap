@@ -10,6 +10,7 @@ import { SpeedKatakanaScreen } from "./SpeedKatakanaScreen";
 import { FillTheKanjiScreen } from "./FillTheKanjiScreen";
 import { DashboardScreen } from "./DashboardScreen";
 import { MasteryScreen } from "./MasteryScreen";
+import { EditScreen } from "./EditScreen";
 
 export {
   CumUseScreen,
@@ -22,4 +23,5 @@ export {
   FillTheKanjiScreen,
   DashboardScreen,
   MasteryScreen,
+  EditScreen,
 };

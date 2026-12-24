@@ -22,10 +22,12 @@ const KnownBadge = () => {
 const ItemsCountLayout = ({
   count,
   hiddenByFilters = false,
+  showBookmarked,
 }: {
   count: number | null;
   /** Filters hid some matches: a dot in the chip says so. */
   hiddenByFilters?: boolean;
+  showBookmarked: boolean;
 }) => {
   return (
     // Always absolute so this never joins the ControlBar flex row and
@@ -47,19 +49,24 @@ const ItemsCountLayout = ({
           {KANJI_COUNT !== count ? "Matched" : ""}
         </div>
       ) : null}
-      <KnownBadge />
+      {showBookmarked && <KnownBadge />}
     </div>
   );
 };
 
-export const ItemCountBadge = () => {
+export const ItemCountBadge = ({
+  showBookmarked = true,
+}: {
+  /** The "✓ 50 Bookmarked" chip; /edit shows that count in its island. */
+  showBookmarked?: boolean;
+}) => {
   const result = useKanjiSearchResult();
   const searchSettings = useSearchSettings();
   const { type, text } = searchSettings.textSearch;
   const kanjiChars = [...new Set(text.split("").filter(isKanji))];
 
   if (result.data?.length == null) {
-    return <ItemsCountLayout count={null} />;
+    return <ItemsCountLayout count={null} showBookmarked={showBookmarked} />;
   }
 
   // Count the tiles the list shows (getFinalResults), not the kanji typed.
@@ -71,9 +78,15 @@ export const ItemCountBadge = () => {
       <ItemsCountLayout
         count={shown}
         hiddenByFilters={shown < kanjiChars.length}
+        showBookmarked={showBookmarked}
       />
     );
   }
 
-  return <ItemsCountLayout count={result.data.length} />;
+  return (
+    <ItemsCountLayout
+      count={result.data.length}
+      showBookmarked={showBookmarked}
+    />
+  );
 };

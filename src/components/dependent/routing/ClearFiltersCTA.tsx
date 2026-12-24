@@ -1,4 +1,4 @@
-import { useSearchParams } from "@/hooks/routing-hooks";
+import { useSearchParams, useUrlLocation } from "@/hooks/routing-hooks";
 import { cnTextLink } from "@/lib/generic-cn";
 import { useSearchSettings } from "@/providers/search-settings-hooks";
 import { hasNoFilters } from "@/lib/results-utils";
@@ -36,6 +36,7 @@ export const ClearFiltersCTA = ({
   const settings = useSearchSettings();
 
   const link = useClearedUrl();
+  const location = useUrlLocation();
   const noFilters = hasNoFilters(settings);
 
   if (noFilters) {
@@ -45,7 +46,7 @@ export const ClearFiltersCTA = ({
   return (
     <>
       Try
-      <Link to={`/?${link}`} className={cnTextLink}>
+      <Link to={`${location}?${link}`} className={cnTextLink}>
         clearing your filters
       </Link>
       to see more results.

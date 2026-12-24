@@ -5,9 +5,11 @@ import { useSyncAttention } from "@/components/dependent/account/old-pending";
 import { useLocation } from "@/components/dependent/routing/router-hooks";
 import { docPages } from "@/components/items/nav-items";
 import { useNetworkState } from "@/hooks/use-network-state";
+import { useBookmarkError } from "@/lib/engine/bookmark-error";
 import { useDataDownload } from "@/lib/engine/data-download";
 import {
   dashboardPageMeta,
+  editBookmarksPageMeta,
   exploreKanjiPageMeta,
   masteryPageMeta,
 } from "@/lib/pages/nav-links";
@@ -39,6 +41,7 @@ const LOGGED_OUT_BANNER_PATHS: string[] = [
   exploreKanjiPageMeta.href,
   dashboardPageMeta.href,
   masteryPageMeta.href,
+  editBookmarksPageMeta.href,
 ];
 
 /** The bar is inverted (light text on dark), and smaller on phones. */
@@ -90,14 +93,15 @@ const OfflineBanner = () => (
 
 /**
  * Fixed bottom banner, one message at a time, the first that applies (the
- * same order as `getWriteBlocker`, so every screen names the same problem):
+ * same order as `getWriteBlocker`, so every screen names the same problem).
+ * A bookmark that just failed to save on /edit goes before all of them:
  * 1. the account's data hasn't downloaded (Download now, or go online),
  * 2. the account can't save (no premium; Learn more). Before saving paused:
  *    syncing can't unpause it while the server refuses the uploads,
  * 3. saving is paused until this device syncs (Learn more, or go online),
  * 4. offline,
  * 5. changes have waited over a week to upload (Learn more),
- * 6. logged out, on the home page, dashboard and mastery page only.
+ * 6. logged out, on the home page, dashboard, mastery and edit pages only.
  * Never on the about, credit, terms and privacy pages.
  */
 const BottomBanner = () => {
@@ -106,9 +110,11 @@ const BottomBanner = () => {
   const account = useAccountStatus();
   const download = useDataDownload();
   const attention = useSyncAttention();
+  const bookmarkError = useBookmarkError();
 
   if (NO_BANNER_PATHS.includes(location)) return null;
 
+  if (bookmarkError) return <NoticeBanner>{bookmarkError}</NoticeBanner>;
   if (download !== "ready") {
     return (
       <NoticeBanner>
