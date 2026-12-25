@@ -26,7 +26,7 @@ const HOW_IT_WORKS = [
   {
     question: "How do we choose them?",
     answer:
-      "We show a sound hint when it's worth remembering: it works for at least 2 other kanji and is right at least half the time. If only one other kanji uses the part, we show it when the two always share the same onyomi. A few very useful parts are right a little less often.",
+      "A part must be right for at least 2 kanji, and for at least half of the kanji that have it. If the part is a kanji itself, we count it too.",
   },
 ];
 
