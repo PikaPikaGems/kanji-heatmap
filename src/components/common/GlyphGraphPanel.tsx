@@ -82,8 +82,11 @@ const useGlyphGraphData = (kanji: string) => {
   return loaded;
 };
 
-/** A group of strokes with no name of its own (𠔉 馬 together, in 騰). */
-const GRAPH_LABELS = { group: "unnamed group" };
+/**
+ * No text for a group with no name of its own (𠔉 馬 together, in 騰): its
+ * dashed tile and stroke range are enough.
+ */
+const GRAPH_LABELS = { group: "" };
 
 /** What the graph shows; the tools above it set all but the last two. */
 type GraphView = GlyphGraphDefaults & {
