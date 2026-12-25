@@ -15,6 +15,8 @@ export type DebugInfoSnapshot = {
   online: boolean;
   effectiveType?: NetworkState["effectiveType"];
   saveData?: boolean;
+  /** The site this copy runs from: an installed app shows no address bar. */
+  site: string;
   version: string;
   /**
    * The study engine's release and the engine API this build was compiled
@@ -70,7 +72,7 @@ export const formatDebugInfoForClipboard = (
     );
   }
 
-  lines.push("", `App Version: ${info.version}`);
+  lines.push("", `Site: ${info.site}`, `App Version: ${info.version}`);
   if (info.engineVersion) lines.push(`KH Engine: ${info.engineVersion}`);
 
   return lines.join("\n");
@@ -131,6 +133,7 @@ export function useDebugInfo(): DebugInfoSnapshot {
     online,
     effectiveType,
     saveData,
+    site: window.location.host,
     version: __BUILD_TIMESTAMP__,
     engineVersion:
       engine.status === "ready"
