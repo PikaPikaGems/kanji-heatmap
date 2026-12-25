@@ -82,6 +82,9 @@ const useGlyphGraphData = (kanji: string) => {
   return loaded;
 };
 
+/** A group of strokes with no name of its own (𠔉 馬 together, in 騰). */
+const GRAPH_LABELS = { group: "unnamed group" };
+
 /** What the graph shows; the tools above it set all but the last two. */
 type GraphView = GlyphGraphDefaults & {
   /** The tapped part's path; "" is the kanji. */
@@ -163,6 +166,7 @@ const Graph = ({
           show={show}
           getKanjiPartLabel={label}
           getSingleStrokeLabel={label}
+          labels={GRAPH_LABELS}
           showPartTypeIconLabel={null}
           // The sound part is lime, as on the card (never the kanji itself).
           getKanjiPartClassName={(part, kanji) =>
