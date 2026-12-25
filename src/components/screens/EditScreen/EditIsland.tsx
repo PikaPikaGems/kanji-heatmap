@@ -70,7 +70,8 @@ export const EditIsland = () => (
       aria-label="Home"
       className={cn(
         ISLAND_ITEM_CN,
-        "w-9 text-muted-foreground hover:text-foreground"
+        // Wider than w-9: the same 20px around the icon as in the bookmarks half.
+        "w-11 text-muted-foreground hover:text-foreground"
       )}
     >
       <House className="size-3.5" strokeWidth={2.25} aria-hidden="true" />

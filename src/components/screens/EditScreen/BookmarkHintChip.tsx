@@ -4,7 +4,7 @@ import { HintChip } from "@/components/common/HintChip";
 import { clearBookmarkHint, useBookmarkHint } from "./bookmark-hint";
 
 /**
- * "Bookmarked" / "Bookmark removed" over the top edge of the tapped tile,
+ * "Bookmarked 四" / "Removed 四" over the top edge of the tapped tile,
  * where a finger doesn't cover it. In the body, placed on the page (not the
  * viewport), so it scrolls along with its tile.
  */
@@ -33,7 +33,7 @@ export const BookmarkHintChip = () => {
         ) : (
           <BookmarkX className="size-3" aria-hidden="true" />
         )}
-        {isAdded ? "Bookmarked" : "Bookmark removed"}
+        {isAdded ? "Bookmarked" : "Removed"} {hint.kanji}
       </HintChip>
     </div>,
     document.body

@@ -80,7 +80,12 @@ export const useBookmarkToggle = (): TileToggle => {
         return showSaveError(kanji, copyForCode(result.error.code));
       }
       if (isOpen.current) {
-        showBookmarkHint({ change: isRemoving ? "removed" : "added", x, y });
+        showBookmarkHint({
+          kanji,
+          change: isRemoving ? "removed" : "added",
+          x,
+          y,
+        });
       }
     } catch (error) {
       // The engine throws for storage errors other than a full device.

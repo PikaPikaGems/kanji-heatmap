@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 export type BookmarkHint = {
+  kanji: string;
   change: "added" | "removed";
   /** The middle of the tapped tile's top edge, in page coordinates. */
   x: number;
