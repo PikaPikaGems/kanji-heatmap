@@ -49,8 +49,8 @@ export const BOOK_TAGS: {
   { id: "bun3", label: "Bun N3", jlpt: "n3", series: "bun", level: 3 },
   { id: "bun2", label: "Bun N2", jlpt: "n2", series: "bun", level: 4 },
   { id: "bun1", label: "Bun N1", jlpt: "n1", series: "bun", level: 5 },
-  { id: "jpdb6k", label: "Top 6k JPDB", color: "skyBlue" },
-  { id: "jiten6k", label: "Top 6k Jiten Moe", color: "skyBlue" },
+  { id: "jpdb6k", label: "JPDB 6k", color: "skyBlue" },
+  { id: "jiten6k", label: "Jiten Moe 6k", color: "skyBlue" },
   {
     id: "core1",
     label: "Core 1",
