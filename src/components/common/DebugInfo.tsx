@@ -198,6 +198,7 @@ const DebugInfoBody = () => {
               </DebugRow>
             </>
           )}
+          <DebugRow label="Site">{info.site}</DebugRow>
           <DebugRow label="App Version">
             <span className="font-mono">v{info.version}</span>
           </DebugRow>
