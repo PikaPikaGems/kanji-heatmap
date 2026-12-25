@@ -1,11 +1,11 @@
-import { ArrowLeft, Bookmark } from "lucide-react";
+import { Bookmark, House } from "lucide-react";
 import { Link } from "@/components/dependent/routing";
 import {
   ISLAND_ITEM_CN,
   IslandFrame,
 } from "@/components/site-layout/IslandFrame";
 import { useBookmarksSearch } from "@/hooks/use-bookmarks-search";
-import { getLastIslandPage } from "@/lib/last-island-page";
+import { exploreKanjiPageMeta } from "@/lib/pages/nav-links";
 import { defaultSearchTextSettings } from "@/lib/settings/search-settings-adapter";
 import type { TextSearch } from "@/lib/settings/settings";
 import { cn } from "@/lib/utils";
@@ -61,20 +61,19 @@ const BookmarksSearchButton = () => {
 };
 
 /**
- * /bookmarks/edit's own island: back to the last page, and the bookmarks
- * search.
+ * /bookmarks/edit's own island: home (`/`), and the bookmarks search.
  */
 export const EditIsland = () => (
   <IslandFrame label="Edit bookmarks">
     <Link
-      href={getLastIslandPage()}
-      aria-label="Back"
+      href={exploreKanjiPageMeta.href}
+      aria-label="Home"
       className={cn(
         ISLAND_ITEM_CN,
         "w-9 text-muted-foreground hover:text-foreground"
       )}
     >
-      <ArrowLeft className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
+      <House className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
     </Link>
     <span
       aria-hidden="true"

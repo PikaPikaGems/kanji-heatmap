@@ -15,6 +15,7 @@ import { ItemCountBadge } from "../ListScreen/ControlBar/ItemCountBadge";
 import LoadingKanjis from "../ListScreen/KanjiList/LoadingKanjis";
 import { SuspendedKanjiList } from "../ListScreen/KanjiList/LazyKanjiList";
 import { ListScreenLayout } from "../ListScreen/ListScreenLayout";
+import { BookmarkHintChip } from "./BookmarkHintChip";
 import { EditIsland } from "./EditIsland";
 import { useEditTileColors } from "./use-edit-tile-colors";
 import { MasteryTileColors } from "../MasteryScreen/MasteryTileColors";
@@ -94,6 +95,7 @@ const EditScreen = () => {
         <EditTiles />
       </ListScreenLayout>
       <EditIsland />
+      <BookmarkHintChip />
     </>
   );
 };

@@ -19,6 +19,7 @@ import {
 import { useEngineApi } from "@/lib/engine/use-engine-query";
 import { useBookmarkedKanji } from "@/lib/engine/use-kanji-sets";
 import { openWriteBlockedDialog } from "@/lib/engine/write-blocked-dialog";
+import { clearBookmarkHint, showBookmarkHint } from "./bookmark-hint";
 
 /** The app's own dialog for each reason a bookmark can't be saved. */
 const BLOCKER_DIALOGS: Partial<Record<WriteBlocker, () => void>> = {
@@ -30,6 +31,12 @@ const BLOCKER_DIALOGS: Partial<Record<WriteBlocker, () => void>> = {
   outbox_stale: openSyncNowDialog,
 };
 
+/**
+ * Keeps the hint below the fixed control bar and its "2426 Items" badge, for
+ * tiles in the first row or scrolled partly under the bar.
+ */
+const HINT_MIN_TOP_PX = 132;
+
 /** Adds or removes one kanji's bookmark per tap, saved right away. */
 export const useBookmarkToggle = (): TileToggle => {
   const api = useEngineApi();
@@ -40,14 +47,16 @@ export const useBookmarkToggle = (): TileToggle => {
   const saving = useRef(new Set<string>());
   const isOpen = useRef(false);
 
-  // Effect needed: the message lives in an external store (the bottom banner
-  // reads it), so it has to be cleared when the screen goes away. A save that
-  // fails after that stays quiet, or its message would show on other pages.
+  // Effect needed: the error and the hint live in external stores (the bottom
+  // banner and the chip read them), so they have to be cleared when the screen
+  // goes away. A save that ends after that stays quiet, or its message would
+  // show on other pages.
   useEffect(() => {
     isOpen.current = true;
     return () => {
       isOpen.current = false;
       setBookmarkError(null);
+      clearBookmarkHint();
     };
   }, []);
 
@@ -55,14 +64,24 @@ export const useBookmarkToggle = (): TileToggle => {
     if (isOpen.current) setBookmarkError(`Couldn't save ${kanji}. ${reason}`);
   };
 
-  const save = async (kanji: string) => {
+  const save = async (kanji: string, tile: HTMLElement) => {
     if (!api || saving.current.has(kanji)) return;
     saving.current.add(kanji);
+    const isRemoving = bookmarks.kanji.has(kanji);
+    // Measured before saving: the tile can scroll out of the list meanwhile.
+    const { left, top, width } = tile.getBoundingClientRect();
+    const x = left + width / 2 + window.scrollX;
+    const y = Math.max(top, HINT_MIN_TOP_PX) + window.scrollY;
     try {
-      const result = bookmarks.kanji.has(kanji)
+      const result = isRemoving
         ? await api.bookmarks.remove(kanji)
         : await api.bookmarks.add(kanji);
-      if (!result.ok) showSaveError(kanji, copyForCode(result.error.code));
+      if (!result.ok) {
+        return showSaveError(kanji, copyForCode(result.error.code));
+      }
+      if (isOpen.current) {
+        showBookmarkHint({ change: isRemoving ? "removed" : "added", x, y });
+      }
     } catch (error) {
       // The engine throws for storage errors other than a full device.
       console.error("Couldn't save a bookmark", error);
@@ -72,7 +91,7 @@ export const useBookmarkToggle = (): TileToggle => {
     }
   };
 
-  const toggle = (kanji: string) => {
+  const toggle = (kanji: string, tile: HTMLElement) => {
     if (blocker === "loading") return;
     setBookmarkError(null);
     if (blocker) {
@@ -92,7 +111,7 @@ export const useBookmarkToggle = (): TileToggle => {
     if (bookmarks.status !== "ready") {
       return setBookmarkError("Couldn't load your bookmarks.");
     }
-    void save(kanji);
+    void save(kanji, tile);
   };
 
   return { isOn: (kanji) => bookmarks.kanji.has(kanji), toggle };

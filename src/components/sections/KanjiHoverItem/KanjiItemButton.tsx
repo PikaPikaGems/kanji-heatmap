@@ -43,9 +43,9 @@ const KanjiItemButton = forwardRef<HTMLButtonElement, TriggerProps>(
         <button
           className={`${btnCn}`}
           aria-pressed={pressed}
-          onClick={() => {
+          onClick={(e) => {
             onClick?.();
-            onTap(kanji);
+            onTap(kanji, e.currentTarget);
           }}
           ref={ref}
           {...rest}
@@ -59,9 +59,9 @@ const KanjiItemButton = forwardRef<HTMLButtonElement, TriggerProps>(
       <button
         className={`${btnCn}`}
         aria-pressed={pressed}
-        onClick={() => {
+        onClick={(e) => {
           onClick?.();
-          onTap(kanji);
+          onTap(kanji, e.currentTarget);
         }}
         ref={ref}
         {...rest}
