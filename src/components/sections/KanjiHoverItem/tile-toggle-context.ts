@@ -2,7 +2,8 @@ import { createContext } from "react";
 
 export type TileToggle = {
   isOn: (kanji: string) => boolean;
-  toggle: (kanji: string) => void;
+  /** `tile` is the tapped button, to place a message at it. */
+  toggle: (kanji: string, tile: HTMLElement) => void;
 };
 
 /**
