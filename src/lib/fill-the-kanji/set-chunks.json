@@ -154,13 +154,18 @@
       "5d5a4503"
     ]
   },
-  "essential-verbs-counters": {
-    "version": "512d3b94",
+  "essential-verbs": {
+    "version": "3291bdc0",
     "chunks": [
-      "edccc776",
-      "bf0e6c49",
-      "1893ad51",
-      "e5fee25c"
+      "e64145b3",
+      "be563731",
+      "16e2da9d"
+    ]
+  },
+  "counters": {
+    "version": "88f175c5",
+    "chunks": [
+      "6da4e197"
     ]
   },
   "emoji": {

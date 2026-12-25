@@ -25,11 +25,8 @@ export const FILL_THE_KANJI_SETS = [
   { id: "beginner-1", label: "🌱 Basic", unit: "sentences" },
   { id: "beginner-2", label: "☘️ Common", unit: "sentences" },
   { id: "beginner-3", label: "🌷 Fluent", unit: "sentences" },
-  {
-    id: "essential-verbs-counters",
-    label: "🏃 Essential Verbs and Counters",
-    unit: "sentences",
-  },
+  { id: "essential-verbs", label: "🏃 Essential Verbs", unit: "phrases" },
+  { id: "counters", label: "🔢 Counters", unit: "sentences" },
   { id: "emoji", label: "😀 Emoji", unit: "emoji" },
 ] as const;
 
@@ -54,6 +51,6 @@ export const FILL_THE_KANJI_SET_GROUPS: {
   },
   {
     title: "Verbs, Counters and Emojis",
-    setIds: ["essential-verbs-counters", "emoji"],
+    setIds: ["essential-verbs", "counters", "emoji"],
   },
 ];
