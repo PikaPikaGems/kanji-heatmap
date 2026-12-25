@@ -4,39 +4,40 @@ import { useStorageValue } from "./use-storage-value";
 
 const LOCAL_STORAGE_THEME_COLOR_KEY = "theme-color";
 
-// Only store RGB values (28 = 4×7 grid). People's choice is saved by position:
-// add new colors at the end, and never reorder or remove one. Avoid colors near
-// the bookmark borders (green-500, lime-500), which would hide them.
+// Only store RGB values (28 = 4×7 grid), in color wheel order: sorted by hue,
+// going once around from the default, which must stay first. Put a new color at
+// its place on the wheel. People's choice is saved by position, so that shifts
+// the saved color of anyone who picked a later one. Avoid colors near the
+// bookmark borders (green-500, lime-500), which would hide them.
 export const themeColorsRgb = [
   "25, 60, 184", // blue-700 (default)
-  "9, 4, 251", // #0904FB
-  "59, 130, 246", // blue-500
   "99, 102, 241", // indigo-500
-  "0, 170, 255", // punchier sky
-  "14, 116, 144", // cyan-700: readable with white text
+  "9, 4, 251", // #0904FB
+  "124, 58, 237", // violet-600
+  "168, 85, 247", // violet-500
+  "147, 51, 234", // purple-600
+  "88, 28, 135", // grape
+  "170, 0, 255", // electric violet
+  "134, 25, 143", // plum
+  "157, 95, 140", // mauve
+  "251, 2, 168", // fuchsia-600
+  "136, 19, 79", // pink-900
+  "236, 72, 153", // pink-500
+  "219, 39, 119", // pink-700
+  "225, 29, 72", // rose-600
+  "220, 38, 38", // red-600
+  "240, 84, 84", // coral
+  "154, 52, 18", // orange-800
+  "234, 88, 12", // orange-600
+  "251, 146, 60", // amber-400
+  "245, 158, 11", // amber-500
+  "22, 101, 52", // forest green
   "20, 184, 166", // teal-500
   "17, 94, 89", // deep teal
-  "22, 101, 52", // forest green
-  "134, 25, 143", // plum
-  // "250, 204, 21", // yellow-400
-  "245, 158, 11", // amber-500
-  "251, 146, 60", // amber-400
-  "234, 88, 12", // orange-600
-  "154, 52, 18", // orange-800
-  "220, 38, 38", // red-600
-  "136, 19, 79", // pink-900
-  "225, 29, 72", // rose-600
-  "219, 39, 119", // pink-700
-  "236, 72, 153", // pink-500
-  "251, 2, 168", // fuchsia-600
-  "170, 0, 255", // electric violet
-  "147, 51, 234", // purple-600
-  "168, 85, 247", // violet-500
-  "124, 58, 237", // violet-600
-  "88, 28, 135", // grape
-  "157, 95, 140", // mauve
-  "240, 84, 84", // coral
+  "14, 116, 144", // cyan-700: readable with white text
+  "0, 170, 255", // punchier sky
   "12, 74, 110", // deep sea blue
+  "59, 130, 246", // blue-500
 ];
 
 const readThemeColorIndex = () => {
