@@ -640,12 +640,29 @@ const handleRadicalPopoverText = requirePayload(
   }
 );
 
+/**
+ * sound_parts.json lists only the other kanji that use a part. A part that is
+ * a kanji is counted too: 五 is ご like 語, while 意 is い, not おく like 億.
+ */
 const handleSoundPart = requirePayload(
   async (part: string): Promise<SoundPartInfo | null> => {
-    const entry = (await loadSoundParts())[part];
+    const [main, soundParts, generalInfo] = await Promise.all([
+      CORE,
+      loadSoundParts(),
+      loadGeneralInfo(),
+    ]);
+    const entry = soundParts[part];
     if (entry == null) return null;
     const [right, wrong, ownReading] = entry;
-    return { right: [...right], wrong: [...wrong], ownReading };
+    const info = { right: [...right], wrong: [...wrong], ownReading };
+
+    // Official readings but no onyomi (且 is only か.つ): nothing to guess.
+    const { officialOn, officialKun } = generalInfo[part] ?? {};
+    const hasNoOnyomi = officialOn?.size === 0 && (officialKun?.size ?? 0) > 0;
+    if (main[part] == null || hasNoOnyomi) return info;
+
+    if (ownReading === "") return { ...info, right: [part, ...info.right] };
+    return { ...info, wrong: [part, ...info.wrong] };
   }
 );
 
