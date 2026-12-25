@@ -57,7 +57,9 @@ const ItemsCountLayout = ({
 export const ItemCountBadge = ({
   showBookmarked = true,
 }: {
-  /** The "✓ 50 Bookmarked" chip; /edit shows that count in its island. */
+  /**
+   * The "✓ 50 Bookmarked" chip; /bookmarks/edit shows that count in its island.
+   */
   showBookmarked?: boolean;
 }) => {
   const result = useKanjiSearchResult();

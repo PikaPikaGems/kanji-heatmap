@@ -27,7 +27,7 @@ export const H2 = ({ children }: { children: ReactNode }) => (
   <h2 className="mt-4 mb-2 font-bold border-b-2 border-dotted">{children}</h2>
 );
 
-/** What `/` colors its tiles by, shared with /edit. */
+/** What `/` colors its tiles by, shared with /bookmarks/edit. */
 export const FrequencyColorSettings = () => {
   const initialState = useBgSrc();
   const dispatch = useBgSrcDispatch();

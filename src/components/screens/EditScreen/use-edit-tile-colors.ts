@@ -6,7 +6,7 @@ export type EditTileColors = "frequency" | "mastery";
 
 const DEFAULTS: { tileColors: EditTileColors } = { tileColors: "frequency" };
 
-/** What the tile colors on /edit mean, remembered on this device. */
+/** What the tile colors on /bookmarks/edit mean, remembered on this device. */
 export const useEditTileColors = (): [
   EditTileColors,
   (next: EditTileColors) => void,

@@ -60,7 +60,10 @@ const BookmarksSearchButton = () => {
   );
 };
 
-/** /edit's own island: back to the last page, and the bookmarks search. */
+/**
+ * /bookmarks/edit's own island: back to the last page, and the bookmarks
+ * search.
+ */
 export const EditIsland = () => (
   <IslandFrame label="Edit bookmarks">
     <Link

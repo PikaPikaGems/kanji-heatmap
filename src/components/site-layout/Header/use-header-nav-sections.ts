@@ -10,7 +10,7 @@ import { toSearchParams } from "@/lib/settings/search-settings-adapter";
 
 /**
  * The sidebar's sections. "Edit Bookmarks" carries the number of bookmarks
- * and opens /edit with all of them filled in as a multi-kanji search.
+ * and opens /bookmarks/edit with all of them filled in as a multi-kanji search.
  */
 export const useHeaderNavSections = (): NavLinkSection[] => {
   const sections = useVisibleNavSections(headerNavSections);

@@ -44,7 +44,9 @@ const BackgroundColorTabs = () => {
   );
 };
 
-/** Item presentation on /edit, where borders always show study status. */
+/**
+ * Item presentation on /bookmarks/edit, where borders always show study status.
+ */
 const EditPresentationPopover = ({
   initiallyOpen = false,
 }: {
