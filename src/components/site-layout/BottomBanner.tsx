@@ -94,7 +94,7 @@ const OfflineBanner = () => (
 /**
  * Fixed bottom banner, one message at a time, the first that applies (the
  * same order as `getWriteBlocker`, so every screen names the same problem).
- * A bookmark that just failed to save on /edit goes before all of them:
+ * A bookmark that just failed to save on /bookmarks/edit goes before all of them:
  * 1. the account's data hasn't downloaded (Download now, or go online),
  * 2. the account can't save (no premium; Learn more). Before saving paused:
  *    syncing can't unpause it while the server refuses the uploads,

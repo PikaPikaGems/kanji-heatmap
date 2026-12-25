@@ -17,7 +17,7 @@ import { MeasureIntro } from "./MeasureIntro";
 import { BookmarkedHighlightSwitch } from "./BookmarkedHighlightSwitch";
 import { useHeatmapMetric } from "./use-heatmap-metric";
 
-/** What /mastery colors its tiles by, shared with /edit. */
+/** What /mastery colors its tiles by, shared with /bookmarks/edit. */
 export const MasteryColorSettings = () => {
   const [metric, setMetric] = useHeatmapMetric();
   const measure = getHeatmapMeasure(metric);

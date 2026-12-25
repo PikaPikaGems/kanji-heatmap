@@ -9,5 +9,5 @@ export const rememberIslandPage = (path: string) => {
   if (ISLAND_PATHS.has(path)) lastPage = path;
 };
 
-/** Where the "←" on /edit goes back to. */
+/** Where the "←" on /bookmarks/edit goes back to. */
 export const getLastIslandPage = () => lastPage;

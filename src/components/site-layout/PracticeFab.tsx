@@ -43,7 +43,7 @@ export const PracticeFab = () => {
     location === "/" ||
     (location === editBookmarksPageMeta.href && editTileColors === "frequency");
   // Secondary (contrast) only when the page heatmap bg is meaningful.
-  // Today that applies on `/` and `/edit` (colored by frequency). Once
+  // Today that applies on `/` and `/bookmarks/edit` (colored by frequency). Once
   // `/mastery` ships a heatmap, include it here too. `/dashboard` (and other
   // FAB routes) always stay primary.
   const useSecondaryVariant = isFrequencyColored && hasBgMeaning;

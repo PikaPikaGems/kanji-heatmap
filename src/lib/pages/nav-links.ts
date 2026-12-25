@@ -84,7 +84,7 @@ export const masteryPageMeta = {
 } as const;
 
 export const editBookmarksPageMeta = {
-  href: "/edit",
+  href: "/bookmarks/edit",
   title: "Edit Bookmarks",
   description: "Tap kanji to add or remove bookmarks",
 } as const;
