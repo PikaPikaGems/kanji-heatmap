@@ -9,7 +9,7 @@ export const externalLinks: { name: string; url: (x: string) => string }[] = [
     url: (kanji: string) => `https://nadeshiko.co/en/kanji/${kanji}`,
   },
   {
-    name: "Jiten.Moe",
+    name: "Jiten.moe",
     url: jitenMoeFn,
   },
   { name: "JPDB.io", url: jpdbFn },
@@ -314,7 +314,7 @@ export const vocabExternalLinksCore = [
       `https://www.immersionkit.com/dictionary?keyword=${word}`,
   },
   {
-    name: "Jiten.Moe",
+    name: "Jiten.moe",
 
     url: (word: string) => `https://jiten.moe/parse?text=${word}&parsed=true`,
   },

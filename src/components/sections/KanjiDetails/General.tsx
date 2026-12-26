@@ -146,7 +146,7 @@ export const BareGeneral = ({ kanji }: { kanji: string }) => {
       <div className="w-full p-4 text-base text-center">
         No entry for {kanji} right now. Look it up on
         <ExternalTextLink href={jpdbFn(kanji)} text="JPDB" />,{" "}
-        <ExternalTextLink href={jitenMoeFn(kanji)} text="Jiten.Moe" />, or{" "}
+        <ExternalTextLink href={jitenMoeFn(kanji)} text="Jiten.moe" />, or{" "}
         <ExternalTextLink href={kanshudoFn(kanji)} text="Kanshudo" /> instead.
       </div>
     </>
