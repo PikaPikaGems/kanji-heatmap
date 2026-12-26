@@ -20,13 +20,9 @@ import {
   useGlyphGraphDefaults,
   type GlyphGraphDefaults,
 } from "@/hooks/use-glyph-graph-defaults";
-import {
-  useGetKanjiInfoFn,
-  useKanjiInfo,
-} from "@/kanji-worker/kanji-worker-hooks";
+import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
 import KANJI_WORKER_SINGLETON from "@/kanji-worker/kanji-worker-promise-wrapper";
 import { localKanjiSvgUrl } from "@/lib/kanji-svg-url";
-import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
 /*
  * The parts graph (kanji-glyph-graph): the kanji as a tree of parts, from
@@ -35,42 +31,66 @@ import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
  * nothing until then.
  */
 
-type Loaded =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; graph: GlyphGraph; strokes: string[] };
+type Ready = {
+  status: "ready";
+  graph: GlyphGraph;
+  strokes: string[];
+  soundPart: string | undefined;
+};
+type Loaded = { status: "loading" } | { status: "error" } | Ready;
 
-/** The kanji's graph and its strokes (from the SVG the app ships). */
+/**
+ * What each opened kanji's graph loaded, so opening it again ("Expand view"
+ * over the drawer's graph) draws at once instead of loading it all again.
+ */
+const loadedGraphs = new Map<string, Ready>();
+
+const loadStrokes = async (kanji: string, signal: AbortSignal) => {
+  const url = localKanjiSvgUrl(kanji);
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return strokesFromSvg(await response.text());
+};
+
+/** The kanji's graph, its strokes (from the SVG the app ships), its sound part. */
 const useGlyphGraphData = (kanji: string) => {
-  const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
+  const [loaded, setLoaded] = useState<Loaded>(
+    () => loadedGraphs.get(kanji) ?? { status: "loading" }
+  );
 
-  // Effect needed: fetches the kanji's graph and stroke drawing when the
-  // modal opens, with cancellation on close; render and event handlers
+  // Effect needed: fetches the kanji's graph and stroke drawing the first
+  // time it shows, with cancellation on close; render and event handlers
   // cannot load on mount.
   useEffect(() => {
+    const known = loadedGraphs.get(kanji);
+    if (known != null) {
+      setLoaded(known);
+      return;
+    }
     const controller = new AbortController();
-    const loadSvg = async () => {
-      const url = localKanjiSvgUrl(kanji);
-      const response = await fetch(url, { signal: controller.signal });
-      if (!response.ok) throw new Error(`${url}: ${response.status}`);
-      return response.text();
-    };
     const load = async () => {
       try {
-        const [data, svg] = await Promise.all([
+        const [data, strokes, hover] = await Promise.all([
           KANJI_WORKER_SINGLETON.request({
             type: "glyph-graph",
             payload: kanji,
           }),
-          loadSvg(),
+          loadStrokes(kanji, controller.signal),
+          // The graph still shows without its sound part.
+          KANJI_WORKER_SINGLETON.request({
+            type: "kanji-hover",
+            payload: kanji,
+          }).catch(() => null),
         ]);
         if (data == null) throw new Error(`No parts graph for ${kanji}`);
-        if (controller.signal.aborted) return;
-        setLoaded({
+        const ready: Ready = {
           status: "ready",
           graph: graphFromData(kanji, data),
-          strokes: strokesFromSvg(svg),
-        });
+          strokes,
+          soundPart: hover?.phonetic?.phonetic,
+        };
+        if (hover != null) loadedGraphs.set(kanji, ready);
+        if (!controller.signal.aborted) setLoaded(ready);
       } catch {
         if (!controller.signal.aborted) setLoaded({ status: "error" });
       }
@@ -210,11 +230,7 @@ const GlyphGraphPanel = ({
   ...options
 }: { kanji: string } & GlyphGraphPanelOptions) => {
   const loaded = useGlyphGraphData(kanji);
-  const hover = useKanjiInfo(kanji, "hover-card");
-
-  const hoverDone = hover.status === "success" || hover.status === "error";
-
-  if (loaded.status === "loading" || !hoverDone) {
+  if (loaded.status === "loading") {
     return <SectionLoading label="Loading parts graph" delayed />;
   }
   if (loaded.status === "error") {
@@ -229,7 +245,7 @@ const GlyphGraphPanel = ({
     <Graph
       graph={loaded.graph}
       strokes={loaded.strokes}
-      soundPart={(hover.data as HoverItemReturnData | null)?.phonetic?.phonetic}
+      soundPart={loaded.soundPart}
       {...options}
     />
   );
