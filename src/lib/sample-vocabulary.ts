@@ -18,6 +18,11 @@ export type CommonWordEntry = {
   uncommon_spelling?: boolean;
   /** Usually written in kana. */
   uk?: boolean;
+  /**
+   * Other Words only: the word in the kanji's Textbook Vocabulary that this one
+   * is another spelling of (買取 → 買い取り).
+   */
+  same_as?: string;
 };
 
 /** Splits a comma-separated data string ("うえ, かみ") into trimmed parts. */

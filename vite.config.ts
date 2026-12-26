@@ -467,10 +467,11 @@ const pwaConfig = {
       // **********************
       // Cache KANJI TEXTBOOK + OTHER WORDS + SAMPLE VOCABULARY from external
       // source (TEXT_BOOK_VOCAB, OTHER_WORDS_VOCAB and KANJI_VOCAB in
-      // src/lib/assets-paths.ts). Any version matches, so bumping a version there needs no change here;
-      // the old version's pages age out through maxEntries. Pages are
-      // ~1–2 KB each; 6000 entries fits the two sets the app shows (~2,650
-      // textbook + ~2,600 other words pages), so a full cache is roughly 6–12 MB.
+      // src/lib/assets-paths.ts). Any version matches, so bumping a version
+      // there needs no change here; the old version's pages age out through
+      // maxEntries. Pages are ~1–2 KB each; 6000 entries fits the two sets the
+      // app shows (~2,650 textbook + ~2,600 other words pages), so a full
+      // cache is roughly 6–12 MB.
       // **********************
       ...(ASSETS_ORIGIN
         ? [
