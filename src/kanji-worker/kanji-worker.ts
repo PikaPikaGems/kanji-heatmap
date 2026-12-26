@@ -145,7 +145,7 @@ const loadKanjiParts = lazyDataset(
     fetchKanjiParts().then((raw) => mapValues(raw, transformToHoverKanjiInfo))
 );
 
-/** Each sound part's kanji: the sound hint in a part's popover. */
+/** Each sound part's kanji: a part popover's sound hint, the glyph drawer. */
 const loadSoundParts = lazyDataset(fetchSoundParts);
 
 /**
@@ -726,7 +726,13 @@ const HANDLERS: {
   "radical-popover-text": handleRadicalPopoverText,
   "radical-search-count": handleRadicalSearchCount,
   "sound-part": handleSoundPart,
-  "glyph-drawer": async () => toGlyphDrawer((await loadGlyphSearch()).file),
+  "glyph-drawer": async () => {
+    const [{ file }, soundParts] = await Promise.all([
+      loadGlyphSearch(),
+      loadSoundParts(),
+    ]);
+    return toGlyphDrawer(file, soundParts);
+  },
   "sphmn-drawer": handleSphmnDrawer,
   "retrieve-vocab-info": handleRetrieveVocabInfo,
   search: handleSearch,

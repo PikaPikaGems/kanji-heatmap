@@ -226,6 +226,14 @@ export const GlyphSettingsFields = () => {
         value={settings.groupBy}
         onChange={(groupBy) => setSetting("groupBy", groupBy)}
       />
+      <GlyphSettingSwitch
+        label="Show sound hints"
+        description="A lime border marks glyphs that hint at a reading, like 青 (せい) in 晴 and 清."
+        checked={settings.showSoundHints}
+        onChange={(showSoundHints) =>
+          setSetting("showSoundHints", showSoundHints)
+        }
+      />
       <div className="mt-4">
         <GlyphSettingsHeading>Glyph Types Included</GlyphSettingsHeading>
       </div>

@@ -51,6 +51,7 @@ export const RadicalBtn = React.memo(function RadicalBtn({
   onToggle,
   isTouchDevice,
   isSelected,
+  isSoundHint = false,
   radical,
 }: {
   isDisabled: boolean;
@@ -59,6 +60,7 @@ export const RadicalBtn = React.memo(function RadicalBtn({
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>
   ) => void;
   isSelected: boolean;
+  isSoundHint?: boolean;
   radical: string;
   isTouchDevice: boolean;
 }) {
@@ -70,7 +72,13 @@ export const RadicalBtn = React.memo(function RadicalBtn({
 
   const cn2 = isSelected
     ? "rounded-xl bg-black text-white dark:bg-white dark:text-black"
-    : "border border-dotted border-current rounded-sm";
+    : "rounded-sm";
+  const cnUnmarkedBorder = isSelected
+    ? ""
+    : "border border-dotted border-current";
+  const cn3 = isSoundHint
+    ? "border-2 border-dotted border-lime-500"
+    : cnUnmarkedBorder;
   return (
     <button
       disabled={isDisabled}
@@ -80,6 +88,7 @@ export const RadicalBtn = React.memo(function RadicalBtn({
         disabled:cursor-not-allowed disabled:border-dotted
         ${cn1}
         ${cn2}
+        ${cn3}
       `}
     >
       <PartGlyph part={radical} />

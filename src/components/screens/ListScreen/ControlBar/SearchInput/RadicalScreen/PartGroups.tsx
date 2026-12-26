@@ -34,10 +34,13 @@ const GroupHeading = ({
  */
 export const PartGroups = ({
   groups,
+  soundHints,
   value,
   setValue,
 }: {
   groups: PartGroup[];
+  /** Parts to give a lime border. */
+  soundHints?: Set<string>;
   value: Set<string>;
   setValue: (_: Set<string>) => void;
 }) => {
@@ -89,6 +92,7 @@ export const PartGroups = ({
                 onToggle={handleToggle}
                 radical={part}
                 isSelected={isSelected}
+                isSoundHint={soundHints?.has(part)}
                 isTouchDevice={isTouchDevice}
               />
             );

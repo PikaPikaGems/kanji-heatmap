@@ -16,6 +16,8 @@ export type GlyphSettings = {
   minKanji: 1 | 2 | 3;
   /** How the drawer lists the glyphs; never changes the search results. */
   groupBy: GlyphGroupBy;
+  /** Gives sound hints a lime border; never changes the search results. */
+  showSoundHints: boolean;
   types: GlyphType[];
 };
 
@@ -23,6 +25,7 @@ export const DEFAULT_GLYPH_SETTINGS: GlyphSettings = {
   directPartsOnly: false,
   minKanji: 1,
   groupBy: "type",
+  showSoundHints: false,
   types: [...GLYPH_TYPE_ARR],
 };
 
