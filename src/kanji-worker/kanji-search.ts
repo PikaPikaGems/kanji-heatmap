@@ -142,7 +142,7 @@ const kanjiListSearch: SearchDescriptor = {
 };
 
 // similar has its own expansion path in filterKanji, and radicals,
-// glyphs and scott-parts are handled by searchByRadical / searchByParts — inside plain
+// glyphs and scott-parts are handled by searchByParts — inside plain
 // text filtering they all match everything.
 const matchEverything: SearchDescriptor = {
   normalize: keepRawText,
@@ -343,33 +343,6 @@ export const getSortedByStrokeCount = (kanjiPool: DataPool) => {
     const strokesB = kanjiPool.main[b]?.strokes ?? -1;
     return numericSort(strokesA, strokesB);
   });
-};
-
-export const searchByRadical = (
-  initialKanjis: string[],
-  settings: SearchSettings,
-  kanjiPool: DataPool,
-  kanjiDecompositionCache: Record<string, Set<string>>,
-  radicalStrokeCountMap: Record<string, string>
-) => {
-  // override minimum stroke count by user with
-  // the largest stroke count given all the selected radicals
-  // if largest strokecount is creater than user input minimum stroke count
-  const prevMin = settings.filterSettings.strokeRange.min;
-  const radicalPayload = [...settings.textSearch.text];
-  const newMin = radicalPayload.reduce((acc, current) => {
-    const count = radicalStrokeCountMap[current];
-    return count == null ? acc : Math.max(acc, Number(count));
-  }, prevMin);
-  settings.filterSettings.strokeRange.min = newMin;
-
-  return searchByParts(
-    initialKanjis,
-    radicalPayload,
-    settings,
-    kanjiPool,
-    kanjiDecompositionCache
-  );
 };
 
 /**

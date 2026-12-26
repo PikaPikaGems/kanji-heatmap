@@ -60,7 +60,6 @@ import {
   filterKanji,
   getSortedByStrokeCount,
   searchByParts,
-  searchByRadical,
   searchKanji,
 } from "./kanji-search";
 import {
@@ -358,18 +357,14 @@ const handleSearch = requirePayload(async (settings: SearchRequest) => {
     if (kanjiByStrokeOrder.length === 0) {
       kanjiByStrokeOrder = getSortedByStrokeCount(pool);
     }
-    const resolvedText = [...settings.textSearch.text]
-      .map((ch) => resolveRadicalForSearch(ch, radicals))
-      .join("");
-    return searchByRadical(
+    return searchByParts(
       kanjiByStrokeOrder,
-      {
-        ...settings,
-        textSearch: { ...settings.textSearch, text: resolvedText },
-      },
+      [...settings.textSearch.text].map((ch) =>
+        resolveRadicalForSearch(ch, radicals)
+      ),
+      settings,
       pool,
-      decomposition,
-      radicals.strokeCountMap
+      decomposition
     );
   }
 
@@ -439,17 +434,9 @@ const handleSphmnDrawer = async (): Promise<
 
 /** How many kanji the radical search finds for one drawer radical. */
 const handleRadicalSearchCount = requirePayload(async (radical: string) => {
-  const [main, decomposition, radicals] = await Promise.all([
-    CORE,
-    loadDecomposition(),
-    loadRadicals(),
-  ]);
-  // Like the search, leaves out kanji with fewer strokes than the radical.
-  const minStrokes = Number(radicals.strokeCountMap[radical] ?? 0);
-  return Object.keys(main).filter(
-    (kanji) =>
-      decomposition[kanji]?.has(radical) && main[kanji].strokes >= minStrokes
-  ).length;
+  const [main, decomposition] = await Promise.all([CORE, loadDecomposition()]);
+  return Object.keys(main).filter((kanji) => decomposition[kanji]?.has(radical))
+    .length;
 });
 
 const handleSearchResultCount = requirePayload(
