@@ -13,10 +13,11 @@ export type CommonWordEntry = {
   k?: number | boolean;
   j?: number;
   o?: string;
+  /** Usually spelled another way: the textbook data's flag, then the frequency data's. */
   uncommon_form?: boolean;
   uncommon_spelling?: boolean;
+  /** Usually written in kana. */
   uk?: boolean;
-  alt_of?: string;
 };
 
 /** Splits a comma-separated data string ("うえ, かみ") into trimmed parts. */
@@ -174,8 +175,9 @@ const TIER_TAG_EMOJI: Record<string, string> = Object.fromEntries(
 
 // The textbook JSON stores each word as a tuple; jlpt and tags are optional
 // trailing members (tags is a comma-separated list like "kaishi, alt, genki").
-// A variant spelling (河 on the 河 page, a variant of 川) has a fifth member:
-// the word it belongs to, read as alt_of like in the frequency data.
+// A second spelling (河 on the 河 page, the word 川) has a fifth member, the
+// word it belongs to. The app ignores it: most second spellings are normal ones
+// (登る, 速い), and the unusual ones have the "alt" tag.
 export type TextbookWordTuple = [
   reading: string,
   translation: string,
@@ -188,23 +190,21 @@ export type TextbookWordEntry = Record<string, TextbookWordTuple>;
 export const toCommonWordEntries = (
   words: TextbookWordEntry
 ): CommonWordEntry[] =>
-  Object.entries(words).map(
-    ([word, [reading, translation, jlpt, tags, variantOf]]) => {
-      const tagsArray = splitList(tags ?? undefined);
-      const bookTags = tagsArray.filter((tag) =>
-        BOOK_TAGS.some((bookTag) => bookTag.id === tag)
-      );
-      const tierTag = tagsArray.find((tag) => tag in TIER_TAG_EMOJI);
-      return {
-        w: word,
-        r: reading,
-        t: tierTag ? TIER_TAG_EMOJI[tierTag] : undefined,
-        e: translation,
-        j: Number(jlpt),
-        k: tagsArray.includes("kaishi"),
-        o: bookTags.length > 0 ? bookTags.join(",") : undefined,
-        uncommon_form: tagsArray.includes("alt") || tagsArray.includes("uk"),
-        alt_of: variantOf,
-      };
-    }
-  );
+  Object.entries(words).map(([word, [reading, translation, jlpt, tags]]) => {
+    const tagsArray = splitList(tags ?? undefined);
+    const bookTags = tagsArray.filter((tag) =>
+      BOOK_TAGS.some((bookTag) => bookTag.id === tag)
+    );
+    const tierTag = tagsArray.find((tag) => tag in TIER_TAG_EMOJI);
+    return {
+      w: word,
+      r: reading,
+      t: tierTag ? TIER_TAG_EMOJI[tierTag] : undefined,
+      e: translation,
+      j: Number(jlpt),
+      k: tagsArray.includes("kaishi"),
+      o: bookTags.length > 0 ? bookTags.join(",") : undefined,
+      uncommon_form: tagsArray.includes("alt"),
+      uk: tagsArray.includes("uk") || undefined,
+    };
+  });
