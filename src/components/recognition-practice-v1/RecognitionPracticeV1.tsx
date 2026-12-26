@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import useHtmlDocumentTitle from "@/hooks/use-html-document-title";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { useVisualViewport } from "@/hooks/use-visual-viewport";
 import KanjiDrawerGlobal from "@/components/screens/ListScreen/Drawer/KanjiDrawerGlobal";
 import { EndSession, PracticeShell } from "@/components/shared-practice";
 import { usePracticeSession } from "@/components/shared-practice/use-practice-session";
@@ -16,9 +15,6 @@ import { Game } from "./Game";
 import { useLockVisualViewportScroll } from "./use-lock-visual-viewport-scroll";
 import { DEFAULT_SETTINGS, SESSION_SIZE, SETTINGS_KEY } from "./constants";
 import { RecognitionPracticeSettings, SessionResult } from "./types";
-
-/** Toggle off to size the shell with `bottom-0` instead of visualViewport height. */
-const visualPortOn = false;
 
 /**
  * A reading practice game: type the reading of each kanji's main word
@@ -39,7 +35,6 @@ export const ReadingPracticeGame = ({
     SETTINGS_KEY,
     DEFAULT_SETTINGS
   );
-  const viewport = useVisualViewport();
   const primerRef = useRef<HTMLInputElement | null>(null);
 
   const session = usePracticeSession<SessionResult>({
@@ -61,10 +56,7 @@ export const ReadingPracticeGame = ({
         tabIndex={-1}
         autoComplete="off"
       />
-      <PracticeShell
-        progress={session.progress}
-        height={visualPortOn ? viewport.height : undefined}
-      >
+      <PracticeShell progress={session.progress}>
         {phase === "initial" && (
           <div key="initial" className="h-full animate-fade-in">
             <InitialScreen
