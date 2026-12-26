@@ -181,16 +181,16 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
   if (tag.kind === "kana") {
     return (
       <BadgeWithPopover
-        name="⚠️ Usually in kana"
-        desc="This word is usually written in kana, without this kanji"
+        name="⚠️ UK"
+        desc="Usually kana: this word is usually written in kana, without this kanji"
       />
     );
   }
   // "variant"
   return (
     <BadgeWithPopover
-      name="⚠️ Variant"
-      desc="This word is usually written with a different spelling"
+      name="⚠️ Alt"
+      desc="Alternative spelling: this word is usually written with a different spelling"
     />
   );
 };
