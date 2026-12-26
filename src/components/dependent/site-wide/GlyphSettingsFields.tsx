@@ -27,10 +27,15 @@ export const GlyphSettingsHeading = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-const DirectPartsSwitch = ({
+/** A bold label with a muted explanation under it, and its switch. */
+const GlyphSettingSwitch = ({
+  label,
+  description,
   checked,
   onChange,
 }: {
+  label: string;
+  description: ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) => {
@@ -38,12 +43,9 @@ const DirectPartsSwitch = ({
   return (
     <div className="flex items-start gap-4 px-2 py-3">
       <label htmlFor={id} className="flex-1 cursor-pointer">
-        <span className="block text-sm font-bold leading-tight">
-          Show direct parts only
-        </span>
+        <span className="block text-sm font-bold leading-tight">{label}</span>
         <span className="block mt-1 text-xs leading-snug text-muted-foreground">
-          <span className="whitespace-nowrap">密 = 宓 + 山.</span> 必 is inside
-          宓, so it won&apos;t find 密.
+          {description}
         </span>
       </label>
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
@@ -176,11 +178,24 @@ export const GlyphSettingsFields = () => {
 
   return (
     <>
-      <DirectPartsSwitch
+      <GlyphSettingSwitch
+        label="Show direct parts only"
+        description={
+          <>
+            <span className="whitespace-nowrap">密 = 宓 + 山.</span> 必 is
+            inside 宓, so it won&apos;t find 密.
+          </>
+        }
         checked={settings.directPartsOnly}
         onChange={(directPartsOnly) =>
           setSetting("directPartsOnly", directPartsOnly)
         }
+      />
+      <GlyphSettingSwitch
+        label="Hide glyphs in only 1 kanji"
+        description="Like 丽, which is only in 麗. A kanji doesn't count itself."
+        checked={settings.hideSingleUse}
+        onChange={(hideSingleUse) => setSetting("hideSingleUse", hideSingleUse)}
       />
       <GroupByRadios
         value={settings.groupBy}
@@ -191,7 +206,7 @@ export const GlyphSettingsFields = () => {
       </div>
       <GlyphTypeRows
         types={settings.types}
-        counts={countByType(countGlyphs(drawer, settings.directPartsOnly))}
+        counts={countByType(countGlyphs(drawer, settings))}
         onChange={(types) => setSetting("types", types)}
       />
     </>

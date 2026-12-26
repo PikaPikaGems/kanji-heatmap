@@ -6,20 +6,29 @@ import {
 } from "@/components/dependent/site-wide/GlyphSettingsFields";
 import { useGlyphSettings } from "@/hooks/use-glyph-settings";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
-import { GLYPH_TYPE_ARR, type GlyphType } from "@/lib/glyph-search";
+import { GLYPH_TYPE_ARR } from "@/lib/glyph-search";
+import type { GlyphSettings as GlyphSettingsValues } from "@/lib/glyph-settings";
 import { cn } from "@/lib/utils";
 
 /** What is on now: "All types", or "3 of 5 types · direct parts only". */
-const settingsSummary = (types: GlyphType[], directPartsOnly: boolean) => {
+const settingsSummary = ({
+  types,
+  directPartsOnly,
+  hideSingleUse,
+}: GlyphSettingsValues) => {
   const total = GLYPH_TYPE_ARR.length;
-  const typesText =
-    types.length === total ? "All types" : `${types.length} of ${total} types`;
-  return directPartsOnly ? `${typesText} · direct parts only` : typesText;
+  return [
+    types.length === total ? "All types" : `${types.length} of ${total} types`,
+    directPartsOnly && "direct parts only",
+    hideSingleUse && "in 2+ kanji",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 };
 
 /** One line saying what the glyph drawer shows; it opens every setting. */
 export const GlyphSettings = () => {
-  const [{ types, directPartsOnly }] = useGlyphSettings();
+  const [settings] = useGlyphSettings();
   return (
     <GenericPopover
       modal
@@ -32,7 +41,7 @@ export const GlyphSettings = () => {
         >
           <Settings2 size={15} className="shrink-0" />
           <span className="sr-only">Glyph settings: </span>
-          {settingsSummary(types, directPartsOnly)}
+          {settingsSummary(settings)}
         </button>
       }
       content={
