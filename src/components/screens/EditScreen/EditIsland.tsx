@@ -24,22 +24,27 @@ const hasSameKanji = (a: TextSearch, b: TextSearch) => {
 /**
  * Fills the search with the bookmarks. On only while the search is exactly
  * the current bookmarks, so un-bookmarking one turns it off; tapping it while
- * on clears the search.
+ * on clears the search. With no bookmarks to show, it only clears the search.
  */
 const BookmarksSearchButton = () => {
   const { count, search } = useBookmarksSearch();
   const { textSearch } = useSearchSettings();
   const dispatch = useSearchSettingsDispatch();
   const isOn = !!count && hasSameKanji(textSearch, search);
+  const canClear = isOn || (count === 0 && textSearch.text !== "");
 
   return (
     <button
       type="button"
-      aria-label={`Show my bookmarks${count === undefined ? "" : ` (${count})`}`}
+      aria-label={
+        count === 0
+          ? "Clear search (no bookmarks)"
+          : `Show my bookmarks${count === undefined ? "" : ` (${count})`}`
+      }
       aria-pressed={isOn}
-      disabled={!count}
+      disabled={!count && !canClear}
       onClick={() =>
-        dispatch("textSearch", isOn ? defaultSearchTextSettings : search)
+        dispatch("textSearch", canClear ? defaultSearchTextSettings : search)
       }
       className={cn(
         ISLAND_ITEM_CN,

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { JLPTBadge } from "@/components/common/jlpt/JLPTBadge";
 import { BadgeWithPopover } from "@/components/common/BadgeWithPopover";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
+import { ShowAllBadge } from "@/components/common/ShowAllBadge";
 import { Badge } from "@/components/ui/badge";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { JLPTListItems, JLTPTtypes } from "@/lib/jlpt";
@@ -104,12 +105,13 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
       <BadgeWithPopover
         name="👤 Name"
         desc="A proper noun: a person's name or a place, from the JMnedict names dictionary. Not an everyday word."
+        className="px-1.5"
       />
     );
   }
   if (tag.kind === "seen") {
     return (
-      <Badge className="px-2 m-1 whitespace-nowrap" variant="outline">
+      <Badge className="px-1.5 m-1 whitespace-nowrap" variant="outline">
         👀 seen ({tag.label})
       </Badge>
     );
@@ -119,7 +121,7 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
       <BadgeWithPopover
         name="🌱🌱 Kaishi 1.5k"
         desc="This word is included in Kaishi 1.5k - a free, modern, modular Japanese Anki deck for beginners"
-        className={cn(tinted && LEVEL_COLORS[KAISHI_COLOR].cnTint)}
+        className={cn("px-1.5", tinted && LEVEL_COLORS[KAISHI_COLOR].cnTint)}
       />
     );
   }
@@ -131,7 +133,7 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
     return (
       <Badge
         className={cn(
-          "px-2 m-1 whitespace-nowrap",
+          "px-1.5 m-1 whitespace-nowrap",
           tinted && color && LEVEL_COLORS[color].cnTint
         )}
         variant="outline"
@@ -155,7 +157,7 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
             tag.label
           )
         }
-        className={cn(tinted && colors && colors.cnTint)}
+        className={cn("px-1.5", tinted && colors && colors.cnTint)}
         desc={
           <>
             These word lists are community-maintained and may differ from the
@@ -183,6 +185,7 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
       <BadgeWithPopover
         name="⚠️ UK"
         desc="Usually kana: this word is usually written in kana, without this kanji"
+        className="px-1.5"
       />
     );
   }
@@ -191,20 +194,23 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
     <BadgeWithPopover
       name="⚠️ Alt"
       desc="Alternative spelling: this word is usually written with a different spelling"
+      className="px-1.5"
     />
   );
 };
 
 const tagKey = (tag: WordTag) => (tag.kind === "book" ? tag.id : tag.kind);
 
-/** Shows the top tags of a word; the rest are revealed by a "..." badge. */
+/**
+ * Shows the top tags of a word; the rest are revealed by a "· · ·" badge,
+ * which always hides at least two (a single extra tag just shows).
+ */
 export const WordTagBadges = ({
   entry,
   isName = false,
   showSeenTag = false,
   showEmptyState = false,
   maxVisible = 3,
-  showAllUpTo = maxVisible,
   className,
 }: {
   entry: CommonWordEntry;
@@ -214,8 +220,6 @@ export const WordTagBadges = ({
   showSeenTag?: boolean;
   showEmptyState?: boolean;
   maxVisible?: number;
-  /** Every tag shows, with no "...", when there are at most this many. */
-  showAllUpTo?: number;
   className?: string;
 }) => {
   const [showAll, setShowAll] = useState(false);
@@ -226,28 +230,28 @@ export const WordTagBadges = ({
     return showEmptyState ? <>-</> : null;
   }
 
-  const visibleTags =
-    showAll || tags.length <= showAllUpTo ? tags : tags.slice(0, maxVisible);
-  const hiddenCount = tags.length - visibleTags.length;
+  const collapsed = !showAll && tags.length > maxVisible + 1;
+  const visibleTags = collapsed ? tags.slice(0, maxVisible) : tags;
 
   return (
-    <div className={cn("flex flex-wrap items-center", className)}>
+    // Keyed so the full list fades in when "· · ·" opens it.
+    <div
+      key={String(showAll)}
+      className={cn(
+        "flex flex-wrap items-center",
+        showAll && "animate-fade-in-fast",
+        className
+      )}
+    >
       {visibleTags.map((tag) => (
         <WordTagBadge key={tagKey(tag)} tag={tag} tinted={tinted} />
       ))}
-      {hiddenCount > 0 && (
-        <button
-          type="button"
-          aria-label={`Show ${hiddenCount} more ${hiddenCount === 1 ? "tag" : "tags"}`}
+      {collapsed && (
+        <ShowAllBadge
+          label={`Show ${tags.length - visibleTags.length} more tags`}
           onClick={() => setShowAll(true)}
-        >
-          <Badge
-            variant="outline"
-            className="px-3 m-1 cursor-pointer hover:bg-neon-accent hover:text-black"
-          >
-            ...
-          </Badge>
-        </button>
+          className="px-1.5 m-1"
+        />
       )}
     </div>
   );
