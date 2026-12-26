@@ -46,8 +46,9 @@ export const StudyNotesPanel = ({
   notices?: (openEditor: () => void) => ReactNode;
 }) => {
   const isCoarsePointer = useCoarsePointer();
-  // Not in the game's kanji info modal: it would open a modal on that one.
-  const canExpand = usePopoverActions();
+  // Not on touch screens, which already write in the full-screen editor, nor
+  // in the game's kanji info modal: it would open a modal on that one.
+  const canExpand = usePopoverActions() && !isCoarsePointer;
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
 
   // The full-screen editor only exists while editing, so the parent leaving
