@@ -199,7 +199,7 @@ exports[`extractKanjiHoverData (characterization against real data) > 五: phone
         {
           "isKanji": true,
           "kanji": "月",
-          "keyword": "month",
+          "keyword": "moon",
         },
       ],
       "word": "五月",
@@ -464,7 +464,7 @@ exports[`extractKanjiHoverData (characterization against real data) > 朝: phone
     },
     {
       "isKanji": true,
-      "keyword": "month",
+      "keyword": "moon",
       "part": "月",
     },
   ],
