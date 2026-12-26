@@ -27,7 +27,7 @@ export const PracticeHeader = ({ progress }: { progress: number }) => {
       <Progress
         value={progress}
         className="flex-1 h-2"
-        primitiveCn="background-theme-color-with-opacity-100"
+        primitiveCn="background-theme-color-with-opacity-100 transition-transform duration-500 ease-out"
       />
     </HeaderBar>
   );

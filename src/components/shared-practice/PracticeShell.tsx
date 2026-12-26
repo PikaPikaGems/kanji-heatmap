@@ -13,22 +13,12 @@ import { PracticeHeader } from "@/components/site-layout/PracticeHeader";
 export const PracticeShell = ({
   progress,
   children,
-  height,
 }: {
   progress: number;
   playing?: boolean;
   children: ReactNode;
-  /** When set (e.g. visualViewport height for keyboard-safe recognition). */
-  height?: number;
 }) => (
-  <div
-    className={
-      height != null
-        ? "fixed inset-x-0 top-0 flex flex-col overflow-hidden bg-background"
-        : "fixed inset-x-0 top-0 bottom-0 flex flex-col overflow-hidden bg-background"
-    }
-    style={height != null ? { height } : undefined}
-  >
+  <div className="fixed inset-x-0 top-0 bottom-0 flex flex-col overflow-hidden bg-background">
     <PracticeHeader progress={progress} />
     {/* Bottom padding keeps the offline banner (BottomBanner) off the
         game's bottom buttons; it's 0 when the banner isn't shown. */}

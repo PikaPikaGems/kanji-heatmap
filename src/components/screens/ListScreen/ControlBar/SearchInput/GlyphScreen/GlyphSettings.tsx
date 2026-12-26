@@ -10,7 +10,10 @@ import { GLYPH_TYPE_ARR } from "@/lib/glyph-search";
 import type { GlyphSettings as GlyphSettingsValues } from "@/lib/glyph-settings";
 import { cn } from "@/lib/utils";
 
-/** What is on now: "All types", or "3 of 5 types · direct parts only". */
+/**
+ * What is on now: "All glyph types", or "3 of 5 glyph types (+2)", where +2 is
+ * how many other settings change which glyphs are listed or what they find.
+ */
 const settingsSummary = ({
   types,
   directPartsOnly,
@@ -18,14 +21,14 @@ const settingsSummary = ({
   minKanji,
 }: GlyphSettingsValues) => {
   const total = GLYPH_TYPE_ARR.length;
-  return [
-    types.length === total ? "All types" : `${types.length} of ${total} types`,
-    directPartsOnly && "direct parts only",
-    mergeVariants && "variants merged",
-    minKanji > 1 && `in ${minKanji}+ kanji`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const shown =
+    types.length === total
+      ? "All glyph types"
+      : `${types.length} of ${total} glyph types`;
+  const others = [directPartsOnly, mergeVariants, minKanji > 1].filter(
+    Boolean
+  ).length;
+  return others > 0 ? `${shown} (+${others})` : shown;
 };
 
 /** One line saying what the glyph drawer shows; it opens every setting. */
