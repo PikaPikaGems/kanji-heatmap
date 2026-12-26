@@ -12,6 +12,8 @@ export const masteryTitle = (kanji: string) => `My ${kanji} Mastery ⭐️`;
 export const textbookVocabularyTitle = (kanji: string) =>
   `Textbook Vocabulary with ${kanji}`;
 
+export const otherWordsTitle = (kanji: string) => `Other Words with ${kanji}`;
+
 /** "Anchor Word: 一つ", or "Anchor Words: 学校 · 学生" with a secondary word. */
 export const useAnchorWordsTitle = (kanji: string) => {
   const anchors = useKanjiAnchorWords(kanji);

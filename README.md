@@ -29,16 +29,19 @@ production it comes from cloud storage; locally the vocabulary sections of the
 kanji drawer stay empty unless you fill these folders (paths are in
 `src/lib/assets-paths.ts`):
 
-- `public/kanji-words/v8/<KANJI>.json`
 - `public/kanji-textbook-words-min/<KANJI>.json`
+- `public/kanji-other-words/<KANJI>.json`
+- `public/kanji-words/v9/<KANJI>.json` (words starting with the kanji; no section
+  shows them now)
 
-Both are built by a separate data build (not in this repo) and uploaded to
+All are built by a separate data build (not in this repo) and uploaded to
 cloud storage by hand:
 
-| Local folder                       | Cloud storage folder       |
-| ---------------------------------- | -------------------------- |
-| `public/kanji-words/v8/`           | `kanji-common-words/v8/`   |
-| `public/kanji-textbook-words-min/` | `kanji-textbook-words/v9/` |
+| Local folder                       | Cloud storage folder        |
+| ---------------------------------- | --------------------------- |
+| `public/kanji-textbook-words-min/` | `kanji-textbook-words/v10/` |
+| `public/kanji-other-words/`        | `kanji-other-words/v1/`     |
+| `public/kanji-words/v9/`           | `kanji-common-words/v9/`    |
 
 To fill them locally, get those folders from whoever maintains the data build.
 

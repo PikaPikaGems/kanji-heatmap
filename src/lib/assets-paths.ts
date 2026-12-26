@@ -38,12 +38,14 @@ const assetsPaths = {
   WORD_RANKS_FILE: coreJson("word_ranks.json"),
   CUM_USE: coreJson("cum_use.json"),
   KANJI_SVGS: `${ASSETS_BASE_URL}/kanji/`,
-  KANJI_VOCAB: `${ASSETS_BASE_URL}/kanji-common-words/v8`, // Note: No slash at the end is intentional
-  TEXT_BOOK_VOCAB: `${ASSETS_BASE_URL}/kanji-textbook-words/v9`, // Note: No slash at the end is intentional
+  KANJI_VOCAB: `${ASSETS_BASE_URL}/kanji-common-words/v9`, // Note: No slash at the end is intentional
+  TEXT_BOOK_VOCAB: `${ASSETS_BASE_URL}/kanji-textbook-words/v10`, // Note: No slash at the end is intentional
+  OTHER_WORDS_VOCAB: `${ASSETS_BASE_URL}/kanji-other-words/v1`, // Note: No slash at the end is intentional
   dev: {
     KANJI_SVGS: "https://kanjivg.tagaini.net/kanjivg/kanji/",
-    KANJI_VOCAB: "/kanji-words/v8", // Note: No slash at the end is intentional
+    KANJI_VOCAB: "/kanji-words/v9", // Note: No slash at the end is intentional
     TEXT_BOOK_VOCAB: "/kanji-textbook-words-min", // Note: No slash at the end is intentional
+    OTHER_WORDS_VOCAB: "/kanji-other-words", // Note: No slash at the end is intentional
   },
   KANJI_DECOMPOSITION: coreJson("kanji_decomposition.json"),
   SIMILAR_KANJIS: coreJson("similar_kanjis.json"),
@@ -72,5 +74,10 @@ export const TEXT_BOOK_VOCAB_PATH =
   import.meta.env.MODE === "development" || window.location.protocol === "http:"
     ? assetsPaths.dev.TEXT_BOOK_VOCAB
     : assetsPaths.TEXT_BOOK_VOCAB;
+
+export const OTHER_WORDS_VOCAB_PATH =
+  import.meta.env.MODE === "development" || window.location.protocol === "http:"
+    ? assetsPaths.dev.OTHER_WORDS_VOCAB
+    : assetsPaths.OTHER_WORDS_VOCAB;
 
 export default assetsPaths;

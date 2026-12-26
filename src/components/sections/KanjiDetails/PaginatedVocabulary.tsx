@@ -35,7 +35,7 @@ const ShortcutHint = ({ shortcuts }: { shortcuts: PaginationShortcuts }) => (
 );
 
 /**
- * Paginated vocab table shared by the sample and textbook sections. Words are
+ * Paginated vocab table shared by the textbook and other words sections. Words are
  * shown in file order: the data build (jp-misc-data) writes each page sorted.
  */
 export const PaginatedVocabulary = ({

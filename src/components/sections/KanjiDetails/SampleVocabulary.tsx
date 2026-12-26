@@ -1,34 +1,7 @@
-import { useJsonFetch } from "@/hooks/use-json";
 import { SAMPLE_VOCAB_PATH } from "@/lib/assets-paths";
-import { PrimaryDataSources } from "@/components/common/PrimaryDataSources";
-import { sampleVocabSourceLinks } from "@/lib/external-links";
-import { CommonWordEntry } from "@/lib/sample-vocabulary";
-import { PaginatedVocabulary } from "./PaginatedVocabulary";
-import { TableSkeleton } from "./TableSkeleton";
-import { VocabularyUnavailable } from "./VocabularyUnavailable";
+import { RankedVocabulary } from "./RankedVocabulary";
 
-export const SampleVocabulary = ({ kanji }: { kanji: string }) => {
-  const url = `${SAMPLE_VOCAB_PATH}/${kanji}.json`;
-  const { data, status, error } = useJsonFetch<CommonWordEntry[]>(url);
-
-  if (status === "pending" || status === "idle") {
-    return <TableSkeleton />;
-  }
-
-  if (error || !data || data.length === 0) {
-    return <VocabularyUnavailable kanji={kanji} failed={error !== null} />;
-  }
-
-  return (
-    <div>
-      <PaginatedVocabulary
-        data={data}
-        shortcuts={{
-          prev: { key: "a", shiftKey: true, label: "Shift + A" },
-          next: { key: "d", shiftKey: true, label: "Shift + D" },
-        }}
-      />
-      <PrimaryDataSources links={sampleVocabSourceLinks} />
-    </div>
-  );
-};
+/** The words that start with the kanji. No section shows it now. */
+export const SampleVocabulary = ({ kanji }: { kanji: string }) => (
+  <RankedVocabulary kanji={kanji} path={SAMPLE_VOCAB_PATH} />
+);
