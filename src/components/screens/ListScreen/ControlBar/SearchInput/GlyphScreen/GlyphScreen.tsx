@@ -17,7 +17,7 @@ export const GlyphScreenContent = ({
   const { data: drawer } = useGlyphDrawer();
   if (drawer == null) return null;
 
-  const { directPartsOnly, hideSingleUse, groupBy, types } = settings;
+  const { directPartsOnly, minKanji, groupBy, types } = settings;
   return (
     <>
       {/* pr-12 keeps the line clear of the drawer's close button. */}
@@ -25,7 +25,7 @@ export const GlyphScreenContent = ({
         <GlyphSettings />
       </div>
       <PartGroups
-        key={[directPartsOnly, hideSingleUse, groupBy, ...types].join()}
+        key={[directPartsOnly, minKanji, groupBy, ...types].join()}
         groups={groupGlyphs(countGlyphs(drawer, settings), settings)}
         value={value}
         setValue={setValue}

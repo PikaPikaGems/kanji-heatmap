@@ -12,6 +12,7 @@ import {
   countGlyphs,
   GLYPH_TYPE_INFO,
   type GlyphGroupBy,
+  type GlyphSettings,
 } from "@/lib/glyph-settings";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,15 @@ const GROUP_BY_OPTIONS: { value: GlyphGroupBy; label: string }[] = [
   { value: "type", label: "Glyph type" },
   { value: "kanji-count", label: "How many kanji" },
   { value: "none", label: "None" },
+];
+
+const MIN_KANJI_OPTIONS: {
+  value: GlyphSettings["minKanji"];
+  label: string;
+}[] = [
+  { value: 1, label: "Show all" },
+  { value: 2, label: "In 2+ kanji" },
+  { value: 3, label: "In 3+ kanji" },
 ];
 
 export const GlyphSettingsHeading = ({ children }: { children: ReactNode }) => (
@@ -53,21 +63,33 @@ const GlyphSettingSwitch = ({
   );
 };
 
-const GroupByRadios = ({
+/** A bold label, an optional muted explanation, and one radio per choice. */
+const GlyphSettingRadios = <V extends string | number>({
+  label,
+  description,
+  options,
   value,
   onChange,
 }: {
-  value: GlyphGroupBy;
-  onChange: (groupBy: GlyphGroupBy) => void;
+  label: string;
+  description?: ReactNode;
+  options: { value: V; label: string }[];
+  value: V;
+  onChange: (value: V) => void;
 }) => {
   const name = useId();
   return (
     <fieldset className="px-2 py-3">
       <legend className="float-left w-full mb-2 text-sm font-bold leading-tight">
-        Group by
+        {label}
+        {description != null && (
+          <span className="block mt-1 text-xs font-normal leading-snug text-muted-foreground">
+            {description}
+          </span>
+        )}
       </legend>
       <div className="flex flex-wrap clear-both gap-y-2">
-        {GROUP_BY_OPTIONS.map((option) => (
+        {options.map((option) => (
           <RadioRow
             key={option.value}
             name={name}
@@ -191,13 +213,16 @@ export const GlyphSettingsFields = () => {
           setSetting("directPartsOnly", directPartsOnly)
         }
       />
-      <GlyphSettingSwitch
-        label="Only glyphs in 2+ kanji"
-        description="Hides ones like 丽, which is only in 麗. A kanji doesn't count itself."
-        checked={settings.hideSingleUse}
-        onChange={(hideSingleUse) => setSetting("hideSingleUse", hideSingleUse)}
+      <GlyphSettingRadios
+        label="Glyphs to show"
+        description="A kanji counts itself: 会 is in 2 kanji, 会 and 絵."
+        options={MIN_KANJI_OPTIONS}
+        value={settings.minKanji}
+        onChange={(minKanji) => setSetting("minKanji", minKanji)}
       />
-      <GroupByRadios
+      <GlyphSettingRadios
+        label="Group by"
+        options={GROUP_BY_OPTIONS}
         value={settings.groupBy}
         onChange={(groupBy) => setSetting("groupBy", groupBy)}
       />

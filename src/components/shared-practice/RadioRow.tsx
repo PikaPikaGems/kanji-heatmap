@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export const RadioRow = <V extends string>({
+export const RadioRow = <V extends string | number>({
   name,
   value,
   current,
