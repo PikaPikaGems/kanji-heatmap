@@ -1,3 +1,4 @@
+import { CopyableGlyph } from "@/components/common/CopyableGlyph";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { JLPTBadge } from "@/components/common/jlpt/JLPTBadge";
 import { JouyouGradeBadge } from "@/components/common/JouyouGradeBadge";
@@ -103,12 +104,13 @@ export const KanjiPopover = ({
               {jlpt && <JLPTBadge jlpt={jlpt} />}
               {hasJouyou && <JouyouGradeBadge jouyouGrade={jouyouGrade!} />}
             </div>
-            <span
-              className="mt-2 leading-none text-8xl kanji-font text-foreground"
-              lang="ja"
+            {/* A click (or tap) copies the kanji, as on the reference card. */}
+            <CopyableGlyph
+              text={kanji}
+              className="block px-3 mt-2 leading-none text-8xl kanji-font text-foreground rounded-3xl"
             >
-              {kanji}
-            </span>
+              <span lang="ja">{kanji}</span>
+            </CopyableGlyph>
             <span className="mt-3 text-sm font-bold text-foreground">
               {keyword}
             </span>
