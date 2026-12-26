@@ -17,8 +17,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const GROUP_BY_OPTIONS: { value: GlyphGroupBy; label: string }[] = [
-  { value: "type", label: "Glyph type" },
-  { value: "kanji-count", label: "How many kanji" },
+  { value: "type", label: "Glyph Type" },
+  { value: "kanji-count", label: "Kanji Count" },
   { value: "none", label: "None" },
 ];
 
@@ -88,7 +88,8 @@ const GlyphSettingRadios = <V extends string | number>({
           </span>
         )}
       </legend>
-      <div className="flex flex-wrap clear-both gap-y-2">
+      {/* -mr-4 takes back the last choice's pr-4, so 3 fit on a 360px phone. */}
+      <div className="flex flex-wrap clear-both -mr-4 gap-y-2">
         {options.map((option) => (
           <RadioRow
             key={option.value}
