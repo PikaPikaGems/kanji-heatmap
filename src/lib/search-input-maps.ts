@@ -49,9 +49,9 @@ export const SEARCH_TYPE_OPTIONS: {
   { value: "handwriting-alt", label: "Draw · Canvas" },
   { value: "radicals", label: "Radicals" },
   { value: "glyphs", label: "Glyphs ♥️" },
-  { value: "scott-parts", label: "Parts (Scott)" },
   { value: "readings", label: "Readings" },
   { value: "onyomi", label: "音読み" },
   { value: "kunyomi", label: "訓読み" },
   { value: "similar", label: "Similar Shapes" },
+  { value: "scott-parts", label: "Parts (Scott)" },
 ];

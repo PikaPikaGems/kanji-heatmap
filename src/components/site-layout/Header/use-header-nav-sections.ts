@@ -1,4 +1,4 @@
-import { useBookmarksSearch } from "@/hooks/use-bookmarks-search";
+import { useEditBookmarksLink } from "@/hooks/use-bookmarks-search";
 import { useVisibleNavSections } from "@/lib/pages/mode-nav-links";
 import {
   editBookmarksPageMeta,
@@ -6,7 +6,6 @@ import {
   type NavLinkItem,
   type NavLinkSection,
 } from "@/lib/pages/nav-links";
-import { toSearchParams } from "@/lib/settings/search-settings-adapter";
 
 /**
  * The sidebar's sections. "Edit Bookmarks" carries the number of bookmarks
@@ -14,16 +13,9 @@ import { toSearchParams } from "@/lib/settings/search-settings-adapter";
  */
 export const useHeaderNavSections = (): NavLinkSection[] => {
   const sections = useVisibleNavSections(headerNavSections);
-  const { count, search } = useBookmarksSearch();
-  const params = toSearchParams(new URLSearchParams(), "textSearch", search);
+  const { count, href } = useEditBookmarksLink();
   const withBookmarks = (link: NavLinkItem): NavLinkItem =>
-    link.href === editBookmarksPageMeta.href
-      ? {
-          ...link,
-          href: `${link.href}?${params}`,
-          count,
-        }
-      : link;
+    link.href === editBookmarksPageMeta.href ? { ...link, href, count } : link;
 
   return sections.map((section) => ({
     ...section,

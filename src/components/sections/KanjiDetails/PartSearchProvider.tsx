@@ -10,11 +10,22 @@ export const PartSearchProvider = ({ children }: { children: ReactNode }) => {
   const { data: glyphs } = useGlyphDrawer();
   const { data: scottParts } = useSphmnDrawer();
   // Memoised: a new value would re-render every part of the kanji details,
-  // and building the sets walks some 1,700 parts.
+  // and building the maps walks some 1,700 parts.
   const searches = useMemo(
     () => ({
-      glyphs: new Set(glyphs?.map(({ glyph }) => glyph)),
-      scottParts: new Set(scottParts?.map(([part]) => part)),
+      glyphs: new Map(
+        glyphs?.map(({ glyph, type, matches, directMatches }) => [
+          glyph,
+          {
+            all: matches,
+            // The drawer's 0 leaves out that a kanji still finds itself.
+            directOnly: directMatches || (type === "kanji" ? 1 : 0),
+          },
+        ])
+      ),
+      scottParts: new Map(
+        scottParts?.map(([part, matches]) => [part, matches])
+      ),
     }),
     [glyphs, scottParts]
   );

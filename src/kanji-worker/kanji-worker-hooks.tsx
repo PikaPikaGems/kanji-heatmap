@@ -334,6 +334,23 @@ export const useRadicalPopoverText = (radical: string) => {
   return { status: state.status, data: state.data ?? null };
 };
 
+/**
+ * How many kanji the radical search finds for a drawer radical, without
+ * filters; null until known.
+ */
+export const useRadicalSearchCount = (radical: string) => {
+  const ready = useIsKanjiWorkerReady();
+  const state = useWorkerQuery<number>(
+    ready
+      ? () => requestWorker({ type: "radical-search-count", payload: radical })
+      : null,
+    [ready, radical],
+    // Never show one radical's count for another radical.
+    false
+  );
+  return state.data ?? null;
+};
+
 /** A sound part's kanji: which ones its hint is right for. */
 export const useSoundPart = (part: string) => {
   const ready = useIsKanjiWorkerReady();
