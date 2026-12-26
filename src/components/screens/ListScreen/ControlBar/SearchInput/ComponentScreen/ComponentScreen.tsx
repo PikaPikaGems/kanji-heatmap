@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useSphmnDrawer } from "@/kanji-worker/kanji-worker-hooks";
 import { Switch } from "@/components/ui/switch";
 import { PartGroups } from "../RadicalScreen/PartGroups";
+import { StickyPill } from "../RadicalScreen/StickyPill";
 import { groupByKanjiCount, ungrouped } from "../RadicalScreen/group-parts";
 
 const BandsSwitch = ({
@@ -11,7 +12,7 @@ const BandsSwitch = ({
   showBands: boolean;
   onChange: (showBands: boolean) => void;
 }) => (
-  <div className="flex items-center w-full gap-2 px-1 pb-1">
+  <StickyPill>
     <Switch
       id="component-bands"
       checked={showBands}
@@ -23,7 +24,7 @@ const BandsSwitch = ({
     >
       Group by how many kanji
     </label>
-  </div>
+  </StickyPill>
 );
 
 /**

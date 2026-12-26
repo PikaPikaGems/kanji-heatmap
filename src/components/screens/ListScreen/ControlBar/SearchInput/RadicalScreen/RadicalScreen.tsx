@@ -156,12 +156,14 @@ export const ResultPreviewTitle = () => {
 export const SelectRadicalTitle = ({
   count,
   noun,
+  emptyTitle = `Select ${noun}`,
 }: {
   count: number;
   noun: string;
+  emptyTitle?: string;
 }) => {
   if (count <= 0) {
-    return <TitleLayout>Select {noun}</TitleLayout>;
+    return <TitleLayout>{emptyTitle}</TitleLayout>;
   }
   return (
     <TitleLayout>
@@ -176,6 +178,7 @@ export const RadicalScreenLayout = ({
   bottom,
   count,
   noun,
+  emptyTitle,
 }: {
   top: ReactNode;
   middle: ReactNode;
@@ -183,12 +186,18 @@ export const RadicalScreenLayout = ({
   count: number;
   /** What the parts are called: "Radicals", "Glyphs" or "Parts". */
   noun: string;
+  /** The heading while nothing is picked; "Select {noun}" by default. */
+  emptyTitle?: string;
 }) => {
   if (count === 0) {
     return (
       <div className="relative w-full px-1 mx-auto">
         <div className="absolute z-50 w-full m-auto -top-1">
-          <SelectRadicalTitle count={count} noun={noun} />
+          <SelectRadicalTitle
+            count={count}
+            noun={noun}
+            emptyTitle={emptyTitle}
+          />
         </div>
         <div
           className="relative flex flex-wrap items-start justify-center w-full px-2 py-3 mt-2 overflow-y-auto border-2 border-dotted rounded-md border-foreground/40"

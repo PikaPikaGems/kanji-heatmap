@@ -18,6 +18,7 @@ export const PartSearchDrawer = ({
   title,
   description,
   noun,
+  emptyTitle,
   missingKeyword,
   selected,
   onSelect,
@@ -29,6 +30,8 @@ export const PartSearchDrawer = ({
   description: string;
   /** What the parts are called: "Glyphs Selected (2)". */
   noun: string;
+  /** The heading while nothing is picked; "Select {noun}" by default. */
+  emptyTitle?: string;
   /** Shown for a picked part with no keyword; null shows the part alone. */
   missingKeyword?: string | null;
   selected: string[];
@@ -45,6 +48,7 @@ export const PartSearchDrawer = ({
     <ErrorBoundary fallback={<SmallUnexpectedErrorFallback />}>
       <RadicalScreenLayout
         noun={noun}
+        emptyTitle={emptyTitle}
         count={selected.length}
         top={<ErrorBoundary>{children}</ErrorBoundary>}
         middle={

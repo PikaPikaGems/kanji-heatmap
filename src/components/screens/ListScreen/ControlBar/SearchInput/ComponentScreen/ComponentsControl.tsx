@@ -22,6 +22,7 @@ export const ComponentsControl = ({
       title="Parts (Scott) Search"
       description="Search by Part (Scott)"
       noun="Parts"
+      emptyTitle="Select Parts (Scott)"
       // Most parts have no keyword; show just the glyph.
       missingKeyword={null}
       selected={selected}

@@ -23,6 +23,7 @@ export const GlyphsControl = ({
       title="Glyph Search"
       description="Search by Glyph"
       noun="Glyphs"
+      emptyTitle="Select Glyphs ♥️"
       missingKeyword={null}
       selected={selected}
       onSelect={(next) => onChange(next.join(""))}
