@@ -107,12 +107,13 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
       <BadgeWithPopover
         name="👤 Name"
         desc="A proper noun: a person's name or a place, from the JMnedict names dictionary. Not an everyday word."
+        className="px-1"
       />
     );
   }
   if (tag.kind === "seen") {
     return (
-      <Badge className="px-2 m-1 whitespace-nowrap" variant="outline">
+      <Badge className="px-1 m-1 whitespace-nowrap" variant="outline">
         👀 seen ({tag.label})
       </Badge>
     );
@@ -122,19 +123,19 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
       <BadgeWithPopover
         name="🌱🌱 Kaishi 1.5k"
         desc="This word is included in Kaishi 1.5k - a free, modern, modular Japanese Anki deck for beginners"
-        className={cn(tinted && LEVEL_COLORS[KAISHI_COLOR].cnTint)}
+        className={cn("px-1", tinted && LEVEL_COLORS[KAISHI_COLOR].cnTint)}
       />
     );
   }
   if (tag.kind === "jlpt") {
-    return <JLPTBadge jlpt={tag.jlpt} />;
+    return <JLPTBadge jlpt={tag.jlpt} className="px-1" />;
   }
   if (tag.kind === "tier") {
     const color = TIER_COLORS[tag.tier];
     return (
       <Badge
         className={cn(
-          "px-2 m-1 whitespace-nowrap",
+          "px-1 m-1 whitespace-nowrap",
           tinted && color && LEVEL_COLORS[color].cnTint
         )}
         variant="outline"
@@ -158,7 +159,7 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
             tag.label
           )
         }
-        className={cn(tinted && colors && colors.cnTint)}
+        className={cn("px-1", tinted && colors && colors.cnTint)}
         desc={
           <>
             These word lists are community-maintained and may differ from the
@@ -186,6 +187,7 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
     <BadgeWithPopover
       name="⚠️ Variant"
       desc="This word might not be usually written or read this way"
+      className="px-1"
     />
   );
 };
@@ -238,7 +240,7 @@ export const WordTagBadges = ({
         >
           <Badge
             variant="outline"
-            className="px-3 m-1 cursor-pointer hover:bg-neon-accent hover:text-black"
+            className="px-1 m-1 cursor-pointer hover:bg-neon-accent hover:text-black"
           >
             ...
           </Badge>
