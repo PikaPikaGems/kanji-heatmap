@@ -14,13 +14,13 @@ import { cn } from "@/lib/utils";
 const settingsSummary = ({
   types,
   directPartsOnly,
-  hideSingleUse,
+  minKanji,
 }: GlyphSettingsValues) => {
   const total = GLYPH_TYPE_ARR.length;
   return [
     types.length === total ? "All types" : `${types.length} of ${total} types`,
     directPartsOnly && "direct parts only",
-    hideSingleUse && "in 2+ kanji",
+    minKanji > 1 && `in ${minKanji}+ kanji`,
   ]
     .filter(Boolean)
     .join(" · ");

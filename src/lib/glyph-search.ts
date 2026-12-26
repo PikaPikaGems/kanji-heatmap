@@ -35,6 +35,8 @@ export type GlyphDrawerEntry = {
   /** How many kanji the search finds: at any depth, and with direct parts only. */
   matches: number;
   directMatches: number;
+  /** It hints at the reading of kanji that have it (青: 晴 清). */
+  isSoundHint: boolean;
 };
 
 type PartsOfKanji = Record<string, Set<string>>;
@@ -71,7 +73,10 @@ export const prepareGlyphSearch = (file: GlyphSearchFile): GlyphSearch => {
 };
 
 /** The drawer's glyphs, in the file's order: in most kanji first. */
-export const toGlyphDrawer = (file: GlyphSearchFile): GlyphDrawerEntry[] =>
+export const toGlyphDrawer = (
+  file: GlyphSearchFile,
+  soundParts: Record<string, unknown>
+): GlyphDrawerEntry[] =>
   file.map(([glyph, type, strokes, direct, deeper]) => {
     const own = type === "kanji" ? 1 : 0;
     const inDirect = [...direct].length;
@@ -82,5 +87,6 @@ export const toGlyphDrawer = (file: GlyphSearchFile): GlyphDrawerEntry[] =>
       matches: inDirect + [...deeper].length + own,
       // 0 for a glyph no kanji splits into: the drawer leaves it out.
       directMatches: inDirect === 0 ? 0 : inDirect + own,
+      isSoundHint: glyph in soundParts,
     };
   });
