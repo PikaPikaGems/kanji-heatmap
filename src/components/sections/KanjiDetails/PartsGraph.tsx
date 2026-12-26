@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Maximize2 } from "lucide-react";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { ExpandViewButton } from "@/components/common/ExpandViewButton";
 import {
   GlyphGraphModal,
   LazyGlyphGraphPanel,
@@ -24,14 +23,7 @@ export const PartsGraph = ({ kanji }: { kanji: string }) => {
         kanji={kanji}
         details="GlyphGraphPanel in PartsGraph"
         footer={
-          isInDrawer && (
-            <TextActionButton
-              icon={<Maximize2 size={14} />}
-              onClick={() => setModalOpen(true)}
-            >
-              Expand view
-            </TextActionButton>
-          )
+          isInDrawer && <ExpandViewButton onClick={() => setModalOpen(true)} />
         }
       />
       <GlyphGraphModal

@@ -22,10 +22,10 @@ import {
   vocabExternalLinks,
   vocabExternalLinksCore,
 } from "@/lib/external-links";
-import { InfoIcon, Maximize2 } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { ExpandViewButton } from "@/components/common/ExpandViewButton";
 import { Table, TableBody, TableRow } from "@/components/ui/table";
 import { LabelCell, TableCellGrow } from "./General";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
@@ -438,12 +438,7 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
     <div className="py-3 space-y-3 text-left">
       <AnchorWordTabs anchors={anchors} />
       <div className="flex flex-col items-start gap-2 pt-6 pl-2 text-left">
-        <TextActionButton
-          icon={<Maximize2 size={14} />}
-          onClick={() => setModalOpen(true)}
-        >
-          Expand view
-        </TextActionButton>
+        <ExpandViewButton onClick={() => setModalOpen(true)} />
         <WhatIsARepresentativeStudyWord />
       </div>
       <AnchorWordsModal

@@ -1,7 +1,7 @@
 import { SectionLoading } from "@/components/common/SectionLoading";
 import { lazy, ReactNode, Suspense, useState } from "react";
-import { Bug, Maximize2, Volume2 } from "lucide-react";
-import { TextActionButton } from "@/components/common/AiActionButtons";
+import { Bug, Volume2 } from "lucide-react";
+import { ExpandViewButton } from "@/components/common/ExpandViewButton";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
 import { ErrorBoundary } from "@/components/error";
@@ -137,12 +137,7 @@ const StrokeOrderAccordion = ({ kanji }: { kanji: string }) => {
         </Suspense>
       </ErrorBoundary>
       <div className="flex justify-start px-4 pb-2">
-        <TextActionButton
-          icon={<Maximize2 size={14} />}
-          onClick={() => setModalOpen(true)}
-        >
-          Expand view
-        </TextActionButton>
+        <ExpandViewButton onClick={() => setModalOpen(true)} />
       </div>
       <WritingPracticeModal
         open={modalOpen}
