@@ -109,11 +109,10 @@ describe("extractKanjiHoverData (characterization against real data)", () => {
   it("薪: partsList has one entry per kanji of the sample word", () => {
     const result = hoverDataFor("薪");
 
-    // Sample words never have katakana now (jp-misc-data), so 薪ストーブ became 薪炭.
-    expect(result.mainVocab?.first?.word).toBe("薪炭");
+    expect(result.mainVocab?.first?.word).toBe("薪能");
     expect(result.mainVocab?.first?.partsList.map((p) => p.kanji)).toEqual([
       "薪",
-      "炭",
+      "能",
     ]);
   });
 
@@ -130,9 +129,10 @@ describe("extractKanjiHoverData (characterization against real data)", () => {
   it("入: okurigana dropped from partsList", () => {
     const result = hoverDataFor("入");
 
-    // "入れる": れる has no keyword entry.
-    expect(result.mainVocab?.first?.word).toBe("入れる");
+    // "受け入れる": け and れる have no keyword entry.
+    expect(result.mainVocab?.first?.word).toBe("受け入れる");
     expect(result.mainVocab?.first?.partsList.map((p) => p.kanji)).toEqual([
+      "受",
       "入",
     ]);
   });
