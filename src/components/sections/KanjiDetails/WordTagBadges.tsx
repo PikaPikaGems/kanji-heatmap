@@ -43,6 +43,7 @@ type WordTag =
   | { kind: "seen"; label: string }
   | { kind: "tier"; tier: string; label: string }
   | ({ kind: "book" } & BookTag)
+  | { kind: "kana" }
   | { kind: "variant" }
   | { kind: "name" };
 
@@ -54,8 +55,8 @@ type WordTag =
 const SEEN_TAG_PREFIX = "seen-";
 
 /**
- * Tags in display priority: JLPT, variant, seen, name, Kaishi, frequency
- * tier, word lists (in BOOK_TAGS order).
+ * Tags in display priority: JLPT, usually in kana, variant, seen, name,
+ * Kaishi, frequency tier, word lists (in BOOK_TAGS order).
  */
 const getWordTags = (
   entry: CommonWordEntry,
@@ -69,12 +70,8 @@ const getWordTags = (
     tags.push({ kind: "jlpt", jlpt: `n${jlptNum}` as JLTPTtypes });
   }
 
-  if (
-    entry.uncommon_form ||
-    entry.uncommon_spelling ||
-    entry.uk ||
-    entry.alt_of
-  ) {
+  if (entry.uk) tags.push({ kind: "kana" });
+  if (entry.uncommon_form || entry.uncommon_spelling) {
     tags.push({ kind: "variant" });
   }
 
@@ -181,11 +178,19 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
       />
     );
   }
+  if (tag.kind === "kana") {
+    return (
+      <BadgeWithPopover
+        name="⚠️ Usually in kana"
+        desc="This word is usually written in kana, without this kanji"
+      />
+    );
+  }
   // "variant"
   return (
     <BadgeWithPopover
       name="⚠️ Variant"
-      desc="This word might not be usually written or read this way"
+      desc="This word is usually written with a different spelling"
     />
   );
 };
