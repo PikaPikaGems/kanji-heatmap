@@ -14,14 +14,15 @@ export const PartSearchProvider = ({ children }: { children: ReactNode }) => {
   const searches = useMemo(
     () => ({
       glyphs: new Map(
-        glyphs?.map(({ glyph, type, matches, directMatches }) => [
-          glyph,
-          {
-            all: matches,
-            // The drawer's 0 leaves out that a kanji still finds itself.
-            directOnly: directMatches || (type === "kanji" ? 1 : 0),
-          },
-        ])
+        glyphs?.map(({ glyph, type, counts, countsWithOriginal }) => {
+          // The drawer's 0 leaves out that a kanji still finds itself.
+          const own = type === "kanji" ? 1 : 0;
+          const directOnly = counts.directOnly || own;
+          return [
+            glyph,
+            { counts: { ...counts, directOnly }, countsWithOriginal },
+          ];
+        })
       ),
       scottParts: new Map(
         scottParts?.map(([part, matches]) => [part, matches])

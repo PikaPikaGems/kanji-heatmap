@@ -214,6 +214,18 @@ export const GlyphSettingsFields = () => {
           setSetting("directPartsOnly", directPartsOnly)
         }
       />
+      <GlyphSettingSwitch
+        label="Variants* also match the original"
+        description={
+          <>
+            <PartGlyph part="食*" /> (in 飲) also finds kanji with 食, like 養.
+          </>
+        }
+        checked={settings.variantsMatchOriginal}
+        onChange={(variantsMatchOriginal) =>
+          setSetting("variantsMatchOriginal", variantsMatchOriginal)
+        }
+      />
       <GlyphSettingRadios
         label="Glyphs to show"
         description="A kanji counts itself: 会 is in 2 kanji, 会 and 絵."

@@ -1,6 +1,8 @@
 import { ALL_SORT_OPTIONS } from "@/lib/options/options-arr";
 import {
   FilterSettings,
+  GLYPH_SEARCH_OPTION_ARR,
+  GlyphSearchOptions,
   SEARCH_TYPE_ARR,
   SearchSettings,
   SearchType,
@@ -84,6 +86,14 @@ const toFrequencySrc = (srcStr?: string | null) => {
   return "none" as const;
 };
 
+/** The glyph search options that are on in the URL. */
+export const toGlyphSearchOptions = (sp: URLSearchParams): GlyphSearchOptions =>
+  Object.fromEntries(
+    GLYPH_SEARCH_OPTION_ARR.filter(
+      (option) => sp.get(URL_PARAMS.textSearch[option]) === "1"
+    ).map((option) => [option, true])
+  );
+
 const toSearchSettings = (sp: URLSearchParams): SearchSettings => {
   const p = URL_PARAMS;
 
@@ -98,10 +108,7 @@ const toSearchSettings = (sp: URLSearchParams): SearchSettings => {
     textSearch: {
       type: searchType,
       text,
-      directPartsOnly:
-        searchType === "glyphs" && sp.get(p.textSearch.directPartsOnly) === "1"
-          ? true
-          : undefined,
+      ...(searchType === "glyphs" ? toGlyphSearchOptions(sp) : {}),
     },
     filterSettings: {
       strokeRange: {
@@ -173,12 +180,14 @@ const writeTextSearch = (prev: URLSearchParams, newVal: TextSearch) => {
     newVal.type,
     newVal.type === defaultSearchType
   );
-  setOrDelete(
-    prev,
-    URL_PARAMS.textSearch.directPartsOnly,
-    "1",
-    newVal.type !== "glyphs" || newVal.directPartsOnly !== true
-  );
+  for (const option of GLYPH_SEARCH_OPTION_ARR) {
+    setOrDelete(
+      prev,
+      URL_PARAMS.textSearch[option],
+      "1",
+      newVal.type !== "glyphs" || newVal[option] !== true
+    );
+  }
   return prev;
 };
 

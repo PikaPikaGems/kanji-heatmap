@@ -11,18 +11,21 @@ export const SettledSearchInput = () => {
   const dispatch = useSearchSettingsDispatch();
   const settings = useSearchSettings();
   const [saved] = useSavedGlyphSettings();
-  // A glyph search keeps its own value as the text changes; a new one starts
-  // from the saved setting. Other search types drop it.
-  const directPartsOnly =
-    settings.textSearch.type === "glyphs"
-      ? settings.textSearch.directPartsOnly
-      : saved.directPartsOnly;
+  // A glyph search keeps its own options as the text changes; a new one starts
+  // from the saved settings. Other search types drop them.
+  const { directPartsOnly, variantsMatchOriginal } =
+    settings.textSearch.type === "glyphs" ? settings.textSearch : saved;
 
   const onSettle = useCallback(
     (text: string, searchType: SearchType) => {
-      dispatch("textSearch", { text, type: searchType, directPartsOnly });
+      dispatch("textSearch", {
+        text,
+        type: searchType,
+        directPartsOnly,
+        variantsMatchOriginal,
+      });
     },
-    [dispatch, directPartsOnly]
+    [dispatch, directPartsOnly, variantsMatchOriginal]
   );
 
   return (

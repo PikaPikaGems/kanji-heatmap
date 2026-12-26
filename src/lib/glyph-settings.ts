@@ -1,4 +1,5 @@
 import {
+  countMatches,
   GLYPH_TYPE_ARR,
   type GlyphDrawerEntry,
   type GlyphType,
@@ -9,6 +10,8 @@ export type GlyphGroupBy = "type" | "kanji-count" | "none";
 export type GlyphSettings = {
   /** Only finds kanji that split into the glyph, not ones with it deeper. */
   directPartsOnly: boolean;
+  /** A variant also finds the kanji of the glyph it varies (食*: 食's too). */
+  variantsMatchOriginal: boolean;
   /**
    * Leaves out glyphs found in fewer kanji than this (1 shows all). A kanji
    * counts itself, as in `matches`. Never changes the search results.
@@ -23,6 +26,7 @@ export type GlyphSettings = {
 
 export const DEFAULT_GLYPH_SETTINGS: GlyphSettings = {
   directPartsOnly: false,
+  variantsMatchOriginal: false,
   minKanji: 1,
   groupBy: "type",
   showSoundHints: false,
@@ -71,19 +75,19 @@ export type CountedGlyph = {
 /** The glyphs the drawer can list, with how many kanji each finds. */
 export const countGlyphs = (
   drawer: GlyphDrawerEntry[],
-  {
-    directPartsOnly,
-    minKanji,
-  }: Pick<GlyphSettings, "directPartsOnly" | "minKanji">
+  settings: Pick<
+    GlyphSettings,
+    "directPartsOnly" | "variantsMatchOriginal" | "minKanji"
+  >
 ): CountedGlyph[] =>
   drawer
-    .map(({ glyph, type, strokes, matches, directMatches }) => ({
-      part: glyph,
-      type,
-      strokes,
-      matches: directPartsOnly ? directMatches : matches,
+    .map((entry) => ({
+      part: entry.glyph,
+      type: entry.type,
+      strokes: entry.strokes,
+      matches: countMatches(entry, settings),
     }))
-    .filter(({ matches }) => matches >= minKanji)
+    .filter(({ matches }) => matches >= settings.minKanji)
     .sort((a, b) => b.matches - a.matches);
 
 export const countByType = (glyphs: CountedGlyph[]) =>

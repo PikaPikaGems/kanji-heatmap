@@ -18,8 +18,14 @@ export const GlyphScreenContent = ({
   const { data: drawer } = useGlyphDrawer();
   if (drawer == null) return null;
 
-  const { directPartsOnly, minKanji, groupBy, showSoundHints, types } =
-    settings;
+  const {
+    directPartsOnly,
+    variantsMatchOriginal,
+    minKanji,
+    groupBy,
+    showSoundHints,
+    types,
+  } = settings;
   const soundHints = drawer.filter(({ isSoundHint }) => isSoundHint);
   return (
     <>
@@ -27,7 +33,13 @@ export const GlyphScreenContent = ({
         <GlyphSettings />
       </StickyPill>
       <PartGroups
-        key={[directPartsOnly, minKanji, groupBy, ...types].join()}
+        key={[
+          directPartsOnly,
+          variantsMatchOriginal,
+          minKanji,
+          groupBy,
+          ...types,
+        ].join()}
         groups={groupGlyphs(countGlyphs(drawer, settings), settings)}
         soundHints={
           showSoundHints

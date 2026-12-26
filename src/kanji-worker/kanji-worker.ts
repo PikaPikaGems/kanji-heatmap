@@ -373,6 +373,9 @@ const handleSearch = requirePayload(async (settings: SearchRequest) => {
     settings.textSearch.text !== ""
   ) {
     const glyphs = await loadGlyphSearch();
+    const indexes = settings.textSearch.variantsMatchOriginal
+      ? glyphs.indexesWithOriginal
+      : glyphs.indexes;
     if (kanjiByStrokeOrder.length === 0) {
       kanjiByStrokeOrder = getSortedByStrokeCount(pool);
     }
@@ -381,9 +384,7 @@ const handleSearch = requirePayload(async (settings: SearchRequest) => {
       splitGlyphs(settings.textSearch.text),
       settings,
       pool,
-      settings.textSearch.directPartsOnly
-        ? glyphs.directSearchIndex
-        : glyphs.searchIndex
+      settings.textSearch.directPartsOnly ? indexes.directOnly : indexes.all
     );
   }
 
