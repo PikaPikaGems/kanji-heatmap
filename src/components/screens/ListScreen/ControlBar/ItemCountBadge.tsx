@@ -1,3 +1,6 @@
+import { Bookmark } from "lucide-react";
+import { Link } from "@/components/dependent/routing/router-adapter";
+import { useEditBookmarksLink } from "@/hooks/use-bookmarks-search";
 import { useBookmarkedKanji } from "@/lib/engine/use-kanji-sets";
 import { useKanjiSearchResult } from "@/kanji-worker/kanji-worker-hooks";
 import { isKanji } from "@/lib/utils";
@@ -5,29 +8,34 @@ import { useSearchSettings } from "@/providers/search-settings-hooks";
 import { KANJI_COUNT } from "@/lib/options/constants";
 import { getFinalResults } from "@/lib/results-utils";
 
-const KnownBadge = () => {
-  const knownCount = useBookmarkedKanji().kanji.size;
+/** Opens /bookmarks/edit exactly as the sidebar's "Edit Bookmarks" does. */
+const BookmarksLink = () => {
+  const { count, href } = useEditBookmarksLink();
 
   return (
-    <>
-      {knownCount > 0 && (
-        <div className="px-2 text-xs font-extrabold text-green-500 bg-opacity-75 border rounded-lg border-green-500/50 bg-background">
-          ✓ {knownCount} Bookmarked
-        </div>
-      )}
-    </>
+    <Link
+      href={href}
+      aria-label={`${count} Bookmarked: edit bookmarks`}
+      className="inline-flex items-center gap-1 px-2 text-xs font-extrabold text-green-500 transition-colors border rounded-lg border-green-500/50 bg-background hover:text-cyan-600 hover:border-cyan-600 dark:hover:text-neon-accent dark:hover:border-neon-accent"
+    >
+      <Bookmark className="fill-current size-3" aria-hidden="true" />
+      {count} Bookmarked
+    </Link>
   );
+};
+
+const KnownBadge = () => {
+  const hasBookmarks = useBookmarkedKanji().kanji.size > 0;
+  return hasBookmarks ? <BookmarksLink /> : null;
 };
 
 const ItemsCountLayout = ({
   count,
   hiddenByFilters = false,
-  showBookmarked,
 }: {
   count: number | null;
   /** Filters hid some matches: a dot in the chip says so. */
   hiddenByFilters?: boolean;
-  showBookmarked: boolean;
 }) => {
   return (
     // Always absolute so this never joins the ControlBar flex row and
@@ -49,26 +57,19 @@ const ItemsCountLayout = ({
           {KANJI_COUNT !== count ? "Matched" : ""}
         </div>
       ) : null}
-      {showBookmarked && <KnownBadge />}
+      <KnownBadge />
     </div>
   );
 };
 
-export const ItemCountBadge = ({
-  showBookmarked = true,
-}: {
-  /**
-   * The "✓ 50 Bookmarked" chip; /bookmarks/edit shows that count in its island.
-   */
-  showBookmarked?: boolean;
-}) => {
+export const ItemCountBadge = () => {
   const result = useKanjiSearchResult();
   const searchSettings = useSearchSettings();
   const { type, text } = searchSettings.textSearch;
   const kanjiChars = [...new Set(text.split("").filter(isKanji))];
 
   if (result.data?.length == null) {
-    return <ItemsCountLayout count={null} showBookmarked={showBookmarked} />;
+    return <ItemsCountLayout count={null} />;
   }
 
   // Count the tiles the list shows (getFinalResults), not the kanji typed.
@@ -80,15 +81,9 @@ export const ItemCountBadge = ({
       <ItemsCountLayout
         count={shown}
         hiddenByFilters={shown < kanjiChars.length}
-        showBookmarked={showBookmarked}
       />
     );
   }
 
-  return (
-    <ItemsCountLayout
-      count={result.data.length}
-      showBookmarked={showBookmarked}
-    />
-  );
+  return <ItemsCountLayout count={result.data.length} />;
 };
