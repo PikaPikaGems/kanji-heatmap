@@ -21,6 +21,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { RadicalDetailsDialogContent } from "@/components/dependent/site-wide/RadicalDetailsDialog";
 import { useRadicalSummary } from "@/components/dependent/site-wide/use-radical-summary";
 import { resolveRadicalForSearch } from "@/lib/radicals";
+import { useSavedGlyphSettings } from "@/hooks/use-glyph-settings";
 import {
   glyphSearchHref,
   radicalSearchHref,
@@ -178,14 +179,17 @@ export const RadicalSearchAction = ({ radical }: { radical: string }) => {
   );
 };
 
-const GlyphSearchAction = ({ glyph }: { glyph: string }) => (
-  <PopoverAction
-    to={glyphSearchHref(glyph)}
-    icon={<GlyphSearchIcon size={14} />}
-  >
-    Search kanji by glyph ♥️ <PartGlyph part={glyph} />
-  </PopoverAction>
-);
+const GlyphSearchAction = ({ glyph }: { glyph: string }) => {
+  const [{ directPartsOnly }] = useSavedGlyphSettings();
+  return (
+    <PopoverAction
+      to={glyphSearchHref(glyph, directPartsOnly)}
+      icon={<GlyphSearchIcon size={14} />}
+    >
+      Search kanji by glyph ♥️ <PartGlyph part={glyph} />
+    </PopoverAction>
+  );
+};
 
 const ScottPartSearchAction = ({ part }: { part: string }) => (
   <PopoverAction

@@ -3,18 +3,19 @@ import {
   type GlyphDrawerEntry,
   type GlyphType,
 } from "@/lib/glyph-search";
-import type { PartGroup } from "../RadicalScreen/PartGroups";
-import { groupByKanjiCount, ungrouped } from "../RadicalScreen/group-parts";
 
 export type GlyphGroupBy = "type" | "kanji-count" | "none";
 
-/** How the drawer lists the glyphs. It never changes the search results. */
-export type GlyphListSettings = {
+export type GlyphSettings = {
+  /** Only finds kanji that split into the glyph, not ones with it deeper. */
+  directPartsOnly: boolean;
+  /** How the drawer lists the glyphs; never changes the search results. */
   groupBy: GlyphGroupBy;
   types: GlyphType[];
 };
 
-export const DEFAULT_GLYPH_LIST_SETTINGS: GlyphListSettings = {
+export const DEFAULT_GLYPH_SETTINGS: GlyphSettings = {
+  directPartsOnly: false,
   groupBy: "type",
   types: [...GLYPH_TYPE_ARR],
 };
@@ -40,7 +41,7 @@ export const GLYPH_TYPE_INFO: Record<
     examples: ["食*", "艮*", "夕*"],
   },
   stroke: {
-    label: "Single Strokes",
+    label: "Other Single Strokes",
     description: "One-stroke pieces that aren't kanji or radicals",
     examples: ["㇆", "乚", "㇏"],
   },
@@ -51,7 +52,7 @@ export const GLYPH_TYPE_INFO: Record<
   },
 };
 
-type CountedGlyph = {
+export type CountedGlyph = {
   part: string;
   type: GlyphType;
   matches: number;
@@ -80,23 +81,3 @@ export const countByType = (glyphs: CountedGlyph[]) =>
       glyphs.filter((glyph) => glyph.type === type).length,
     ])
   ) as Record<GlyphType, number>;
-
-const groupByType = (glyphs: CountedGlyph[]): PartGroup[] =>
-  GLYPH_TYPE_ARR.map((type) => ({
-    id: type,
-    label: GLYPH_TYPE_INFO[type].label,
-    description: GLYPH_TYPE_INFO[type].description,
-    parts: glyphs
-      .filter((glyph) => glyph.type === type)
-      .map(({ part }) => part),
-  })).filter(({ parts }) => parts.length > 0);
-
-export const groupGlyphs = (
-  glyphs: CountedGlyph[],
-  { groupBy, types }: GlyphListSettings
-): PartGroup[] => {
-  const included = glyphs.filter(({ type }) => types.includes(type));
-  if (groupBy === "type") return groupByType(included);
-  if (groupBy === "none") return ungrouped(included);
-  return groupByKanjiCount(included);
-};

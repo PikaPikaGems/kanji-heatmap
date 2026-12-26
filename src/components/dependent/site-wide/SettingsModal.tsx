@@ -36,6 +36,7 @@ import { usePreferIndonesianGlosses } from "@/hooks/use-prefer-indonesian-glosse
 import { IndonesianMeaningsCredit } from "@/components/common/IndonesianMeaningsCredit";
 import { StrokeAnimationSettingsFields } from "@/components/common/StrokeAnimationSettingsFields";
 import { GlyphGraphShowFields } from "@/components/common/GlyphGraphShowFields";
+import { GlyphSettingsFields } from "./GlyphSettingsFields";
 import { GlyphGraphToolbar } from "@/components/common/GlyphGraphToolbar";
 import {
   useGlyphGraphDefaults,
@@ -392,7 +393,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, kanji tiles, Japanese voice, stroke animation, kanji parts breakdown and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion
@@ -449,6 +450,15 @@ export const SettingsModal = ({
             own settings.
           </p>
           <GlyphGraphShowFields />
+        </SimpleAccordion>
+
+        <SimpleAccordion trigger="Glyph Search">
+          <p className="px-2 mb-1 text-xs text-left text-muted-foreground">
+            Also in the glyph drawer&apos;s own settings.
+          </p>
+          <div className="text-left">
+            <GlyphSettingsFields />
+          </div>
         </SimpleAccordion>
 
         <SimpleAccordion trigger="Preferred Languages">
