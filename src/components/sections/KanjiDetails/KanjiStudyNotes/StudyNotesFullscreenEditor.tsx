@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { FullscreenEditorDialog } from "@/components/common/FullscreenEditorDialog";
 import { MarkdownEditor, type MarkdownEditorProps } from "./MarkdownEditor";
+import { StudyNotesTitle } from "./StudyNotesTitle";
 import { StudyNotesTipsPopover } from "./StudyNotesTipsPopover";
 
 interface StudyNotesFullscreenEditorProps
@@ -29,13 +30,7 @@ export const StudyNotesFullscreenEditor = ({
   <FullscreenEditorDialog
     open={open}
     onOpenChange={onOpenChange}
-    title={
-      <>
-        <span>My</span>
-        <span className="text-2xl leading-none kanji-font">{kanji}</span>
-        <span>Memory Notes</span>
-      </>
-    }
+    title={<StudyNotesTitle kanji={kanji} />}
     description={`Write your memory notes for ${kanji}.`}
     headerExtra={
       <StudyNotesTipsPopover contentClassName="z-[70] m-0 w-[calc(100vw-2rem)] max-w-sm p-0" />

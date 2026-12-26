@@ -2,11 +2,14 @@ import { type ReactNode, useState } from "react";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { SegmentedTabsList } from "@/components/ui/segmented-tabs";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { usePopoverActions } from "@/components/dependent/routing/popover-actions-context";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
+import { cn } from "@/lib/utils";
 import { HighlightKanjiSwitch } from "./HighlightKanjiSwitch";
 import { MarkdownEditor, type MarkdownEditorProps } from "./MarkdownEditor";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { StudyNotesTipsPopover } from "./StudyNotesTipsPopover";
+import { StudyNotesExpandedView } from "./StudyNotesExpandedView";
 import { StudyNotesFullscreenEditor } from "./StudyNotesFullscreenEditor";
 
 export type NotesMode = "edit" | "view";
@@ -14,8 +17,9 @@ export type NotesMode = "edit" | "view";
 /**
  * The note UI shared by the signed-out and signed-in notes: the Edit / View
  * tabs, the markdown editor (a full-screen one on touch devices) and the
- * preview. It owns no note data; the parent decides what is shown and what a
- * mode change means (starting a draft, saving, taking the editor lock).
+ * preview, with "Expand view" that shows it all in a modal. It owns no note
+ * data; the parent decides what is shown and what a mode change means
+ * (starting a draft, saving, taking the editor lock).
  */
 export const StudyNotesPanel = ({
   kanji,
@@ -42,6 +46,9 @@ export const StudyNotesPanel = ({
   notices?: (openEditor: () => void) => ReactNode;
 }) => {
   const isCoarsePointer = useCoarsePointer();
+  // Not on touch screens, which already write in the full-screen editor, nor
+  // in the game's kanji info modal: it would open a modal on that one.
+  const canExpand = usePopoverActions() && !isCoarsePointer;
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
 
   // The full-screen editor only exists while editing, so the parent leaving
@@ -73,11 +80,9 @@ export const StudyNotesPanel = ({
     }
   };
 
-  return (
-    <div
-      className="px-1 pt-2 pb-3"
-      onKeyDown={(event) => event.stopPropagation()}
-    >
+  // The drawer and the modal show the same note, both from this state.
+  const renderNote = (expanded: boolean) => (
+    <>
       {noticeNodes ? (
         <div className="flex flex-col gap-2 mb-3">{noticeNodes}</div>
       ) : null}
@@ -122,7 +127,10 @@ export const StudyNotesPanel = ({
               <div className="text-left">
                 <StudyNotesTipsPopover className="mb-3" />
               </div>
-              <MarkdownEditor {...editor} />
+              {/* Taller in the modal, which has the room for it. */}
+              <div className={cn(expanded && "h-[55dvh]")}>
+                <MarkdownEditor {...editor} fill={expanded} />
+              </div>
             </>
           )}
         </TabsContent>
@@ -135,6 +143,20 @@ export const StudyNotesPanel = ({
           </div>
         </TabsContent>
       </Tabs>
+    </>
+  );
+
+  return (
+    <div
+      className="px-1 pt-2 pb-3"
+      onKeyDown={(event) => event.stopPropagation()}
+    >
+      {renderNote(false)}
+      {canExpand && (
+        <StudyNotesExpandedView kanji={kanji}>
+          {renderNote(true)}
+        </StudyNotesExpandedView>
+      )}
 
       {isCoarsePointer ? (
         <StudyNotesFullscreenEditor

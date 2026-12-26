@@ -4,7 +4,8 @@ import { useNetworkState } from "@/hooks/use-network-state";
 
 /**
  * What the sample and textbook sections show instead of their words: the
- * offline card, or "no entries" in the app's error screen.
+ * offline card, or "no entries" in the app's error screen (without its say hi
+ * / report / refresh row: a kanji having no words isn't a bug).
  */
 export const VocabularyUnavailable = ({
   kanji,
@@ -24,6 +25,7 @@ export const VocabularyUnavailable = ({
   return (
     <DefaultErrorFallback
       message={`There are no entries for ${kanji} right now.`}
+      showDefaultCta={false}
     />
   );
 };
