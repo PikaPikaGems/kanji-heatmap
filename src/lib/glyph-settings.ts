@@ -1,7 +1,9 @@
 import {
+  countMatches,
   GLYPH_TYPE_ARR,
   type GlyphDrawerEntry,
   type GlyphType,
+  toOriginalGlyph,
 } from "@/lib/glyph-search";
 
 export type GlyphGroupBy = "type" | "kanji-count" | "none";
@@ -9,6 +11,8 @@ export type GlyphGroupBy = "type" | "kanji-count" | "none";
 export type GlyphSettings = {
   /** Only finds kanji that split into the glyph, not ones with it deeper. */
   directPartsOnly: boolean;
+  /** A glyph and its variants find the same kanji (食 also 食*'s, and back). */
+  mergeVariants: boolean;
   /**
    * Leaves out glyphs found in fewer kanji than this (1 shows all). A kanji
    * counts itself, as in `matches`. Never changes the search results.
@@ -23,6 +27,7 @@ export type GlyphSettings = {
 
 export const DEFAULT_GLYPH_SETTINGS: GlyphSettings = {
   directPartsOnly: false,
+  mergeVariants: false,
   minKanji: 1,
   groupBy: "type",
   showSoundHints: false,
@@ -68,23 +73,32 @@ export type CountedGlyph = {
   strokes: number;
 };
 
-/** The glyphs the drawer can list, with how many kanji each finds. */
+/**
+ * The glyphs the drawer can list, with how many kanji each finds. With variants
+ * merged, 食* is left out: 食 finds the same kanji.
+ */
 export const countGlyphs = (
   drawer: GlyphDrawerEntry[],
-  {
-    directPartsOnly,
-    minKanji,
-  }: Pick<GlyphSettings, "directPartsOnly" | "minKanji">
-): CountedGlyph[] =>
-  drawer
-    .map(({ glyph, type, strokes, matches, directMatches }) => ({
-      part: glyph,
-      type,
-      strokes,
-      matches: directPartsOnly ? directMatches : matches,
+  settings: Pick<
+    GlyphSettings,
+    "directPartsOnly" | "mergeVariants" | "minKanji"
+  >
+): CountedGlyph[] => {
+  const glyphs = new Set(drawer.map(({ glyph }) => glyph));
+  return drawer
+    .filter(
+      ({ glyph }) =>
+        !settings.mergeVariants || toOriginalGlyph(glyph, glyphs) === glyph
+    )
+    .map((entry) => ({
+      part: entry.glyph,
+      type: entry.type,
+      strokes: entry.strokes,
+      matches: countMatches(entry, settings),
     }))
-    .filter(({ matches }) => matches >= minKanji)
+    .filter(({ matches }) => matches >= settings.minKanji)
     .sort((a, b) => b.matches - a.matches);
+};
 
 export const countByType = (glyphs: CountedGlyph[]) =>
   Object.fromEntries(

@@ -20,14 +20,25 @@ export const SEARCH_TYPE_ARR = [
 
 export type SearchType = (typeof SEARCH_TYPE_ARR)[number];
 
-export type TextSearch = {
-  type: SearchType;
-  text: string;
+/** The glyph settings that change the results, so the URL keeps them too. */
+export const GLYPH_SEARCH_OPTION_ARR = [
+  "directPartsOnly",
+  "mergeVariants",
+] as const;
+
+/** "glyphs" search only. An absent option is off. */
+export type GlyphSearchOptions = {
   /**
-   * "glyphs" search only: match a kanji by the parts it splits into, not by
-   * the parts inside those. Absent means off.
+   * Match a kanji by the parts it splits into, not by the parts inside those.
    */
   directPartsOnly?: boolean;
+  /** A glyph and its variants find the same kanji (食 also 食*'s, and back). */
+  mergeVariants?: boolean;
+};
+
+export type TextSearch = GlyphSearchOptions & {
+  type: SearchType;
+  text: string;
 };
 
 export type FilterSettings = {

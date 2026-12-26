@@ -1,5 +1,6 @@
 import { useGlyphSettings } from "@/hooks/use-glyph-settings";
 import { useGlyphDrawer } from "@/kanji-worker/kanji-worker-hooks";
+import { toOriginalGlyph } from "@/lib/glyph-search";
 import { countGlyphs } from "@/lib/glyph-settings";
 import { PartGroups } from "../RadicalScreen/PartGroups";
 import { StickyPill } from "../RadicalScreen/StickyPill";
@@ -18,8 +19,19 @@ export const GlyphScreenContent = ({
   const { data: drawer } = useGlyphDrawer();
   if (drawer == null) return null;
 
-  const { directPartsOnly, minKanji, groupBy, showSoundHints, types } =
-    settings;
+  const {
+    directPartsOnly,
+    mergeVariants,
+    minKanji,
+    groupBy,
+    showSoundHints,
+    types,
+  } = settings;
+  const glyphs = new Set(drawer.map(({ glyph }) => glyph));
+  // With variants merged, a picked 食* is shown as 食, the one still listed.
+  const shownValue = mergeVariants
+    ? new Set([...value].map((glyph) => toOriginalGlyph(glyph, glyphs)))
+    : value;
   const soundHints = drawer.filter(({ isSoundHint }) => isSoundHint);
   return (
     <>
@@ -27,14 +39,20 @@ export const GlyphScreenContent = ({
         <GlyphSettings />
       </StickyPill>
       <PartGroups
-        key={[directPartsOnly, minKanji, groupBy, ...types].join()}
+        key={[
+          directPartsOnly,
+          mergeVariants,
+          minKanji,
+          groupBy,
+          ...types,
+        ].join()}
         groups={groupGlyphs(countGlyphs(drawer, settings), settings)}
         soundHints={
           showSoundHints
             ? new Set(soundHints.map(({ glyph }) => glyph))
             : undefined
         }
-        value={value}
+        value={shownValue}
         setValue={setValue}
       />
     </>

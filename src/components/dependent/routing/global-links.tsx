@@ -23,6 +23,7 @@ import { RadicalDetailsDialogContent } from "@/components/dependent/site-wide/Ra
 import { useRadicalSummary } from "@/components/dependent/site-wide/use-radical-summary";
 import { resolveRadicalForSearch } from "@/lib/radicals";
 import { useSavedGlyphSettings } from "@/hooks/use-glyph-settings";
+import { countMatches, type GlyphDrawerEntry } from "@/lib/glyph-search";
 import {
   glyphSearchHref,
   radicalSearchHref,
@@ -191,16 +192,16 @@ const GlyphSearchAction = ({
   counts,
 }: {
   glyph: string;
-  counts: { all: number; directOnly: number };
+  counts: Pick<GlyphDrawerEntry, "counts" | "countsMerged">;
 }) => {
-  const [{ directPartsOnly }] = useSavedGlyphSettings();
+  const [settings] = useSavedGlyphSettings();
   return (
     <PopoverAction
-      to={glyphSearchHref(glyph, directPartsOnly)}
+      to={glyphSearchHref(glyph, settings)}
       icon={<GlyphSearchIcon size={14} />}
     >
       Search kanji by glyph ♥️ <PartGlyph part={glyph} />
-      <SearchCount count={directPartsOnly ? counts.directOnly : counts.all} />
+      <SearchCount count={countMatches(counts, settings)} />
     </PopoverAction>
   );
 };

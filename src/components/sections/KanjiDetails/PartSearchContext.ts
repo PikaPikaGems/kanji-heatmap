@@ -1,11 +1,12 @@
 import { createContext } from "react";
+import type { GlyphDrawerEntry } from "@/lib/glyph-search";
 
 /**
  * The parts each search by parts can find, with how many kanji it finds for
  * them; empty until loaded.
  */
 export type PartSearches = {
-  glyphs: Map<string, { all: number; directOnly: number }>;
+  glyphs: Map<string, Pick<GlyphDrawerEntry, "counts" | "countsMerged">>;
   scottParts: Map<string, number>;
 };
 

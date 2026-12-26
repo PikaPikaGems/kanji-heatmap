@@ -10,6 +10,7 @@ import { GLYPH_TYPE_ARR, type GlyphType } from "@/lib/glyph-search";
 import {
   countByType,
   countGlyphs,
+  type CountedGlyph,
   GLYPH_TYPE_INFO,
   type GlyphGroupBy,
   type GlyphSettings,
@@ -109,18 +110,20 @@ const GlyphSettingRadios = <V extends string | number>({
 const GlyphTypeRow = ({
   type,
   count,
+  examples,
   checked,
   disabled,
   onChange,
 }: {
   type: GlyphType;
   count: number;
+  examples: string[];
   checked: boolean;
   disabled: boolean;
   onChange: (checked: boolean) => void;
 }) => {
   const id = useId();
-  const { label, description, examples } = GLYPH_TYPE_INFO[type];
+  const { label, description } = GLYPH_TYPE_INFO[type];
   return (
     <div
       className="flex items-center gap-3 px-2 py-3"
@@ -158,37 +161,52 @@ const GlyphTypeRow = ({
   );
 };
 
+/** The type's usual examples that are listed, or else its first ones listed. */
+const listedExamples = (type: GlyphType, glyphs: CountedGlyph[]) => {
+  const listed = glyphs
+    .filter((glyph) => glyph.type === type)
+    .map(({ part }) => part);
+  const usual = GLYPH_TYPE_INFO[type].examples.filter((glyph) =>
+    listed.includes(glyph)
+  );
+  return usual.length > 0 ? usual : listed.slice(0, 3);
+};
+
 const GlyphTypeRows = ({
   types,
-  counts,
+  glyphs,
   onChange,
 }: {
   types: GlyphType[];
-  counts: Record<GlyphType, number>;
+  glyphs: CountedGlyph[];
   onChange: (types: GlyphType[]) => void;
-}) => (
-  <>
-    {GLYPH_TYPE_ARR.map((type) => {
-      const checked = types.includes(type);
-      return (
-        <GlyphTypeRow
-          key={type}
-          type={type}
-          count={counts[type]}
-          checked={checked}
-          disabled={checked && types.length === 1}
-          onChange={(include) =>
-            onChange(
-              GLYPH_TYPE_ARR.filter((other) =>
-                other === type ? include : types.includes(other)
+}) => {
+  const counts = countByType(glyphs);
+  return (
+    <>
+      {GLYPH_TYPE_ARR.map((type) => {
+        const checked = types.includes(type);
+        return (
+          <GlyphTypeRow
+            key={type}
+            type={type}
+            count={counts[type]}
+            examples={listedExamples(type, glyphs)}
+            checked={checked}
+            disabled={checked && types.length === 1}
+            onChange={(include) =>
+              onChange(
+                GLYPH_TYPE_ARR.filter((other) =>
+                  other === type ? include : types.includes(other)
+                )
               )
-            )
-          }
-        />
-      );
-    })}
-  </>
-);
+            }
+          />
+        );
+      })}
+    </>
+  );
+};
 
 /**
  * Every setting of the glyph search: in the glyph drawer's popover and in
@@ -213,6 +231,16 @@ export const GlyphSettingsFields = () => {
         onChange={(directPartsOnly) =>
           setSetting("directPartsOnly", directPartsOnly)
         }
+      />
+      <GlyphSettingSwitch
+        label="Treat variants* as the same glyph"
+        description={
+          <>
+            食 finds both 養 and 飲, so <PartGlyph part="食*" /> is hidden.
+          </>
+        }
+        checked={settings.mergeVariants}
+        onChange={(mergeVariants) => setSetting("mergeVariants", mergeVariants)}
       />
       <GlyphSettingRadios
         label="Glyphs to show"
@@ -240,7 +268,7 @@ export const GlyphSettingsFields = () => {
       </div>
       <GlyphTypeRows
         types={settings.types}
-        counts={countByType(countGlyphs(drawer, settings))}
+        glyphs={countGlyphs(drawer, settings)}
         onChange={(types) => setSetting("types", types)}
       />
     </>

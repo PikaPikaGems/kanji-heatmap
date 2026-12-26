@@ -14,12 +14,14 @@ import { cn } from "@/lib/utils";
 const settingsSummary = ({
   types,
   directPartsOnly,
+  mergeVariants,
   minKanji,
 }: GlyphSettingsValues) => {
   const total = GLYPH_TYPE_ARR.length;
   return [
     types.length === total ? "All types" : `${types.length} of ${total} types`,
     directPartsOnly && "direct parts only",
+    mergeVariants && "variants merged",
     minKanji > 1 && `in ${minKanji}+ kanji`,
   ]
     .filter(Boolean)

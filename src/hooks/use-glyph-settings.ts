@@ -4,6 +4,7 @@ import {
   DEFAULT_GLYPH_SETTINGS,
   type GlyphSettings,
 } from "@/lib/glyph-settings";
+import { GLYPH_SEARCH_OPTION_ARR } from "@/lib/settings/settings";
 import {
   useSearchSettings,
   useSearchSettingsDispatch,
@@ -30,9 +31,9 @@ export const useSavedGlyphSettings = () => {
 
 /**
  * The glyph search settings (the glyph drawer, User Preferences → Glyph
- * Search). "Direct parts only" changes the results, so a glyph search also
- * has it in its URL: during one, the URL's value is the one shown, and a
- * shared link keeps its own. The saved value starts every new glyph search.
+ * Search). Some change the results (GLYPH_SEARCH_OPTION_ARR), so a glyph search
+ * also has them in its URL: during one, the URL's values are the ones shown,
+ * and a shared link keeps its own. The saved ones start every new glyph search.
  */
 export const useGlyphSettings = () => {
   const [saved, setSaved] = useSavedGlyphSettings();
@@ -40,23 +41,24 @@ export const useGlyphSettings = () => {
   const dispatch = useSearchSettingsDispatch();
   const isGlyphSearch = textSearch.type === "glyphs";
 
-  const settings: GlyphSettings = {
-    ...saved,
-    directPartsOnly: isGlyphSearch
-      ? (textSearch.directPartsOnly ?? false)
-      : saved.directPartsOnly,
-  };
+  const settings: GlyphSettings = isGlyphSearch
+    ? {
+        ...saved,
+        directPartsOnly: textSearch.directPartsOnly ?? false,
+        mergeVariants: textSearch.mergeVariants ?? false,
+      }
+    : saved;
 
   const setSetting = <K extends keyof GlyphSettings>(
     key: K,
     value: GlyphSettings[K]
   ) => {
     setSaved(key, value);
-    if (key === "directPartsOnly" && isGlyphSearch) {
-      dispatch("textSearch", {
-        ...textSearch,
-        directPartsOnly: value === true,
-      });
+    const isSearchOption = GLYPH_SEARCH_OPTION_ARR.some(
+      (option) => option === key
+    );
+    if (isSearchOption && isGlyphSearch) {
+      dispatch("textSearch", { ...textSearch, [key]: value });
     }
   };
   return [settings, setSetting] as const;

@@ -2,12 +2,14 @@ import { ReactNode, useCallback, useLayoutEffect, useMemo } from "react";
 
 import {
   FilterSettings,
+  GLYPH_SEARCH_OPTION_ARR,
   SearchSettings,
   SortSettings,
   TextSearch,
 } from "@/lib/settings/settings";
 import {
   defaultSearchType,
+  toGlyphSearchOptions,
   toSearchParams,
   toSearchSettings,
 } from "@/lib/settings/search-settings-adapter";
@@ -33,17 +35,19 @@ export function SearchSettingsProvider({ children }: { children: ReactNode }) {
           const oldSearchText = prev.get(URL_PARAMS.textSearch.text) ?? "";
           const oldSearchType =
             prev.get(URL_PARAMS.textSearch.type) ?? defaultSearchType;
-          const oldDirectPartsOnly =
-            prev.get(URL_PARAMS.textSearch.directPartsOnly) === "1";
+          const oldOptions = toGlyphSearchOptions(prev);
           // Skip only when nothing meaningful changed: still no search text AND
-          // the search type and its option already match what's in the URL. Otherwise a type
+          // the search type and its options already match what's in the URL. Otherwise a type
           // switch (e.g. radicals -> handwriting) with empty text would never
           // be written, leaving the URL stuck on the previous type.
           if (
             newVal.text === "" &&
             oldSearchText === "" &&
             oldSearchType === newVal.type &&
-            oldDirectPartsOnly === (newVal.directPartsOnly ?? false)
+            GLYPH_SEARCH_OPTION_ARR.every(
+              (option) =>
+                (oldOptions[option] ?? false) === (newVal[option] ?? false)
+            )
           ) {
             return prev;
           }
