@@ -420,9 +420,12 @@ const AnchorWordsModal = ({
 
 /**
  * The kanji's anchor words; below them "Expand view" (the same thing in a
- * modal) and "What is an Anchor Word?".
+ * modal) and "What is an Anchor Word?". No "Expand view" inside the game's
+ * kanji info modal (PopoverActionsContext off): it would open a modal on top
+ * of that one.
  */
 export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
+  const isInDrawer = usePopoverActions();
   const anchors = useKanjiAnchorWords(kanji);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -438,7 +441,7 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
     <div className="py-3 space-y-3 text-left">
       <AnchorWordTabs anchors={anchors} />
       <div className="flex flex-col items-start gap-2 pt-6 pl-2 text-left">
-        <ExpandViewButton onClick={() => setModalOpen(true)} />
+        {isInDrawer && <ExpandViewButton onClick={() => setModalOpen(true)} />}
         <WhatIsARepresentativeStudyWord />
       </div>
       <AnchorWordsModal
