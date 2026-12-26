@@ -43,6 +43,13 @@ const IndonesianGlossCell = ({ word }: { word: string }) => {
   );
 };
 
+/** For another spelling of a word the kanji's Textbook Vocabulary has. */
+const SameWordNote = ({ word }: { word: string }) => (
+  <p className="mt-1.5 text-xs text-center text-muted-foreground">
+    Same word as <span className="kanji-font">{word}</span>
+  </p>
+);
+
 export const WordRow = ({ entry }: { entry: CommonWordEntry }) => {
   const readings = splitList(entry.r);
   const [preferIndonesian] = usePreferIndonesianGlosses();
@@ -61,11 +68,14 @@ export const WordRow = ({ entry }: { entry: CommonWordEntry }) => {
             }
             wordTranslationOverride={entry.e}
             optionalSection={
-              <WordTagBadges
-                entry={entry}
-                maxVisible={2}
-                className="justify-center"
-              />
+              <>
+                <WordTagBadges
+                  entry={entry}
+                  maxVisible={2}
+                  className="justify-center"
+                />
+                {entry.same_as && <SameWordNote word={entry.same_as} />}
+              </>
             }
           />
         </TableCell>
@@ -84,6 +94,7 @@ export const WordRow = ({ entry }: { entry: CommonWordEntry }) => {
         <TableCell className="text-center">
           <div className="w-48 mx-auto">
             {entry.e && entry.e !== "-" ? <Translation text={entry.e} /> : "-"}
+            {entry.same_as && <SameWordNote word={entry.same_as} />}
           </div>
         </TableCell>
         <TableCell className="gap-2 px-4 text-sm text-center text-muted-foreground">

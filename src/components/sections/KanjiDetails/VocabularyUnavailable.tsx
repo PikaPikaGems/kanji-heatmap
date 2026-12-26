@@ -3,7 +3,7 @@ import { OfflineCard } from "@/components/error/OfflineCard";
 import { useNetworkState } from "@/hooks/use-network-state";
 
 /**
- * What the sample and textbook sections show instead of their words: the
+ * What the textbook and other words sections show instead of their words: the
  * offline card, or "no entries" in the app's error screen (without its say hi
  * / report / refresh row: a kanji having no words isn't a bug).
  */

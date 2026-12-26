@@ -11,7 +11,7 @@ import { FrequencyInfo } from "./FrequencyInfo";
 import { General } from "./General";
 import { KanjiKeyboardShortcuts } from "./KanjiKeyboardShortcuts";
 import { ReadingUsefulness } from "./ReadingFrequencyCategory";
-import { SampleVocabulary } from "./SampleVocabulary";
+import { OtherWordsVocabulary } from "./OtherWordsVocabulary";
 import { TextbookVocabulary } from "./TextbookVocabulary";
 import { Badge } from "@/components/ui/badge";
 import { outLinks } from "@/lib/external-links";
@@ -19,7 +19,11 @@ import { ExternalKanjiLinks } from "@/components/common/ExternalKanjiLinks";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { StructureInfo } from "./StructureInfo";
 import { RepresentativeStudyWord } from "./RepresentativeStudyWord";
-import { textbookVocabularyTitle, useAnchorWordsTitle } from "./section-titles";
+import {
+  otherWordsTitle,
+  textbookVocabularyTitle,
+  useAnchorWordsTitle,
+} from "./section-titles";
 import { BottomBar } from "@/components/common/BottomBar";
 import { KanjiWordStatusActions } from "./KanjiWordStatusActions";
 import { StudyNotesAccordion } from "./StudyNotesAccordion";
@@ -199,9 +203,9 @@ export const KanjiDetails = ({
           <TextbookVocabulary kanji={kanji} />
         </ErrorBoundary>
       </SimpleAccordion>
-      <SimpleAccordion trigger={`Sample Words Starting with ${kanji}`}>
-        <ErrorBoundary details="SampleVocabulary in KanjiDetails">
-          <SampleVocabulary kanji={kanji} />
+      <SimpleAccordion trigger={otherWordsTitle(kanji)}>
+        <ErrorBoundary details="OtherWordsVocabulary in KanjiDetails">
+          <OtherWordsVocabulary kanji={kanji} />
         </ErrorBoundary>
       </SimpleAccordion>
       <ReadingUsefulnessAccordion kanji={kanji} />

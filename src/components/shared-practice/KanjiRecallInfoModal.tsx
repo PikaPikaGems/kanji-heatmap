@@ -16,7 +16,7 @@ import { ErrorBoundary } from "@/components/error";
 import { lazy, Suspense } from "react";
 import { StrokeAnimationLoadingScreen } from "@/components/sections/KanjiDetails/StrokeAnimationLoadingScreen";
 import { TextbookVocabulary } from "@/components/sections/KanjiDetails/TextbookVocabulary";
-import { SampleVocabulary } from "@/components/sections/KanjiDetails/SampleVocabulary";
+import { OtherWordsVocabulary } from "@/components/sections/KanjiDetails/OtherWordsVocabulary";
 import { ReadingUsefulness } from "@/components/sections/KanjiDetails/ReadingFrequencyCategory";
 import { RepresentativeStudyWord } from "@/components/sections/KanjiDetails/RepresentativeStudyWord";
 import { StudyNotes } from "@/components/sections/KanjiDetails/StudyNotesAccordion";
@@ -24,6 +24,7 @@ import { KanjiMastery } from "@/components/sections/KanjiDetails/YourProgressAcc
 import {
   masteryTitle,
   studyNotesTitle,
+  otherWordsTitle,
   textbookVocabularyTitle,
   useAnchorWordsTitle,
 } from "@/components/sections/KanjiDetails/section-titles";
@@ -43,7 +44,7 @@ const StrokeAnimation = lazy(
  * own pieces and order: General Information (without its actions, with
  * Selected Examples), Stroke Order · Writing Practice, Kanji Parts
  * Breakdown, Visually Similar Kanji (when it has any), Anchor Words,
- * Textbook Vocabulary, Sample Words, Reading Usefulness, Memory Notes and
+ * Textbook Vocabulary, Other Words, Reading Usefulness, Memory Notes and
  * Mastery (when the account UI shows) and Frequency Ranks. The drawer's
  * Component Breakdown (External) is left out.
  * Nothing in it leads out of the game: PopoverActionsContext is off.
@@ -156,9 +157,9 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
             <TextbookVocabulary kanji={kanji} />
           </ErrorBoundary>
         </SimpleAccordion>
-        <SimpleAccordion trigger={`Sample Words Starting with ${kanji}`}>
-          <ErrorBoundary details="SampleVocabulary in KanjiRecallInfoModal">
-            <SampleVocabulary kanji={kanji} />
+        <SimpleAccordion trigger={otherWordsTitle(kanji)}>
+          <ErrorBoundary details="OtherWordsVocabulary in KanjiRecallInfoModal">
+            <OtherWordsVocabulary kanji={kanji} />
           </ErrorBoundary>
         </SimpleAccordion>
         <SimpleAccordion trigger={READING_USEFULNESS}>

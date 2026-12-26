@@ -17,6 +17,7 @@ dist
 public/kanji-words/*
 public/kanji-textbook-words/*
 public/kanji-textbook-words-min/*
+public/kanji-other-words/*
 public/js/*
 # AI voice files (~65 MB), copied in by scripts/copy-yomiage-files.mjs.
 public/yomiage/
