@@ -1,12 +1,15 @@
 import { createContext } from "react";
 
-/** The parts each search by parts can find; empty until loaded. */
+/**
+ * The parts each search by parts can find, with how many kanji it finds for
+ * them; empty until loaded.
+ */
 export type PartSearches = {
-  glyphs: Set<string>;
-  scottParts: Set<string>;
+  glyphs: Map<string, { all: number; directOnly: number }>;
+  scottParts: Map<string, number>;
 };
 
 export const PartSearchContext = createContext<PartSearches>({
-  glyphs: new Set(),
-  scottParts: new Set(),
+  glyphs: new Map(),
+  scottParts: new Map(),
 });

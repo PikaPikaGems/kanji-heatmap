@@ -351,6 +351,8 @@ export interface WorkerApi {
     payload: string;
     response: RadicalPopoverDetails | null;
   };
+  /** How many kanji the radical search finds for a drawer radical. */
+  "radical-search-count": { payload: string; response: number };
   /** One sound part's kanji; null for a part that is not a sound part. */
   "sound-part": {
     payload: string;

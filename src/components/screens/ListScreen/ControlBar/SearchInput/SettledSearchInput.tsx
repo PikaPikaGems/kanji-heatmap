@@ -3,14 +3,20 @@ import {
   useSearchSettings,
   useSearchSettingsDispatch,
 } from "@/providers/search-settings-hooks";
+import { useSavedGlyphSettings } from "@/hooks/use-glyph-settings";
 import { SearchInput } from "./SearchInput";
 import { useCallback } from "react";
 
 export const SettledSearchInput = () => {
   const dispatch = useSearchSettingsDispatch();
   const settings = useSearchSettings();
-  // Set in the glyph drawer; a new text keeps it, another search type drops it.
-  const { directPartsOnly } = settings.textSearch;
+  const [saved] = useSavedGlyphSettings();
+  // A glyph search keeps its own value as the text changes; a new one starts
+  // from the saved setting. Other search types drop it.
+  const directPartsOnly =
+    settings.textSearch.type === "glyphs"
+      ? settings.textSearch.directPartsOnly
+      : saved.directPartsOnly;
 
   const onSettle = useCallback(
     (text: string, searchType: SearchType) => {

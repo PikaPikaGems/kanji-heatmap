@@ -60,7 +60,6 @@ import {
   filterKanji,
   getSortedByStrokeCount,
   searchByParts,
-  searchByRadical,
   searchKanji,
 } from "./kanji-search";
 import {
@@ -169,7 +168,7 @@ const loadWordRanks = lazyDataset(fetchWordRanks);
 
 /**
  * The radical-search index: which drawer-selectable radicals each kanji
- * contains. Only `searchByRadical` reads it — multi-kanji and handwriting
+ * contains. The radical search and its count read it — multi-kanji and handwriting
  * searches match the kanji characters in the query directly.
  */
 const loadDecomposition = lazyDataset(
@@ -358,18 +357,14 @@ const handleSearch = requirePayload(async (settings: SearchRequest) => {
     if (kanjiByStrokeOrder.length === 0) {
       kanjiByStrokeOrder = getSortedByStrokeCount(pool);
     }
-    const resolvedText = [...settings.textSearch.text]
-      .map((ch) => resolveRadicalForSearch(ch, radicals))
-      .join("");
-    return searchByRadical(
+    return searchByParts(
       kanjiByStrokeOrder,
-      {
-        ...settings,
-        textSearch: { ...settings.textSearch, text: resolvedText },
-      },
+      [...settings.textSearch.text].map((ch) =>
+        resolveRadicalForSearch(ch, radicals)
+      ),
+      settings,
       pool,
-      decomposition,
-      radicals.strokeCountMap
+      decomposition
     );
   }
 
@@ -436,6 +431,13 @@ const handleSphmnDrawer = async (): Promise<
         : null),
   ]);
 };
+
+/** How many kanji the radical search finds for one drawer radical. */
+const handleRadicalSearchCount = requirePayload(async (radical: string) => {
+  const [main, decomposition] = await Promise.all([CORE, loadDecomposition()]);
+  return Object.keys(main).filter((kanji) => decomposition[kanji]?.has(radical))
+    .length;
+});
 
 const handleSearchResultCount = requirePayload(
   async (settings: SearchRequest) => {
@@ -722,6 +724,7 @@ const HANDLERS: {
   },
   "indonesian-word-meaning": handleIndonesianWordMeaning,
   "radical-popover-text": handleRadicalPopoverText,
+  "radical-search-count": handleRadicalSearchCount,
   "sound-part": handleSoundPart,
   "glyph-drawer": async () => toGlyphDrawer((await loadGlyphSearch()).file),
   "sphmn-drawer": handleSphmnDrawer,
