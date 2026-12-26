@@ -15,6 +15,7 @@ import { useKanjiFromUrl, useUrlLocation } from "@/hooks/routing-hooks";
 import {
   useRadicalPopoverText,
   useRadicals,
+  useRadicalSearchCount,
 } from "@/kanji-worker/kanji-worker-hooks";
 import { Link } from "./router-adapter";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -150,6 +151,10 @@ const PopoverActionText = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
+/** How many kanji a search link finds, once known: " (15)". */
+const SearchCount = ({ count }: { count: number | null }) =>
+  count != null && ` (${count})`;
+
 /** One link at the bottom of the radical popover: icon, then underlined text. */
 const PopoverAction = ({
   to,
@@ -169,17 +174,25 @@ const PopoverAction = ({
 export const RadicalSearchAction = ({ radical }: { radical: string }) => {
   const radicals = useRadicals();
   const searchText = resolveRadicalForSearch(radical, radicals);
+  const count = useRadicalSearchCount(searchText);
   return (
     <PopoverAction
       to={radicalSearchHref(searchText)}
       icon={<RadicalSearchIcon size={14} />}
     >
       Search kanji by radical {searchText}
+      <SearchCount count={count} />
     </PopoverAction>
   );
 };
 
-const GlyphSearchAction = ({ glyph }: { glyph: string }) => {
+const GlyphSearchAction = ({
+  glyph,
+  counts,
+}: {
+  glyph: string;
+  counts: { all: number; directOnly: number };
+}) => {
   const [{ directPartsOnly }] = useSavedGlyphSettings();
   return (
     <PopoverAction
@@ -187,26 +200,38 @@ const GlyphSearchAction = ({ glyph }: { glyph: string }) => {
       icon={<GlyphSearchIcon size={14} />}
     >
       Search kanji by glyph ♥️ <PartGlyph part={glyph} />
+      <SearchCount count={directPartsOnly ? counts.directOnly : counts.all} />
     </PopoverAction>
   );
 };
 
-const ScottPartSearchAction = ({ part }: { part: string }) => (
+const ScottPartSearchAction = ({
+  part,
+  count,
+}: {
+  part: string;
+  count: number;
+}) => (
   <PopoverAction
     to={scottPartSearchHref(part)}
     icon={<ScottPartSearchIcon size={14} />}
   >
     Search kanji by part (Scott) <PartGlyph part={part} />
+    <SearchCount count={count} />
   </PopoverAction>
 );
 
 /** A link to each search by parts that can find `part`: ours, then Scott's. */
 export const PartSearchActions = ({ part }: { part: string }) => {
-  const { byGlyph, byScottPart } = usePartSearches(part);
+  const { glyphCounts, scottCount } = usePartSearches(part);
   return (
     <>
-      {byGlyph && <GlyphSearchAction glyph={part} />}
-      {byScottPart && <ScottPartSearchAction part={part} />}
+      {glyphCounts != null && (
+        <GlyphSearchAction glyph={part} counts={glyphCounts} />
+      )}
+      {scottCount != null && (
+        <ScottPartSearchAction part={part} count={scottCount} />
+      )}
     </>
   );
 };

@@ -192,8 +192,8 @@ export const GlyphSettingsFields = () => {
         }
       />
       <GlyphSettingSwitch
-        label="Hide glyphs in only 1 kanji"
-        description="Like 丽, which is only in 麗. A kanji doesn't count itself."
+        label="Only glyphs in 2+ kanji"
+        description="Hides ones like 丽, which is only in 麗. A kanji doesn't count itself."
         checked={settings.hideSingleUse}
         onChange={(hideSingleUse) => setSetting("hideSingleUse", hideSingleUse)}
       />

@@ -169,7 +169,7 @@ const loadWordRanks = lazyDataset(fetchWordRanks);
 
 /**
  * The radical-search index: which drawer-selectable radicals each kanji
- * contains. Only `searchByRadical` reads it — multi-kanji and handwriting
+ * contains. The radical search and its count read it — multi-kanji and handwriting
  * searches match the kanji characters in the query directly.
  */
 const loadDecomposition = lazyDataset(
@@ -436,6 +436,21 @@ const handleSphmnDrawer = async (): Promise<
         : null),
   ]);
 };
+
+/** How many kanji the radical search finds for one drawer radical. */
+const handleRadicalSearchCount = requirePayload(async (radical: string) => {
+  const [main, decomposition, radicals] = await Promise.all([
+    CORE,
+    loadDecomposition(),
+    loadRadicals(),
+  ]);
+  // Like the search, leaves out kanji with fewer strokes than the radical.
+  const minStrokes = Number(radicals.strokeCountMap[radical] ?? 0);
+  return Object.keys(main).filter(
+    (kanji) =>
+      decomposition[kanji]?.has(radical) && main[kanji].strokes >= minStrokes
+  ).length;
+});
 
 const handleSearchResultCount = requirePayload(
   async (settings: SearchRequest) => {
@@ -722,6 +737,7 @@ const HANDLERS: {
   },
   "indonesian-word-meaning": handleIndonesianWordMeaning,
   "radical-popover-text": handleRadicalPopoverText,
+  "radical-search-count": handleRadicalSearchCount,
   "sound-part": handleSoundPart,
   "glyph-drawer": async () => toGlyphDrawer((await loadGlyphSearch()).file),
   "sphmn-drawer": handleSphmnDrawer,
