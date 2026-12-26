@@ -1,5 +1,6 @@
 import { useGlyphSettings } from "@/hooks/use-glyph-settings";
 import { useGlyphDrawer } from "@/kanji-worker/kanji-worker-hooks";
+import { toOriginalGlyph } from "@/lib/glyph-search";
 import { countGlyphs } from "@/lib/glyph-settings";
 import { PartGroups } from "../RadicalScreen/PartGroups";
 import { StickyPill } from "../RadicalScreen/StickyPill";
@@ -26,6 +27,11 @@ export const GlyphScreenContent = ({
     showSoundHints,
     types,
   } = settings;
+  const glyphs = new Set(drawer.map(({ glyph }) => glyph));
+  // With variants merged, a picked 食* is shown as 食, the one still listed.
+  const shownValue = mergeVariants
+    ? new Set([...value].map((glyph) => toOriginalGlyph(glyph, glyphs)))
+    : value;
   const soundHints = drawer.filter(({ isSoundHint }) => isSoundHint);
   return (
     <>
@@ -46,7 +52,7 @@ export const GlyphScreenContent = ({
             ? new Set(soundHints.map(({ glyph }) => glyph))
             : undefined
         }
-        value={value}
+        value={shownValue}
         setValue={setValue}
       />
     </>

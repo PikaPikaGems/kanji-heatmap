@@ -67,6 +67,15 @@ export const splitGlyphs = (text: string): string[] =>
 const withoutStars = (glyph: string) => glyph.replace(/\*+$/, "");
 
 /**
+ * The glyph a variant is drawn like, when it is one of `glyphs`: 食* → 食. Any
+ * other glyph is its own, also 揺*, whose original isn't a glyph.
+ */
+export const toOriginalGlyph = (glyph: string, glyphs: Set<string>) => {
+  const original = withoutStars(glyph);
+  return glyphs.has(original) ? original : glyph;
+};
+
+/**
  * The file with a glyph and its variants (食 食*) finding the same kanji: all
  * that any of them finds. A variant whose original isn't a glyph of its own
  * (揺*) stays as it is.

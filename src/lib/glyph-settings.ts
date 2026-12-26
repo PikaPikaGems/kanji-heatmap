@@ -3,6 +3,7 @@ import {
   GLYPH_TYPE_ARR,
   type GlyphDrawerEntry,
   type GlyphType,
+  toOriginalGlyph,
 } from "@/lib/glyph-search";
 
 export type GlyphGroupBy = "type" | "kanji-count" | "none";
@@ -72,15 +73,23 @@ export type CountedGlyph = {
   strokes: number;
 };
 
-/** The glyphs the drawer can list, with how many kanji each finds. */
+/**
+ * The glyphs the drawer can list, with how many kanji each finds. With variants
+ * merged, 食* is left out: 食 finds the same kanji.
+ */
 export const countGlyphs = (
   drawer: GlyphDrawerEntry[],
   settings: Pick<
     GlyphSettings,
     "directPartsOnly" | "mergeVariants" | "minKanji"
   >
-): CountedGlyph[] =>
-  drawer
+): CountedGlyph[] => {
+  const glyphs = new Set(drawer.map(({ glyph }) => glyph));
+  return drawer
+    .filter(
+      ({ glyph }) =>
+        !settings.mergeVariants || toOriginalGlyph(glyph, glyphs) === glyph
+    )
     .map((entry) => ({
       part: entry.glyph,
       type: entry.type,
@@ -89,6 +98,7 @@ export const countGlyphs = (
     }))
     .filter(({ matches }) => matches >= settings.minKanji)
     .sort((a, b) => b.matches - a.matches);
+};
 
 export const countByType = (glyphs: CountedGlyph[]) =>
   Object.fromEntries(
