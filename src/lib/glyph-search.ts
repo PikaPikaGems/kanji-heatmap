@@ -38,8 +38,8 @@ export type GlyphDrawerEntry = {
   type: GlyphType;
   strokes: number;
   counts: GlyphCounts;
-  /** The same when variants also match the original glyph. */
-  countsWithOriginal: GlyphCounts;
+  /** The same when a glyph and its variants count as one. */
+  countsMerged: GlyphCounts;
   /** It hints at the reading of kanji that have it (青: 晴 清). */
   isSoundHint: boolean;
 };
@@ -52,8 +52,8 @@ type GlyphSearchIndexes = { all: PartsOfKanji; directOnly: PartsOfKanji };
 export type GlyphSearch = {
   file: GlyphSearchFile;
   indexes: GlyphSearchIndexes;
-  /** The same when variants also match the original glyph. */
-  indexesWithOriginal: GlyphSearchIndexes;
+  /** The same when a glyph and its variants count as one. */
+  indexesMerged: GlyphSearchIndexes;
 };
 
 /**
@@ -63,27 +63,42 @@ export type GlyphSearch = {
 export const splitGlyphs = (text: string): string[] =>
   text.match(/[^*]\*{0,2}/gu) ?? [];
 
-/**
- * The file with each variant also in the kanji of the glyph it varies, and in
- * that glyph itself: 食* gets 食 and its 養 餌. A variant whose original isn't a
- * glyph of its own (揺*) stays as it is.
- */
-const withOriginals = (file: GlyphSearchFile): GlyphSearchFile => {
-  const rows = new Map(file.map((row) => [row[0], row]));
-  return file.map((row) => {
-    const [glyph, type, strokes, direct, deeper] = row;
-    const original =
-      type === "variant" ? rows.get(glyph.replace(/\*+$/, "")) : undefined;
-    if (original == null) return row;
+/** 食 and 食* → 食. */
+const withoutStars = (glyph: string) => glyph.replace(/\*+$/, "");
 
-    const [originalGlyph, originalType, , originalDirect, originalDeeper] =
-      original;
-    const own = originalType === "kanji" ? originalGlyph : "";
-    const allDirect = new Set(direct + own + originalDirect);
-    const allDeeper = [...new Set(deeper + originalDeeper)].filter(
-      (kanji) => !allDirect.has(kanji)
+/**
+ * The file with a glyph and its variants (食 食*) finding the same kanji: all
+ * that any of them finds. A variant whose original isn't a glyph of its own
+ * (揺*) stays as it is.
+ */
+const mergeVariantRows = (file: GlyphSearchFile): GlyphSearchFile => {
+  const families = new Map<string, GlyphSearchFile>();
+  for (const row of file) {
+    const original = withoutStars(row[0]);
+    families.set(original, [...(families.get(original) ?? []), row]);
+  }
+  return file.map((row) => {
+    const [glyph, type, strokes] = row;
+    const family = families.get(withoutStars(glyph)) ?? [];
+    if (family.length < 2) return row;
+
+    // A kanji finds itself, so its variants find it too.
+    const direct = new Set(
+      family.flatMap(([member, memberType, , inDirect]) => [
+        ...(memberType === "kanji" ? member : ""),
+        ...inDirect,
+      ])
     );
-    return [glyph, type, strokes, [...allDirect].join(""), allDeeper.join("")];
+    const deeper = new Set(
+      family.flatMap(([, , , , inDeeper]) => [...inDeeper])
+    );
+    return [
+      glyph,
+      type,
+      strokes,
+      [...direct].filter((kanji) => kanji !== glyph).join(""),
+      [...deeper].filter((kanji) => !direct.has(kanji)).join(""),
+    ];
   });
 };
 
@@ -107,7 +122,7 @@ const toIndexes = (file: GlyphSearchFile): GlyphSearchIndexes => {
 export const prepareGlyphSearch = (file: GlyphSearchFile): GlyphSearch => ({
   file,
   indexes: toIndexes(file),
-  indexesWithOriginal: toIndexes(withOriginals(file)),
+  indexesMerged: toIndexes(mergeVariantRows(file)),
 });
 
 const toCounts = ([
@@ -128,15 +143,10 @@ const toCounts = ([
 
 /** How many kanji the search finds for the glyph with these options. */
 export const countMatches = (
-  {
-    counts,
-    countsWithOriginal,
-  }: Pick<GlyphDrawerEntry, "counts" | "countsWithOriginal">,
-  { directPartsOnly, variantsMatchOriginal }: GlyphSearchOptions
+  { counts, countsMerged }: Pick<GlyphDrawerEntry, "counts" | "countsMerged">,
+  { directPartsOnly, mergeVariants }: GlyphSearchOptions
 ) => {
-  const { all, directOnly } = variantsMatchOriginal
-    ? countsWithOriginal
-    : counts;
+  const { all, directOnly } = mergeVariants ? countsMerged : counts;
   return directPartsOnly ? directOnly : all;
 };
 
@@ -145,7 +155,7 @@ export const toGlyphDrawer = (
   file: GlyphSearchFile,
   soundParts: Record<string, unknown>
 ): GlyphDrawerEntry[] => {
-  const originals = withOriginals(file);
+  const merged = mergeVariantRows(file);
   return file.map((row, index) => {
     const [glyph, type, strokes] = row;
     return {
@@ -153,7 +163,7 @@ export const toGlyphDrawer = (
       type,
       strokes,
       counts: toCounts(row),
-      countsWithOriginal: toCounts(originals[index]),
+      countsMerged: toCounts(merged[index]),
       isSoundHint: glyph in soundParts,
     };
   });

@@ -45,7 +45,7 @@ export const useGlyphSettings = () => {
     ? {
         ...saved,
         directPartsOnly: textSearch.directPartsOnly ?? false,
-        variantsMatchOriginal: textSearch.variantsMatchOriginal ?? false,
+        mergeVariants: textSearch.mergeVariants ?? false,
       }
     : saved;
 

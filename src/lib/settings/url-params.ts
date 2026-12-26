@@ -5,8 +5,8 @@ export const URL_PARAMS = {
     text: "search-text",
     /** "glyphs" search: match direct parts only. */
     directPartsOnly: "search-direct-parts",
-    /** "glyphs" search: 食* also matches the kanji with 食. */
-    variantsMatchOriginal: "search-variant-originals",
+    /** "glyphs" search: 食 and 食* find the same kanji. */
+    mergeVariants: "search-merge-variants",
   },
   filterSettings: {
     strokeRange: { min: "filter-stroke-min", max: "filter-stroke-max" },

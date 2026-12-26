@@ -10,8 +10,8 @@ export type GlyphGroupBy = "type" | "kanji-count" | "none";
 export type GlyphSettings = {
   /** Only finds kanji that split into the glyph, not ones with it deeper. */
   directPartsOnly: boolean;
-  /** A variant also finds the kanji of the glyph it varies (食*: 食's too). */
-  variantsMatchOriginal: boolean;
+  /** A glyph and its variants find the same kanji (食 also 食*'s, and back). */
+  mergeVariants: boolean;
   /**
    * Leaves out glyphs found in fewer kanji than this (1 shows all). A kanji
    * counts itself, as in `matches`. Never changes the search results.
@@ -26,7 +26,7 @@ export type GlyphSettings = {
 
 export const DEFAULT_GLYPH_SETTINGS: GlyphSettings = {
   directPartsOnly: false,
-  variantsMatchOriginal: false,
+  mergeVariants: false,
   minKanji: 1,
   groupBy: "type",
   showSoundHints: false,
@@ -77,7 +77,7 @@ export const countGlyphs = (
   drawer: GlyphDrawerEntry[],
   settings: Pick<
     GlyphSettings,
-    "directPartsOnly" | "variantsMatchOriginal" | "minKanji"
+    "directPartsOnly" | "mergeVariants" | "minKanji"
   >
 ): CountedGlyph[] =>
   drawer

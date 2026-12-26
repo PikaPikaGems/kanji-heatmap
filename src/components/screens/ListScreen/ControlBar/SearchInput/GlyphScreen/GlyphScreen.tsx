@@ -20,7 +20,7 @@ export const GlyphScreenContent = ({
 
   const {
     directPartsOnly,
-    variantsMatchOriginal,
+    mergeVariants,
     minKanji,
     groupBy,
     showSoundHints,
@@ -35,7 +35,7 @@ export const GlyphScreenContent = ({
       <PartGroups
         key={[
           directPartsOnly,
-          variantsMatchOriginal,
+          mergeVariants,
           minKanji,
           groupBy,
           ...types,

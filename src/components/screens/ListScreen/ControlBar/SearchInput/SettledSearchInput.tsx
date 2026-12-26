@@ -13,7 +13,7 @@ export const SettledSearchInput = () => {
   const [saved] = useSavedGlyphSettings();
   // A glyph search keeps its own options as the text changes; a new one starts
   // from the saved settings. Other search types drop them.
-  const { directPartsOnly, variantsMatchOriginal } =
+  const { directPartsOnly, mergeVariants } =
     settings.textSearch.type === "glyphs" ? settings.textSearch : saved;
 
   const onSettle = useCallback(
@@ -22,10 +22,10 @@ export const SettledSearchInput = () => {
         text,
         type: searchType,
         directPartsOnly,
-        variantsMatchOriginal,
+        mergeVariants,
       });
     },
-    [dispatch, directPartsOnly, variantsMatchOriginal]
+    [dispatch, directPartsOnly, mergeVariants]
   );
 
   return (

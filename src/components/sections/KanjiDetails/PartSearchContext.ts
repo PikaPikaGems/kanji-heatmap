@@ -6,7 +6,7 @@ import type { GlyphDrawerEntry } from "@/lib/glyph-search";
  * them; empty until loaded.
  */
 export type PartSearches = {
-  glyphs: Map<string, Pick<GlyphDrawerEntry, "counts" | "countsWithOriginal">>;
+  glyphs: Map<string, Pick<GlyphDrawerEntry, "counts" | "countsMerged">>;
   scottParts: Map<string, number>;
 };
 

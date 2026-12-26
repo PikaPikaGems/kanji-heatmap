@@ -373,8 +373,8 @@ const handleSearch = requirePayload(async (settings: SearchRequest) => {
     settings.textSearch.text !== ""
   ) {
     const glyphs = await loadGlyphSearch();
-    const indexes = settings.textSearch.variantsMatchOriginal
-      ? glyphs.indexesWithOriginal
+    const indexes = settings.textSearch.mergeVariants
+      ? glyphs.indexesMerged
       : glyphs.indexes;
     if (kanjiByStrokeOrder.length === 0) {
       kanjiByStrokeOrder = getSortedByStrokeCount(pool);

@@ -192,7 +192,7 @@ const GlyphSearchAction = ({
   counts,
 }: {
   glyph: string;
-  counts: Pick<GlyphDrawerEntry, "counts" | "countsWithOriginal">;
+  counts: Pick<GlyphDrawerEntry, "counts" | "countsMerged">;
 }) => {
   const [settings] = useSavedGlyphSettings();
   return (

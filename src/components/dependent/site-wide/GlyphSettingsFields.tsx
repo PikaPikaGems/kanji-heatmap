@@ -215,16 +215,14 @@ export const GlyphSettingsFields = () => {
         }
       />
       <GlyphSettingSwitch
-        label="Variants* also match the original"
+        label="Treat variants* as the same glyph"
         description={
           <>
-            <PartGlyph part="食*" /> (in 飲) also finds kanji with 食, like 養.
+            食 and <PartGlyph part="食*" /> both find 養 and 飲.
           </>
         }
-        checked={settings.variantsMatchOriginal}
-        onChange={(variantsMatchOriginal) =>
-          setSetting("variantsMatchOriginal", variantsMatchOriginal)
-        }
+        checked={settings.mergeVariants}
+        onChange={(mergeVariants) => setSetting("mergeVariants", mergeVariants)}
       />
       <GlyphSettingRadios
         label="Glyphs to show"
