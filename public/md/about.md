@@ -1,7 +1,7 @@
 # About Kanji Heatmap
 
-Our goal is simple. Simple doesn't mean easy. We want to be the best place on
-the web to learn kanji.
+Our goal is simple. Simple doesn't mean easy. We want to be the best place to
+learn kanji.
 
 ## Kanji Heatmap is built for
 
@@ -86,7 +86,7 @@ tablet or computer.
 
 **Life gets busy. Press pause.** Going on vacation, or just swamped? Pause your
 subscription for as long as you need. You won't lose any of the time you paid
-for. _(Coming soon)_
+for. _(Coming soon)_ [Learn more →](#can-i-pause-my-subscription)
 
 Premium helps cover our server costs and lets us keep building. It's in
 early access: message us on [Discord](https://discord.gg/Ash8ZrGb4s),
@@ -124,9 +124,10 @@ sentences, with more on the way.
 
 **Timing matters as much as effort.** (Premium only) Each time you recall
 something just as it's slipping away, the memory lasts longer. That's why we
-use FSRS, an open-source algorithm backed by memory research. It estimates how
-well you remember each kanji and picks the best day to review it. You decide
-what to learn; it handles when.
+use FSRS, an open-source algorithm backed by memory research and tested on
+hundreds of millions of real reviews. It estimates how well you remember each
+kanji and picks the best day to review it. You decide what to learn; it handles
+when.
 
 ## Built with care
 
