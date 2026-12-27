@@ -407,36 +407,30 @@ const AnchorWordsModal = ({
   initialTab?: AnchorTab;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) => {
-  const inGame = !usePopoverActions();
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent
-        size="wide"
-        title={
-          <span className="flex items-baseline gap-3">
-            <span className="text-3xl kanji-font" lang="ja">
-              {kanji}
-            </span>
-            <span className="text-base font-bold">Anchor Words</span>
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <ScrollableDialogContent
+      size="wide"
+      title={
+        <span className="flex items-baseline gap-3">
+          <span className="text-3xl kanji-font" lang="ja">
+            {kanji}
           </span>
-        }
-        description={`The anchor words of ${kanji}`}
-        bodyClassName="px-6"
-        // A game's own keys listen on the window (Enter is Continue): keep keys
-        // pressed in here from moving the game on behind the modal.
-        onKeyDown={inGame ? (e) => e.stopPropagation() : undefined}
-      >
-        <div className="space-y-3 text-left">
-          <AnchorWordTabs anchors={anchors} initialTab={initialTab} inModal />
-          <div className="pt-6 pl-2">
-            <WhatIsARepresentativeStudyWord />
-          </div>
+          <span className="text-base font-bold">Anchor Words</span>
+        </span>
+      }
+      description={`The anchor words of ${kanji}`}
+      bodyClassName="px-6"
+    >
+      <div className="space-y-3 text-left">
+        <AnchorWordTabs anchors={anchors} initialTab={initialTab} inModal />
+        <div className="pt-6 pl-2">
+          <WhatIsARepresentativeStudyWord />
         </div>
-      </ScrollableDialogContent>
-    </Dialog>
-  );
-};
+      </div>
+    </ScrollableDialogContent>
+  </Dialog>
+);
 
 /**
  * The anchor words modal from a vocab popover's "⚓️ View Details": the kanji's
