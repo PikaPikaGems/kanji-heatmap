@@ -1,10 +1,8 @@
 import { ReactNode, useState } from "react";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
-import {
-  GlobalKanjiLink,
-  KanjiKeywordCard,
-} from "@/components/dependent/routing/global-links";
+import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
+import { KanjiKeywordTile } from "@/components/common/KanjiKeywordTile";
 import { VocabActions as WordActionIcons } from "@/components/common/VocabActions";
 import { SeeMore as ExpandableGloss } from "@/components/common/SeeMore";
 import { vocabExternalLinks } from "@/lib/external-links";
@@ -49,7 +47,7 @@ const WordAiExplain = ({
   );
 };
 
-/** Each kanji in the word with its keyword: links, or plain cards in games. */
+/** Each kanji in the word with its keyword: links, or plain tiles in games. */
 const WordKanjiLinks = ({
   wordKanjis,
   linked,
@@ -59,15 +57,21 @@ const WordKanjiLinks = ({
 }) => {
   if (wordKanjis.length === 0) return null;
 
+  if (!linked) {
+    return (
+      <div className="flex flex-wrap justify-center px-1 pt-3 pb-4 gap-x-2 gap-y-5">
+        {wordKanjis.map(({ kanji }) => (
+          <KanjiKeywordTile kanji={kanji} key={kanji} />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap justify-center p-1">
-      {wordKanjis.map(({ kanji, keyword }) =>
-        linked ? (
-          <GlobalKanjiLink kanji={kanji} keyword={keyword} key={kanji} />
-        ) : (
-          <KanjiKeywordCard kanji={kanji} keyword={keyword} key={kanji} />
-        )
-      )}
+      {wordKanjis.map(({ kanji, keyword }) => (
+        <GlobalKanjiLink kanji={kanji} keyword={keyword} key={kanji} />
+      ))}
     </div>
   );
 };
@@ -97,7 +101,7 @@ interface VocabPopoverContentProps {
   /** The meaning is still on its way; show a skeleton in its place. */
   definitionLoading?: boolean;
   /**
-   * Inside a game: the kanji are plain cards, not links, and there is no
+   * Inside a game: the kanji are plain tiles, not links, and there is no
    * "Explore in the wild" list, so a player stays in the game. Also so
    * inside the game's kanji info modal (PopoverActionsContext off).
    */
