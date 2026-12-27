@@ -241,10 +241,7 @@ export const KanjiDetails = ({
       <SimpleAccordion trigger={"Frequency Ranks"}>
         <FrequencyInfo freqRankInfo={data?.frequency} kanji={kanji} />
       </SimpleAccordion>
-      <SimpleAccordion
-        trigger={`External Links for ${kanji}`}
-        defaultOpen={true}
-      >
+      <SimpleAccordion trigger={`External Links for ${kanji}`}>
         <div className="mt-2 text-left">
           <ExternalKanjiLinks kanji={kanji} />
         </div>
