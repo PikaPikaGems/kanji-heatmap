@@ -8,6 +8,7 @@ import {
   type KanjiAnchorWords,
 } from "@/lib/kanji/anchor-words";
 
+import type { WordsWithKanji } from "@/lib/kanji/kanji-worker-types";
 import KANJI_WORKER_SINGLETON from "@/kanji-worker/kanji-worker-promise-wrapper";
 import {
   AnchorIndexContext,
@@ -99,12 +100,12 @@ export const useKanjiAnchorWords = (
 };
 
 /**
- * Every anchor or sample word, of any kanji, that has this kanji: its own
- * first (anchor, then sample words). Null while loading.
+ * Every anchor or sample word, of any kanji, that has this kanji: its own and
+ * other kanji's. Null while loading.
  */
-export const useWordsWithKanji = (kanji: string): AnchorWordBasics[] | null => {
+export const useWordsWithKanji = (kanji: string): WordsWithKanji | null => {
   const ready = useIsKanjiWorkerReady();
-  const { data } = useWorkerQuery<AnchorWordBasics[]>(
+  const { data } = useWorkerQuery<WordsWithKanji>(
     ready
       ? () => requestWorker({ type: "words-with-kanji", payload: kanji })
       : null,

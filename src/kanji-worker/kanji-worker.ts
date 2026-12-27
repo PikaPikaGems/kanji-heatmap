@@ -593,12 +593,15 @@ const handleWordsWithKanji = requirePayload(async (kanji: string) => {
     loadWordReadings(),
     loadWordMeanings(),
   ]);
-  const others = Object.values(words)
-    .flat()
-    .filter((word) => word.includes(kanji));
-  return [...new Set([...(words[kanji] ?? []), ...others])].map((word) =>
-    toAnchorWordBasics(word, readings[word], meanings[word])
+  const own = new Set(words[kanji]);
+  const others = new Set(
+    Object.values(words)
+      .flat()
+      .filter((word) => word.includes(kanji) && !own.has(word))
   );
+  const basics = (word: string) =>
+    toAnchorWordBasics(word, readings[word], meanings[word]);
+  return { own: [...own].map(basics), others: [...others].map(basics) };
 });
 
 /** Readings and glosses of these words; words in neither file are left out. */
