@@ -84,6 +84,10 @@ person and less like a device.
 **Sync across devices.** Pick up right where you left off, on your phone,
 tablet or computer.
 
+**Life gets busy. Press pause.** Going on vacation, or just swamped? Pause your
+subscription for as long as you need. You won't lose any of the time you paid
+for. _(Coming soon)_
+
 Premium helps cover our server costs and lets us keep building. It's in
 early access: message us on [Discord](https://discord.gg/Ash8ZrGb4s),
 [X/Twitter](https://x.com/pikapikagemsJP) or
@@ -153,6 +157,22 @@ Yes. Exploring kanji, the practice games and the AI tools (with your own
 key) are free, and always will be. Premium adds reviews timed to your
 memory, bookmarks, notes, progress tracking, natural voices and syncing
 across devices.
+
+### Can I pause my subscription?
+
+Soon, yes. Just turn on "Pause Subscription" in the sidebar. A 24-hour
+countdown starts, and you can change your mind anytime before it ends.
+
+**Your remaining time is saved.** Say you're 3 months into a yearly plan and
+pause for 4 months. When you come back, you'll still have 9 months left.
+
+**Your notes and progress are safe.** You can still look at everything you've
+saved, explore kanji and play all the games. You just can't make changes, like
+editing notes, adding bookmarks or adding new kanji to review. Games you play
+while paused won't count toward your statistics or activity heatmap.
+
+**Reviews keep coming due.** Expect some to be waiting for you when you get
+back.
 
 ### Can I install it and use it offline?
 
