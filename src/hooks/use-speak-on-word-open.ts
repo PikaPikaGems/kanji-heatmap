@@ -7,7 +7,7 @@ export const readSpeakOnWordOpen = () =>
   localStorage.getItem(SPEAK_ON_WORD_OPEN_KEY) === "on";
 
 /**
- * User Preferences → Japanese Voice → "Say a word aloud when you open it":
+ * User Preferences → Audio Feedback → "Say a word aloud when you open it":
  * whether opening a word's vocab popover also speaks the word (off by
  * default). Stays in sync across hook instances and tabs.
  */

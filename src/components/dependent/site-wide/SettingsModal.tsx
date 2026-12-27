@@ -173,7 +173,6 @@ const JapaneseVoiceSection = () => {
 
   return (
     <SimpleAccordion trigger="Japanese Voice">
-      <SpeakOnWordOpenRow />
       <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-left">
         Voice <SpeakButton word={VOICE_PREVIEW_TEXT} iconType="volume-2" />
       </div>
@@ -415,7 +414,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, kanji tiles, Japanese voice, sound effects, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, audio feedback, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion
@@ -458,7 +457,8 @@ export const SettingsModal = ({
 
         <JapaneseVoiceSection />
 
-        <SimpleAccordion trigger="Sound Effects">
+        <SimpleAccordion trigger="Audio Feedback">
+          <SpeakOnWordOpenRow />
           <ChimePicker />
         </SimpleAccordion>
 

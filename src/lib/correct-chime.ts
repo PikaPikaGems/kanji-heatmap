@@ -2,7 +2,7 @@ import assetsPaths from "@/lib/assets-paths";
 
 /**
  * The chime after a correct answer, shared by every game. Which one plays is
- * picked in User Preferences → Sound Effects.
+ * picked in User Preferences → Audio Feedback.
  *
  * Every chime is a brand-new <audio> element. On iPhone (Safari and the
  * home-screen app) replaying the same element again and again works a few

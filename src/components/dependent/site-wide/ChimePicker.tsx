@@ -3,7 +3,7 @@ import { PreferenceChoiceCard } from "@/components/common/PreferenceChoiceCard";
 import { useChime } from "@/hooks/use-chime";
 import { CHIMES, playCorrectChime } from "@/lib/correct-chime";
 
-/** User Preferences → Sound Effects → Chime: a tap picks one and plays it. */
+/** User Preferences → Audio Feedback → Chime: a tap picks one and plays it. */
 export const ChimePicker = () => {
   const [current, setChime] = useChime();
 
