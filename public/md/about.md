@@ -135,16 +135,17 @@ A good study app should feel effortless: nothing to wait for, nothing to
 fight with. Getting there takes a lot of work you'll never see, and that's
 the point.
 
-Most apps ask a server and make you wait. Kanji Heatmap does it the other way
-around: your notes, bookmarks and reviews are saved on your device first, then
-synced in the background. Lose signal in a tunnel and you can keep going.
+**Your device does the work.** Most apps ask a server and make you wait. Kanji
+Heatmap keeps its kanji data on your device, so you can search, sort and filter
+in an instant. Lose signal in a tunnel? Keep exploring, and keep playing any
+game you've already opened.
 
-The hard part is what happens next. Say you edit the same note on your phone
-and laptop while both are offline. We keep both versions instead of quietly
-throwing one away. If the connection drops halfway through a sync, nothing is
-lost or counted twice. It's
-[much harder to build than it sounds](https://linear.app/now/scaling-the-linear-sync-engine),
-and if we've done it right, you'll never notice.
+**Premium works the same way.** Your notes, bookmarks and reviews are saved on
+your device first, then synced in the background. That's
+[much harder to build than it sounds](https://linear.app/now/scaling-the-linear-sync-engine).
+Say you edit the same note on your phone and laptop while both are offline. We
+keep both versions instead of quietly throwing one away. And if the connection
+drops halfway through a sync, nothing is lost or counted twice.
 
 Then there are all the little touches. We could list them, but you'd rather
 feel them than read about them. [Open a kanji](/), play a round, and see for
