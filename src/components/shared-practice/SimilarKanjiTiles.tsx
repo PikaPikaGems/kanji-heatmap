@@ -1,16 +1,6 @@
 import { PrimaryDataSources } from "@/components/common/PrimaryDataSources";
-import {
-  cnSimilarKanjiTile,
-  SimilarKanjiTileContent,
-} from "@/components/sections/KanjiDetails/SimilarKanjiTile";
+import { KanjiKeywordTile } from "@/components/common/KanjiKeywordTile";
 import { similarKanjiSourceLinks } from "@/lib/external-links";
-
-/** A look-alike with its keyword underneath; nothing to tap. */
-const SimilarKanjiTile = ({ kanji }: { kanji: string }) => (
-  <div className={cnSimilarKanjiTile}>
-    <SimilarKanjiTileContent kanji={kanji} />
-  </div>
-);
 
 /**
  * The game info modal's Visually Similar Kanji: the drawer's look-alikes,
@@ -21,7 +11,7 @@ export const SimilarKanjiTiles = ({ similars }: { similars: string[] }) => (
   <>
     <div className="flex flex-wrap py-2 gap-x-2 gap-y-5 max-w-[25rem] animate-fade-in">
       {similars.map((kanji) => (
-        <SimilarKanjiTile key={kanji} kanji={kanji} />
+        <KanjiKeywordTile key={kanji} kanji={kanji} />
       ))}
     </div>
     <PrimaryDataSources links={similarKanjiSourceLinks} />

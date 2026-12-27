@@ -20,9 +20,9 @@ import { Accordion } from "@/components/ui/accordion";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { PartsGraph } from "./PartsGraph";
 import {
-  cnSimilarKanjiTile,
-  SimilarKanjiTileContent,
-} from "./SimilarKanjiTile";
+  cnKanjiKeywordTile,
+  KanjiKeywordTileContent,
+} from "@/components/common/KanjiKeywordTile";
 import { cn } from "@/lib/utils";
 
 const TableCellGrow = ({ children }: { children: ReactNode }) => (
@@ -41,8 +41,8 @@ const SimilarKanjiLink = ({ kanji }: { kanji: string }) => {
 const KanjiPopoverButton = ({ kanji }: { kanji: string }) => (
   <GenericPopover
     trigger={
-      <button type="button" className={cn(cnSimilarKanjiTile, "group")}>
-        <SimilarKanjiTileContent kanji={kanji} boxed />
+      <button type="button" className={cn(cnKanjiKeywordTile, "group")}>
+        <KanjiKeywordTileContent kanji={kanji} boxed />
       </button>
     }
     content={
