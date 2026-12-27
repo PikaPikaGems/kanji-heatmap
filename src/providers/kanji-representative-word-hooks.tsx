@@ -61,6 +61,21 @@ export const useKanjiRepresentativeWord = (
   return entry ? { word: entry.word, reading: entry.reading } : null;
 };
 
+/**
+ * The kanji `word` is an anchor word of (校 for 学校), or null when it isn't
+ * one. No word is used by two kanji, and each has the kanji it belongs to.
+ * Null until the anchor index has loaded.
+ */
+export const useAnchorWordKanji = (word: string): string | null => {
+  const getAnchors = useGetAnchorIndexFn();
+  if (getAnchors == null) return null;
+  const owner = [...word].find((char) => {
+    const entry = getAnchors(char);
+    return entry?.word === word || entry?.secondary === word;
+  });
+  return owner ?? null;
+};
+
 /** Until `loaded`, only the main word and its readings are known (no secondary word yet). */
 export type LoadingAnchorWords = KanjiAnchorWords & { loaded: boolean };
 

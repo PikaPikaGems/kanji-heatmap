@@ -148,7 +148,13 @@ const WhatIsARepresentativeStudyWord = () => {
  * Links row and no "seen" tag inside the game's kanji info modal
  * (PopoverActionsContext off).
  */
-const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
+const AnchorWordGeneral = ({
+  anchor,
+  inModal,
+}: {
+  anchor: AnchorWord;
+  inModal: boolean;
+}) => {
   const isInDrawer = usePopoverActions();
   const { word, readings, englishGloss, tier, tags } = anchor;
   const reading = readings.join("・");
@@ -168,6 +174,7 @@ const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
             readingOverride={reading}
             className="text-4xl"
             optionalSection={<WordFrequencyTags word={word} />}
+            showAnchorDetails={!inModal}
           />
         ),
       },
@@ -283,7 +290,10 @@ const AnchorWordPanel = ({
   const { word, readings, englishGloss, ranks } = anchor;
 
   const sections: { title: string; content: ReactNode }[] = [
-    { title: GENERAL, content: <AnchorWordGeneral anchor={anchor} /> },
+    {
+      title: GENERAL,
+      content: <AnchorWordGeneral anchor={anchor} inModal={inModal} />,
+    },
     ...(hasAnchorRanks(ranks)
       ? [
           {
@@ -344,11 +354,13 @@ type KanjiAnchors = { main: AnchorWord; secondary: AnchorWord | null };
 const AnchorWordTabs = ({
   anchors,
   inModal = false,
+  initialTab = "main",
 }: {
   anchors: KanjiAnchors;
   inModal?: boolean;
+  initialTab?: AnchorTab;
 }) => {
-  const [tab, setTab] = useState<AnchorTab>("main");
+  const [tab, setTab] = useState<AnchorTab>(initialTab);
   const { main, secondary } = anchors;
   // Arrowing to a kanji without a secondary word falls back to the main one.
   const shown: AnchorTab = secondary ? tab : "main";
@@ -386,37 +398,73 @@ const AnchorWordTabs = ({
 const AnchorWordsModal = ({
   kanji,
   anchors,
+  initialTab,
   open,
   onOpenChange,
 }: {
   kanji: string;
   anchors: KanjiAnchors;
+  initialTab?: AnchorTab;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <ScrollableDialogContent
-      size="wide"
-      title={
-        <span className="flex items-baseline gap-3">
-          <span className="text-3xl kanji-font" lang="ja">
-            {kanji}
+}) => {
+  const inGame = !usePopoverActions();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <ScrollableDialogContent
+        size="wide"
+        title={
+          <span className="flex items-baseline gap-3">
+            <span className="text-3xl kanji-font" lang="ja">
+              {kanji}
+            </span>
+            <span className="text-base font-bold">Anchor Words</span>
           </span>
-          <span className="text-base font-bold">Anchor Words</span>
-        </span>
-      }
-      description={`The anchor words of ${kanji}`}
-      bodyClassName="px-6"
-    >
-      <div className="space-y-3 text-left">
-        <AnchorWordTabs anchors={anchors} inModal />
-        <div className="pt-6 pl-2">
-          <WhatIsARepresentativeStudyWord />
+        }
+        description={`The anchor words of ${kanji}`}
+        bodyClassName="px-6"
+        // A game's own keys listen on the window (Enter is Continue): keep keys
+        // pressed in here from moving the game on behind the modal.
+        onKeyDown={inGame ? (e) => e.stopPropagation() : undefined}
+      >
+        <div className="space-y-3 text-left">
+          <AnchorWordTabs anchors={anchors} initialTab={initialTab} inModal />
+          <div className="pt-6 pl-2">
+            <WhatIsARepresentativeStudyWord />
+          </div>
         </div>
-      </div>
-    </ScrollableDialogContent>
-  </Dialog>
-);
+      </ScrollableDialogContent>
+    </Dialog>
+  );
+};
+
+/**
+ * The anchor words modal from a vocab popover's "⚓️ Details": the kanji's
+ * anchor words, open on the tab of `word`.
+ */
+export const AnchorWordDetailsModal = ({
+  kanji,
+  word,
+  open,
+  onOpenChange,
+}: {
+  kanji: string;
+  word: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => {
+  const anchors = useKanjiAnchorWords(kanji);
+  if (!anchors) return null;
+  return (
+    <AnchorWordsModal
+      kanji={kanji}
+      anchors={anchors}
+      initialTab={anchors.main.word === word ? "main" : "secondary"}
+      open={open}
+      onOpenChange={onOpenChange}
+    />
+  );
+};
 
 /**
  * The kanji's anchor words; below them "Expand view" (the same thing in a

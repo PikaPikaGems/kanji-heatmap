@@ -8,8 +8,9 @@ import type { PracticeWord } from "./types";
 /**
  * A word in a dashed pill, for games and their info modal. Tapping it opens
  * the regular vocab popover (kanji with keywords, tags, reading and gloss,
- * AI Explain when set up, word actions) in its game form: the kanji aren't
- * links and there is no "Explore in the wild" list.
+ * Details for an anchor word, AI Explain when set up, word actions) in its
+ * game form: the kanji aren't links and there is no "Explore in the wild"
+ * list.
  */
 export const PracticeWordPopover = ({
   word,

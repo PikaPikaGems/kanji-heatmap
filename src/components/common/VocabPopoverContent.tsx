@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, type ComponentProps } from "react";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
@@ -15,33 +15,63 @@ import { cn } from "@/lib/utils";
 import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
 import { usePopoverActions } from "@/components/dependent/routing/popover-actions-context";
 
+const DetailsButton = ({
+  onClick,
+  children,
+  ...props
+}: ComponentProps<"button">) => (
+  <button
+    type="button"
+    className={cn(cnDottedUnderlineTrigger, "text-xs text-foreground")}
+    onClick={onClick}
+    {...props}
+  >
+    {children}
+  </button>
+);
+
 /**
- * "✨ AI Explain" on its own line between the gloss and the action icons,
- * when AI study tools are set up.
+ * "⚓️ Details · ✨ AI Explain" on its own line between the gloss and the
+ * action icons: the first for an anchor word, the second when AI study tools
+ * are set up. Nothing when neither applies.
  */
-const WordAiExplain = ({
+const WordDetailsRow = ({
   word,
   english,
+  anchorDetails,
 }: {
   word: string;
   english?: string;
+  anchorDetails?: AnchorDetailsAction;
 }) => {
   const [settings] = useAiExplainSettings();
   const owner = useCurrentOwner();
   // Nobody's saved answers show until the owner is known.
-  if (owner.status !== "known" || !isAiToolReady(settings, "vocab"))
-    return null;
+  const showAiExplain =
+    owner.status === "known" && isAiToolReady(settings, "vocab");
+  if (!anchorDetails && !showAiExplain) return null;
   return (
     <>
       <DottedSeparator />
-      <div className="flex justify-center py-4">
-        <button
-          type="button"
-          className={cn(cnDottedUnderlineTrigger, "text-xs text-foreground")}
-          onClick={() => openWordExplain(word, english)}
-        >
-          ✨ AI Explain
-        </button>
+      <div className="flex items-center justify-center gap-1.5 py-4">
+        {anchorDetails && (
+          <DetailsButton
+            aria-label={`Details: anchor word of ${anchorDetails.kanji}`}
+            onClick={anchorDetails.onOpen}
+          >
+            ⚓️ Details
+          </DetailsButton>
+        )}
+        {anchorDetails && showAiExplain && (
+          <span aria-hidden className="text-xs text-muted-foreground">
+            ·
+          </span>
+        )}
+        {showAiExplain && (
+          <DetailsButton onClick={() => openWordExplain(word, english)}>
+            ✨ AI Explain
+          </DetailsButton>
+        )}
       </div>
     </>
   );
@@ -91,6 +121,9 @@ const GlossSkeleton = () => (
   </div>
 );
 
+/** What "⚓️ Details" needs: the kanji the word is an anchor word of. */
+type AnchorDetailsAction = { kanji: string; onOpen: () => void };
+
 export interface VocabPopoverContentProps {
   word: string;
   kana?: string;
@@ -108,6 +141,8 @@ export interface VocabPopoverContentProps {
   inPractice?: boolean;
   /** Put before the reading in the gloss line, e.g. ⚓⚓ for a main anchor word. */
   readingPrefix?: string;
+  /** Only for an anchor word: "⚓️ Details" opens its kanji's anchor words. */
+  anchorDetails?: AnchorDetailsAction;
 }
 
 export const VocabPopoverContent = ({
@@ -119,6 +154,7 @@ export const VocabPopoverContent = ({
   definitionLoading: englishLoading = false,
   inPractice: inPracticeProp = false,
   readingPrefix,
+  anchorDetails,
 }: VocabPopoverContentProps) => {
   const popoverActions = usePopoverActions();
   const inPractice = inPracticeProp || !popoverActions;
@@ -159,7 +195,11 @@ export const VocabPopoverContent = ({
           </div>
         </div>
       )}
-      <WordAiExplain word={word} english={englishDefinition} />
+      <WordDetailsRow
+        word={word}
+        english={englishDefinition}
+        anchorDetails={anchorDetails}
+      />
       <DottedSeparator />
       <WordActionIcons kana={kana ?? ""} word={word} />
 
