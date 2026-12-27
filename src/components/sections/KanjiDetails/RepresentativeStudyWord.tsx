@@ -212,7 +212,7 @@ const AnchorWordGeneral = ({
               ),
               content: (
                 <div className="animate-fade-in-fast">
-                  <WordMeanings gloss={indonesianGloss} />
+                  <WordMeanings gloss={indonesianGloss} className="text-sm" />
                 </div>
               ),
             },
@@ -221,7 +221,7 @@ const AnchorWordGeneral = ({
       {
         label: "Gloss",
         description: "A short English meaning of the word.",
-        content: <WordMeanings gloss={englishGloss} />,
+        content: <WordMeanings gloss={englishGloss} className="text-sm" />,
       },
       {
         label: "Tags",
