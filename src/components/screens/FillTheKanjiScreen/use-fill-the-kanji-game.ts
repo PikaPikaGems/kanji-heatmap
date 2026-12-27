@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isInOverlay } from "@/lib/is-in-overlay";
 import { SpeakStatus, useSpeakWithStatus } from "@/hooks/use-jp-speak";
 import { useKeepAiVoiceWarm } from "@/hooks/use-ai-voice";
 import { useCorrectSound } from "@/hooks/use-correct-sound";
@@ -265,7 +266,7 @@ export const useFillTheKanjiGame = ({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isEditableTarget(e.target)) return;
+      if (isEditableTarget(e.target) || isInOverlay(e.target)) return;
 
       const tileIndex = tileShortcutKeys(tilesRef.current.length).indexOf(
         e.key.toLowerCase()

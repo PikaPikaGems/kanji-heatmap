@@ -1,7 +1,9 @@
 import { useEffect } from "react";
+import { isInOverlay } from "@/lib/is-in-overlay";
 
 /**
- * Fire `action` on the given keys when focus isn't in a text field / select.
+ * Fire `action` on the given keys when focus isn't in a text field / select,
+ * nor in a dialog or popover on top.
  * Skips while IME is composing. Default key is Enter; pass `["Enter", " "]`
  * to also accept Space. `action` gets the key, for callers that map several.
  */
@@ -25,7 +27,7 @@ export const useEnterAction = (
       if (!el) return;
       const tag = el.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (el.isContentEditable) return;
+      if (el.isContentEditable || isInOverlay(el)) return;
       if (el.closest('[role="listbox"], [role="combobox"], [role="menu"]')) {
         return;
       }

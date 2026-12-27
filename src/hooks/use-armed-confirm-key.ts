@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isInOverlay } from "@/lib/is-in-overlay";
 
 const DEFAULT_KEYS = ["Enter"] as const;
 
@@ -7,7 +8,7 @@ const DEFAULT_KEYS = ["Enter"] as const;
  * that opened the current UI (e.g. Enter submitting the previous step)
  * doesn't immediately confirm it too. Arms after `armDelayMs`, or as soon as
  * a confirm key is released. Ignores IME composition and key presses from
- * text fields.
+ * text fields, and from a dialog or popover on top.
  */
 export const useArmedConfirmKey = ({
   onConfirm,
@@ -44,7 +45,7 @@ export const useArmedConfirmKey = ({
       if (!el) return;
       const tag = el.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (el.isContentEditable) return;
+      if (el.isContentEditable || isInOverlay(el)) return;
       e.preventDefault();
       onConfirmRef.current(e.key);
     };
