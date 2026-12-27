@@ -33,6 +33,10 @@ We use Cloudflare’s analytics tools to understand how the Site performs and ho
 
 Cloudflare processes this data on our behalf. For more details on how Cloudflare handles information, please refer to [Cloudflare’s Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
+## Dictionary Lookups
+
+When you look up a word in Jisho, Jotoba or KanjiAPI from inside the Site, our server sends that word (or a kanji from it) to the service to fetch the result. We do not include your email address or account details.
+
 ## Optional AI Study Tools (Your Own API Keys)
 
 AI Study Tools are off unless you turn them on and enter your own API key from one or more AI providers. Your browser then sends your requests (for example, a Japanese sentence or kanji, text to read aloud, and any instructions you type) directly to the provider you chose for that tool. Each key is sent only to its own provider, including to check that it works. These requests do not pass through our servers, and we never receive your keys or the results.
