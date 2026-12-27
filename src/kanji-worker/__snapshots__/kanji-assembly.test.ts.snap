@@ -91,32 +91,6 @@ exports[`extractKanjiHoverData (characterization against real data) > 一: no ph
   "kun": "ひと-",
   "mainVocab": {
     "first": {
-      "meaning": "1. one day 2. all day (long); the whole day; from morning till night 3. first day of the month",
-      "partsList": [
-        {
-          "isKanji": true,
-          "kanji": "一",
-          "keyword": "one",
-        },
-        {
-          "isKanji": true,
-          "kanji": "日",
-          "keyword": "day",
-        },
-      ],
-      "word": "一日",
-      "wordPartDetails": [
-        [
-          "一",
-          "いち",
-        ],
-        [
-          "日",
-          "にち",
-        ],
-      ],
-    },
-    "second": {
       "meaning": "only; sole; unique",
       "partsList": [
         {
@@ -139,6 +113,28 @@ exports[`extractKanjiHoverData (characterization against real data) > 一: no ph
         [
           "一",
           "いつ",
+        ],
+      ],
+    },
+    "second": {
+      "meaning": "1. one person 2. being alone; being by oneself 3. being single; being unmarried",
+      "partsList": [
+        {
+          "isKanji": true,
+          "kanji": "一",
+          "keyword": "one",
+        },
+        {
+          "isKanji": true,
+          "kanji": "人",
+          "keyword": "person",
+        },
+      ],
+      "word": "一人",
+      "wordPartDetails": [
+        [
+          "一人",
+          "ひとり",
         ],
       ],
     },
@@ -215,7 +211,7 @@ exports[`extractKanjiHoverData (characterization against real data) > 五: phone
       ],
     },
     "second": {
-      "meaning": "fifty; 50",
+      "meaning": "1. 5th day of the month 2. five days",
       "partsList": [
         {
           "isKanji": true,
@@ -224,19 +220,19 @@ exports[`extractKanjiHoverData (characterization against real data) > 五: phone
         },
         {
           "isKanji": true,
-          "kanji": "十",
-          "keyword": "ten",
+          "kanji": "日",
+          "keyword": "day",
         },
       ],
-      "word": "五十",
+      "word": "五日",
       "wordPartDetails": [
         [
           "五",
-          "ご",
+          "いつ",
         ],
         [
-          "十",
-          "じゅう",
+          "日",
+          "か",
         ],
       ],
     },
@@ -304,7 +300,27 @@ exports[`extractKanjiHoverData (characterization against real data) > 六: parts
   "kun": "む",
   "mainVocab": {
     "first": {
-      "meaning": "sixty; 60",
+      "meaning": "1. six 2. six years of age 3. six o'clock (old time system)",
+      "partsList": [
+        {
+          "isKanji": true,
+          "kanji": "六",
+          "keyword": "six",
+        },
+      ],
+      "word": "六つ",
+      "wordPartDetails": [
+        [
+          "六",
+          "むっ",
+        ],
+        [
+          "つ",
+        ],
+      ],
+    },
+    "second": {
+      "meaning": "1. June 2. sixth month of the lunar calendar",
       "partsList": [
         {
           "isKanji": true,
@@ -313,45 +329,19 @@ exports[`extractKanjiHoverData (characterization against real data) > 六: parts
         },
         {
           "isKanji": true,
-          "kanji": "十",
-          "keyword": "ten",
+          "kanji": "月",
+          "keyword": "moon",
         },
       ],
-      "word": "六十",
+      "word": "六月",
       "wordPartDetails": [
         [
           "六",
           "ろく",
         ],
         [
-          "十",
-          "じゅう",
-        ],
-      ],
-    },
-    "second": {
-      "meaning": "600; six hundred",
-      "partsList": [
-        {
-          "isKanji": true,
-          "kanji": "六",
-          "keyword": "six",
-        },
-        {
-          "isKanji": true,
-          "kanji": "百",
-          "keyword": "hundred",
-        },
-      ],
-      "word": "六百",
-      "wordPartDetails": [
-        [
-          "六",
-          "ろっ",
-        ],
-        [
-          "百",
-          "ぴゃく",
+          "月",
+          "がつ",
         ],
       ],
     },
@@ -429,28 +419,28 @@ exports[`extractKanjiHoverData (characterization against real data) > 朝: phone
       ],
     },
     "second": {
-      "meaning": "morning sun",
+      "meaning": "every morning",
       "partsList": [
+        {
+          "isKanji": true,
+          "kanji": "毎",
+          "keyword": "every",
+        },
         {
           "isKanji": true,
           "kanji": "朝",
           "keyword": "morning",
         },
-        {
-          "isKanji": true,
-          "kanji": "日",
-          "keyword": "day",
-        },
       ],
-      "word": "朝日",
+      "word": "毎朝",
       "wordPartDetails": [
+        [
+          "毎",
+          "まい",
+        ],
         [
           "朝",
           "あさ",
-        ],
-        [
-          "日",
-          "ひ",
         ],
       ],
     },
