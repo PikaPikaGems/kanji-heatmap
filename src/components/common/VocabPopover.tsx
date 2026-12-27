@@ -26,7 +26,7 @@ type VocabPopoverView = "closed" | "popover" | "anchor-details";
 /**
  * A word's button (`trigger`) and the vocab popover it opens. Opening it also
  * says the word when "Say a word aloud when you open it" is on. For an anchor
- * word, the popover's "⚓️ Details" opens its kanji's anchor words in a modal,
+ * word, the popover's "⚓️ View Details" opens its kanji's anchor words in a modal,
  * in its game form (nothing that leads elsewhere) for a word in a game.
  */
 export const VocabPopover = ({
@@ -41,7 +41,7 @@ export const VocabPopover = ({
   "trigger" | "contentClassName" | "modal" | "focusOnOpen"
 > &
   Omit<VocabPopoverContentProps, "anchorDetails"> & {
-    /** False to leave out "⚓️ Details" for an anchor word. */
+    /** False to leave out "⚓️ View Details" for an anchor word. */
     showAnchorDetails?: boolean;
   }) => {
   const { word, inPractice = false } = contentProps;

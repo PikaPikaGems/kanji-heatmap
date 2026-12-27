@@ -17,7 +17,7 @@ interface ExampleWordPopoverProps {
   contentClassName?: string;
   /** Replaces the default word button; must be a button that takes a ref. */
   trigger?: ReactNode;
-  /** False inside the anchor words modal, which "⚓️ Details" would reopen. */
+  /** False inside the anchor words modal, which "⚓️ View Details" would reopen. */
   showAnchorDetails?: boolean;
 }
 

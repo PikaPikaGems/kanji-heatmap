@@ -31,8 +31,8 @@ const DetailsButton = ({
 );
 
 /**
- * "⚓️ Details · ✨ AI Explain" on its own line between the gloss and the
- * action icons: the first for an anchor word, the second when AI study tools
+ * "⚓️ View Details · ✨ AI Explain" on its own line at the bottom of the
+ * popover: the first for an anchor word, the second when AI study tools
  * are set up. Nothing when neither applies.
  */
 const WordDetailsRow = ({
@@ -53,13 +53,13 @@ const WordDetailsRow = ({
   return (
     <>
       <DottedSeparator />
-      <div className="flex items-center justify-center gap-1.5 py-4">
+      <div className="flex items-center justify-center gap-1.5 pt-3 pb-2">
         {anchorDetails && (
           <DetailsButton
-            aria-label={`Details: anchor word of ${anchorDetails.kanji}`}
+            aria-label={`View Details: anchor word of ${anchorDetails.kanji}`}
             onClick={anchorDetails.onOpen}
           >
-            ⚓️ Details
+            ⚓️ View Details
           </DetailsButton>
         )}
         {anchorDetails && showAiExplain && (
@@ -121,7 +121,7 @@ const GlossSkeleton = () => (
   </div>
 );
 
-/** What "⚓️ Details" needs: the kanji the word is an anchor word of. */
+/** What "⚓️ View Details" needs: the kanji the word is an anchor word of. */
 type AnchorDetailsAction = { kanji: string; onOpen: () => void };
 
 export interface VocabPopoverContentProps {
@@ -141,7 +141,7 @@ export interface VocabPopoverContentProps {
   inPractice?: boolean;
   /** Put before the reading in the gloss line, e.g. ⚓⚓ for a main anchor word. */
   readingPrefix?: string;
-  /** Only for an anchor word: "⚓️ Details" opens its kanji's anchor words. */
+  /** Only for an anchor word: "⚓️ View Details" opens its kanji's anchor words. */
   anchorDetails?: AnchorDetailsAction;
 }
 
@@ -195,11 +195,6 @@ export const VocabPopoverContent = ({
           </div>
         </div>
       )}
-      <WordDetailsRow
-        word={word}
-        english={englishDefinition}
-        anchorDetails={anchorDetails}
-      />
       <DottedSeparator />
       <WordActionIcons kana={kana ?? ""} word={word} />
 
@@ -229,6 +224,11 @@ export const VocabPopoverContent = ({
           </div>
         </>
       )}
+      <WordDetailsRow
+        word={word}
+        english={englishDefinition}
+        anchorDetails={anchorDetails}
+      />
     </div>
   );
 };

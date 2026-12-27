@@ -439,7 +439,7 @@ const AnchorWordsModal = ({
 };
 
 /**
- * The anchor words modal from a vocab popover's "⚓️ Details": the kanji's
+ * The anchor words modal from a vocab popover's "⚓️ View Details": the kanji's
  * anchor words, open on the tab of `word`.
  */
 export const AnchorWordDetailsModal = ({
