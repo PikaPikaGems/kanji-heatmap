@@ -91,7 +91,7 @@ const GlossSkeleton = () => (
   </div>
 );
 
-interface VocabPopoverContentProps {
+export interface VocabPopoverContentProps {
   word: string;
   kana?: string;
   wordKanjis: { kanji: string; keyword: string }[];

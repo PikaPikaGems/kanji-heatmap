@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { GenericPopover } from "@/components/common/GenericPopover";
-import { VocabPopoverContent } from "@/components/common/VocabPopoverContent";
+import { VocabPopover } from "@/components/common/VocabPopover";
 import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
 import { useWordKanjis } from "@/kanji-worker/kanji-worker-hooks";
 import { cn } from "@/lib/utils";
@@ -31,7 +30,7 @@ export const PracticeWordPopover = ({
   const gloss = word.englishGloss || fallbackGloss;
   const wordKanjis = useWordKanjis(word.word);
   return (
-    <GenericPopover
+    <VocabPopover
       // Inside a drawer or dialog: modal, or the popover can't be clicked.
       modal
       focusOnOpen={false}
@@ -49,22 +48,15 @@ export const PracticeWordPopover = ({
           </button>
         )
       }
-      content={
-        <VocabPopoverContent
-          word={word.word}
-          kana={word.reading}
-          wordKanjis={wordKanjis}
-          definition={gloss}
-          optionalSection={
-            <WordFrequencyTags
-              word={word.word}
-              className="justify-center pb-2"
-            />
-          }
-          inPractice
-          readingPrefix={readingPrefix}
-        />
+      word={word.word}
+      kana={word.reading}
+      wordKanjis={wordKanjis}
+      definition={gloss}
+      optionalSection={
+        <WordFrequencyTags word={word.word} className="justify-center pb-2" />
       }
+      inPractice
+      readingPrefix={readingPrefix}
     />
   );
 };

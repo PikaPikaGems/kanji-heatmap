@@ -48,6 +48,7 @@ import { KanjiTilesSettings } from "./KanjiTilesSettings";
 import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { LevelColorsPicker } from "./LevelColorsPicker";
 import { ChimePicker } from "./ChimePicker";
+import { useSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
 import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
@@ -148,11 +149,31 @@ const JpVoiceSelect = () => {
   );
 };
 
+const SpeakOnWordOpenRow = () => {
+  const [speaks, setSpeaks] = useSpeakOnWordOpen();
+
+  return (
+    <div className="mb-5 text-left">
+      <SwitchRow
+        label="Say a word aloud when you open it"
+        checked={speaks}
+        onCheckedChange={setSpeaks}
+        aria-label="Say a word aloud when you open it"
+      />
+      <p className="ml-[52px] text-xs text-muted-foreground">
+        Tap a word to see its details and hear it, including the anchor words on
+        the reference card.
+      </p>
+    </div>
+  );
+};
+
 const JapaneseVoiceSection = () => {
   const [engine] = useVoiceEngine();
 
   return (
     <SimpleAccordion trigger="Japanese Voice">
+      <SpeakOnWordOpenRow />
       <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-left">
         Voice <SpeakButton word={VOICE_PREVIEW_TEXT} iconType="volume-2" />
       </div>

@@ -1,5 +1,4 @@
-import { GenericPopover } from "@/components/common/GenericPopover";
-import { VocabPopoverContent } from "@/components/common/VocabPopoverContent";
+import { VocabPopover } from "@/components/common/VocabPopover";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { WordFrequencyTags } from "../WordFrequencyTags";
 import { cn, isKanji } from "@/lib/utils";
@@ -75,7 +74,7 @@ export const StudyNoteVocabButton = ({
     undefined;
 
   return (
-    <GenericPopover
+    <VocabPopover
       trigger={
         <button
           type="button"
@@ -96,15 +95,11 @@ export const StudyNoteVocabButton = ({
           {word}
         </button>
       }
-      content={
-        <VocabPopoverContent
-          word={word}
-          kana={kana}
-          wordKanjis={wordKanjis}
-          definition={meaning}
-          optionalSection={<WordFrequencyTags word={word} />}
-        />
-      }
+      word={word}
+      kana={kana}
+      wordKanjis={wordKanjis}
+      definition={meaning}
+      optionalSection={<WordFrequencyTags word={word} />}
     />
   );
 };
