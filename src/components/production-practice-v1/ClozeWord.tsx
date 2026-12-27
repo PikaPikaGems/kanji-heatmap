@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { SpeakButton } from "@/components/common/SpeakButton";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { GenericPopover } from "@/components/common/GenericPopover";
@@ -7,13 +8,17 @@ import {
 } from "@/components/screens/FillTheKanjiScreen/blank-cn";
 import type { PracticeWord } from "@/components/shared-practice";
 import { KanjiPopoverWord } from "@/components/shared-practice/KanjiPopoverWord";
+import { samplePracticeWords } from "@/components/shared-practice/sample-words";
+import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
+import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 import { cn } from "@/lib/utils";
 import type { PracticeItem } from "./types";
 
 /**
  * One word with the target kanji as Fill in the Kanji's "?" blank, or shown
- * once revealed. Its other kanji open their popover.
+ * once revealed. Every occurrence is blanked (馴れ馴れしい), so none gives the
+ * answer away. Its other kanji open their popover.
  */
 const Cloze = ({
   word,
@@ -27,24 +32,25 @@ const Cloze = ({
   /** Overrides on the blank's box, e.g. a thinner square one at small sizes. */
   blankClassName?: string;
 }) => {
-  const idx = word.indexOf(kanji);
-  const before = idx === -1 ? "" : word.slice(0, idx);
-  const after = idx === -1 ? word : word.slice(idx + kanji.length);
+  const blank = revealed ? (
+    <span className="mx-[0.2em]">{kanji}</span>
+  ) : (
+    <span
+      className={cn(BLANK_BOX_CN, blankCn.empty, blankClassName)}
+      aria-label="missing kanji"
+    >
+      <span className="text-[0.55em] font-extrabold">?</span>
+    </span>
+  );
 
   return (
     <span className="inline-flex items-center justify-center whitespace-nowrap">
-      <KanjiPopoverWord word={before} />
-      {revealed ? (
-        <span className="mx-[0.2em]">{kanji}</span>
-      ) : (
-        <span
-          className={cn(BLANK_BOX_CN, blankCn.empty, blankClassName)}
-          aria-label="missing kanji"
-        >
-          <span className="text-[0.55em] font-extrabold">?</span>
-        </span>
-      )}
-      <KanjiPopoverWord word={after} />
+      {word.split(kanji).map((rest, i) => (
+        <Fragment key={i}>
+          {i > 0 && blank}
+          <KanjiPopoverWord word={rest} />
+        </Fragment>
+      ))}
     </span>
   );
 };
@@ -142,7 +148,7 @@ const WordHint = ({
 }) => {
   const meanings = splitMeanings(gloss);
   return (
-    <li className="flex flex-col gap-1.5 p-3 border border-dashed rounded-xl border-foreground/15">
+    <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-2">
         <span className="text-2xl kanji-font whitespace-nowrap" lang="ja">
           <Cloze
@@ -155,7 +161,7 @@ const WordHint = ({
         <SpeakButton word={word} iconType="volume-2" />
       </div>
       {meanings.length > 1 ? (
-        <ol className="flex flex-col gap-0.5 pl-4 list-decimal marker:text-muted-foreground">
+        <ol className="flex flex-col gap-1 pl-4 text-xs font-bold list-decimal marker:text-muted-foreground">
           {meanings.map((meaning) => (
             <li key={meaning} className="pl-0.5 text-pretty">
               {meaning}
@@ -163,45 +169,65 @@ const WordHint = ({
           ))}
         </ol>
       ) : (
-        <p className="text-pretty">{meanings[0] ?? gloss}</p>
+        <p className="text-xs font-bold text-pretty">{meanings[0] ?? gloss}</p>
       )}
     </li>
   );
 };
 
 /**
- * "View hints": a card per word with its cloze, its speak button and its
- * English meanings, in a popover so the pad stays high.
+ * The card's words, then the kanji's featured sample words they don't already
+ * cover. Until those load (or if they can't), only the card's words.
  */
-export const HintsPopover = ({ item }: { item: PracticeItem }) => (
-  <GenericPopover
-    trigger={
-      <button
-        type="button"
-        className={cn(cnDottedUnderlineTrigger, "text-xs font-bold")}
-      >
-        View hints
-      </button>
-    }
-    contentClassName="w-80 max-w-[calc(100vw-1.5rem)] p-3 text-sm text-left"
-    content={
-      <div className="flex flex-col gap-2">
-        <p className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground">
-          Hints
-        </p>
-        {/* Each word as its cloze, never the whole word: that would give the
-            answer away. */}
-        <ul className="flex flex-col gap-2">
-          {promptWords(item).map(({ word, englishGloss }) => (
-            <WordHint
-              key={word}
-              word={word}
-              kanji={item.kanji}
-              gloss={englishGloss || item.keyword}
-            />
-          ))}
-        </ul>
-      </div>
-    }
-  />
-);
+const useHintWords = (item: PracticeItem): PracticeWord[] => {
+  const info = useKanjiInfo(item.kanji, "hover-card");
+  const words = promptWords(item);
+  const samples = samplePracticeWords(info.data as HoverItemReturnData | null);
+  for (const sample of samples) {
+    if (!words.some(({ word }) => word === sample.word)) words.push(sample);
+  }
+  return words;
+};
+
+/**
+ * "View hints": each word (the card's, then the kanji's sample words) with
+ * its cloze, its speak button and its English meanings, in a popover so the
+ * pad stays high.
+ */
+export const HintsPopover = ({ item }: { item: PracticeItem }) => {
+  // Here rather than in the popover, so the words are loaded when it opens.
+  const words = useHintWords(item);
+
+  return (
+    <GenericPopover
+      trigger={
+        <button
+          type="button"
+          className={cn(cnDottedUnderlineTrigger, "text-xs font-bold")}
+        >
+          View hints
+        </button>
+      }
+      contentClassName="w-80 max-w-[calc(100vw-1.5rem)] p-2 text-left"
+      content={
+        <div className="flex flex-col gap-3 p-2">
+          <p className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground">
+            Hints
+          </p>
+          {/* Each word as its cloze, never the whole word: that would give the
+              answer away. */}
+          <ul className="flex flex-col divide-y divide-dotted divide-foreground/30">
+            {words.map(({ word, englishGloss }) => (
+              <WordHint
+                key={word}
+                word={word}
+                kanji={item.kanji}
+                gloss={englishGloss || item.keyword}
+              />
+            ))}
+          </ul>
+        </div>
+      }
+    />
+  );
+};

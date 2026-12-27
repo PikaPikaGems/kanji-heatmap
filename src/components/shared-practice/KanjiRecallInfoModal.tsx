@@ -10,6 +10,7 @@ import { SimilarKanjiTiles } from "./SimilarKanjiTiles";
 import { FrequencyInfo } from "@/components/sections/KanjiDetails/FrequencyInfo";
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import { PracticeWordPopover } from "./PracticeWordPopover";
+import { samplePracticeWords } from "./sample-words";
 import type { PracticeWord } from "./types";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import { ErrorBoundary } from "@/components/error";
@@ -30,10 +31,7 @@ import {
 } from "@/components/sections/KanjiDetails/section-titles";
 import { isAccountUiHidden } from "@/lib/engine/account-ui";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
-import type {
-  HoverItemReturnData,
-  KanjiWordDetails,
-} from "@/lib/kanji/kanji-info-types";
+import type { HoverItemReturnData } from "@/lib/kanji/kanji-info-types";
 
 const StrokeAnimation = lazy(
   () => import("@/components/sections/KanjiDetails/StrokeAnimation")
@@ -52,9 +50,6 @@ const StrokeAnimation = lazy(
 
 /** Most words the Examples row shows. */
 const MAX_EXAMPLES = 4;
-
-const sampleWordReading = (details: KanjiWordDetails) =>
-  details.wordPartDetails.map(([part, kana]) => kana ?? part).join("");
 
 /**
  * General Information's Examples row: up to four words as dashed pills,
@@ -88,15 +83,7 @@ const ExampleWords = ({
       });
     }
   }
-  for (const w of [info?.mainVocab?.first, info?.mainVocab?.second]) {
-    if (w) {
-      add({
-        word: w.word,
-        reading: sampleWordReading(w),
-        englishGloss: w.meaning,
-      });
-    }
-  }
+  samplePracticeWords(info).forEach(add);
   if (words.length === 0) return <span>-</span>;
   return (
     <div className="flex flex-wrap gap-2 text-4xl">
