@@ -10,6 +10,7 @@ export const RomajiBadge = ({
   showFocusRing = true,
   dimAfterDot = false,
   dim = false,
+  warning,
 }: {
   kana: string;
   className?: string;
@@ -18,6 +19,8 @@ export const RomajiBadge = ({
   dimAfterDot?: boolean;
   /** Lighten the whole text (the border keeps its shade). */
   dim?: boolean;
+  /** Shows ⚠️ after the reading; this text says why to screen readers. */
+  warning?: string;
 }) => {
   const [isKana, setIsKana] = useState(true);
   // Readings mark okurigana and affixes (ね.る, い。く, -がた); the AI voice
@@ -54,7 +57,7 @@ export const RomajiBadge = ({
         isKana && "kanji-font",
         preparing && "animate-voice-preparing"
       )}
-      aria-label={`Play reading and toggle kana or romaji for ${kana}`}
+      aria-label={`Play reading and toggle kana or romaji for ${kana}${warning ? ` (${warning})` : ""}`}
       aria-pressed={!isKana}
       aria-busy={preparing}
       onClick={() => {
@@ -63,6 +66,7 @@ export const RomajiBadge = ({
       }}
     >
       {dim ? <span className="opacity-60">{content}</span> : content}
+      {warning && <span className="ml-1.5 text-sm">⚠️</span>}
     </button>
   );
 };

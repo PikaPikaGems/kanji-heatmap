@@ -3,6 +3,7 @@ import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks
 import {
   ANCHOR_TIER_LABELS,
   hasAnchorRanks,
+  isUnofficialReading,
   toTagsWordEntry,
   type AnchorWord,
 } from "@/lib/kanji/anchor-words";
@@ -173,10 +174,23 @@ const AnchorWordGeneral = ({ anchor }: { anchor: AnchorWord }) => {
       },
       {
         label: "Readings",
-        description: "How the word is read.",
-        content: readings.map((r) => (
-          <RomajiBadge key={r} kana={r} className="text-lg" />
-        )),
+        description: (
+          <div className="space-y-2">
+            <p>How the word is read.</p>
+            <p>⚠️ Not an official (常用漢字表) reading of the kanji.</p>
+          </div>
+        ),
+        content: readings.map((r) => {
+          const unofficial = isUnofficialReading(tags, r);
+          return (
+            <RomajiBadge
+              key={r}
+              kana={r}
+              className={cn("text-lg", unofficial && "border-dashed")}
+              warning={unofficial ? "not an official reading" : undefined}
+            />
+          );
+        }),
       },
       ...(indonesianGloss
         ? [
