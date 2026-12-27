@@ -56,10 +56,11 @@ free features are on the way.
 You don't need Premium to master kanji. But if you want to get there faster
 and remember longer, it helps.
 
-**Reviews at just the right time.** Premium brings each kanji back just before
-you're likely to forget it, using a
-[scheduling algorithm backed by memory research](#how-does-kanji-heatmap-know-when-im-about-to-forget).
-Easy ones come up less, tricky ones come back sooner.
+**Review less, remember more.** Reviewing everything every day wastes time.
+Waiting too long means starting over. Premium finds the sweet spot, bringing
+each kanji back just before you're likely to forget it. Easy ones come up less,
+tricky ones come back sooner, and your time goes where it counts.
+[How it works →](#how-does-kanji-heatmap-know-when-im-about-to-forget)
 
 **Notes, supercharged.** Write whatever helps you remember: a story, a
 mnemonic, a list of look-alikes. Your notes aren't just plain, boring text.
@@ -101,13 +102,6 @@ a list. Researchers call this _active recall_. So you type readings and
 write kanji yourself. And when a game does give you choices, they're
 look-alike kanji, so you learn to tell them apart.
 
-**Review less, remember more.** Memories fade, but each time you recall
-something just as it's slipping, it lasts longer. So reviewing everything
-every day wastes time, and waiting too long means starting over. We use FSRS,
-an open-source algorithm that estimates how well you remember each kanji and
-picks the next review for you. You decide what to learn; it handles when.
-([Part of Premium ↑](#premium-learn-faster-remember-longer))
-
 **Think in Japanese.** Every kanji is paired with its own anchor word, and
 no two kanji share one. If you can recall that word's reading, you've most
 likely recalled its meaning too. You'll always see the meaning when you're
@@ -123,6 +117,12 @@ words and sentences, not on their own. Language is picked up mostly by
 reading and hearing things you understand, an idea from researchers like
 Stephen Krashen and Beniko Mason. That's why there are tens of thousands of
 sentences, with more on the way.
+
+**Timing matters as much as effort.** (Premium only) Each time you recall
+something just as it's slipping away, the memory lasts longer. That's why we
+use FSRS, an open-source algorithm backed by memory research. It estimates how
+well you remember each kanji and picks the best day to review it. You decide
+what to learn; it handles when.
 
 ## Built with care
 
