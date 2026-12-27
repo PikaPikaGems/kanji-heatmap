@@ -29,6 +29,7 @@ import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-conte
 import { ExpandViewButton } from "@/components/common/ExpandViewButton";
 import { Table, TableBody, TableRow } from "@/components/ui/table";
 import { LabelCell, TableCellGrow } from "./General";
+import { WordMeanings } from "@/components/common/WordMeanings";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
@@ -145,7 +146,7 @@ const WhatIsARepresentativeStudyWord = () => {
 };
 
 /**
- * One anchor word's table: the word, readings, gloss, tags, tier, links. No
+ * One anchor word's table: the word, readings, gloss, tags, flags, tier, links. No
  * Links row and no "seen" tag inside the game's kanji info modal
  * (PopoverActionsContext off).
  */
@@ -210,9 +211,9 @@ const AnchorWordGeneral = ({
                 </>
               ),
               content: (
-                <span className="text-sm font-bold animate-fade-in-fast">
-                  {indonesianGloss}
-                </span>
+                <div className="animate-fade-in-fast">
+                  <WordMeanings gloss={indonesianGloss} className="text-sm" />
+                </div>
               ),
             },
           ]
@@ -220,7 +221,7 @@ const AnchorWordGeneral = ({
       {
         label: "Gloss",
         description: "A short English meaning of the word.",
-        content: <span className="text-sm font-bold">{englishGloss}</span>,
+        content: <WordMeanings gloss={englishGloss} className="text-sm" />,
       },
       {
         label: "Tags",
@@ -229,6 +230,26 @@ const AnchorWordGeneral = ({
           <WordTagBadges
             entry={toTagsWordEntry(anchor.word, tags)}
             isName={tags.includes("name")}
+            group="lists"
+            showEmptyState
+            maxVisible={Infinity}
+            className="-m-1"
+          />
+        ),
+      },
+      {
+        label: "Flags",
+        description: (
+          <div className="space-y-2">
+            <p>⚠️ Alt: usually written with a different spelling.</p>
+            <p>⚠️ UK: usually written in kana.</p>
+            {isInDrawer && <p>👀 seen: checked by our team.</p>}
+          </div>
+        ),
+        content: (
+          <WordTagBadges
+            entry={toTagsWordEntry(anchor.word, tags)}
+            group="flags"
             showSeenTag={isInDrawer}
             showEmptyState
             maxVisible={Infinity}
@@ -284,10 +305,10 @@ const AnchorWordGeneral = ({
   );
 };
 
-const GENERAL = "General";
+const GENERAL = "General Information";
 
 /**
- * One anchor word in collapsible parts: General (open at first), Frequency
+ * One anchor word in collapsible parts: General Information (open at first), Frequency
  * Ranks (when the word is in a list), Vocabulary Details, and AI Explain (only
  * with AI study tools set up). Small headers inside the kanji details' own
  * Anchor Words section, like Character Structure; in the modal there is no
@@ -424,7 +445,7 @@ const AnchorWordsModal = ({
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <ScrollableDialogContent
-      size="wide"
+      className="max-w-3xl"
       title={
         <span className="flex items-baseline gap-3">
           <span className="text-3xl kanji-font" lang="ja">

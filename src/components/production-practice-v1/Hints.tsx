@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { TextActionButton } from "@/components/common/AiActionButtons";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { SpeakButton } from "@/components/common/SpeakButton";
+import { WordMeanings } from "@/components/common/WordMeanings";
 import type { PracticeWord } from "@/components/shared-practice";
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
@@ -14,13 +15,6 @@ import type { PracticeItem } from "./types";
 
 type HintEntry = Pick<PracticeWord, "word" | "englishGloss">;
 
-/** "1. to teach; to instruct 2. to tell" → ["to teach; to instruct", "to tell"]. */
-const splitMeanings = (gloss: string) =>
-  gloss
-    .split(/\s*\d+\.\s+/)
-    .map((meaning) => meaning.trim())
-    .filter(Boolean);
-
 /** One word's hint: its cloze and speak button, then its meanings. */
 const WordHint = ({
   word,
@@ -31,7 +25,6 @@ const WordHint = ({
   kanji: string;
   gloss: string;
 }) => {
-  const meanings = splitMeanings(gloss);
   return (
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-2">
@@ -45,17 +38,7 @@ const WordHint = ({
         </span>
         <SpeakButton word={word} iconType="volume-2" />
       </div>
-      {meanings.length > 1 ? (
-        <ol className="flex flex-col gap-1 pl-4 text-xs font-bold list-decimal marker:text-muted-foreground">
-          {meanings.map((meaning) => (
-            <li key={meaning} className="pl-0.5 text-pretty">
-              {meaning}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="text-xs font-bold text-pretty">{meanings[0] ?? gloss}</p>
-      )}
+      <WordMeanings gloss={gloss} />
     </li>
   );
 };

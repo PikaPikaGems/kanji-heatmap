@@ -55,6 +55,9 @@ type WordTag =
  */
 const SEEN_TAG_PREFIX = "seen-";
 
+/** What an anchor word's Flags row shows, apart from its other tags. */
+const FLAG_KINDS: WordTag["kind"][] = ["kana", "variant", "seen"];
+
 /**
  * Tags in display priority: JLPT, usually in kana, variant, seen, name,
  * Kaishi, frequency tier, word lists (in BOOK_TAGS order).
@@ -209,6 +212,7 @@ export const WordTagBadges = ({
   entry,
   isName = false,
   showSeenTag = false,
+  group = "all",
   showEmptyState = false,
   maxVisible = 3,
   className,
@@ -218,13 +222,18 @@ export const WordTagBadges = ({
   isName?: boolean;
   /** Only the kanji drawer's anchor words show it. */
   showSeenTag?: boolean;
+  /** Only the flags (usually in kana, variant, seen), or only the rest. */
+  group?: "all" | "flags" | "lists";
   showEmptyState?: boolean;
   maxVisible?: number;
   className?: string;
 }) => {
   const [showAll, setShowAll] = useState(false);
   const [tinted] = useWordTagTint();
-  const tags = getWordTags(entry, isName, showSeenTag);
+  const tags = getWordTags(entry, isName, showSeenTag).filter(
+    (tag) =>
+      group === "all" || FLAG_KINDS.includes(tag.kind) === (group === "flags")
+  );
 
   if (tags.length === 0) {
     return showEmptyState ? <>-</> : null;

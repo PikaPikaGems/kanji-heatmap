@@ -44,8 +44,14 @@ export const useKeyboardPagination = (
   }, [shortcuts, onPrev, onNext, page, totalPages]);
 };
 
-export const usePagination = (totalItems: number, itemsPerPage: number = 5) => {
-  const [page, setPage] = useState(1);
+/** Pages through one list; another `listKey` starts back at its first page. */
+export const usePagination = (
+  listKey: string,
+  totalItems: number,
+  itemsPerPage: number = 5
+) => {
+  const [current, setCurrent] = useState({ listKey, page: 1 });
+  const page = current.listKey === listKey ? current.page : 1;
 
   const state = useMemo(() => {
     const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -53,14 +59,15 @@ export const usePagination = (totalItems: number, itemsPerPage: number = 5) => {
     const end = page * itemsPerPage;
     return {
       page,
-      setPage,
       totalPages,
-      onPrev: () => setPage((p) => p - 1),
-      onNext: () => setPage((p) => p + 1),
+      onPrev: () => setCurrent({ listKey, page: page - 1 }),
+      onNext: () => setCurrent({ listKey, page: page + 1 }),
       start,
       end,
     };
-  }, [page, totalItems, itemsPerPage]);
+  }, [listKey, page, totalItems, itemsPerPage]);
 
   return state;
 };
+
+export type PaginationState = ReturnType<typeof usePagination>;

@@ -27,6 +27,9 @@ import {
 import { BottomBar } from "@/components/common/BottomBar";
 import { KanjiWordStatusActions } from "./KanjiWordStatusActions";
 import { StudyNotesAccordion } from "./StudyNotesAccordion";
+import { SingleColumnViewSwitch } from "./SingleColumnViewSwitch";
+import { useSingleColumnView } from "@/hooks/use-single-column-view";
+import { cn } from "@/lib/utils";
 import { YourProgressAccordion } from "./YourProgressAccordion";
 import { StrokeAnimationLoadingScreen } from "./StrokeAnimationLoadingScreen";
 import { InstallAppModal } from "@/components/common/InstallAppModal";
@@ -117,6 +120,7 @@ export const KanjiDetailsBottom = ({ kanji }: { kanji: string }) => {
 
       <BottomBar
         toolNode={<KanjiKeyboardShortcuts kanji={kanji} />}
+        optionsNode={<SingleColumnViewSwitch />}
         footerNode={<InstallAppModal />}
       />
     </div>
@@ -173,6 +177,7 @@ export const KanjiDetails = ({
 }) => {
   const getInfo = useGetKanjiInfoFn();
   const [aiSettings] = useAiExplainSettings();
+  const [singleColumn] = useSingleColumnView();
 
   if (getInfo == null) {
     return <BasicLoading />;
@@ -183,7 +188,7 @@ export const KanjiDetails = ({
   return (
     <div className="py-2 mx-2">
       <KanjiWordStatusActions kanji={kanji} />
-      <div className="relative p-0 m-0 md:hidden">
+      <div className={cn("relative p-0 m-0", !singleColumn && "md:hidden")}>
         <SimpleAccordion trigger={`${kanji} Reference Card`} defaultOpen={true}>
           {smallScreenNode}
         </SimpleAccordion>

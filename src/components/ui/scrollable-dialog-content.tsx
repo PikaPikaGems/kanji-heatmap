@@ -19,7 +19,8 @@ type ScrollableDialogContentProps = Omit<
   bodyClassName?: string;
   /**
    * "md": narrow (settings, writing practice). "wide": 90% of the screen, and
-   * all of it on phones (a kanji's info, anchor words and parts graph).
+   * all of it on phones (a kanji's info, parts graph,
+   * vocabulary and reading usefulness).
    * Default is full dialog width.
    */
   size?: "md" | "wide" | "default";

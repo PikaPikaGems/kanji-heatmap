@@ -49,6 +49,7 @@ import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { LevelColorsPicker } from "./LevelColorsPicker";
 import { ChimePicker } from "./ChimePicker";
 import { useSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
+import { useShowSingleColumnSwitch } from "@/hooks/use-single-column-view";
 import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
@@ -209,6 +210,23 @@ const WordTagTintRow = () => {
       onCheckedChange={setTinted}
       aria-label="Color-tint word tags"
     />
+  );
+};
+
+/** Not on phones, where the drawer never shows that switch. */
+const ShowSingleColumnSwitchRow = () => {
+  const [shown, setShown] = useShowSingleColumnSwitch();
+  const label = `Show "Single Column View" switch in kanji drawer`;
+
+  return (
+    <div className="hidden md:block">
+      <SwitchRow
+        label={label}
+        checked={shown}
+        onCheckedChange={setShown}
+        aria-label={label}
+      />
+    </div>
   );
 };
 
@@ -445,6 +463,7 @@ export const SettingsModal = ({
 
           <div className="mt-2">
             <WordTagTintRow />
+            <ShowSingleColumnSwitchRow />
           </div>
         </SimpleAccordion>
 
