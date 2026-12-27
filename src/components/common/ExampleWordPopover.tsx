@@ -1,7 +1,6 @@
 import { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { GenericPopover } from "@/components/common/GenericPopover";
-import { VocabPopoverContent } from "@/components/common/VocabPopoverContent";
+import { VocabPopover } from "@/components/common/VocabPopover";
 import {
   useVocabDetails,
   useWordKanjis,
@@ -42,7 +41,7 @@ export const ExampleWordPopover = ({
     wordTranslationOverride ?? (vocabInfo?.meaning || undefined);
 
   return (
-    <GenericPopover
+    <VocabPopover
       contentClassName={contentClassName}
       trigger={
         trigger ?? (
@@ -58,16 +57,12 @@ export const ExampleWordPopover = ({
           </Button>
         )
       }
-      content={
-        <VocabPopoverContent
-          word={word}
-          kana={reading}
-          wordKanjis={wordKanjis}
-          definition={definition}
-          optionalSection={optionalSection}
-          definitionLoading={loading && wordTranslationOverride == null}
-        />
-      }
+      word={word}
+      kana={reading}
+      wordKanjis={wordKanjis}
+      definition={definition}
+      optionalSection={optionalSection}
+      definitionLoading={loading && wordTranslationOverride == null}
     />
   );
 };

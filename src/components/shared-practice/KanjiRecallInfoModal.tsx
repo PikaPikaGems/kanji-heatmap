@@ -197,7 +197,7 @@ export const KanjiRecallInfoModal = ({
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <ScrollableDialogContent
-      className="max-w-2xl"
+      size="wide"
       title={<KanjiKeywordTitle kanji={kanji} keyword={keyword} />}
       description={`More about ${kanji}`}
       bodyClassName="px-6"

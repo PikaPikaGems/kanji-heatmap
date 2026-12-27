@@ -16,7 +16,6 @@ import { CardLoadingScreen } from "@/components/common/CardLoadingScreen";
 import { KanjiPartsBreakdown } from "../KanjiDetails/KanjiPartsBreakdown";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import type { AnchorWord } from "@/lib/kanji/anchor-words";
-import { useSpeakWithStatus } from "@/hooks/use-jp-speak";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
 import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
 import { cn } from "@/lib/utils";
@@ -66,11 +65,10 @@ export const KanjiCardBare = ({ kanji }: { kanji: string }) => {
  * "🌱 高い (たかい)": one anchor word, kept on one line, after its tier emoji
  * (👤 for a name, as its "👤 Name" tag). The word and its reading (not the
  * emoji) have a muted dotted underline; a click (or tap) opens the word's
- * vocab popover and says the word out loud.
+ * vocab popover.
  */
 const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
   const reading = word.readings.join("・");
-  const { speak, status } = useSpeakWithStatus(word.word);
   return (
     <span className="whitespace-nowrap">
       {word.tags.includes("name") ? "👤" : word.tier}{" "}
@@ -83,11 +81,6 @@ const AnchorWordLine = ({ word }: { word: AnchorWord }) => {
           <button
             type="button"
             aria-label={`${word.word} (${reading})`}
-            aria-busy={status === "preparing"}
-            onClick={(e) => {
-              // Runs before the popover toggles: still "closed" means opening.
-              if (e.currentTarget.dataset.state !== "open") speak();
-            }}
             className={cn(
               "px-0.5 rounded-md whitespace-nowrap underline decoration-dotted decoration-foreground/30 underline-offset-[7px] transition-colors",
               "hover:bg-neon-accent hover:text-black hover:decoration-black",

@@ -67,7 +67,7 @@ export const GlyphGraphModal = ({
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <ScrollableDialogContent
-      className="md:w-[85vw] md:max-w-none"
+      size="wide"
       title={<KanjiKeywordTitle kanji={kanji} keyword={keyword} />}
       description={`Parts graph of ${kanji}`}
       // The panel scrolls its graph itself, between its tabs and its cog.

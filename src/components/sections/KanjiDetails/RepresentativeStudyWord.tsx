@@ -396,7 +396,7 @@ const AnchorWordsModal = ({
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <ScrollableDialogContent
-      className="max-w-3xl"
+      size="wide"
       title={
         <span className="flex items-baseline gap-3">
           <span className="text-3xl kanji-font" lang="ja">

@@ -47,6 +47,8 @@ import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
 import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { LevelColorsPicker } from "./LevelColorsPicker";
+import { ChimePicker } from "./ChimePicker";
+import { useSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
 import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
@@ -143,6 +145,25 @@ const JpVoiceSelect = () => {
           ))}
         </SelectContent>
       </Select>
+    </div>
+  );
+};
+
+const SpeakOnWordOpenRow = () => {
+  const [speaks, setSpeaks] = useSpeakOnWordOpen();
+
+  return (
+    <div className="mb-5 text-left">
+      <SwitchRow
+        label="Say a word aloud when you open it"
+        checked={speaks}
+        onCheckedChange={setSpeaks}
+        aria-label="Say a word aloud when you open it"
+      />
+      <p className="ml-[52px] text-xs text-muted-foreground">
+        Tap a word to see its details and hear it, including the anchor words on
+        the reference card.
+      </p>
     </div>
   );
 };
@@ -393,7 +414,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, kanji tiles, Japanese voice, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, audio feedback, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion
@@ -435,6 +456,11 @@ export const SettingsModal = ({
         </SimpleAccordion>
 
         <JapaneseVoiceSection />
+
+        <SimpleAccordion trigger="Audio Feedback">
+          <SpeakOnWordOpenRow />
+          <ChimePicker />
+        </SimpleAccordion>
 
         <SimpleAccordion trigger="Stroke Order">
           <p className="mb-3 text-xs text-left text-muted-foreground">
