@@ -47,6 +47,7 @@ import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
 import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { LevelColorsPicker } from "./LevelColorsPicker";
+import { ChimePicker } from "./ChimePicker";
 import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
@@ -393,7 +394,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, kanji tiles, Japanese voice, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, sound effects, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion
@@ -435,6 +436,10 @@ export const SettingsModal = ({
         </SimpleAccordion>
 
         <JapaneseVoiceSection />
+
+        <SimpleAccordion trigger="Sound Effects">
+          <ChimePicker />
+        </SimpleAccordion>
 
         <SimpleAccordion trigger="Stroke Order">
           <p className="mb-3 text-xs text-left text-muted-foreground">

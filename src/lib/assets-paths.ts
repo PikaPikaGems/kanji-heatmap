@@ -62,7 +62,10 @@ const assetsPaths = {
   // Every kanji's parts graph, from kanji-glyph-graph
   // (scripts/copy-glyph-graph-data.mjs).
   GLYPH_GRAPH_FILE: versionedJson("/json/", "glyph-graph.json"),
-  SPEED_KATAKANA_CORRECT_SOUND: "/sounds/correct.mp3",
+  // The chimes after a correct answer (User Preferences → Sound Effects).
+  CORRECT_SOUND: "/sounds/correct.mp3",
+  CORRECT_ALT_SOUND: "/sounds/correct-alt.wav",
+  TINK_SOUND: "/sounds/tink.wav",
 };
 
 export const SAMPLE_VOCAB_PATH =

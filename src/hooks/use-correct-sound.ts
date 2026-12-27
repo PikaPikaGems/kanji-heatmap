@@ -1,4 +1,7 @@
-import { playCorrectChime } from "@/lib/correct-chime";
+import { loadCorrectChime, playCorrectChime } from "@/lib/correct-chime";
+
+// Module-level: fetches the chime once, when a game's code loads.
+loadCorrectChime();
 
 const playCorrect = ({
   enabled,
