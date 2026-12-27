@@ -45,7 +45,7 @@ export type AnchorWordBasics = {
 
 /** Everything the detail surfaces show about an anchor word. */
 export type AnchorWord = AnchorWordBasics & {
-  /** Word-list tags, e.g. n4, seen-1.1, kaishi, genki, klvl2, name. */
+  /** Word-list tags, e.g. n4, seen-1.1, kaishi, genki, klvl2, name, uk, alt. */
   tags: string[];
   /** 17 frequency ranks in ANCHOR_RANK_SOURCES order; -1 = not ranked. */
   ranks: number[];
@@ -87,6 +87,8 @@ export const toTagsWordEntry = (
     j: jlpt ? Number(jlpt.slice(1)) : undefined,
     k: tags.includes("kaishi"),
     o: tags.join(","),
+    uk: tags.includes("uk") || undefined,
+    uncommon_form: tags.includes("alt"),
   };
 };
 
