@@ -141,9 +141,9 @@ lost or counted twice. It's
 [much harder to build than it sounds](https://linear.app/now/scaling-the-linear-sync-engine),
 and if we've done it right, you'll never notice.
 
-Then there are the little touches: type in romaji and it becomes kana as you
-go, tap a Japanese word for its meaning, pick your own colors. On their own they're small, but together they add up. When
-learning feels good, you keep coming back.
+Then there are all the little touches. We could list them, but you'd rather
+feel them than read about them. [Open a kanji](/), play a round, and see for
+yourself. When learning feels good, you keep coming back.
 
 ## FAQ
 
