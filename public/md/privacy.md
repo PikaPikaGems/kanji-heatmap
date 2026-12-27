@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last Updated: October 15, 2026_
+_Last Updated: December 27, 2026_
 
 [PikaPikaGems Pte Ltd](https://github.com/PikaPikaGems) operates kanjiheatmap.com (the “Site”). This Privacy Policy explains how we handle information related to your use of the Site.
 
@@ -19,7 +19,7 @@ If you log in to a Kanji Heatmap Premium account:
 - **Session cookie**: we use one cookie to keep you logged in. It is used only for that, not for tracking or advertising.
 - **On your device**: a copy of your study data is also kept in your browser so the Site works offline. When you log out you can remove it from that device.
 
-AI content you generate is not part of your account: it stays in your browser, kept separate for each account that logs in on that device.
+AI content you generate is not part of your account: it stays in your browser. Your API keys, essays, audio and images are kept separate for each account that logs in on that device. Custom prompts and AI Explain answers are shared by everyone who uses that browser.
 
 To delete your account and its data, email [kanjiheatmap@pikapikagems.com](mailto:kanjiheatmap@pikapikagems.com).
 
@@ -33,11 +33,25 @@ We use Cloudflare’s analytics tools to understand how the Site performs and ho
 
 Cloudflare processes this data on our behalf. For more details on how Cloudflare handles information, please refer to [Cloudflare’s Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
-## Optional AI Study Tools (xAI)
+## Dictionary Lookups
 
-If you turn on AI Study Tools and enter your own xAI API key, your browser sends your requests (for example, a Japanese sentence or kanji, and any instructions you type) directly to xAI. These requests do not pass through our servers, and we never receive your key or the results. xAI handles this data under its own terms and policies for API use ([x.ai/legal](https://x.ai/legal)).
+When you look up a word in Jisho, Jotoba or KanjiAPI from inside the Site, our server sends that word (or a kanji from it) to the service to fetch the result. We do not include your email address or account details.
 
-Your key, custom prompts and generated content are stored only in your browser on your device. They are not private from anyone else who can use that device or browser profile. You can delete them at any time in User Preferences or by clearing your browser data.
+## Optional AI Study Tools (Your Own API Keys)
+
+AI Study Tools are off unless you turn them on and enter your own API key from one or more AI providers. Your browser then sends your requests (for example, a Japanese sentence or kanji, text to read aloud, and any instructions you type) directly to the provider you chose for that tool. Each key is sent only to its own provider, including to check that it works. These requests do not pass through our servers, and we never receive your keys or the results.
+
+Each provider handles this data under its own terms and policies:
+
+- **xAI (Grok)**: [x.ai/legal](https://x.ai/legal)
+- **OpenAI**: [openai.com/policies](https://openai.com/policies/)
+- **Anthropic (Claude)**: [anthropic.com/legal](https://www.anthropic.com/legal)
+- **Google Gemini**: [Gemini API terms](https://ai.google.dev/gemini-api/terms) and [Google’s Privacy Policy](https://policies.google.com/privacy)
+- **ElevenLabs**: [terms](https://elevenlabs.io/terms-of-use) and [privacy policy](https://elevenlabs.io/privacy-policy)
+
+What a provider keeps, and whether it uses your requests to improve its products or train its models, can depend on your plan and account settings there. For example, free plans may allow more use of your data than paid ones. Avoid sending personal or sensitive information.
+
+Your keys, custom prompts and generated content are stored only in your browser on your device. They are not private from anyone else who can use that device or browser profile. You can delete your keys and generated content at any time in AI Study Tools, or delete everything by clearing your browser data.
 
 ## How We Use Information
 
