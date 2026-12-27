@@ -35,8 +35,8 @@ more often you'll see it; dimmer ones are rarer. You can switch between
 several datasets, because social media, novels and TV dramas each favor
 different kanji.
 
-**Play your way to kanji.** Games for reading, writing and completing real
-sentences, made to be fun and to make kanji stick.
+**Play your way to kanji.** Fun games for reading, writing and completing real
+sentences, backed by learning science.
 ([Why they work ↓](#the-kanji-heatmap-study-philosophy))
 
 **Bring-your-own-key AI tools.** Describe a scene that helps you remember a
