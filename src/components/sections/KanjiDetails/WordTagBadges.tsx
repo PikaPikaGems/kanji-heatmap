@@ -55,8 +55,8 @@ type WordTag =
  */
 const SEEN_TAG_PREFIX = "seen-";
 
-/** What an anchor word's Remarks row shows, apart from its other tags. */
-const REMARK_KINDS: WordTag["kind"][] = ["kana", "variant", "seen"];
+/** What an anchor word's Flags row shows, apart from its other tags. */
+const FLAG_KINDS: WordTag["kind"][] = ["kana", "variant", "seen"];
 
 /**
  * Tags in display priority: JLPT, usually in kana, variant, seen, name,
@@ -222,8 +222,8 @@ export const WordTagBadges = ({
   isName?: boolean;
   /** Only the kanji drawer's anchor words show it. */
   showSeenTag?: boolean;
-  /** Only the remarks (usually in kana, variant, seen), or only the rest. */
-  group?: "all" | "remarks" | "lists";
+  /** Only the flags (usually in kana, variant, seen), or only the rest. */
+  group?: "all" | "flags" | "lists";
   showEmptyState?: boolean;
   maxVisible?: number;
   className?: string;
@@ -232,8 +232,7 @@ export const WordTagBadges = ({
   const [tinted] = useWordTagTint();
   const tags = getWordTags(entry, isName, showSeenTag).filter(
     (tag) =>
-      group === "all" ||
-      REMARK_KINDS.includes(tag.kind) === (group === "remarks")
+      group === "all" || FLAG_KINDS.includes(tag.kind) === (group === "flags")
   );
 
   if (tags.length === 0) {

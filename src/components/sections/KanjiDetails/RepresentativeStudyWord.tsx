@@ -146,7 +146,7 @@ const WhatIsARepresentativeStudyWord = () => {
 };
 
 /**
- * One anchor word's table: the word, readings, gloss, tags, remarks, tier, links. No
+ * One anchor word's table: the word, readings, gloss, tags, flags, tier, links. No
  * Links row and no "seen" tag inside the game's kanji info modal
  * (PopoverActionsContext off).
  */
@@ -238,7 +238,7 @@ const AnchorWordGeneral = ({
         ),
       },
       {
-        label: "Remarks",
+        label: "Flags",
         description: (
           <div className="space-y-2">
             <p>⚠️ Alt: usually written with a different spelling.</p>
@@ -249,7 +249,7 @@ const AnchorWordGeneral = ({
         content: (
           <WordTagBadges
             entry={toTagsWordEntry(anchor.word, tags)}
-            group="remarks"
+            group="flags"
             showSeenTag={isInDrawer}
             showEmptyState
             maxVisible={Infinity}
