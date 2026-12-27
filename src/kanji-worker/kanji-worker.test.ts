@@ -263,8 +263,8 @@ describe("data handlers", () => {
       mainVocab: { first: { word: string; meaning: string } };
     };
     expect(data.keyword).toBe("one");
-    expect(data.mainVocab.first.word).toBe("一日");
-    expect(data.mainVocab.first.meaning).toContain("one day");
+    expect(data.mainVocab.first.word).toBe("唯一");
+    expect(data.mainVocab.first.meaning).toContain("only");
   });
 
   it("assembles a general payload with katakana onyomi", async () => {
