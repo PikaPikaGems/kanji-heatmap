@@ -170,3 +170,6 @@ export const structuralTypeInfo: Record<
       "A modern simplified form introduced in Japan. For example, 国 is the simplified version of 國, and 学 comes from 學.",
   },
 };
+
+/** Marks the kanji drawer's layout, which "Single Column View" fades in. */
+export const KANJI_LAYOUT_ATTRIBUTE = "data-kanji-layout";

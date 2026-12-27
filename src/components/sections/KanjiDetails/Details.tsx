@@ -120,12 +120,8 @@ export const KanjiDetailsBottom = ({ kanji }: { kanji: string }) => {
 
       <BottomBar
         toolNode={<KanjiKeyboardShortcuts kanji={kanji} />}
-        footerNode={
-          <>
-            <InstallAppModal />
-            <SingleColumnViewSwitch />
-          </>
-        }
+        optionsNode={<SingleColumnViewSwitch />}
+        footerNode={<InstallAppModal />}
       />
     </div>
   );

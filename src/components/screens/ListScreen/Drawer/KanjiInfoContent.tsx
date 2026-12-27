@@ -6,6 +6,7 @@ import { ErrorBoundary } from "@/components/error";
 import { KanjiCard } from "@/components/sections/KanjiInfoCard/KanjiCard";
 import { KanjiDetails } from "@/components/sections/KanjiDetails/Details";
 import { KanjiActionsBtns } from "@/components/dependent/site-wide/KanjiActionBtns";
+import { KANJI_LAYOUT_ATTRIBUTE } from "@/lib/kanji-section-constants";
 import { useSingleColumnView } from "@/hooks/use-single-column-view";
 import { cn } from "@/lib/utils";
 import { useCrossfade } from "@/hooks/use-crossfade";
@@ -23,7 +24,10 @@ const Layout = ({
   // On wider screens too, everything stacks as it does on phones.
   const [singleColumn] = useSingleColumnView();
   return (
-    <div className="flex flex-col w-full h-full">
+    <div
+      {...{ [KANJI_LAYOUT_ATTRIBUTE]: "" }}
+      className="flex flex-col w-full h-full"
+    >
       {/* sm: sits above scroll area in normal flow — no z-index needed */}
       <div className={cn("flex justify-center", !singleColumn && "md:hidden")}>
         {actionBar}

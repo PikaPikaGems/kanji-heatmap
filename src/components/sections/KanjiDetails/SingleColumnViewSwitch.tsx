@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { FlagSwitch } from "@/components/common/FlagSwitch";
+import { KANJI_LAYOUT_ATTRIBUTE } from "@/lib/kanji-section-constants";
 import { useSingleColumnView } from "@/hooks/use-single-column-view";
 
 /** Only on screens wide enough for two columns; phones always have one. */
@@ -18,6 +19,14 @@ export const SingleColumnViewSwitch = () => {
           // apply it now, then bring the switch back into view.
           flushSync(() => setSingleColumn(next));
           ref.current?.scrollIntoView({ block: "center" });
+          // Fade the new layout in. Not a keyed remount with a CSS class: that
+          // would close the sections the user opened.
+          ref.current
+            ?.closest(`[${KANJI_LAYOUT_ATTRIBUTE}]`)
+            ?.animate([{ opacity: 0 }, { opacity: 1 }], {
+              duration: 400,
+              easing: "ease-out",
+            });
         }}
       />
     </div>

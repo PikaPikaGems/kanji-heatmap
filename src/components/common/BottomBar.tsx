@@ -18,14 +18,17 @@ import { cn } from "@/lib/utils";
  * 1. Tools, as in the sidebar's account row (App & Device Info, User
  *    Preferences, FSRS settings, AI Study Tools), then Refresh and `toolNode`.
  * 2. The contact icons and the Online / Offline badge.
- * 3. A dotted line, then Ririkku and `footerNode`.
+ * 3. `optionsNode`, a page's own display options.
+ * 4. A dotted line, then Ririkku and `footerNode`.
  */
 export const BottomBar = ({
   toolNode,
+  optionsNode,
   footerNode,
   justify = "start",
 }: {
   toolNode?: ReactNode;
+  optionsNode?: ReactNode;
   footerNode?: ReactNode;
   justify?: "start" | "center";
 }) => {
@@ -54,6 +57,7 @@ export const BottomBar = ({
           <NetworkStatusBadge />
         </span>
       </div>
+      {optionsNode}
       <div
         className={cn(
           "flex flex-col gap-3 pt-4 mt-1 border-t border-dashed",
