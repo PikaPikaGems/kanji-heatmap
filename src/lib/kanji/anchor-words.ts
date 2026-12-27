@@ -45,7 +45,7 @@ export type AnchorWordBasics = {
 
 /** Everything the detail surfaces show about an anchor word. */
 export type AnchorWord = AnchorWordBasics & {
-  /** Word-list tags, e.g. n4, seen-1.1, kaishi, genki, klvl2, name, uk, alt. */
+  /** Word-list tags, e.g. n4, seen-1.1, kaishi, genki, klvl2, name, uk, alt, unofficial-ひそか. */
   tags: string[];
   /** 17 frequency ranks in ANCHOR_RANK_SOURCES order; -1 = not ranked. */
   ranks: number[];
@@ -68,6 +68,13 @@ export const toAnchorWordBasics = (
   readings: (readings ?? "").split("・").filter((reading) => reading !== ""),
   englishGloss: gloss ?? "",
 });
+
+/**
+ * Whether the jōyō table (常用漢字表) doesn't list this reading for the anchor
+ * word's kanji. Never true for a kanji that isn't in the table.
+ */
+export const isUnofficialReading = (tags: string[], reading: string) =>
+  tags.includes(`unofficial-${reading}`);
 
 const JLPT_TAGS = ["n5", "n4", "n3", "n2", "n1"];
 
