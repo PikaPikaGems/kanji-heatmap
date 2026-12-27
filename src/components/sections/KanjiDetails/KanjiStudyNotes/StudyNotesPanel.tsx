@@ -9,7 +9,8 @@ import { HighlightKanjiSwitch } from "./HighlightKanjiSwitch";
 import { MarkdownEditor, type MarkdownEditorProps } from "./MarkdownEditor";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { StudyNotesTipsPopover } from "./StudyNotesTipsPopover";
-import { StudyNotesExpandedView } from "./StudyNotesExpandedView";
+import { ExpandedView } from "@/components/common/ExpandedView";
+import { StudyNotesTitle } from "./StudyNotesTitle";
 import { StudyNotesFullscreenEditor } from "./StudyNotesFullscreenEditor";
 
 export type NotesMode = "edit" | "view";
@@ -153,9 +154,17 @@ export const StudyNotesPanel = ({
     >
       {renderNote(false)}
       {canExpand && (
-        <StudyNotesExpandedView kanji={kanji}>
+        <ExpandedView
+          className="max-w-3xl"
+          title={
+            <span className="flex items-center gap-2 text-base">
+              <StudyNotesTitle kanji={kanji} />
+            </span>
+          }
+          description={`Your memory notes for ${kanji}`}
+        >
           {renderNote(true)}
-        </StudyNotesExpandedView>
+        </ExpandedView>
       )}
 
       {isCoarsePointer ? (

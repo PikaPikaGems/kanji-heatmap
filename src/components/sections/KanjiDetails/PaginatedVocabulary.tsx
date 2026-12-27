@@ -1,13 +1,8 @@
-import { useMemo } from "react";
 import { Table, TableBody } from "@/components/ui/table";
 import { Keyboard } from "@/components/icons";
 import { CommonWordEntry } from "@/lib/sample-vocabulary";
 import { Pagination } from "./Pagination";
-import {
-  usePagination,
-  useKeyboardPagination,
-  PaginationShortcuts,
-} from "./pagination-hooks";
+import type { PaginationShortcuts, PaginationState } from "./pagination-hooks";
 import { VocabularyTableHeader } from "./VocabularyTableHeader";
 import { WordRow } from "./WordRow";
 
@@ -40,20 +35,14 @@ const ShortcutHint = ({ shortcuts }: { shortcuts: PaginationShortcuts }) => (
  */
 export const PaginatedVocabulary = ({
   data,
+  pagination: { start, end, onPrev, onNext, page, totalPages },
   shortcuts,
 }: {
   data: CommonWordEntry[];
-  shortcuts?: PaginationShortcuts;
+  pagination: PaginationState;
+  shortcuts: PaginationShortcuts;
 }) => {
-  const { start, end, onPrev, onNext, page, totalPages } = usePagination(
-    data.length
-  );
-  const pageData = useMemo(() => {
-    const result = data.slice(start, end);
-    return result;
-  }, [data, end, start]);
-
-  useKeyboardPagination(shortcuts, onPrev, onNext, page, totalPages);
+  const pageData = data.slice(start, end);
 
   const pagination = (
     <>
@@ -83,7 +72,7 @@ export const PaginatedVocabulary = ({
         </TableBody>
       </Table>
       {pagination}
-      {shortcuts && totalPages > 1 && <ShortcutHint shortcuts={shortcuts} />}
+      {totalPages > 1 && <ShortcutHint shortcuts={shortcuts} />}
     </div>
   );
 };

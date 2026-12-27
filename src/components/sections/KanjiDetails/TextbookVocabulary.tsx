@@ -4,34 +4,24 @@ import {
   TextbookWordEntry,
   toCommonWordEntries,
 } from "@/lib/sample-vocabulary";
-import { PaginatedVocabulary } from "./PaginatedVocabulary";
-import { TableSkeleton } from "./TableSkeleton";
-import { VocabularyUnavailable } from "./VocabularyUnavailable";
+import { VocabularySection } from "./VocabularySection";
 
 export const TextbookVocabulary = ({ kanji }: { kanji: string }) => {
   const url = `${TEXT_BOOK_VOCAB_PATH}/${kanji}.json`;
   const { data, status, error } =
     useJsonFetch<Record<string, TextbookWordEntry>>(url);
-
-  if (status === "pending" || status === "idle") {
-    return <TableSkeleton />;
-  }
-
-  if (error || !data || Object.keys(data[kanji] ?? {}).length === 0) {
-    return <VocabularyUnavailable kanji={kanji} failed={error !== null} />;
-  }
-
-  const commonWordData = toCommonWordEntries(data[kanji]);
+  const loading = status === "pending" || status === "idle";
 
   return (
-    <div>
-      <PaginatedVocabulary
-        data={commonWordData}
-        shortcuts={{
-          prev: { key: "a", label: "a" },
-          next: { key: "d", label: "d" },
-        }}
-      />
-    </div>
+    <VocabularySection
+      kanji={kanji}
+      title="Textbook Vocabulary"
+      words={loading ? null : toCommonWordEntries(data?.[kanji] ?? {})}
+      failed={error !== null}
+      shortcuts={{
+        prev: { key: "a", label: "a" },
+        next: { key: "d", label: "d" },
+      }}
+    />
   );
 };

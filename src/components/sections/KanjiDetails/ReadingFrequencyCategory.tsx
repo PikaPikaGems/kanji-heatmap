@@ -25,6 +25,9 @@ import {
   KanjiReadingEntry,
   readingTypeLabels,
 } from "@/lib/kanji-section-constants";
+import { ExpandedView } from "@/components/common/ExpandedView";
+import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
+import { usePopoverActions } from "@/components/dependent/routing/popover-actions-context";
 import { TableSkeleton } from "./TableSkeleton";
 
 const UsageCell = ({ entry }: { entry: KanjiReadingEntry }) => {
@@ -126,9 +129,27 @@ export const ReadingFrequencyCategory = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** Reading Usefulness, as the kanji drawer and the game's kanji modal show it. */
-export const ReadingUsefulness = ({ kanji }: { kanji: string }) => (
-  <ErrorBoundary details="ReadingFrequencyCategory in KanjiDetails">
-    <ReadingFrequencyCategory kanji={kanji} />
-  </ErrorBoundary>
-);
+/**
+ * Reading Usefulness, as the kanji drawer and the game's kanji modal show it.
+ * "Expand view" only in the drawer: in the game it would open a modal on top
+ * of that one.
+ */
+export const ReadingUsefulness = ({ kanji }: { kanji: string }) => {
+  const isInDrawer = usePopoverActions();
+  return (
+    <ErrorBoundary details="ReadingFrequencyCategory in KanjiDetails">
+      <ReadingFrequencyCategory kanji={kanji} />
+      {isInDrawer && (
+        <ExpandedView
+          className="max-w-3xl"
+          title={
+            <KanjiKeywordTitle kanji={kanji} keyword="Reading Usefulness" />
+          }
+          description={`How useful each reading of ${kanji} is`}
+        >
+          <ReadingFrequencyCategory kanji={kanji} />
+        </ExpandedView>
+      )}
+    </ErrorBoundary>
+  );
+};
