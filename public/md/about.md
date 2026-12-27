@@ -1,6 +1,7 @@
 # About Kanji Heatmap
 
-Our goal is simple: to be the best place on the web to learn about kanji.
+Our goal is simple. Simple doesn't mean easy. We want to be the best place on
+the web to learn kanji.
 
 ## Kanji Heatmap is built for
 
@@ -21,15 +22,15 @@ Our goal is simple: to be the best place on the web to learn about kanji.
 **Everything about a kanji.** Click any kanji to see its readings, how to
 write it, the parts it's built from, the words it appears in, and much more.
 
-**Find the kanji you want, fast.** Search, sort and filter thousands of
-kanji in an instant: by JLPT level, stroke count, frequency, and much more.
+**Find any kanji in seconds.** Search by reading, meaning or parts, or just
+draw it. Sort and filter by JLPT level, stroke count, frequency and more.
 
-**Words worth learning.** We don't just list every word that uses a kanji.
-We pick the ones worth knowing, based on popular word lists and frequency
-data from 17 sources.
+**Words you'll actually run into.** Why memorize a word you'll never see? We
+put the useful ones first, using popular study lists and 17 frequency lists,
+from everyday conversations to YouTube and Netflix.
 [Learn more →](#how-does-the-frequency-tier-system-work)
 
-**A heatmap of what matters.** On the heatmap, the brighter a kanji, the
+**See which kanji matter most.** On the heatmap, the brighter a kanji, the
 more often you'll see it; dimmer ones are rarer. You can switch between
 several datasets, because social media, novels and TV dramas each favor
 different kanji.
@@ -38,14 +39,14 @@ different kanji.
 sentences, made to be fun and to make kanji stick.
 ([Why they work ↓](#the-kanji-heatmap-study-philosophy))
 
-**AI study tools, if you want them.** Describe a scene that helps you
-remember a kanji, and watch it come to life as a picture. Get a friendly
-essay about any kanji or word, then listen to it. Stuck on a sentence? Ask
-why it's built that way. Just bring your own AI key. It's all optional,
-experimental, and off by default.
+**Bring-your-own-key AI tools.** Describe a scene that helps you remember a
+kanji, and watch it come to life as a picture. Get a friendly essay about any
+kanji or word, then listen to it. Stuck on a sentence? Ask why it's built that
+way. It's all optional, experimental, and off by default.
 
 **Right on your home screen.** Add Kanji Heatmap to your home screen, and it
 opens just like an app.
+[Works offline too →](#can-i-install-it-and-use-it-offline)
 
 You don't need an account for any of these, and they'll always be free. More
 free features are on the way.
@@ -55,18 +56,17 @@ free features are on the way.
 You don't need Premium to master kanji. But if you want to get there faster
 and remember longer, it helps.
 
-**Reviews at just the right time.** Premium keeps track of every kanji
-you're learning and brings each one back just before you're likely to
-forget it, using a scheduling algorithm backed by memory research. The ones
-you know well come up less often, and the ones you struggle with come back
-sooner. Power users can fine-tune every setting.
+**Reviews at just the right time.** Premium brings each kanji back just before
+you're likely to forget it, using a
+[scheduling algorithm backed by memory research](#how-does-kanji-heatmap-know-when-im-about-to-forget).
+Easy ones come up less, tricky ones come back sooner.
 
 **Notes, supercharged.** Write whatever helps you remember: a story, a
-mnemonic, a list of look-alikes. Your notes aren't just text. Every Japanese
-word you write becomes tappable, showing its reading and meaning (or your
-own), so a quick note turns into something you can review. Headings, lists
-and kanji highlighting, among other things, keep it all easy to read at a
-glance.
+mnemonic, a list of look-alikes. Your notes aren't just plain, boring text.
+Every Japanese word you write becomes tappable, showing its reading and
+meaning (or your own), so a quick note turns into something you can review.
+Headings, lists and kanji highlighting, among other things, keep it all easy
+to read at a glance.
 
 **Watch your progress grow.** Seeing how far you've come is its own
 motivation. Your [Mastery](/mastery) page shows every kanji you've studied
@@ -77,8 +77,8 @@ your study activity, day by day.
 **Bookmarks.** Bookmark kanji to mark the ones you already know, or to pick
 what to practice next.
 
-**Natural-sounding audio.** Words are read in natural voices instead of your
-device's built-in one.
+**More natural-sounding audio.** Hear words in voices that sound more like a
+person and less like a device.
 
 **Sync across devices.** Pick up right where you left off, on your phone,
 tablet or computer.
@@ -100,6 +100,13 @@ answer out of your own memory makes it stick far better than spotting it in
 a list. Researchers call this _active recall_. So you type readings and
 write kanji yourself. And when a game does give you choices, they're
 look-alike kanji, so you learn to tell them apart.
+
+**Review less, remember more.** Memories fade, but each time you recall
+something just as it's slipping, it lasts longer. So reviewing everything
+every day wastes time, and waiting too long means starting over. We use FSRS,
+an open-source algorithm that estimates how well you remember each kanji and
+picks the next review for you. You decide what to learn; it handles when.
+([Part of Premium ↑](#premium-learn-faster-remember-longer))
 
 **Think in Japanese.** Every kanji is paired with its own anchor word, and
 no two kanji share one. If you can recall that word's reading, you've most
@@ -123,11 +130,16 @@ A good study app should feel effortless: nothing to wait for, nothing to
 fight with. Getting there takes a lot of work you'll never see, and that's
 the point.
 
-Kanji Heatmap runs on your device first and syncs quietly in the
-background. Search and filtering are instant, studying works on a train with
-no signal, and you never stare at a loading spinner. It's the same approach
-behind some of the fastest apps out there, and it's
-[much harder to build than it sounds](https://linear.app/now/scaling-the-linear-sync-engine).
+Most apps ask a server and make you wait. Kanji Heatmap does it the other way
+around: your notes, bookmarks and reviews are saved on your device first, then
+synced in the background. Lose signal in a tunnel and you can keep going.
+
+The hard part is what happens next. Say you edit the same note on your phone
+and laptop while both are offline. We keep both versions instead of quietly
+throwing one away. If the connection drops halfway through a sync, nothing is
+lost or counted twice. It's
+[much harder to build than it sounds](https://linear.app/now/scaling-the-linear-sync-engine),
+and if we've done it right, you'll never notice.
 
 Then there are the little touches: type in romaji and it becomes kana as you
 go, tap a Japanese word for its meaning, pick your own colors. On their own they're small, but together they add up. When
@@ -142,11 +154,19 @@ key) are free, and always will be. Premium adds reviews timed to your
 memory, bookmarks, notes, progress tracking, natural voices and syncing
 across devices.
 
+### Can I install it and use it offline?
+
+Yes. Add it to your home screen from your browser and it opens like a normal
+app. Pages and activities you've already opened work offline too, so open what
+you need before you lose signal. You'll need a connection for new content,
+logging in, syncing, and audio you haven't played yet.
+
 ### How does Kanji Heatmap know when I'm about to forget?
 
 Premium uses FSRS, a scheduling method built from research on how memory
 fades and tested on hundreds of millions of real reviews.
-[Learn more](https://github.com/open-spaced-repetition).
+[See the benchmark](https://github.com/open-spaced-repetition/srs-benchmark).
+Power users can fine-tune every setting.
 
 ### How are anchor words selected?
 
@@ -160,7 +180,7 @@ short it is, and how easy the other kanji in the word are. Words usually
 written in kana, or spelled in a rare way, score lower.
 
 You don't have to take our word for it: every anchor word shows its tags
-and its rank in each of the 17 lists.
+and its rank in each of the 17 frequency lists.
 
 ### How does the frequency tier system work?
 
