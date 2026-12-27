@@ -318,6 +318,12 @@ export interface WorkerApi {
     payload: string;
     response: KanjiAnchorWords | null;
   };
+  /**
+   * Every anchor or sample word, of any kanji, that has this kanji, for the
+   * writing games' hints: its own two anchor words, its own two sample words,
+   * then other kanji's words in kanji_words.json order. No word twice.
+   */
+  "words-with-kanji": { payload: string; response: AnchorWordBasics[] };
   "kanji-similar": { payload: string; response: string[] };
   /**
    * Similar kanji for just these kanji (e.g. one Fill in the Kanji batch's),

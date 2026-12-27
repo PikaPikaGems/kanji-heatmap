@@ -99,6 +99,22 @@ export const useKanjiAnchorWords = (
 };
 
 /**
+ * Every anchor or sample word, of any kanji, that has this kanji: its own
+ * first (anchor, then sample words). Null while loading.
+ */
+export const useWordsWithKanji = (kanji: string): AnchorWordBasics[] | null => {
+  const ready = useIsKanjiWorkerReady();
+  const { data } = useWorkerQuery<AnchorWordBasics[]>(
+    ready
+      ? () => requestWorker({ type: "words-with-kanji", payload: kanji })
+      : null,
+    [ready, kanji],
+    false
+  );
+  return data ?? null;
+};
+
+/**
  * One word's tags and tier (anchor and sample words), from the worker. Null
  * while loading and when the word has none.
  */

@@ -246,6 +246,12 @@ const CORE = loadMainInfo();
 /** Kanji ordered by stroke count, the entry point for radical search. */
 let kanjiByStrokeOrder: string[] = [];
 
+/** "工[こう]場[じょう]" → "工場". */
+const plainWord = (furigana: string) =>
+  decodeFurigana(furigana)
+    .map(([text]) => text)
+    .join("");
+
 /** A sample word from its furigana slot in kanji_words.json, with its gloss. */
 const sampleWordInfo = (
   furigana: string | undefined,
@@ -256,6 +262,21 @@ const sampleWordInfo = (
   const word = parts.map(([text]) => text).join("");
   return { word, meaning: meanings[word] ?? "", wordPartDetails: parts };
 };
+
+/** Every kanji's words, plain: two anchor words, then two sample words. */
+const loadPlainKanjiWords = lazyDataset(
+  async (): Promise<Record<string, string[]>> => {
+    const words = await loadKanjiWords();
+    return Object.fromEntries(
+      Object.entries(words).map(([kanji, [main, secondary, ...samples]]) => [
+        kanji,
+        [main, secondary, ...samples.map(plainWord)].filter(
+          (word) => word != null && word !== ""
+        ),
+      ])
+    );
+  }
+);
 
 /** Every kanji's main word, its readings and its secondary word. */
 const loadAnchorIndex = lazyDataset(async (): Promise<AnchorIndex> => {
@@ -565,6 +586,21 @@ const handleKanjiAnchorWords = requirePayload(
   }
 );
 
+/** The anchor and sample words, of any kanji, that have this kanji. */
+const handleWordsWithKanji = requirePayload(async (kanji: string) => {
+  const [words, readings, meanings] = await Promise.all([
+    loadPlainKanjiWords(),
+    loadWordReadings(),
+    loadWordMeanings(),
+  ]);
+  const others = Object.values(words)
+    .flat()
+    .filter((word) => word.includes(kanji));
+  return [...new Set([...(words[kanji] ?? []), ...others])].map((word) =>
+    toAnchorWordBasics(word, readings[word], meanings[word])
+  );
+});
+
 /** Readings and glosses of these words; words in neither file are left out. */
 const handleWordBasics = requirePayload(async (words: string[]) => {
   const [readings, meanings] = await Promise.all([
@@ -710,6 +746,7 @@ const HANDLERS: {
   "kanji-anchor-words": handleKanjiAnchorWords,
   "word-tags": handleWordTags,
   "word-basics": handleWordBasics,
+  "words-with-kanji": handleWordsWithKanji,
   "similar-map": () => loadSimilar(),
   "glyph-graph": handleGlyphGraph,
   "kanji-structure": handleKanjiStructure,
