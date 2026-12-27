@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { ExpandViewButton } from "@/components/common/ExpandViewButton";
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
@@ -11,12 +11,15 @@ import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-conte
 export const ExpandedView = ({
   title,
   description,
+  size,
   className,
   showButton = true,
   children,
 }: {
   title: ReactNode;
   description: string;
+  /** The modal's size: "wide" for a table, 90% of the screen. */
+  size?: ComponentProps<typeof ScrollableDialogContent>["size"];
   /** The modal's, e.g. a narrower max width. */
   className?: string;
   /** Off while there is nothing to expand; an open modal stays open. */
@@ -34,6 +37,7 @@ export const ExpandedView = ({
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <ScrollableDialogContent
+          size={size}
           className={className}
           title={title}
           description={description}

@@ -141,7 +141,7 @@ export const ReadingUsefulness = ({ kanji }: { kanji: string }) => {
       <ReadingFrequencyCategory kanji={kanji} />
       {isInDrawer && (
         <ExpandedView
-          className="max-w-3xl"
+          size="wide"
           title={
             <KanjiKeywordTitle kanji={kanji} keyword="Reading Usefulness" />
           }

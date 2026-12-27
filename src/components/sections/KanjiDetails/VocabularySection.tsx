@@ -63,6 +63,7 @@ export const VocabularySection = ({
       {renderWords()}
       {isInDrawer && (
         <ExpandedView
+          size="wide"
           title={<KanjiKeywordTitle kanji={kanji} keyword={title} />}
           description={`${title} with ${kanji}`}
           showButton={count > 0}
