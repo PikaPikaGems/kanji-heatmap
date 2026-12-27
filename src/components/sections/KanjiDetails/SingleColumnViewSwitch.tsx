@@ -2,12 +2,21 @@ import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { FlagSwitch } from "@/components/common/FlagSwitch";
 import { KANJI_LAYOUT_ATTRIBUTE } from "@/lib/kanji-section-constants";
-import { useSingleColumnView } from "@/hooks/use-single-column-view";
+import {
+  useShowSingleColumnSwitch,
+  useSingleColumnView,
+} from "@/hooks/use-single-column-view";
 
-/** Only on screens wide enough for two columns; phones always have one. */
+/**
+ * Only on screens wide enough for two columns (phones always have one), and
+ * only once User Preferences shows it.
+ */
 export const SingleColumnViewSwitch = () => {
   const [singleColumn, setSingleColumn] = useSingleColumnView();
+  const [shown] = useShowSingleColumnSwitch();
   const ref = useRef<HTMLDivElement>(null);
+
+  if (!shown) return null;
 
   return (
     <div ref={ref} className="hidden md:block">
