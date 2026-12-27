@@ -29,7 +29,7 @@ import { TableSkeleton } from "./TableSkeleton";
 
 const UsageCell = ({ entry }: { entry: KanjiReadingEntry }) => {
   const label = frequencyLabels[entry.frequency];
-  if (!label) return <TableCell>?</TableCell>;
+  if (!label) return <TableCell>-</TableCell>;
 
   return (
     <TableCell>
@@ -116,7 +116,7 @@ export const ReadingFrequencyCategory = ({ kanji }: { kanji: string }) => {
       <div className="mt-2 text-xs text-left">
         <p className="my-4">
           This data comes from Dr. Patrick {`Kandrac's`} research on reading
-          frequency in common vocabulary.
+          frequency in common vocabulary, with minimal modifications.
           <ExternalTextLink text="View full paper." href={kandracPaperUrl} />
           Contributed by
           <ExternalTextLink text="@piyush" href={piyushConverterUrl} />
