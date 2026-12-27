@@ -269,6 +269,13 @@ export type VocabInfoResponse = {
   meaning: WordMeaning;
 } | null;
 
+export type WordsWithKanji = {
+  /** The kanji's own words: its anchor words, then its sample words. */
+  own: AnchorWordBasics[];
+  /** Other kanji's words that have it, in kanji_words.json order. */
+  others: AnchorWordBasics[];
+};
+
 export interface WorkerApi {
   /** One round trip that hands the main thread everything it reads during render. */
   init: { payload: undefined; response: InitSnapshot };
@@ -318,6 +325,11 @@ export interface WorkerApi {
     payload: string;
     response: KanjiAnchorWords | null;
   };
+  /**
+   * Every anchor or sample word, of any kanji, that has this kanji, for the
+   * writing games' hints. No word is in it twice.
+   */
+  "words-with-kanji": { payload: string; response: WordsWithKanji };
   "kanji-similar": { payload: string; response: string[] };
   /**
    * Similar kanji for just these kanji (e.g. one Fill in the Kanji batch's),
