@@ -17,8 +17,12 @@ type ScrollableDialogContentProps = Omit<
   headerClassName?: string;
   titleClassName?: string;
   bodyClassName?: string;
-  /** Narrow modal (settings, writing practice). Default is full dialog width. */
-  size?: "md" | "default";
+  /**
+   * "md": narrow (settings, writing practice). "wide": 90% of the screen, and
+   * all of it on phones (a kanji's info, anchor words and parts graph).
+   * Default is full dialog width.
+   */
+  size?: "md" | "wide" | "default";
   /**
    * When false, the body is a flex slot only; children own scrolling
    * (e.g. Sort and Filter form with a sticky footer).
@@ -42,6 +46,7 @@ export const ScrollableDialogContent = ({
     className={cn(
       "flex max-h-[96dvh] min-h-0 flex-col gap-0 overflow-hidden px-0 py-0",
       size === "md" && "max-w-md",
+      size === "wide" && "md:w-[90vw] md:max-w-none",
       className
     )}
     {...props}
