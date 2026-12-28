@@ -99,10 +99,6 @@ export const resolvePaste = ({
     if (searchType === "similar") {
       // Similar only wants kanji in the field — strip everything else.
       const kanjiOnly = stripToKanji(insertAt(processedText).value);
-      // hasKanji (wanakana) can disagree with isKanji — don't wipe the field.
-      if (kanjiOnly.length === 0) {
-        return null;
-      }
       return {
         value: kanjiOnly,
         caret: kanjiOnly.length,
@@ -128,6 +124,11 @@ export const resolvePaste = ({
       searchType === "keyword" ? "keyword" : "meanings";
     const insertion = translateValue(processedText, translateMap[nextType]);
     return { ...insertAt(insertion), nextType, announce: true };
+  }
+
+  // Similar only takes kanji, so there is nothing to insert (々, 。).
+  if (searchType === "similar") {
+    return null;
   }
 
   // Mixed / ambiguous: keep current search type.
