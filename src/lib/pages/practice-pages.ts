@@ -30,7 +30,7 @@ export const extraWordsPageMeta = {
   href: "/extra-words",
   title: "Extra Words",
   shortLabel: "Extra Words",
-  heading: "👁️ Extra Words",
+  heading: "📖 Extra Words",
   description: "Type the correct reading for more words",
 } as const;
 

@@ -51,6 +51,11 @@ export const InitialScreen = ({
       description={page.description}
       filters={settings}
       onFilterChange={setSetting}
+      filterNote={
+        deckWords === "extra"
+          ? "The JLPT level and grade are for the kanji a word is featured on, not the word itself."
+          : undefined
+      }
       deckSize={deck.length}
       deckUnit={deckUnit}
       loading={loading}

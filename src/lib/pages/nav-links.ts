@@ -1,5 +1,6 @@
 import {
   Bookmark,
+  BookOpenText,
   ChartSpline,
   Eye,
   Flame,
@@ -33,6 +34,7 @@ export const GAME_ICONS = {
   speedKatakana: Keyboard,
   writingPractice: PenLine,
   readingPractice: Eye,
+  extraWords: BookOpenText,
   writingMastery: PencilLine,
   readingMastery: ScanEye,
 } as const;
@@ -113,7 +115,7 @@ const readingPractice2NavLink: NavLinkItem = {
 };
 const extraWordsNavLink: NavLinkItem = {
   ...extraWordsPageMeta,
-  Icon: GAME_ICONS.readingPractice,
+  Icon: GAME_ICONS.extraWords,
 };
 const writingMasteryNavLink: NavLinkItem = {
   ...writingMasteryPageMeta,

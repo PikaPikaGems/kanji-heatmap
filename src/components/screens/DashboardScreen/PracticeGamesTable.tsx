@@ -59,7 +59,7 @@ const ROWS: {
   {
     kind: "extraWords",
     title: extraWordsPageMeta.shortLabel,
-    Icon: GAME_ICONS.readingPractice,
+    Icon: GAME_ICONS.extraWords,
     ...ROUNDS,
   },
 ];

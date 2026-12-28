@@ -42,6 +42,7 @@ export const PracticeInitialScreen = ({
   description,
   filters,
   onFilterChange,
+  filterNote,
   sessionOptions,
   sessionSummary,
   showRandomizeFont = true,
@@ -59,6 +60,8 @@ export const PracticeInitialScreen = ({
     key: keyof DeckFilterSettings,
     value: DeckFilterSettings[keyof DeckFilterSettings]
   ) => void;
+  /** A small note under the JLPT and grade filters. */
+  filterNote?: string;
   /** Mode-specific controls, first in the session options. */
   sessionOptions?: ReactNode;
   /** The closed session options' one-line summary (see `sessionSummary`). */
@@ -101,6 +104,9 @@ export const PracticeInitialScreen = ({
                 selected={filters.jouyouGrade ?? []}
                 onChange={(v) => onFilterChange("jouyouGrade", v)}
               />
+              {filterNote && (
+                <p className="text-xs text-muted-foreground">{filterNote}</p>
+              )}
             </div>
           </div>
           <BookmarkedOnlyToggle
