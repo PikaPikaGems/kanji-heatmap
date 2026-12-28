@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { badgeVariants } from "@/components/ui/badge-utils";
+import { UNOFFICIAL_READING_EMOJI } from "@/lib/kanji/anchor-words";
 import { cn } from "@/lib/utils";
 import { translateValue } from "@/lib/wanakana-adapter";
 import { useSpeakWithStatus } from "@/hooks/use-jp-speak";
@@ -10,7 +11,7 @@ export const RomajiBadge = ({
   showFocusRing = true,
   dimAfterDot = false,
   dim = false,
-  warning,
+  unofficial = false,
 }: {
   kana: string;
   className?: string;
@@ -19,8 +20,8 @@ export const RomajiBadge = ({
   dimAfterDot?: boolean;
   /** Lighten the whole text (the border keeps its shade). */
   dim?: boolean;
-  /** Shows ⚠️ after the reading; this text says why to screen readers. */
-  warning?: string;
+  /** Marks the reading as not official: a dashed border and an emoji. */
+  unofficial?: boolean;
 }) => {
   const [isKana, setIsKana] = useState(true);
   // Readings mark okurigana and affixes (ね.る, い。く, -がた); the AI voice
@@ -53,11 +54,12 @@ export const RomajiBadge = ({
           ? "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           : "focus-visible:ring-0 focus-visible:ring-offset-0",
         "text-lg sm:text-xl",
+        unofficial && "border-dashed",
         className,
         isKana && "kanji-font",
         preparing && "animate-voice-preparing"
       )}
-      aria-label={`Play reading and toggle kana or romaji for ${kana}${warning ? ` (${warning})` : ""}`}
+      aria-label={`Play reading and toggle kana or romaji for ${kana}${unofficial ? " (not an official reading)" : ""}`}
       aria-pressed={!isKana}
       aria-busy={preparing}
       onClick={() => {
@@ -66,7 +68,9 @@ export const RomajiBadge = ({
       }}
     >
       {dim ? <span className="opacity-60">{content}</span> : content}
-      {warning && <span className="ml-1.5 text-sm">⚠️</span>}
+      {unofficial && (
+        <span className="ml-1.5 text-sm">{UNOFFICIAL_READING_EMOJI}</span>
+      )}
     </button>
   );
 };

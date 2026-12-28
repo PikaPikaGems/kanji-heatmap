@@ -69,12 +69,27 @@ export const toAnchorWordBasics = (
   englishGloss: gloss ?? "",
 });
 
+/** Marks a reading that isn't official. Two, because one is hard to see. */
+export const UNOFFICIAL_READING_EMOJI = "🪶🪶";
+
 /**
- * Whether the jōyō table (常用漢字表) doesn't list this reading for the anchor
- * word's kanji. Never true for a kanji that isn't in the table.
+ * Whether the jōyō table (常用漢字表) doesn't list this reading for the kanji
+ * the word is an anchor or sample word of. Never true for a kanji that isn't
+ * in the table.
  */
 export const isUnofficialReading = (tags: string[], reading: string) =>
   tags.includes(`unofficial-${reading}`);
+
+/** A word's "・"-joined readings, with the emoji after each unofficial one. */
+export const markUnofficialReadings = (kana: string, tags: string[]) =>
+  kana
+    .split("・")
+    .map((reading) =>
+      isUnofficialReading(tags, reading)
+        ? `${reading} ${UNOFFICIAL_READING_EMOJI}`
+        : reading
+    )
+    .join("・");
 
 const JLPT_TAGS = ["n5", "n4", "n3", "n2", "n1"];
 

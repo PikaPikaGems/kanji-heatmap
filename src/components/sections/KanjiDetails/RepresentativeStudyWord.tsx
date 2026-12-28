@@ -4,6 +4,7 @@ import {
   ANCHOR_TIER_LABELS,
   hasAnchorRanks,
   isUnofficialReading,
+  UNOFFICIAL_READING_EMOJI,
   toTagsWordEntry,
   type AnchorWord,
 } from "@/lib/kanji/anchor-words";
@@ -185,20 +186,20 @@ const AnchorWordGeneral = ({
         description: (
           <div className="space-y-2">
             <p>How the word is read.</p>
-            <p>⚠️ Not an official (常用漢字表) reading of the kanji.</p>
+            <p>
+              {UNOFFICIAL_READING_EMOJI} Not an official (常用漢字表) reading of
+              the kanji.
+            </p>
           </div>
         ),
-        content: readings.map((r) => {
-          const unofficial = isUnofficialReading(tags, r);
-          return (
-            <RomajiBadge
-              key={r}
-              kana={r}
-              className={cn("text-lg", unofficial && "border-dashed")}
-              warning={unofficial ? "not an official reading" : undefined}
-            />
-          );
-        }),
+        content: readings.map((r) => (
+          <RomajiBadge
+            key={r}
+            kana={r}
+            className="text-lg"
+            unofficial={isUnofficialReading(tags, r)}
+          />
+        )),
       },
       ...(indonesianGloss
         ? [
