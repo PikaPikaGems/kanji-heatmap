@@ -29,10 +29,15 @@ const KnownBadge = () => {
   return hasBookmarks ? <BookmarksLink /> : null;
 };
 
+/** The page the badge is on: `/`, /mastery and /bookmarks/edit look alike. */
+type BadgePage = { emoji: string; title: string };
+
 const ItemsCountLayout = ({
+  page,
   count,
   hiddenByFilters = false,
 }: {
+  page?: BadgePage;
   count: number | null;
   /** Filters hid some matches: a dot in the chip says so. */
   hiddenByFilters?: boolean;
@@ -43,6 +48,16 @@ const ItemsCountLayout = ({
     <div className="absolute top-[50px] flex flex-wrap gap-1">
       {count != null ? (
         <div className="px-2 text-xs font-extrabold bg-opacity-75 border rounded-lg bg-background">
+          {page && (
+            <span
+              role="img"
+              aria-label={page.title}
+              title={page.title}
+              className="mr-1"
+            >
+              {page.emoji}
+            </span>
+          )}
           {hiddenByFilters && (
             <span
               className="inline-block w-1.5 h-1.5 mb-px mr-1 align-middle rounded-full bg-current"
@@ -62,14 +77,14 @@ const ItemsCountLayout = ({
   );
 };
 
-export const ItemCountBadge = () => {
+export const ItemCountBadge = ({ page }: { page?: BadgePage }) => {
   const result = useKanjiSearchResult();
   const searchSettings = useSearchSettings();
   const { type, text } = searchSettings.textSearch;
   const kanjiChars = [...new Set(text.split("").filter(isKanji))];
 
   if (result.data?.length == null) {
-    return <ItemsCountLayout count={null} />;
+    return <ItemsCountLayout page={page} count={null} />;
   }
 
   // Count the tiles the list shows (getFinalResults), not the kanji typed.
@@ -79,11 +94,12 @@ export const ItemCountBadge = () => {
     const shown = getFinalResults(searchSettings, result.data).length;
     return (
       <ItemsCountLayout
+        page={page}
         count={shown}
         hiddenByFilters={shown < kanjiChars.length}
       />
     );
   }
 
-  return <ItemsCountLayout count={result.data.length} />;
+  return <ItemsCountLayout page={page} count={result.data.length} />;
 };

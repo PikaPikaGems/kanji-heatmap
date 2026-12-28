@@ -65,6 +65,7 @@ export type NavLinkSection = {
 export const exploreKanjiPageMeta = {
   href: "/",
   title: "Explore Kanji",
+  emoji: "🔍",
   description: "Advanced search, sort, filter, and usage visualization tool",
 } as const;
 
@@ -83,12 +84,14 @@ export const dashboardPageMeta = {
 export const masteryPageMeta = {
   href: "/mastery",
   title: "Visualize Mastery",
+  emoji: "🔥",
   description: "See how well you know each kanji",
 } as const;
 
 export const editBookmarksPageMeta = {
   href: "/bookmarks/edit",
   title: "Edit Bookmarks",
+  emoji: "🔖",
   description: "Tap kanji to add or remove bookmarks",
 } as const;
 

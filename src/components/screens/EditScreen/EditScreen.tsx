@@ -90,7 +90,7 @@ const EditScreen = () => {
     <>
       <ListScreenLayout
         controlBar={<ControlBar Popover={EditPresentationPopover} />}
-        badge={<ItemCountBadge />}
+        badge={<ItemCountBadge page={editBookmarksPageMeta} />}
       >
         <EditTiles />
       </ListScreenLayout>
