@@ -8,6 +8,7 @@ import { AccountGateMessage } from "@/components/mastery-review/MasteryGateScree
 import { isEngineAbsent } from "@/lib/engine/account-ui";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
 import { useReviewPileByKanji } from "@/lib/engine/use-review-pile";
+import { masteryPageMeta } from "@/lib/pages/nav-links";
 import { ControlBar } from "../ListScreen/ControlBar";
 import { ItemCountBadge } from "../ListScreen/ControlBar/ItemCountBadge";
 import LoadingKanjis from "../ListScreen/KanjiList/LoadingKanjis";
@@ -74,7 +75,7 @@ const MasteryScreen = () => {
         controlBar={<ControlBar Popover={MasteryPresentationPopover} />}
         badge={
           <>
-            <ItemCountBadge />
+            <ItemCountBadge page={masteryPageMeta} />
             <MasteryMetricBadge />
           </>
         }

@@ -17,7 +17,7 @@ test.describe("explore screen", () => {
   test("search narrows results", async ({ page }) => {
     await page.goto("/");
 
-    const searchBox = page.getByPlaceholder("Enter any On or Kun reading");
+    const searchBox = page.getByPlaceholder("e.g. ある or ある!");
     await expect(searchBox).toBeVisible();
 
     await searchBox.fill("みず");
@@ -46,7 +46,7 @@ test.describe("explore screen", () => {
     // once. jsdom cannot check this — it reports a zero-size viewport — so the
     // guarantee that every match stays reachable is verified here.
     await page.goto("/?search-type=radicals");
-    await page.getByPlaceholder("Click to select one or more radicals").click();
+    await page.getByPlaceholder("Tap to pick radicals").click();
     await expect(page.getByRole("dialog")).toBeVisible({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "水", exact: true }).first().click();

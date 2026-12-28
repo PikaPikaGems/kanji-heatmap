@@ -237,15 +237,14 @@ export const transformToGeneralKanjiInfo = ([
   officialKun,
 ]: GeneralInfoResponseType[string]): KanjiGeneralInfo => {
   const hiraganaAllKun = (allKun ?? []).map((val) => wanakana.toHiragana(val));
-  const hiraganaAllKunStripped = (allKun ?? []).map((val) =>
-    wanakana.toHiragana(val.replace(/[-.。ー]/g, ""))
-  );
+  const toStripped = (val: string) =>
+    wanakana.toHiragana(val.replace(/[-.。ー]/g, ""));
 
   return {
     meanings: Array.from(new Set(meanings)),
     allOn: new Set((allOn ?? []).map((val) => wanakana.toHiragana(val))),
     allKun: new Set(hiraganaAllKun),
-    allKunStripped: new Set(hiraganaAllKunStripped),
+    allKunStripped: new Set((allKun ?? []).map(toStripped)),
     // Spelled like allOn and allKun, so a reading is looked up as it is shown.
     officialOn: new Set(
       (officialOn ?? []).map((val) => wanakana.toHiragana(val))
@@ -253,6 +252,7 @@ export const transformToGeneralKanjiInfo = ([
     officialKun: new Set(
       (officialKun ?? []).map((val) => wanakana.toHiragana(val))
     ),
+    officialKunStripped: new Set((officialKun ?? []).map(toStripped)),
   };
 };
 

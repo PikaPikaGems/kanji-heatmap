@@ -1,4 +1,5 @@
 import * as wanakana from "wanakana";
+import { isKanji } from "@/lib/utils";
 
 export type TranslateType =
   | "romaji"
@@ -36,18 +37,8 @@ export const tryConvertRomaji = (kana: string) => {
   }
 };
 
-export const hasKanji = (text: string) => {
-  return (
-    text.split("").findIndex((character) => {
-      return (
-        wanakana.isHiragana(character) === false &&
-        wanakana.isKatakana(character) === false &&
-        wanakana.isRomaji(character) === false &&
-        wanakana.isJapanese(character)
-      );
-    }) !== -1
-  );
-};
+// isKanji, not wanakana.isJapanese, which also accepts ！, 。, １ and 々.
+export const hasKanji = (text: string) => [...text].some(isKanji);
 
 const wanakanaAdapter = {
   toKatakana: wanakana.toKatakana,

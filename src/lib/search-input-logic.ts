@@ -1,4 +1,5 @@
 import { isKanji } from "@/lib/utils";
+import { parseReadingQuery } from "@/lib/reading-query";
 import { SearchType } from "@/lib/settings/settings";
 import { SEARCH_TYPE_OPTIONS, translateMap } from "@/lib/search-input-maps";
 import wanakana, { translateValue, hasKanji } from "@/lib/wanakana-adapter";
@@ -45,7 +46,7 @@ export const inferSearchTypeFromText = (
     }
     return "multi-kanji";
   }
-  if (wanakana.isKana(text)) {
+  if (wanakana.isKana(parseReadingQuery(text).reading)) {
     return "readings";
   }
   // Multi-kanji expects Japanese characters — a roman word belongs in meanings.
@@ -99,10 +100,6 @@ export const resolvePaste = ({
     if (searchType === "similar") {
       // Similar only wants kanji in the field — strip everything else.
       const kanjiOnly = stripToKanji(insertAt(processedText).value);
-      // hasKanji (wanakana) can disagree with isKanji — don't wipe the field.
-      if (kanjiOnly.length === 0) {
-        return null;
-      }
       return {
         value: kanjiOnly,
         caret: kanjiOnly.length,
@@ -119,7 +116,7 @@ export const resolvePaste = ({
   }
 
   // No kanji: auto-pick a search type from the pasted script.
-  if (wanakana.isKana(processedText)) {
+  if (wanakana.isKana(parseReadingQuery(processedText).reading)) {
     return { ...insertAt(processedText), nextType: "readings", announce: true };
   }
 
@@ -128,6 +125,11 @@ export const resolvePaste = ({
       searchType === "keyword" ? "keyword" : "meanings";
     const insertion = translateValue(processedText, translateMap[nextType]);
     return { ...insertAt(insertion), nextType, announce: true };
+  }
+
+  // Similar only takes kanji, so there is nothing to insert (々, 。).
+  if (searchType === "similar") {
+    return null;
   }
 
   // Mixed / ambiguous: keep current search type.

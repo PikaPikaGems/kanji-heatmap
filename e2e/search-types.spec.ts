@@ -10,7 +10,7 @@ test.describe("search types", () => {
     const searchBox = page.getByLabel("Search kanji");
     await expect(searchBox).toHaveAttribute(
       "placeholder",
-      "Enter meanings (e.g., world, person)"
+      "Meaning, e.g. person"
     );
 
     await searchBox.fill("water");

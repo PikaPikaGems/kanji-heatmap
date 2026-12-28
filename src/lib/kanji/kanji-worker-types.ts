@@ -78,6 +78,8 @@ export type KanjiGeneralInfo = {
   /** The readings of allOn and allKun that the jōyō table lists. */
   officialOn?: Set<string>;
   officialKun?: Set<string>;
+  /** officialKun stripped like allKunStripped. */
+  officialKunStripped?: Set<string>;
 };
 
 /** The kanji's parts and sound part (kanji_parts.json), for the hover card. */
