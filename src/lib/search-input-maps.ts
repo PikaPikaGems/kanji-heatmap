@@ -18,23 +18,23 @@ export const translateMap: Record<SearchType, TranslateType> = {
 };
 
 /** The "meanings" placeholder while "Show Indonesian kanji meanings" is on. */
-export const INDONESIAN_MEANINGS_PLACEHOLDER =
-  "Enter English or Indonesian meanings (e.g., person, orang)";
+export const INDONESIAN_MEANINGS_PLACEHOLDER = "English / Indonesian";
 
+// Short enough to fit a phone's search field (about 150px).
 export const placeholderMap: Record<SearchType, string> = {
-  keyword: "Enter an English keyword",
-  onyomi: "音読みを入力 (例: シン)", // Standardized to Kanji + localized helper text
-  kunyomi: "訓読みを入力 (例: こころ)", // Standardized to Kanji + localized helper text
-  meanings: "Enter meanings (e.g., world, person)",
+  keyword: "English keyword",
+  onyomi: "シン (シン! = 常用)",
+  kunyomi: "ある (ある! = 常用)",
+  meanings: "Meaning, e.g. person",
   readings: "Any reading (add ! for official readings only)",
-  "multi-kanji": "Paste multiple kanji (e.g., 鼻詰まり)",
-  similar: "Paste a single kanji to find similar shapes",
-  radicals: "Click to select one or more radicals",
-  glyphs: "Click to select one or more glyphs",
-  "scott-parts": "Click to select one or more parts",
-  handwriting: "Click to draw a kanji (online)",
-  "handwriting-alt": "Click to draw a kanji (offline)",
-  "handwriting-alt-2": "Click to draw a kanji (offline)",
+  "multi-kanji": "Paste kanji: 鼻詰まり",
+  similar: "Paste one kanji",
+  radicals: "Tap to pick radicals",
+  glyphs: "Tap to pick glyphs",
+  "scott-parts": "Tap to pick parts",
+  handwriting: "Tap to draw (online)",
+  "handwriting-alt": "Tap to draw",
+  "handwriting-alt-2": "Tap to draw",
 };
 
 export const SEARCH_TYPE_OPTIONS: {
