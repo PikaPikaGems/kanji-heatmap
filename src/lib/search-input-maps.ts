@@ -26,7 +26,7 @@ export const placeholderMap: Record<SearchType, string> = {
   onyomi: "音読みを入力 (例: シン)", // Standardized to Kanji + localized helper text
   kunyomi: "訓読みを入力 (例: こころ)", // Standardized to Kanji + localized helper text
   meanings: "Enter meanings (e.g., world, person)",
-  readings: "Enter any On or Kun reading",
+  readings: "Any reading (add ! for official readings only)",
   "multi-kanji": "Paste multiple kanji (e.g., 鼻詰まり)",
   similar: "Paste a single kanji to find similar shapes",
   radicals: "Click to select one or more radicals",

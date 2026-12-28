@@ -1,6 +1,7 @@
 import wanakana from "@/lib/wanakana-adapter";
 import { JLPTOptionsCount, JLPTRank, JLTPTtypes } from "@/lib/jlpt";
 import { JouyouGradeOptionsCount, toJouyouGradeType } from "@/lib/jouyou-grade";
+import { parseReadingQuery } from "@/lib/reading-query";
 import { matchesSelectionFilter } from "@/lib/selection-filter";
 import {
   KanjiGeneralInfo,
@@ -123,6 +124,8 @@ type MatchContext = {
   text: string;
   /** Kanji characters extracted from the text (for kanji-list searches). */
   kanjiSet: Set<string>;
+  /** Reading searches: match official readings only ("ある!"). */
+  officialOnly: boolean;
 };
 
 type SearchDescriptor = {
@@ -130,9 +133,29 @@ type SearchDescriptor = {
   match: (kanji: string, ctx: MatchContext) => boolean;
 };
 
-const toHiraganaText = (text: string) => wanakana.toHiragana(text);
+const toReadingText = (text: string) =>
+  wanakana.toHiragana(parseReadingQuery(text).reading);
 const toRomajiText = (text: string) => wanakana.toRomaji(text.toLowerCase());
 const keepRawText = (text: string) => text;
+
+const matchesOnyomi: SearchDescriptor["match"] = (
+  kanji,
+  { pool, text, officialOnly }
+) => {
+  const info = pool.extended[kanji];
+  return (officialOnly ? info?.officialOn : info?.allOn)?.has(text) ?? false;
+};
+
+const matchesKunyomi: SearchDescriptor["match"] = (
+  kanji,
+  { pool, text, officialOnly }
+) => {
+  const info = pool.extended[kanji];
+  const kunyomi = officialOnly
+    ? info?.officialKunStripped
+    : info?.allKunStripped;
+  return kunyomi?.has(text) ?? false;
+};
 
 // multi-kanji and the handwriting variants all match against the kanji
 // characters found in the query text.
@@ -166,25 +189,12 @@ const SEARCH_DESCRIPTORS: Record<SearchType, SearchDescriptor> = {
         meaning.toLowerCase().includes(text)
       ) != null,
   },
-  onyomi: {
-    normalize: toHiraganaText,
-    match: (kanji, { pool, text }) =>
-      pool.extended[kanji]?.allOn.has(text) ?? false,
-  },
-  kunyomi: {
-    normalize: toHiraganaText,
-    match: (kanji, { pool, text }) =>
-      pool.extended[kanji]?.allKunStripped.has(text) ?? false,
-  },
+  onyomi: { normalize: toReadingText, match: matchesOnyomi },
+  kunyomi: { normalize: toReadingText, match: matchesKunyomi },
   readings: {
-    normalize: toHiraganaText,
-    match: (kanji, { pool, text }) => {
-      const extended = pool.extended[kanji];
-      if (extended == null) {
-        return false;
-      }
-      return extended.allOn.has(text) || extended.allKunStripped.has(text);
-    },
+    normalize: toReadingText,
+    match: (kanji, ctx) =>
+      matchesOnyomi(kanji, ctx) || matchesKunyomi(kanji, ctx),
   },
   "multi-kanji": kanjiListSearch,
   handwriting: kanjiListSearch,
@@ -261,6 +271,7 @@ export const filterKanji = (
     pool: kanjiPool,
     text: textToSearch,
     kanjiSet: new Set(extractKanjiCharacters(textToSearch)),
+    officialOnly: parseReadingQuery(textSearch.text).officialOnly,
   };
   const filteredBySearchText =
     textToSearch === ""

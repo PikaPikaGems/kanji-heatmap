@@ -1,4 +1,5 @@
 import { isKanji } from "@/lib/utils";
+import { parseReadingQuery } from "@/lib/reading-query";
 import { SearchType } from "@/lib/settings/settings";
 import { SEARCH_TYPE_OPTIONS, translateMap } from "@/lib/search-input-maps";
 import wanakana, { translateValue, hasKanji } from "@/lib/wanakana-adapter";
@@ -45,7 +46,7 @@ export const inferSearchTypeFromText = (
     }
     return "multi-kanji";
   }
-  if (wanakana.isKana(text)) {
+  if (wanakana.isKana(parseReadingQuery(text).reading)) {
     return "readings";
   }
   // Multi-kanji expects Japanese characters — a roman word belongs in meanings.
@@ -115,7 +116,7 @@ export const resolvePaste = ({
   }
 
   // No kanji: auto-pick a search type from the pasted script.
-  if (wanakana.isKana(processedText)) {
+  if (wanakana.isKana(parseReadingQuery(processedText).reading)) {
     return { ...insertAt(processedText), nextType: "readings", announce: true };
   }
 
