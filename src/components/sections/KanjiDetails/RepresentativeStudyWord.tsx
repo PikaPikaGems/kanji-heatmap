@@ -229,7 +229,6 @@ const AnchorWordGeneral = ({
         content: (
           <WordTagBadges
             entry={toTagsWordEntry(anchor.word, tags)}
-            isName={tags.includes("name")}
             group="lists"
             showEmptyState
             maxVisible={Infinity}
@@ -244,11 +243,13 @@ const AnchorWordGeneral = ({
             <p>⚠️ Alt: usually written with a different spelling.</p>
             <p>⚠️ UK: usually written in kana.</p>
             {isInDrawer && <p>👀 seen: checked by our team.</p>}
+            <p>👤 Name: a proper noun.</p>
           </div>
         ),
         content: (
           <WordTagBadges
             entry={toTagsWordEntry(anchor.word, tags)}
+            isName={tags.includes("name")}
             group="flags"
             showSeenTag={isInDrawer}
             showEmptyState
