@@ -2,10 +2,7 @@ import { ReactNode, useState, type ComponentProps } from "react";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
-import {
-  cnKanjiKeywordTile,
-  KanjiKeywordTileContent,
-} from "@/components/common/KanjiKeywordTile";
+import { KanjiInfoTile } from "@/components/common/KanjiKeywordTile";
 import { VocabActions as WordActionIcons } from "@/components/common/VocabActions";
 import { SeeMore as ExpandableGloss } from "@/components/common/SeeMore";
 import { vocabExternalLinks } from "@/lib/external-links";
@@ -82,23 +79,6 @@ const WordDetailsRow = ({
     </>
   );
 };
-
-/** One kanji in a game's popover: a boxed tile that opens its info modal. */
-const KanjiInfoTile = ({
-  kanji,
-  keyword,
-  onShowKanji,
-}: VocabPopoverContentProps["wordKanjis"][number] &
-  Pick<VocabPopoverContentProps, "onShowKanji">) => (
-  <button
-    type="button"
-    className={cn(cnKanjiKeywordTile, "group")}
-    aria-label={`More about ${kanji}: ${keyword}`}
-    onClick={() => onShowKanji(kanji, keyword)}
-  >
-    <KanjiKeywordTileContent kanji={kanji} boxed />
-  </button>
-);
 
 /** Each kanji in the word with its keyword: links, or info tiles in games. */
 const WordKanjiLinks = ({
