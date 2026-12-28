@@ -11,7 +11,8 @@ import { PracticeBottomBar } from "./PracticeBottomBar";
 import { SessionOptions } from "./SessionOptions";
 import { cnSectionHeading } from "@/lib/generic-cn";
 import { ToggleRow } from "./ToggleRow";
-import { DeckFilterSettings } from "./types";
+import { deckUnitLabel } from "./deck-unit";
+import { DeckFilterSettings, DeckUnit } from "./types";
 
 const JLPT_PILLS = JLPTOptions.map(({ value, label, cn, cnBorder }) => ({
   value,
@@ -41,10 +42,12 @@ export const PracticeInitialScreen = ({
   description,
   filters,
   onFilterChange,
+  filterNote,
   sessionOptions,
   sessionSummary,
   showRandomizeFont = true,
   deckSize,
+  deckUnit = "kanji",
   loading,
   canStart,
   onStart,
@@ -57,6 +60,8 @@ export const PracticeInitialScreen = ({
     key: keyof DeckFilterSettings,
     value: DeckFilterSettings[keyof DeckFilterSettings]
   ) => void;
+  /** A small note under the JLPT and grade filters. */
+  filterNote?: string;
   /** Mode-specific controls, first in the session options. */
   sessionOptions?: ReactNode;
   /** The closed session options' one-line summary (see `sessionSummary`). */
@@ -64,6 +69,8 @@ export const PracticeInitialScreen = ({
   /** Reading practice keeps this; writing practice hides it. */
   showRandomizeFont?: boolean;
   deckSize: number;
+  /** What `deckSize` counts. */
+  deckUnit?: DeckUnit;
   loading: boolean;
   canStart: boolean;
   onStart: () => void;
@@ -97,6 +104,9 @@ export const PracticeInitialScreen = ({
                 selected={filters.jouyouGrade ?? []}
                 onChange={(v) => onFilterChange("jouyouGrade", v)}
               />
+              {filterNote && (
+                <p className="text-xs text-muted-foreground">{filterNote}</p>
+              )}
             </div>
           </div>
           <BookmarkedOnlyToggle
@@ -131,15 +141,18 @@ export const PracticeInitialScreen = ({
           "Loading…"
         ) : (
           <>
-            <span className="font-bold text-foreground">{deckSize}</span> kanji
-            match your filters
+            <span className="font-bold text-foreground">{deckSize}</span>{" "}
+            {deckUnit === "words" && deckSize === 1
+              ? "word matches"
+              : `${deckUnit} match`}{" "}
+            your filters
           </>
         )}
       </p>
       {resume ? (
         <>
           <PracticeButton size="lg" onClick={resume.onContinue}>
-            Continue · {resume.left} kanji left
+            Continue · {resume.left} {deckUnitLabel(deckUnit, resume.left)} left
           </PracticeButton>
           <PracticeButton
             size="md"

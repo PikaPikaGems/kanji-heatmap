@@ -26,6 +26,14 @@ export const recognitionPractice2PageMeta = {
   description: "Type the correct reading for each kanji's second word",
 } as const;
 
+export const extraWordsPageMeta = {
+  href: "/extra-words",
+  title: "Extra Words",
+  shortLabel: "Extra Words",
+  heading: "👀 Extra Words",
+  description: "Type the correct reading for more words",
+} as const;
+
 export const productionPracticePageMeta = {
   href: "/writing-practice",
   title: "Writing Practice",
@@ -77,6 +85,7 @@ export const fillTheKanjiPageMeta = {
 export const practicePageLinks = [
   recognitionPracticePageMeta,
   recognitionPractice2PageMeta,
+  extraWordsPageMeta,
   productionPracticePageMeta,
   readingMasteryPageMeta,
   readingMastery2PageMeta,

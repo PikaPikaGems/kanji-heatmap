@@ -1,6 +1,7 @@
 import type { ActivityRecordInput } from "@/lib/engine/use-activity-recorder";
 import { isFillTheKanjiActivityType } from "@/lib/fill-the-kanji/activity";
 import {
+  extraWordsPageMeta,
   fillTheKanjiPageMeta,
   productionPracticePageMeta,
   recognitionPractice2PageMeta,
@@ -14,6 +15,7 @@ import {
 export type PracticeActivityType =
   | "reading_practice"
   | "secondary_reading_practice"
+  | "extra_words_practice"
   | "writing_practice";
 
 const PRACTICE_CHALLENGE_ID = 1;
@@ -30,6 +32,7 @@ export const practiceRoundRecord = (
 const PRACTICE_ACTIVITY_LABELS: Record<PracticeActivityType, string> = {
   reading_practice: recognitionPracticePageMeta.shortLabel,
   secondary_reading_practice: recognitionPractice2PageMeta.shortLabel,
+  extra_words_practice: extraWordsPageMeta.shortLabel,
   writing_practice: productionPracticePageMeta.shortLabel,
 };
 

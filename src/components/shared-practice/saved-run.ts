@@ -4,10 +4,25 @@ import type { DeckFilterSettings, PracticeItem } from "./types";
 
 /**
  * An unfinished practice run, saved so the start screen can offer to pick it
- * up again: the deck's kanji in play order, how many were answered in
+ * up again: the deck's cards in play order, how many were answered in
  * finished rounds, and the filters the deck was built from.
  */
-export type SavedRun = { filtersKey: string; kanji: string[]; cursor: number };
+export type SavedRun = {
+  filtersKey: string;
+  /** Each card's `runCardId`: its kanji, or in Extra Words its word. */
+  kanji: string[];
+  cursor: number;
+};
+
+/**
+ * What a saved run remembers a card by: its kanji, so a run survives a change
+ * of the kanji's word. Extra Words can have two cards per kanji but never the
+ * same word twice, so there it's the word.
+ */
+export const runCardId = (
+  activityType: PracticeActivityType,
+  item: PracticeItem
+) => (activityType === "extra_words_practice" ? item.word : item.kanji);
 
 const storageKey = (activityType: PracticeActivityType) =>
   `practice-run.${activityType}`;
@@ -41,20 +56,23 @@ export const writeSavedRun = (
 
 /**
  * The saved run rebuilt from today's deck, when its filters still match and
- * kanji are left: the saved order (kanji no longer in the deck dropped) and
+ * cards are left: the saved order (cards no longer in the deck dropped) and
  * where to pick up.
  */
 export const resumableRun = (
+  activityType: PracticeActivityType,
   saved: SavedRun | null,
   filters: DeckFilterSettings,
   deck: PracticeItem[]
 ): { deck: PracticeItem[]; startAt: number } | null => {
   if (saved == null || saved.filtersKey !== filtersKeyOf(filters)) return null;
-  const byKanji = new Map(deck.map((item) => [item.kanji, item]));
+  const byId = new Map(
+    deck.map((item) => [runCardId(activityType, item), item])
+  );
   const resumed: PracticeItem[] = [];
   let startAt = 0;
-  saved.kanji.forEach((kanji, i) => {
-    const item = byKanji.get(kanji);
+  saved.kanji.forEach((id, i) => {
+    const item = byId.get(id);
     if (!item) return;
     resumed.push(item);
     if (i < saved.cursor) startAt++;

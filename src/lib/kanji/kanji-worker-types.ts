@@ -304,6 +304,15 @@ export interface WorkerApi {
     response: Record<string, KanjiAnchorWords<AnchorWordBasics>>;
   };
   /**
+   * Every kanji's sample words that are no kanji's anchor word, for the Extra
+   * Words deck. Kanji with none are left out; a word two kanji share is under
+   * both.
+   */
+  "extra-words": {
+    payload: undefined;
+    response: Record<string, AnchorWordBasics[]>;
+  };
+  /**
    * Readings and glosses of just these words, looked up by the word itself
    * (word_readings.json, word_meanings.json), for review-pile words that are
    * no longer anchor words. Words in neither file are left out.

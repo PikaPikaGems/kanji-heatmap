@@ -5,7 +5,7 @@ import {
   practiceRoundRecord,
   type PracticeActivityType,
 } from "@/lib/practice/activity";
-import { writeSavedRun } from "./saved-run";
+import { runCardId, writeSavedRun } from "./saved-run";
 import { PracticeItem } from "./types";
 
 export type PracticeSessionPhase = "initial" | "loading" | "playing" | "ended";
@@ -111,7 +111,7 @@ export const usePracticeSession = <
     setRunResults([]);
     setHasMore(true);
     filtersKeyRef.current = filtersKey;
-    const kanji = builtDeck.map((item) => item.kanji);
+    const kanji = builtDeck.map((item) => runCardId(activityType, item));
     writeSavedRun(activityType, { filtersKey, kanji, cursor: startAt });
     const chunk = builtDeck.slice(startAt, startAt + sessionSize);
     play(chunk, startAt + chunk.length, startAt, builtDeck);
@@ -131,7 +131,7 @@ export const usePracticeSession = <
       moreLeft
         ? {
             filtersKey: filtersKeyRef.current,
-            kanji: deck.map((item) => item.kanji),
+            kanji: deck.map((item) => runCardId(activityType, item)),
             cursor,
           }
         : null

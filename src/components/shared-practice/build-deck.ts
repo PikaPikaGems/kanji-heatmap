@@ -3,7 +3,7 @@ import { randomFontIndex } from "@/hooks/use-change-font";
 import type { AnchorWordBasics } from "@/lib/kanji/anchor-words";
 import { DeckFilterSettings, PracticeItem, PracticeWord } from "./types";
 
-/** An anchor word as a practice card shows it. */
+/** A word as a practice card shows it. */
 export const toPracticeWord = ({
   word,
   readings,
@@ -14,6 +14,10 @@ export const toPracticeWord = ({
   englishGloss,
 });
 
+/**
+ * One card per word, in `words` order. A word that two of the included kanji
+ * share (今日 for 日 and 今) is asked once, for the first of them.
+ */
 export const buildPracticeDeck = ({
   words,
   secondaryWords,
@@ -22,8 +26,8 @@ export const buildPracticeDeck = ({
   getKeyword,
   settings,
 }: {
-  /** The anchor word to practice, per kanji. */
-  words: Record<string, AnchorWordBasics>;
+  /** The word to practice, or several, per kanji. */
+  words: Record<string, AnchorWordBasics | AnchorWordBasics[]>;
   /** Shown next to `words` (the writing games); omitted by reading games. */
   secondaryWords?: Record<string, AnchorWordBasics>;
   includedKanji: ReadonlySet<string>;
@@ -33,10 +37,9 @@ export const buildPracticeDeck = ({
   settings: DeckFilterSettings;
 }): PracticeItem[] => {
   const items: PracticeItem[] = [];
+  const dealtWords = new Set<string>();
 
-  for (const [kanji, anchor] of Object.entries(words)) {
-    if (!anchor.word || anchor.readings.length === 0) continue;
-
+  for (const [kanji, kanjiWords] of Object.entries(words)) {
     if (!includedKanji.has(kanji)) continue;
     if (
       settings.bookmarkedOnly &&
@@ -47,13 +50,19 @@ export const buildPracticeDeck = ({
     }
 
     const secondary = secondaryWords?.[kanji];
-    items.push({
-      kanji,
-      ...toPracticeWord(anchor),
-      keyword: getKeyword(kanji) || "...",
-      fontIndex: settings.randomizeFont ? randomFontIndex() : null,
-      ...(secondary ? { secondary: toPracticeWord(secondary) } : {}),
-    });
+    for (const word of [kanjiWords].flat()) {
+      if (!word.word || word.readings.length === 0) continue;
+      if (dealtWords.has(word.word)) continue;
+
+      dealtWords.add(word.word);
+      items.push({
+        kanji,
+        ...toPracticeWord(word),
+        keyword: getKeyword(kanji) || "...",
+        fontIndex: settings.randomizeFont ? randomFontIndex() : null,
+        ...(secondary ? { secondary: toPracticeWord(secondary) } : {}),
+      });
+    }
   }
 
   return settings.randomizeOrder ? shuffle(items) : items;

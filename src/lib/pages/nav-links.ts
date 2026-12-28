@@ -2,6 +2,7 @@ import {
   Bookmark,
   ChartSpline,
   Eye,
+  EyeDashed,
   Flame,
   Keyboard,
   LayoutDashboard,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import {
+  extraWordsPageMeta,
   fillTheKanjiPageMeta,
   productionPracticePageMeta,
   readingMastery2PageMeta,
@@ -32,6 +34,7 @@ export const GAME_ICONS = {
   speedKatakana: Keyboard,
   writingPractice: PenLine,
   readingPractice: Eye,
+  extraWords: EyeDashed,
   writingMastery: PencilLine,
   readingMastery: ScanEye,
 } as const;
@@ -123,10 +126,11 @@ const readingMastery2NavLink: NavLinkItem = {
   Icon: GAME_ICONS.readingMastery,
 };
 
-/** The games that aren't a skill's practice: Fill in the Kanji, Speed Katakana. */
+/** The games with no mastery version: Fill in the Kanji, Speed Katakana, Extra Words. */
 export const moreGamesNavLinks: NavLinkItem[] = [
   { ...fillTheKanjiPageMeta, Icon: GAME_ICONS.fillTheKanji },
   { ...speedKatakanaPageMeta, Icon: GAME_ICONS.speedKatakana },
+  { ...extraWordsPageMeta, Icon: GAME_ICONS.extraWords },
 ];
 
 const practiceGamesSection: NavLinkSection = {

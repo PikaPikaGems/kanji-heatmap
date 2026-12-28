@@ -29,6 +29,9 @@ export type PracticeSessionResult = {
   correct: boolean;
 };
 
+/** What a deck's cards are counted as: one per kanji, or one per word. */
+export type DeckUnit = "kanji" | "words";
+
 /** Settings fields needed to build a representative-word deck. */
 export type DeckFilterSettings = {
   jlpt: JLTPTtypes[];

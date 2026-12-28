@@ -1,4 +1,5 @@
 import {
+  extraWordsPageMeta,
   fillTheKanjiPageMeta,
   productionPracticePageMeta,
   recognitionPractice2PageMeta,
@@ -13,7 +14,7 @@ export const WRITING_MASTERY_LABEL = "Kanji Writing Mastery ⭐️";
 /**
  * What the activity heatmap counts. `recognition` / `recognition2` /
  * `production` are Reading Practice I / II and Writing Practice rounds (names
- * kept for saved filter settings); the mastery kinds count reviews graded in
+ * kept for saved filter settings), `extraWords` Extra Words rounds; the mastery kinds count reviews graded in
  * the three mastery games, and `newKanji` the items added to the review pile.
  */
 export type ActivityKind =
@@ -21,6 +22,7 @@ export type ActivityKind =
   | "production"
   | "recognition"
   | "recognition2"
+  | "extraWords"
   | "fillTheKanji"
   | "readingMastery"
   | "readingMastery2"
@@ -48,6 +50,7 @@ export const EMPTY_DAY_COUNTS: DayCounts = {
   production: 0,
   recognition: 0,
   recognition2: 0,
+  extraWords: 0,
   fillTheKanji: 0,
   readingMastery: 0,
   readingMastery2: 0,
@@ -71,6 +74,7 @@ export const DEFAULT_KIND_FILTERS: ActivityKindFilters = {
   production: true,
   recognition: true,
   recognition2: true,
+  extraWords: true,
   fillTheKanji: true,
   readingMastery: true,
   readingMastery2: true,
@@ -83,6 +87,7 @@ export const ACTIVITY_KIND_LABELS: Record<ActivityKind, string> = {
   production: productionPracticePageMeta.shortLabel,
   recognition: recognitionPracticePageMeta.shortLabel,
   recognition2: recognitionPractice2PageMeta.shortLabel,
+  extraWords: extraWordsPageMeta.shortLabel,
   fillTheKanji: fillTheKanjiPageMeta.shortLabel,
   readingMastery: READING_MASTERY_LABEL,
   readingMastery2: READING_MASTERY_2_LABEL,
@@ -104,6 +109,7 @@ export const ACTIVITY_KIND_FILTER_LABELS: Record<ActivityKind, string> = {
   production: "Writing",
   recognition: "Reading I",
   recognition2: "Reading II",
+  extraWords: extraWordsPageMeta.shortLabel,
 };
 
 /**
@@ -123,6 +129,7 @@ export const ACTIVITY_KIND_GROUPS: {
     kinds: [
       "fillTheKanji",
       "speedKatakana",
+      "extraWords",
       "production",
       "recognition",
       "recognition2",

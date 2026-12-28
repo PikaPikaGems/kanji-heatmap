@@ -7,23 +7,26 @@ import {
   usePracticeDeck,
 } from "@/components/shared-practice";
 import type { PracticePageMeta } from "@/lib/pages/practice-pages";
-import type { DeckAnchor } from "@/components/shared-practice/use-practice-deck";
+import type { DeckWords } from "@/components/shared-practice/use-practice-deck";
 import {
   useRunStart,
   type StartRun,
 } from "@/components/shared-practice/use-run-start";
 import type { PracticeActivityType } from "@/lib/practice/activity";
+import type { DeckUnit } from "@/components/shared-practice/types";
 import { DEFAULT_SETTINGS, SETTINGS_KEY } from "./constants";
 import { RecognitionPracticeSettings } from "./types";
 
 export const InitialScreen = ({
   page,
-  anchor,
+  deckWords,
+  deckUnit,
   activityType,
   onStart,
 }: {
   page: PracticePageMeta;
-  anchor: DeckAnchor;
+  deckWords: DeckWords;
+  deckUnit: DeckUnit;
   activityType: PracticeActivityType;
   onStart: StartRun;
 }) => {
@@ -31,7 +34,7 @@ export const InitialScreen = ({
     SETTINGS_KEY,
     DEFAULT_SETTINGS
   );
-  const { deck, loading, canStart } = usePracticeDeck(settings, anchor);
+  const { deck, loading, canStart } = usePracticeDeck(settings, deckWords);
   const sound = settings.sound ?? CHIME_SOUND;
 
   const { start, resume } = useRunStart({
@@ -48,7 +51,13 @@ export const InitialScreen = ({
       description={page.description}
       filters={settings}
       onFilterChange={setSetting}
+      filterNote={
+        deckWords === "extra"
+          ? "The JLPT level and grade are of the kanji a word is featured on, not of the word itself."
+          : undefined
+      }
       deckSize={deck.length}
+      deckUnit={deckUnit}
       loading={loading}
       canStart={canStart}
       onStart={start}

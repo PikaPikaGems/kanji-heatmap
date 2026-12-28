@@ -9,7 +9,7 @@ import { dedupe, percent } from "@/lib/utils";
 import { Stat } from "./CountUpStat";
 import { EndScreenLayout } from "./EndScreenLayout";
 import { PracticeSessionResult } from "./types";
-import { RoundRecap } from "./RoundRecap";
+import { RoundRecap, type RoundRecapTile } from "./RoundRecap";
 import { DeckProgress, type DeckProgressValue } from "./DeckProgress";
 
 const CONTINUE_KEYS = ["Enter", " "] as const;
@@ -21,6 +21,19 @@ const multiKanjiSearchHref = (kanji: string[]) => {
     [URL_PARAMS.textSearch.text]: kanji.join(""),
   });
   return `/?${params.toString()}`;
+};
+
+/**
+ * One recap tile per kanji, though a round can ask two of its words (Extra
+ * Words). It counts as correct only when every one of them was.
+ */
+const toKanjiTiles = (results: PracticeSessionResult[]): RoundRecapTile[] => {
+  const tiles = new Map<string, RoundRecapTile>();
+  for (const { kanji, keyword, correct } of results) {
+    const soFar = tiles.get(kanji)?.correct ?? true;
+    tiles.set(kanji, { kanji, keyword, correct: soFar && correct });
+  }
+  return [...tiles.values()];
 };
 
 export const EndSession = ({
@@ -88,7 +101,7 @@ export const EndSession = ({
     <RoundRecap
       cheer={cheer}
       subtitle={`${correctCount}/${results.length} correct this round`}
-      tiles={results}
+      tiles={toKanjiTiles(results)}
       progress={progress}
       onContinue={onNext}
       onEnd={onEnd}
