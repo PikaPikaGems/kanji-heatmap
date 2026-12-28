@@ -240,10 +240,10 @@ const AnchorWordGeneral = ({
         label: "Flags",
         description: (
           <div className="space-y-2">
+            <p>👤 Name: a proper noun.</p>
             <p>⚠️ Alt: usually written with a different spelling.</p>
             <p>⚠️ UK: usually written in kana.</p>
             {isInDrawer && <p>👀 seen: checked by our team.</p>}
-            <p>👤 Name: a proper noun.</p>
           </div>
         ),
         content: (
