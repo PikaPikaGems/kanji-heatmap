@@ -4,7 +4,10 @@ import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
 import SimpleAccordion from "@/components/common/SimpleAccordion";
 import { General } from "@/components/sections/KanjiDetails/General";
 import { PartsGraph } from "@/components/sections/KanjiDetails/PartsGraph";
-import { PopoverActionsContext } from "@/components/dependent/routing/popover-actions-context";
+import {
+  PopoverActionsContext,
+  ShowKanjiContext,
+} from "@/components/dependent/routing/popover-actions-context";
 import { useSimilarKanjiList } from "@/components/sections/KanjiDetails/use-similar-kanji-list";
 import { SimilarKanjiTiles } from "./SimilarKanjiTiles";
 import { FrequencyInfo } from "@/components/sections/KanjiDetails/FrequencyInfo";
@@ -13,7 +16,7 @@ import { PracticeWordPopover } from "./PracticeWordPopover";
 import type { PracticeWord } from "./types";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import { ErrorBoundary } from "@/components/error";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { StrokeAnimationLoadingScreen } from "@/components/sections/KanjiDetails/StrokeAnimationLoadingScreen";
 import { TextbookVocabulary } from "@/components/sections/KanjiDetails/TextbookVocabulary";
 import { OtherWordsVocabulary } from "@/components/sections/KanjiDetails/OtherWordsVocabulary";
@@ -183,7 +186,11 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** "More information" from a kanji popover in a game. */
+/**
+ * "More information" from a kanji popover in a game. A kanji tapped in one of
+ * its word popovers takes over the modal, from the top; opening the modal
+ * again starts back at `kanji`.
+ */
 export const KanjiRecallInfoModal = ({
   open,
   onOpenChange,
@@ -194,15 +201,42 @@ export const KanjiRecallInfoModal = ({
   onOpenChange: (open: boolean) => void;
   kanji: string;
   keyword: string;
-}) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <ScrollableDialogContent
-      size="wide"
-      title={<KanjiKeywordTitle kanji={kanji} keyword={keyword} />}
-      description={`More about ${kanji}`}
-      bodyClassName="px-6"
-    >
-      <RecallInfo kanji={kanji} />
-    </ScrollableDialogContent>
-  </Dialog>
-);
+}) => {
+  // `visit` counts the swaps: a new key, so each kanji starts fresh.
+  const [view, setView] = useState({ open, kanji, keyword, visit: 0 });
+  // Reset while rendering, on opening rather than closing: the modal keeps
+  // its kanji while it animates out.
+  if (view.open !== open) {
+    setView(open ? { open, kanji, keyword, visit: 0 } : { ...view, open });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <ScrollableDialogContent
+        size="wide"
+        title={<KanjiKeywordTitle kanji={view.kanji} keyword={view.keyword} />}
+        description={`More about ${view.kanji}`}
+        scrollBody={false}
+      >
+        {/* Its own scroller, so a swapped-in kanji starts at the top. */}
+        <div
+          key={view.visit}
+          className="flex-1 min-h-0 px-6 pb-6 overflow-y-auto"
+        >
+          <ShowKanjiContext.Provider
+            value={(nextKanji, nextKeyword) =>
+              setView({
+                open,
+                kanji: nextKanji,
+                keyword: nextKeyword,
+                visit: view.visit + 1,
+              })
+            }
+          >
+            <RecallInfo kanji={view.kanji} />
+          </ShowKanjiContext.Provider>
+        </div>
+      </ScrollableDialogContent>
+    </Dialog>
+  );
+};

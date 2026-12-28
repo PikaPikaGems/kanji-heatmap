@@ -2,12 +2,14 @@ import { lazy, Suspense, useState, type ComponentProps } from "react";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import {
   VocabPopoverContent,
-  type VocabModal,
   type VocabPopoverContentProps,
 } from "@/components/common/VocabPopoverContent";
 import {
   PopoverActionsContext,
+  ShowKanjiContext,
+  type ShowKanji,
   usePopoverActions,
+  useShowKanji,
 } from "@/components/dependent/routing/popover-actions-context";
 import { useSpeak } from "@/hooks/use-jp-speak";
 import { readSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
@@ -27,6 +29,11 @@ const KanjiRecallInfoModal = lazy(() =>
   }))
 );
 
+/** What the popover opens: a kanji's anchor words, or a game's kanji info. */
+type VocabModal =
+  | { kind: "anchor-details"; kanji: string }
+  | { kind: "kanji-info"; kanji: string; keyword: string };
+
 /** The popover and the modal opened from it are never open together. */
 type VocabPopoverView = {
   open: "none" | "popover" | "modal";
@@ -39,7 +46,8 @@ type VocabPopoverView = {
  * says the word when "Say a word aloud when you open it" is on. For an anchor
  * word, the popover's "⚓️ View Details" opens its kanji's anchor words in a modal,
  * in its game form (nothing that leads elsewhere) for a word in a game. In a
- * game, each kanji in the popover opens the game's kanji info modal.
+ * game, each kanji in the popover opens the game's kanji info modal; from
+ * inside a game's modal, it replaces that modal instead of stacking on it.
  */
 export const VocabPopover = ({
   trigger,
@@ -52,7 +60,10 @@ export const VocabPopover = ({
   ComponentProps<typeof GenericPopover>,
   "trigger" | "contentClassName" | "modal" | "focusOnOpen"
 > &
-  Omit<VocabPopoverContentProps, "anchorKanji" | "onOpenModal"> & {
+  Omit<
+    VocabPopoverContentProps,
+    "anchorKanji" | "onOpenAnchorDetails" | "onShowKanji"
+  > & {
     /** False to leave out "⚓️ View Details" for an anchor word. */
     showAnchorDetails?: boolean;
   }) => {
@@ -64,6 +75,15 @@ export const VocabPopover = ({
   const speak = useSpeak(word);
   const popoverActions = usePopoverActions();
   const anchorKanji = useAnchorWordKanji(word);
+  const showKanjiInModal = useShowKanji();
+  const showKanji: ShowKanji = (kanji, keyword) => {
+    if (showKanjiInModal == null) {
+      setView({ open: "modal", modal: { kind: "kanji-info", kanji, keyword } });
+      return;
+    }
+    setView((view) => ({ ...view, open: "none" }));
+    showKanjiInModal(kanji, keyword);
+  };
   const onModalOpenChange = (next: boolean) =>
     setView((view) => ({ ...view, open: next ? "modal" : "none" }));
 
@@ -86,20 +106,28 @@ export const VocabPopover = ({
             anchorKanji={
               showAnchorDetails ? (anchorKanji ?? undefined) : undefined
             }
-            onOpenModal={(modal) => setView({ open: "modal", modal })}
+            onOpenAnchorDetails={(kanji) =>
+              setView({
+                open: "modal",
+                modal: { kind: "anchor-details", kanji },
+              })
+            }
+            onShowKanji={showKanji}
           />
         }
       />
       {openedModal?.kind === "anchor-details" && (
         <PopoverActionsContext.Provider value={popoverActions && !inPractice}>
-          <Suspense fallback={null}>
-            <AnchorWordDetailsModal
-              kanji={openedModal.kanji}
-              word={word}
-              open={open === "modal"}
-              onOpenChange={onModalOpenChange}
-            />
-          </Suspense>
+          <ShowKanjiContext.Provider value={showKanji}>
+            <Suspense fallback={null}>
+              <AnchorWordDetailsModal
+                kanji={openedModal.kanji}
+                word={word}
+                open={open === "modal"}
+                onOpenChange={onModalOpenChange}
+              />
+            </Suspense>
+          </ShowKanjiContext.Provider>
         </PopoverActionsContext.Provider>
       )}
       {openedModal?.kind === "kanji-info" && (
