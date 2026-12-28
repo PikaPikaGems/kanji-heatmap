@@ -145,8 +145,6 @@ export interface VocabPopoverContentProps {
    * inside the game's own modals (PopoverActionsContext off).
    */
   inPractice?: boolean;
-  /** Put before the reading in the gloss line, e.g. ⚓⚓ for a main anchor word. */
-  readingPrefix?: string;
   /** The kanji the word is an anchor word of: shows "⚓️ View Details". */
   anchorKanji?: string;
   onOpenAnchorDetails: (kanji: string) => void;
@@ -162,7 +160,6 @@ export const VocabPopoverContent = ({
   optionalSection,
   definitionLoading: englishLoading = false,
   inPractice: inPracticeProp = false,
-  readingPrefix,
   anchorKanji,
   onOpenAnchorDetails,
   onShowKanji,
@@ -202,7 +199,7 @@ export const VocabPopoverContent = ({
             {definition && (
               <div className="animate-fade-in-fast">
                 <ExpandableGloss
-                  definition={`${readingPrefix ? `${readingPrefix} ` : ""}${kana ?? ""} ${kana ? "・" : ""} ${definition}`}
+                  definition={`${kana ?? ""} ${kana ? "・" : ""} ${definition}`}
                   maxLen={120}
                 />
               </div>
