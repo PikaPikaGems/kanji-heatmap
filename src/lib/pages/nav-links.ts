@@ -1,8 +1,8 @@
 import {
   Bookmark,
-  BookOpenText,
   ChartSpline,
   Eye,
+  EyeDashed,
   Flame,
   Keyboard,
   LayoutDashboard,
@@ -34,7 +34,7 @@ export const GAME_ICONS = {
   speedKatakana: Keyboard,
   writingPractice: PenLine,
   readingPractice: Eye,
-  extraWords: BookOpenText,
+  extraWords: EyeDashed,
   writingMastery: PencilLine,
   readingMastery: ScanEye,
 } as const;
