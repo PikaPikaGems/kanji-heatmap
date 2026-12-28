@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ActivityKind, ActivityStats } from "@/lib/activity";
 import {
+  extraWordsPageMeta,
   fillTheKanjiPageMeta,
   productionPracticePageMeta,
   recognitionPractice2PageMeta,
@@ -52,6 +53,12 @@ const ROWS: {
   {
     kind: "recognition2",
     title: recognitionPractice2PageMeta.shortLabel,
+    Icon: GAME_ICONS.readingPractice,
+    ...ROUNDS,
+  },
+  {
+    kind: "extraWords",
+    title: extraWordsPageMeta.shortLabel,
     Icon: GAME_ICONS.readingPractice,
     ...ROUNDS,
   },

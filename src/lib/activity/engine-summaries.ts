@@ -14,6 +14,7 @@ import { ActivityByDay, ActivityStats, DayCounts } from "./types";
 const READING_PRACTICE: PracticeActivityType = "reading_practice";
 const SECONDARY_READING_PRACTICE: PracticeActivityType =
   "secondary_reading_practice";
+const EXTRA_WORDS_PRACTICE: PracticeActivityType = "extra_words_practice";
 const WRITING_PRACTICE: PracticeActivityType = "writing_practice";
 
 /** Fill in the Kanji batches across every set (one generic activity type per set). */
@@ -28,6 +29,7 @@ const sumFillTheKanji = (
 export const toDayCounts = (summary: ActivityRecordSummary): DayCounts => ({
   recognition: summary.genericChallenges[READING_PRACTICE] ?? 0,
   recognition2: summary.genericChallenges[SECONDARY_READING_PRACTICE] ?? 0,
+  extraWords: summary.genericChallenges[EXTRA_WORDS_PRACTICE] ?? 0,
   production: summary.genericChallenges[WRITING_PRACTICE] ?? 0,
   fillTheKanji: sumFillTheKanji(summary.genericChallenges),
   speedKatakana: summary.practice.speedKatakana,
@@ -94,6 +96,10 @@ export const toAllTimeStats = (
   stats.kinds.recognition2 = {
     days: daysActive.genericChallenges[SECONDARY_READING_PRACTICE] ?? 0,
     count: counts.recognition2,
+  };
+  stats.kinds.extraWords = {
+    days: daysActive.genericChallenges[EXTRA_WORDS_PRACTICE] ?? 0,
+    count: counts.extraWords,
   };
   stats.kinds.production = {
     days: daysActive.genericChallenges[WRITING_PRACTICE] ?? 0,
