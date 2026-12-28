@@ -1,3 +1,5 @@
+import { ArrowLeft } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
@@ -6,6 +8,7 @@ import { General } from "@/components/sections/KanjiDetails/General";
 import { PartsGraph } from "@/components/sections/KanjiDetails/PartsGraph";
 import {
   PopoverActionsContext,
+  type ShowKanji,
   ShowKanjiContext,
 } from "@/components/dependent/routing/popover-actions-context";
 import { useSimilarKanjiList } from "@/components/sections/KanjiDetails/use-similar-kanji-list";
@@ -186,10 +189,30 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
   );
 };
 
+/** Back to the kanji shown before this one, in the modal's title row. */
+const BackButton = ({
+  kanji,
+  onClick,
+}: {
+  kanji: string;
+  onClick: () => void;
+}) => (
+  <Button
+    variant="outline"
+    size="iconXl"
+    className="shrink-0 animate-fade-in-fast"
+    aria-label={`Back to ${kanji}`}
+    title={`Back to ${kanji}`}
+    onClick={onClick}
+  >
+    <ArrowLeft />
+  </Button>
+);
+
 /**
- * "More information" from a kanji popover in a game. A kanji tapped in one of
- * its word popovers takes over the modal, from the top; opening the modal
- * again starts back at `kanji`.
+ * "More information" from a kanji popover in a game. A kanji tapped inside
+ * takes over the modal, from the top, and a back button leads to the one
+ * before it; opening the modal again starts back at `kanji`.
  */
 export const KanjiRecallInfoModal = ({
   open,
@@ -202,20 +225,44 @@ export const KanjiRecallInfoModal = ({
   kanji: string;
   keyword: string;
 }) => {
-  // `visit` counts the swaps: a new key, so each kanji starts fresh.
-  const [view, setView] = useState({ open, kanji, keyword, visit: 0 });
+  // `trail`: the kanji shown since opening, the current one last. `visit`
+  // counts the swaps: a new key, so each kanji starts fresh.
+  const start = { open, trail: [{ kanji, keyword }], visit: 0 };
+  const [view, setView] = useState(start);
   // Reset while rendering, on opening rather than closing: the modal keeps
   // its kanji while it animates out.
   if (view.open !== open) {
-    setView(open ? { open, kanji, keyword, visit: 0 } : { ...view, open });
+    setView(open ? start : { ...view, open });
   }
+  const { trail } = view;
+  const current = trail[trail.length - 1];
+  const previous = trail.at(-2);
+  const goTo = (nextTrail: typeof trail) =>
+    setView({ open, trail: nextTrail, visit: view.visit + 1 });
+  const showKanji: ShowKanji = (nextKanji, nextKeyword) =>
+    goTo(
+      // The kanji already shown just starts over: nothing to go back to.
+      nextKanji === current.kanji
+        ? trail
+        : [...trail, { kanji: nextKanji, keyword: nextKeyword }]
+    );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <ScrollableDialogContent
         size="wide"
-        title={<KanjiKeywordTitle kanji={view.kanji} keyword={view.keyword} />}
-        description={`More about ${view.kanji}`}
+        titleStart={
+          previous && (
+            <BackButton
+              kanji={previous.kanji}
+              onClick={() => goTo(trail.slice(0, -1))}
+            />
+          )
+        }
+        title={
+          <KanjiKeywordTitle kanji={current.kanji} keyword={current.keyword} />
+        }
+        description={`More about ${current.kanji}`}
         scrollBody={false}
       >
         {/* Its own scroller, so a swapped-in kanji starts at the top. */}
@@ -223,17 +270,8 @@ export const KanjiRecallInfoModal = ({
           key={view.visit}
           className="flex-1 min-h-0 px-6 pb-6 overflow-y-auto"
         >
-          <ShowKanjiContext.Provider
-            value={(nextKanji, nextKeyword) =>
-              setView({
-                open,
-                kanji: nextKanji,
-                keyword: nextKeyword,
-                visit: view.visit + 1,
-              })
-            }
-          >
-            <RecallInfo kanji={view.kanji} />
+          <ShowKanjiContext.Provider value={showKanji}>
+            <RecallInfo kanji={current.kanji} />
           </ShowKanjiContext.Provider>
         </div>
       </ScrollableDialogContent>
