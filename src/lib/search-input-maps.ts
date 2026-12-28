@@ -26,7 +26,7 @@ export const placeholderMap: Record<SearchType, string> = {
   onyomi: "シン (シン! = 常用)",
   kunyomi: "ある (ある! = 常用)",
   meanings: "Meaning, e.g. person",
-  readings: "Any reading (add ! for official readings only)",
+  readings: "e.g. ある or ある!",
   "multi-kanji": "Paste kanji: 鼻詰まり",
   similar: "Paste one kanji",
   radicals: "Tap to pick radicals",
