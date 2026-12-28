@@ -4,6 +4,7 @@ import { PageLoadingFallback } from "@/components/dependent/site-wide/PageLoadin
 
 const LazyRecognitionPracticeV1 = lazy(() => import("./RecognitionPracticeV1"));
 const LazyRecognitionPractice2 = lazy(() => import("./RecognitionPractice2"));
+const LazyExtraWords = lazy(() => import("./ExtraWords"));
 
 const RecognitionPracticeV1Screen = () => {
   return (
@@ -23,5 +24,17 @@ const RecognitionPractice2Screen = () => (
   </PageErrorBoundary>
 );
 
-export { RecognitionPracticeV1Screen, RecognitionPractice2Screen };
+const ExtraWordsScreen = () => (
+  <PageErrorBoundary>
+    <Suspense fallback={<PageLoadingFallback />}>
+      <LazyExtraWords />
+    </Suspense>
+  </PageErrorBoundary>
+);
+
+export {
+  RecognitionPracticeV1Screen,
+  RecognitionPractice2Screen,
+  ExtraWordsScreen,
+};
 export default RecognitionPracticeV1Screen;

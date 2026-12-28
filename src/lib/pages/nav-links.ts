@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import {
+  extraWordsPageMeta,
   fillTheKanjiPageMeta,
   productionPracticePageMeta,
   readingMastery2PageMeta,
@@ -110,6 +111,10 @@ const readingPractice2NavLink: NavLinkItem = {
   ...recognitionPractice2PageMeta,
   Icon: GAME_ICONS.readingPractice,
 };
+const extraWordsNavLink: NavLinkItem = {
+  ...extraWordsPageMeta,
+  Icon: GAME_ICONS.readingPractice,
+};
 const writingMasteryNavLink: NavLinkItem = {
   ...writingMasteryPageMeta,
   Icon: GAME_ICONS.writingMastery,
@@ -136,6 +141,7 @@ const practiceGamesSection: NavLinkSection = {
     writingPracticeNavLink,
     readingPracticeNavLink,
     readingPractice2NavLink,
+    extraWordsNavLink,
   ],
 };
 
@@ -167,6 +173,7 @@ export const practiceFabColumns: NavLinkSection[] = [
       skillLink(writingPracticeNavLink, "Writing"),
       skillLink(readingPracticeNavLink, "Reading I"),
       skillLink(readingPractice2NavLink, "Reading II"),
+      extraWordsNavLink,
     ],
   },
 ];

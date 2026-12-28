@@ -53,6 +53,7 @@ const {
   fillTheKanjiPage,
   recognitionPracticeV1Page,
   recognitionPractice2Page,
+  extraWordsPage,
   productionPracticeV1Page,
   readingMasteryPage,
   readingMastery2Page,
@@ -105,6 +106,10 @@ const App = () => {
               <Route
                 path={recognitionPractice2Page.href}
                 component={recognitionPractice2Page.Component}
+              />
+              <Route
+                path={extraWordsPage.href}
+                component={extraWordsPage.Component}
               />
               {/* Production (writing) practice has its own header + ONNX. */}
               <Route

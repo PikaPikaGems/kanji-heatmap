@@ -14,6 +14,7 @@ import {
 import {
   RecognitionPracticeV1Screen,
   RecognitionPractice2Screen,
+  ExtraWordsScreen,
 } from "@/components/recognition-practice-v1";
 import { ProductionPracticeV1Screen } from "@/components/production-practice-v1";
 import {
@@ -24,6 +25,7 @@ import {
 import {
   recognitionPracticePageMeta,
   recognitionPractice2PageMeta,
+  extraWordsPageMeta,
   productionPracticePageMeta,
   readingMasteryPageMeta,
   readingMastery2PageMeta,
@@ -108,6 +110,11 @@ const recognitionPractice2Page = {
   Component: RecognitionPractice2Screen,
 };
 
+const extraWordsPage = {
+  ...extraWordsPageMeta,
+  Component: ExtraWordsScreen,
+};
+
 const productionPracticeV1Page = {
   ...productionPracticePageMeta,
   Component: ProductionPracticeV1Screen,
@@ -142,6 +149,7 @@ const pageItems = {
   fillTheKanjiPage,
   recognitionPracticeV1Page,
   recognitionPractice2Page,
+  extraWordsPage,
   productionPracticeV1Page,
   readingMasteryPage,
   readingMastery2Page,

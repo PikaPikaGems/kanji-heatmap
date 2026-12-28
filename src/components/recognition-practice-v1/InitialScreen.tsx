@@ -13,17 +13,20 @@ import {
   type StartRun,
 } from "@/components/shared-practice/use-run-start";
 import type { PracticeActivityType } from "@/lib/practice/activity";
+import type { DeckUnit } from "@/components/shared-practice/types";
 import { DEFAULT_SETTINGS, SETTINGS_KEY } from "./constants";
 import { RecognitionPracticeSettings } from "./types";
 
 export const InitialScreen = ({
   page,
   deckWords,
+  deckUnit,
   activityType,
   onStart,
 }: {
   page: PracticePageMeta;
   deckWords: DeckWords;
+  deckUnit: DeckUnit;
   activityType: PracticeActivityType;
   onStart: StartRun;
 }) => {
@@ -49,6 +52,7 @@ export const InitialScreen = ({
       filters={settings}
       onFilterChange={setSetting}
       deckSize={deck.length}
+      deckUnit={deckUnit}
       loading={loading}
       canStart={canStart}
       onStart={start}

@@ -30,7 +30,7 @@ export const useRunStart = ({
 }) => {
   const filtersKey = filtersKeyOf(filters);
   const run = canStart
-    ? resumableRun(readSavedRun(activityType), filters, deck)
+    ? resumableRun(activityType, readSavedRun(activityType), filters, deck)
     : null;
   const start = () => onStart(deck, filtersKey);
   const resume = run && {

@@ -10,7 +10,8 @@ const MORE_GAMES = [{ heading: "More Games", links: moreGamesNavLinks }];
 
 /**
  * The practice menu: a Mastery ⭐️ column and a Practice column, each with
- * Writing / Reading I / Reading II, then the other games. Builds without
+ * Writing / Reading I / Reading II (Practice has Extra Words too), then the
+ * other games. Builds without
  * the study engine drop the Mastery column, and Practice takes the width.
  */
 export const PracticeFabMenu = ({

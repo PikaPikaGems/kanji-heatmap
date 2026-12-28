@@ -18,7 +18,8 @@ import { RecognitionPracticeSettings, SessionResult } from "./types";
 
 /**
  * A reading practice game: type the reading of each kanji's main word
- * (/reading-practice) or secondary word (/reading-practice-2).
+ * (/reading-practice), secondary word (/reading-practice-2) or extra words
+ * (/extra-words).
  */
 export const ReadingPracticeGame = ({
   page,
@@ -44,6 +45,8 @@ export const ReadingPracticeGame = ({
     onSessionStart: () => primerRef.current?.focus(),
   });
   const { phase, results, hasMore } = session;
+  // Only the extra words can have several cards per kanji.
+  const deckUnit = deckWords === "extra" ? "words" : "kanji";
 
   useLockVisualViewportScroll();
 
@@ -62,6 +65,7 @@ export const ReadingPracticeGame = ({
             <InitialScreen
               page={page}
               deckWords={deckWords}
+              deckUnit={deckUnit}
               activityType={activityType}
               onStart={session.startGame}
             />
@@ -93,7 +97,7 @@ export const ReadingPracticeGame = ({
               hasMore={hasMore}
               wordsCleared={session.deck.length}
               saveError={session.saveError}
-              progress={session.deckProgress}
+              progress={{ ...session.deckProgress, unit: deckUnit }}
               onNext={session.startNextSession}
               onEnd={session.goToInitial}
             />
