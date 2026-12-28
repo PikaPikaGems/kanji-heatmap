@@ -113,10 +113,6 @@ const readingPractice2NavLink: NavLinkItem = {
   ...recognitionPractice2PageMeta,
   Icon: GAME_ICONS.readingPractice,
 };
-const extraWordsNavLink: NavLinkItem = {
-  ...extraWordsPageMeta,
-  Icon: GAME_ICONS.extraWords,
-};
 const writingMasteryNavLink: NavLinkItem = {
   ...writingMasteryPageMeta,
   Icon: GAME_ICONS.writingMastery,
@@ -130,10 +126,11 @@ const readingMastery2NavLink: NavLinkItem = {
   Icon: GAME_ICONS.readingMastery,
 };
 
-/** The games that aren't a skill's practice: Fill in the Kanji, Speed Katakana. */
+/** The games with no mastery version: Fill in the Kanji, Speed Katakana, Extra Words. */
 export const moreGamesNavLinks: NavLinkItem[] = [
   { ...fillTheKanjiPageMeta, Icon: GAME_ICONS.fillTheKanji },
   { ...speedKatakanaPageMeta, Icon: GAME_ICONS.speedKatakana },
+  { ...extraWordsPageMeta, Icon: GAME_ICONS.extraWords },
 ];
 
 const practiceGamesSection: NavLinkSection = {
@@ -143,7 +140,6 @@ const practiceGamesSection: NavLinkSection = {
     writingPracticeNavLink,
     readingPracticeNavLink,
     readingPractice2NavLink,
-    extraWordsNavLink,
   ],
 };
 
@@ -175,7 +171,6 @@ export const practiceFabColumns: NavLinkSection[] = [
       skillLink(writingPracticeNavLink, "Writing"),
       skillLink(readingPracticeNavLink, "Reading I"),
       skillLink(readingPractice2NavLink, "Reading II"),
-      extraWordsNavLink,
     ],
   },
 ];
