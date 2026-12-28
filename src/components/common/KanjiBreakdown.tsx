@@ -77,7 +77,7 @@ const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
 
 /**
  * Opens a popover of a kanji's parts, wrapping in rows, each above its
- * keyword (the sound part last, with the reading it hints at).
+ * keyword (the sound part with the reading it hints at).
  */
 export const KanjiPartsPopover = ({
   pieces,

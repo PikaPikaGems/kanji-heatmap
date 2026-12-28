@@ -23,7 +23,10 @@ export const groupCopies = <T extends { part: string }>(
       copies: parts.filter((x) => x.part === item.part).length,
     }));
 
-/** The kanji's parts, the sound part last with its reading. */
+/**
+ * The kanji's parts in writing order, the sound part with its reading. It is
+ * added last only when it isn't one of them (喩: 兪).
+ */
 export const toBreakdownPieces = (
   kanji: string,
   info: HoverItemReturnData
@@ -32,16 +35,22 @@ export const toBreakdownPieces = (
   const phonetic =
     info.phonetic?.phonetic === kanji ? undefined : info.phonetic;
   const parts = groupCopies(info.parts.filter(({ part }) => part !== kanji));
-  const pieces: BreakdownPiece[] = parts
-    .filter(({ part }) => part !== phonetic?.phonetic)
-    .map(({ part, keyword, copies }) => ({ part, keyword, copies }));
-  if (phonetic) {
-    pieces.push({
-      part: phonetic.phonetic,
-      keyword: phonetic.keyword,
-      sound: phonetic.sound.join("・"),
-      copies: parts.find(({ part }) => part === phonetic.phonetic)?.copies ?? 1,
-    });
-  }
-  return pieces;
+  const soundPiece = (copies: number): BreakdownPiece[] =>
+    phonetic
+      ? [
+          {
+            part: phonetic.phonetic,
+            keyword: phonetic.keyword,
+            sound: phonetic.sound.join("・"),
+            copies,
+          },
+        ]
+      : [];
+  const pieces = parts.flatMap(({ part, keyword, copies }) =>
+    part === phonetic?.phonetic
+      ? soundPiece(copies)
+      : [{ part, keyword, copies }]
+  );
+  const isPart = parts.some(({ part }) => part === phonetic?.phonetic);
+  return isPart ? pieces : [...pieces, ...soundPiece(1)];
 };
