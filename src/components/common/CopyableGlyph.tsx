@@ -7,22 +7,26 @@ import { cn } from "@/lib/utils";
 /**
  * A big character (a card's kanji, a popover's part) that a click (or tap)
  * copies, with a "Copied 干" chip under it. `className` styles the
- * clickable box; `children` defaults to `text`.
+ * clickable box; `children` defaults to `text`. `chipInParent` puts the chip
+ * under the nearest positioned parent instead, for a character too close to a
+ * popover's edge for its own.
  */
 export const CopyableGlyph = ({
   text,
   className,
+  chipInParent = false,
   children,
 }: {
   text: string;
   className?: string;
+  chipInParent?: boolean;
   children?: ReactNode;
 }) => {
   const { copy } = useCopyToClipboard();
   const hint = useFlashHint();
 
   return (
-    <span className="relative inline-block">
+    <span className={cn("inline-block", !chipInParent && "relative")}>
       <button
         type="button"
         className={cn(
@@ -39,13 +43,17 @@ export const CopyableGlyph = ({
         {children ?? text}
       </button>
       {hint.hint && (
-        <HintChip
-          key={hint.hint.key}
-          className="-translate-x-1/2 left-1/2 -bottom-2"
-          onDone={hint.done}
-        >
-          {hint.hint.text}
-        </HintChip>
+        // Centred by its own box: the chip's slide-in sets its transform, which
+        // would undo a translate on the chip itself.
+        <span className="absolute z-20 -translate-x-1/2 pointer-events-none left-1/2 -bottom-2">
+          <HintChip
+            key={hint.hint.key}
+            className="static block"
+            onDone={hint.done}
+          >
+            {hint.hint.text}
+          </HintChip>
+        </span>
       )}
     </span>
   );

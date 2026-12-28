@@ -23,6 +23,7 @@ import { RadicalDetailsDialogContent } from "@/components/dependent/site-wide/Ra
 import { useRadicalSummary } from "@/components/dependent/site-wide/use-radical-summary";
 import { resolveRadicalForSearch } from "@/lib/radicals";
 import { useSavedGlyphSettings } from "@/hooks/use-glyph-settings";
+import { partCharacter } from "@/lib/kanji/part-character";
 import { countMatches, type GlyphDrawerEntry } from "@/lib/glyph-search";
 import {
   glyphSearchHref,
@@ -262,7 +263,7 @@ const OpenKanjiAction = ({
  */
 const PopoverGlyphBox = ({ glyph }: { glyph: string }) => (
   <CopyableGlyph
-    text={glyph.length > 1 ? glyph.replace(/\*+$/, "") : glyph}
+    text={partCharacter(glyph)}
     className="flex items-center justify-center p-2 text-4xl leading-none h-14 min-w-14 shrink-0 rounded-xl bg-foreground/5 kanji-font"
   >
     <PartGlyph part={glyph} />
