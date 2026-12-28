@@ -5,7 +5,7 @@ import { ReadingPracticeGame } from "./RecognitionPracticeV1";
 const RecognitionPractice2 = () => (
   <ReadingPracticeGame
     page={recognitionPractice2PageMeta}
-    anchor="secondary"
+    deckWords="secondary"
     activityType="secondary_reading_practice"
   />
 );

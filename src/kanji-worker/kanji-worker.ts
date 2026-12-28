@@ -314,6 +314,31 @@ const loadAnchorWordsDetails = lazyDataset(
   }
 );
 
+/** Every kanji's sample words that are no kanji's anchor word. */
+const loadExtraWords = lazyDataset(
+  async (): Promise<Record<string, AnchorWordBasics[]>> => {
+    const [words, readings, meanings] = await Promise.all([
+      loadKanjiWords(),
+      loadWordReadings(),
+      loadWordMeanings(),
+    ]);
+    const anchorWords = new Set(
+      Object.values(words).flatMap(([main, secondary]) => [main, secondary])
+    );
+    const extraWords: Record<string, AnchorWordBasics[]> = {};
+    for (const [kanji, [, , ...samples]] of Object.entries(words)) {
+      const extra = samples
+        .map(plainWord)
+        .filter((word) => word !== "" && !anchorWords.has(word));
+      if (extra.length === 0) continue;
+      extraWords[kanji] = extra.map((word) =>
+        toAnchorWordBasics(word, readings[word], meanings[word])
+      );
+    }
+    return extraWords;
+  }
+);
+
 // ---------------------------------------------------------------------------
 // Request handlers
 //
@@ -746,6 +771,7 @@ const HANDLERS: {
   "component-map": () => loadComponents(),
   "anchor-index": () => loadAnchorIndex(),
   "anchor-words-details": () => loadAnchorWordsDetails(),
+  "extra-words": () => loadExtraWords(),
   "kanji-anchor-words": handleKanjiAnchorWords,
   "word-tags": handleWordTags,
   "word-basics": handleWordBasics,

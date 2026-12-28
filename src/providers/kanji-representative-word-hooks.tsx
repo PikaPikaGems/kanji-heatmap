@@ -167,3 +167,19 @@ export const useGetAnchorWordsFn = (enabled = true) => {
       data[kanji] ?? null;
   }, [data]);
 };
+
+/**
+ * Every kanji's sample words that are no kanji's anchor word (the Extra Words
+ * deck). `null` until the word files have loaded, and while `enabled` is false
+ * (nothing is fetched).
+ */
+export const useExtraWords = (
+  enabled: boolean
+): Record<string, AnchorWordBasics[]> | null => {
+  const ready = useIsKanjiWorkerReady() && enabled;
+  const { data } = useWorkerQuery<Record<string, AnchorWordBasics[]>>(
+    ready ? () => requestWorker({ type: "extra-words" }) : null,
+    [ready]
+  );
+  return data ?? null;
+};

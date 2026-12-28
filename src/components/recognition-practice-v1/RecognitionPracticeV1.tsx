@@ -9,7 +9,7 @@ import {
   type PracticePageMeta,
 } from "@/lib/pages/practice-pages";
 import type { PracticeActivityType } from "@/lib/practice/activity";
-import type { DeckAnchor } from "@/components/shared-practice/use-practice-deck";
+import type { DeckWords } from "@/components/shared-practice/use-practice-deck";
 import { InitialScreen } from "./InitialScreen";
 import { Game } from "./Game";
 import { useLockVisualViewportScroll } from "./use-lock-visual-viewport-scroll";
@@ -22,11 +22,11 @@ import { RecognitionPracticeSettings, SessionResult } from "./types";
  */
 export const ReadingPracticeGame = ({
   page,
-  anchor,
+  deckWords,
   activityType,
 }: {
   page: PracticePageMeta;
-  anchor: DeckAnchor;
+  deckWords: DeckWords;
   activityType: PracticeActivityType;
 }) => {
   useHtmlDocumentTitle(page.heading);
@@ -61,7 +61,7 @@ export const ReadingPracticeGame = ({
           <div key="initial" className="h-full animate-fade-in">
             <InitialScreen
               page={page}
-              anchor={anchor}
+              deckWords={deckWords}
               activityType={activityType}
               onStart={session.startGame}
             />
@@ -110,7 +110,7 @@ export const ReadingPracticeGame = ({
 const RecognitionPracticeV1 = () => (
   <ReadingPracticeGame
     page={recognitionPracticePageMeta}
-    anchor="main"
+    deckWords="main"
     activityType="reading_practice"
   />
 );

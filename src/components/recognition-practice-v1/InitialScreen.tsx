@@ -7,7 +7,7 @@ import {
   usePracticeDeck,
 } from "@/components/shared-practice";
 import type { PracticePageMeta } from "@/lib/pages/practice-pages";
-import type { DeckAnchor } from "@/components/shared-practice/use-practice-deck";
+import type { DeckWords } from "@/components/shared-practice/use-practice-deck";
 import {
   useRunStart,
   type StartRun,
@@ -18,12 +18,12 @@ import { RecognitionPracticeSettings } from "./types";
 
 export const InitialScreen = ({
   page,
-  anchor,
+  deckWords,
   activityType,
   onStart,
 }: {
   page: PracticePageMeta;
-  anchor: DeckAnchor;
+  deckWords: DeckWords;
   activityType: PracticeActivityType;
   onStart: StartRun;
 }) => {
@@ -31,7 +31,7 @@ export const InitialScreen = ({
     SETTINGS_KEY,
     DEFAULT_SETTINGS
   );
-  const { deck, loading, canStart } = usePracticeDeck(settings, anchor);
+  const { deck, loading, canStart } = usePracticeDeck(settings, deckWords);
   const sound = settings.sound ?? CHIME_SOUND;
 
   const { start, resume } = useRunStart({
