@@ -1,10 +1,16 @@
+import { ArrowLeft } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
 import SimpleAccordion from "@/components/common/SimpleAccordion";
 import { General } from "@/components/sections/KanjiDetails/General";
 import { PartsGraph } from "@/components/sections/KanjiDetails/PartsGraph";
-import { PopoverActionsContext } from "@/components/dependent/routing/popover-actions-context";
+import {
+  PopoverActionsContext,
+  type ShowKanji,
+  ShowKanjiContext,
+} from "@/components/dependent/routing/popover-actions-context";
 import { useSimilarKanjiList } from "@/components/sections/KanjiDetails/use-similar-kanji-list";
 import { SimilarKanjiTiles } from "./SimilarKanjiTiles";
 import { FrequencyInfo } from "@/components/sections/KanjiDetails/FrequencyInfo";
@@ -13,7 +19,7 @@ import { PracticeWordPopover } from "./PracticeWordPopover";
 import type { PracticeWord } from "./types";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import { ErrorBoundary } from "@/components/error";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { StrokeAnimationLoadingScreen } from "@/components/sections/KanjiDetails/StrokeAnimationLoadingScreen";
 import { TextbookVocabulary } from "@/components/sections/KanjiDetails/TextbookVocabulary";
 import { OtherWordsVocabulary } from "@/components/sections/KanjiDetails/OtherWordsVocabulary";
@@ -69,22 +75,16 @@ const ExampleWords = ({
   info: HoverItemReturnData | null;
 }) => {
   const anchors = useKanjiAnchorWords(kanji);
-  // `anchor`: ⚓⚓ for the main anchor word, ⚓ for the secondary one.
-  const words: (PracticeWord & { anchor?: string })[] = [];
-  const add = (word: PracticeWord & { anchor?: string }) => {
+  const words: PracticeWord[] = [];
+  const add = (word: PracticeWord) => {
     if (!words.some((w) => w.word === word.word)) words.push(word);
   };
-  const anchorWords = [
-    { a: anchors?.main, anchor: "⚓⚓" },
-    { a: anchors?.secondary, anchor: "⚓" },
-  ];
-  for (const { a, anchor } of anchorWords) {
+  for (const a of [anchors?.main, anchors?.secondary]) {
     if (a) {
       add({
         word: a.word,
         reading: a.readings.join("・"),
         englishGloss: a.englishGloss,
-        anchor,
       });
     }
   }
@@ -101,7 +101,7 @@ const ExampleWords = ({
   return (
     <div className="flex flex-wrap gap-2 text-4xl">
       {words.slice(0, MAX_EXAMPLES).map((w) => (
-        <PracticeWordPopover key={w.word} word={w} readingPrefix={w.anchor} />
+        <PracticeWordPopover key={w.word} word={w} />
       ))}
     </div>
   );
@@ -183,7 +183,31 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** "More information" from a kanji popover in a game. */
+/** Back to the kanji shown before this one, in the modal's title row. */
+const BackButton = ({
+  kanji,
+  onClick,
+}: {
+  kanji: string;
+  onClick: () => void;
+}) => (
+  <Button
+    variant="outline"
+    size="iconXl"
+    className="shrink-0 animate-fade-in-fast"
+    aria-label={`Back to ${kanji}`}
+    title={`Back to ${kanji}`}
+    onClick={onClick}
+  >
+    <ArrowLeft />
+  </Button>
+);
+
+/**
+ * "More information" from a kanji popover in a game. A kanji tapped inside
+ * takes over the modal, from the top, and a back button leads to the one
+ * before it; opening the modal again starts back at `kanji`.
+ */
 export const KanjiRecallInfoModal = ({
   open,
   onOpenChange,
@@ -194,15 +218,57 @@ export const KanjiRecallInfoModal = ({
   onOpenChange: (open: boolean) => void;
   kanji: string;
   keyword: string;
-}) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <ScrollableDialogContent
-      size="wide"
-      title={<KanjiKeywordTitle kanji={kanji} keyword={keyword} />}
-      description={`More about ${kanji}`}
-      bodyClassName="px-6"
-    >
-      <RecallInfo kanji={kanji} />
-    </ScrollableDialogContent>
-  </Dialog>
-);
+}) => {
+  // `trail`: the kanji shown since opening, the current one last. `visit`
+  // counts the swaps: a new key, so each kanji starts fresh.
+  const start = { open, trail: [{ kanji, keyword }], visit: 0 };
+  const [view, setView] = useState(start);
+  // Reset while rendering, on opening rather than closing: the modal keeps
+  // its kanji while it animates out.
+  if (view.open !== open) {
+    setView(open ? start : { ...view, open });
+  }
+  const { trail } = view;
+  const current = trail[trail.length - 1];
+  const previous = trail.at(-2);
+  const goTo = (nextTrail: typeof trail) =>
+    setView({ open, trail: nextTrail, visit: view.visit + 1 });
+  const showKanji: ShowKanji = (nextKanji, nextKeyword) =>
+    goTo(
+      // The kanji already shown just starts over: nothing to go back to.
+      nextKanji === current.kanji
+        ? trail
+        : [...trail, { kanji: nextKanji, keyword: nextKeyword }]
+    );
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <ScrollableDialogContent
+        size="wide"
+        titleStart={
+          previous && (
+            <BackButton
+              kanji={previous.kanji}
+              onClick={() => goTo(trail.slice(0, -1))}
+            />
+          )
+        }
+        title={
+          <KanjiKeywordTitle kanji={current.kanji} keyword={current.keyword} />
+        }
+        description={`More about ${current.kanji}`}
+        scrollBody={false}
+      >
+        {/* Its own scroller, so a swapped-in kanji starts at the top. */}
+        <div
+          key={view.visit}
+          className="flex-1 min-h-0 px-6 pb-6 overflow-y-auto"
+        >
+          <ShowKanjiContext.Provider value={showKanji}>
+            <RecallInfo kanji={current.kanji} />
+          </ShowKanjiContext.Provider>
+        </div>
+      </ScrollableDialogContent>
+    </Dialog>
+  );
+};

@@ -287,7 +287,7 @@ const SOURCES: (Omit<AnchorRankSource, "cap"> & { cap?: number })[] = [
   {
     label: "JPDB.io",
     description:
-      "The word's place in jpdb.io's 22k frequency deck, a study deck ordered by jpdb's large corpus (it leaves out grammar words like する and だ).",
+      "The word's place in a community-maintained list of 22k words, ordered by jpdb.io's large corpus (it leaves out grammar words like する and だ). It may be out of date.",
     size: "22,316 words.",
     url: "https://jpdb.io",
   },

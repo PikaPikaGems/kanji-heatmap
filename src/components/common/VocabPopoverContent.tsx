@@ -2,7 +2,7 @@ import { ReactNode, useState, type ComponentProps } from "react";
 import { DottedSeparator } from "@/components/ui/dotted-separator";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { GlobalKanjiLink } from "@/components/dependent/routing/global-links";
-import { KanjiKeywordTile } from "@/components/common/KanjiKeywordTile";
+import { KanjiInfoTile } from "@/components/common/KanjiKeywordTile";
 import { VocabActions as WordActionIcons } from "@/components/common/VocabActions";
 import { SeeMore as ExpandableGloss } from "@/components/common/SeeMore";
 import { vocabExternalLinks } from "@/lib/external-links";
@@ -13,7 +13,10 @@ import { useCurrentOwner } from "@/lib/engine/content-owner";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
-import { usePopoverActions } from "@/components/dependent/routing/popover-actions-context";
+import {
+  type ShowKanji,
+  usePopoverActions,
+} from "@/components/dependent/routing/popover-actions-context";
 
 const DetailsButton = ({
   onClick,
@@ -38,31 +41,31 @@ const DetailsButton = ({
 const WordDetailsRow = ({
   word,
   english,
-  anchorDetails,
+  anchorKanji,
+  onOpenAnchorDetails,
 }: {
   word: string;
   english?: string;
-  anchorDetails?: AnchorDetailsAction;
-}) => {
+} & Pick<VocabPopoverContentProps, "anchorKanji" | "onOpenAnchorDetails">) => {
   const [settings] = useAiExplainSettings();
   const owner = useCurrentOwner();
   // Nobody's saved answers show until the owner is known.
   const showAiExplain =
     owner.status === "known" && isAiToolReady(settings, "vocab");
-  if (!anchorDetails && !showAiExplain) return null;
+  if (!anchorKanji && !showAiExplain) return null;
   return (
     <>
       <DottedSeparator />
       <div className="flex items-center justify-center gap-1.5 pt-3 pb-2">
-        {anchorDetails && (
+        {anchorKanji && (
           <DetailsButton
-            aria-label={`View Details: anchor word of ${anchorDetails.kanji}`}
-            onClick={anchorDetails.onOpen}
+            aria-label={`View Details: anchor word of ${anchorKanji}`}
+            onClick={() => onOpenAnchorDetails(anchorKanji)}
           >
             ⚓️ View Details
           </DetailsButton>
         )}
-        {anchorDetails && showAiExplain && (
+        {anchorKanji && showAiExplain && (
           <span aria-hidden className="text-xs text-muted-foreground">
             ·
           </span>
@@ -77,21 +80,27 @@ const WordDetailsRow = ({
   );
 };
 
-/** Each kanji in the word with its keyword: links, or plain tiles in games. */
+/** Each kanji in the word with its keyword: links, or info tiles in games. */
 const WordKanjiLinks = ({
   wordKanjis,
   linked,
-}: {
-  wordKanjis: VocabPopoverContentProps["wordKanjis"];
-  linked: boolean;
-}) => {
+  onShowKanji,
+}: { linked: boolean } & Pick<
+  VocabPopoverContentProps,
+  "wordKanjis" | "onShowKanji"
+>) => {
   if (wordKanjis.length === 0) return null;
 
   if (!linked) {
     return (
       <div className="flex flex-wrap justify-center px-1 pt-3 pb-4 gap-x-2 gap-y-5">
-        {wordKanjis.map(({ kanji }) => (
-          <KanjiKeywordTile kanji={kanji} key={kanji} />
+        {wordKanjis.map(({ kanji, keyword }) => (
+          <KanjiInfoTile
+            key={kanji}
+            kanji={kanji}
+            keyword={keyword}
+            onShowKanji={onShowKanji}
+          />
         ))}
       </div>
     );
@@ -121,9 +130,6 @@ const GlossSkeleton = () => (
   </div>
 );
 
-/** What "⚓️ View Details" needs: the kanji the word is an anchor word of. */
-type AnchorDetailsAction = { kanji: string; onOpen: () => void };
-
 export interface VocabPopoverContentProps {
   word: string;
   kana?: string;
@@ -134,15 +140,16 @@ export interface VocabPopoverContentProps {
   /** The meaning is still on its way; show a skeleton in its place. */
   definitionLoading?: boolean;
   /**
-   * Inside a game: the kanji are plain tiles, not links, and there is no
-   * "Explore in the wild" list, so a player stays in the game. Also so
-   * inside the game's kanji info modal (PopoverActionsContext off).
+   * Inside a game: the kanji open a modal instead of being links, and there
+   * is no "Explore in the wild" list, so a player stays in the game. Also so
+   * inside the game's own modals (PopoverActionsContext off).
    */
   inPractice?: boolean;
-  /** Put before the reading in the gloss line, e.g. ⚓⚓ for a main anchor word. */
-  readingPrefix?: string;
-  /** Only for an anchor word: "⚓️ View Details" opens its kanji's anchor words. */
-  anchorDetails?: AnchorDetailsAction;
+  /** The kanji the word is an anchor word of: shows "⚓️ View Details". */
+  anchorKanji?: string;
+  onOpenAnchorDetails: (kanji: string) => void;
+  /** In a game: opens a kanji's info modal. */
+  onShowKanji: ShowKanji;
 }
 
 export const VocabPopoverContent = ({
@@ -153,8 +160,9 @@ export const VocabPopoverContent = ({
   optionalSection,
   definitionLoading: englishLoading = false,
   inPractice: inPracticeProp = false,
-  readingPrefix,
-  anchorDetails,
+  anchorKanji,
+  onOpenAnchorDetails,
+  onShowKanji,
 }: VocabPopoverContentProps) => {
   const popoverActions = usePopoverActions();
   const inPractice = inPracticeProp || !popoverActions;
@@ -173,7 +181,11 @@ export const VocabPopoverContent = ({
 
   return (
     <div className="p-2 w-72">
-      <WordKanjiLinks wordKanjis={wordKanjis} linked={!inPractice} />
+      <WordKanjiLinks
+        wordKanjis={wordKanjis}
+        linked={!inPractice}
+        onShowKanji={onShowKanji}
+      />
 
       {(definition || optionalSection || definitionLoading) && (
         // optionalSection (e.g. frequency tags) can render nothing: then the
@@ -187,7 +199,7 @@ export const VocabPopoverContent = ({
             {definition && (
               <div className="animate-fade-in-fast">
                 <ExpandableGloss
-                  definition={`${readingPrefix ? `${readingPrefix} ` : ""}${kana ?? ""} ${kana ? "・" : ""} ${definition}`}
+                  definition={`${kana ?? ""} ${kana ? "・" : ""} ${definition}`}
                   maxLen={120}
                 />
               </div>
@@ -227,7 +239,8 @@ export const VocabPopoverContent = ({
       <WordDetailsRow
         word={word}
         english={englishDefinition}
-        anchorDetails={anchorDetails}
+        anchorKanji={anchorKanji}
+        onOpenAnchorDetails={onOpenAnchorDetails}
       />
     </div>
   );

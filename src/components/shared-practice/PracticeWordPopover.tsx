@@ -15,15 +15,12 @@ import type { PracticeWord } from "./types";
 export const PracticeWordPopover = ({
   word,
   fallbackGloss,
-  readingPrefix,
   className,
   trigger,
 }: {
   word: PracticeWord;
   /** Shown when the word has no gloss of its own. */
   fallbackGloss?: string;
-  /** Put before the reading in the popover, e.g. ⚓⚓ for a main anchor word. */
-  readingPrefix?: string;
   className?: string;
   /** Replaces the word pill, e.g. the reading games' eye button. */
   trigger?: ReactNode;
@@ -57,7 +54,6 @@ export const PracticeWordPopover = ({
         <WordFrequencyTags word={word.word} className="justify-center pb-2" />
       }
       inPractice
-      readingPrefix={readingPrefix}
     />
   );
 };

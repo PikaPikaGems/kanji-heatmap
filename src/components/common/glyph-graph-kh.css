@@ -198,3 +198,24 @@
 .kh-gg [data-kind="stroke"] .gg-item .gg-badge {
   margin-left: 0;
 }
+/* List: a long name wraps as one text (character, name, strokes), where the
+   package would put each on a line of its own. The corners are round on one
+   line but don't grow with a second, so they never cut into the text. */
+.kh-gg .gg-item .gg-badge {
+  border-radius: 1rem;
+}
+.kh-gg .gg-item .gg-info {
+  display: block;
+  padding: 4px 12px;
+}
+/* The gap after each one, not before: a wrapped line starts at the edge */
+.kh-gg .gg-item .gg-info > :not(:last-child) {
+  margin-right: 5px;
+}
+.kh-gg .gg-item .gg-info small {
+  /* Its own box, so it can move to the next line whole */
+  display: inline-block;
+}
+.kh-gg .gg-item .gg-info + .gg-more {
+  border-radius: 0 1rem 1rem 0;
+}

@@ -103,19 +103,25 @@ const IndonesianMeaningsRow = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** Nanori shown before "· · ·": a kanji with at most one more shows them all. */
-const COLLAPSED_NANORI = 3;
-
 /**
- * A kanji's nanori, cut to three and "· · ·" when there are five or more.
- * Plain badges: the solid / dashed (official or not) distinction is only for
- * onyomi and kunyomi.
+ * A row's readings, cut to `visible` and a "· · ·" that shows
+ * `all` of them. Key it by kanji so it closes again on the next kanji.
  */
-const NanoriBadges = ({ nanori }: { nanori: string[] }) => {
+const CollapsibleReadings = ({
+  all,
+  visible,
+  name,
+  renderBadge,
+}: {
+  all: string[];
+  /** The ones shown at first; all of them leaves out "· · ·". */
+  visible: string[];
+  /** For the "· · ·" button's screen-reader name, e.g. "nanori". */
+  name: string;
+  renderBadge: (reading: string) => ReactNode;
+}) => {
   const [showAll, setShowAll] = useState(false);
-
-  const collapsed = !showAll && nanori.length > COLLAPSED_NANORI + 1;
-  const visible = collapsed ? nanori.slice(0, COLLAPSED_NANORI) : nanori;
+  const hiddenCount = showAll ? 0 : all.length - visible.length;
 
   return (
     // Keyed so the full list fades in when "· · ·" opens it.
@@ -126,17 +132,67 @@ const NanoriBadges = ({ nanori }: { nanori: string[] }) => {
         showAll && "animate-fade-in-fast"
       )}
     >
-      {visible.map((reading) => (
-        <RomajiBadge key={reading} kana={reading} className="text-lg" />
-      ))}
-      {collapsed && (
+      {(showAll ? all : visible).map(renderBadge)}
+      {hiddenCount > 0 && (
         <ShowAllBadge
-          label={`Show ${nanori.length - visible.length} more nanori`}
+          label={`Show ${hiddenCount} more ${name}`}
           onClick={() => setShowAll(true)}
           className="m-1 py-1 sm:py-2 px-3 text-lg sm:text-xl"
         />
       )}
     </div>
+  );
+};
+
+/** Nanori shown before "· · ·": a kanji with at most one more shows them all. */
+const COLLAPSED_NANORI = 3;
+
+/**
+ * A kanji's nanori, cut to three and "· · ·" when there are five or more.
+ * Plain badges: the solid / dashed (official or not) distinction is only for
+ * onyomi and kunyomi.
+ */
+const NanoriBadges = ({ nanori }: { nanori: string[] }) => (
+  <CollapsibleReadings
+    all={nanori}
+    visible={
+      nanori.length > COLLAPSED_NANORI + 1
+        ? nanori.slice(0, COLLAPSED_NANORI)
+        : nanori
+    }
+    name="nanori"
+    renderBadge={(reading) => (
+      <RomajiBadge key={reading} kana={reading} className="text-lg" />
+    )}
+  />
+);
+
+/**
+ * A kanji's kunyomi: only the official ones, then "· · ·" for the rest. A
+ * kanji without official kunyomi shows them all.
+ */
+const KunyomiBadges = ({
+  allKun,
+  officialKun,
+}: {
+  allKun: string[];
+  officialKun: string[];
+}) => {
+  const official = allKun.filter((kun) => officialKun.includes(kun));
+  return (
+    <CollapsibleReadings
+      all={allKun}
+      visible={official.length > 0 ? official : allKun}
+      name="kunyomi"
+      renderBadge={(kun) => (
+        <KanjiReadingBadge
+          key={kun}
+          kana={kun}
+          official={officialKun.includes(kun)}
+          className="text-lg"
+        />
+      )}
+    />
   );
 };
 
@@ -258,14 +314,16 @@ export const General = ({
           {officialReadingNote}
         </div>
       ),
-      items: data.allKun.map((kun) => (
-        <KanjiReadingBadge
-          key={kun}
-          kana={kun}
-          official={data.officialKun.includes(kun)}
-          className="text-lg"
-        />
-      )),
+      items:
+        data.allKun.length === 0
+          ? []
+          : [
+              <KunyomiBadges
+                key={kanji}
+                allKun={data.allKun}
+                officialKun={data.officialKun}
+              />,
+            ],
     },
     {
       label: "Onyomi",

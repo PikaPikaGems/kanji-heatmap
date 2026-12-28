@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { VocabularyTableHeader } from "./VocabularyTableHeader";
 
+const ROWS = 5;
+
 /** Placeholder table shown while a vocabulary JSON is loading. */
 export const TableSkeleton = () => {
   const [show, setShow] = useState(false);
@@ -12,8 +14,9 @@ export const TableSkeleton = () => {
     return () => clearTimeout(timeout);
   }, []);
 
+  // As tall as the skeleton below, so nothing jumps when it shows.
   if (!show) {
-    return <div className="h-[800px]"></div>;
+    return <div className="h-[508px]"></div>;
   }
 
   return (
@@ -21,7 +24,7 @@ export const TableSkeleton = () => {
       <Table className="w-full min-w-[400px]">
         <VocabularyTableHeader />
         <TableBody>
-          {Array.from({ length: 10 }).map((_, i) => (
+          {Array.from({ length: ROWS }).map((_, i) => (
             <TableRow key={i}>
               <TableCell className="w-12">
                 <div className="w-8 h-8 rounded-xl bg-muted" />

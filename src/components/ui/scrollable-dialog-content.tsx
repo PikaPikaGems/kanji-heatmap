@@ -13,6 +13,8 @@ type ScrollableDialogContentProps = Omit<
   "title"
 > & {
   title: React.ReactNode;
+  /** Before the title on its row, e.g. a back button. */
+  titleStart?: React.ReactNode;
   description?: React.ReactNode;
   headerClassName?: string;
   titleClassName?: string;
@@ -33,6 +35,7 @@ type ScrollableDialogContentProps = Omit<
 
 export const ScrollableDialogContent = ({
   title,
+  titleStart,
   description,
   children,
   className,
@@ -57,7 +60,16 @@ export const ScrollableDialogContent = ({
     <DialogHeader
       className={cn("shrink-0 pl-6 pr-16 pt-5 pb-4", headerClassName)}
     >
-      <DialogTitle className={cn("m-0", titleClassName)}>{title}</DialogTitle>
+      {titleStart == null ? (
+        <DialogTitle className={cn("m-0", titleClassName)}>{title}</DialogTitle>
+      ) : (
+        <div className="flex items-center gap-3">
+          {titleStart}
+          <DialogTitle className={cn("m-0", titleClassName)}>
+            {title}
+          </DialogTitle>
+        </div>
+      )}
       {description != null && (
         <DialogDescription className="sr-only">{description}</DialogDescription>
       )}

@@ -1,3 +1,4 @@
+import type { ShowKanji } from "@/components/dependent/routing/popover-actions-context";
 import { useResolvedComponent } from "@/components/sections/KanjiDetails/use-resolved-component";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +26,9 @@ export const KanjiKeywordTileContent = ({
       <span
         lang="ja"
         className={cn(
-          "text-5xl leading-none kanji-font",
+          "flex items-center justify-center text-5xl leading-none size-[4.5rem] kanji-font",
           boxed &&
-            "flex items-center justify-center transition-colors border-2 border-dotted size-[4.5rem] rounded-2xl group-hover:border-solid group-hover:border-neon-accent group-data-[state=open]:border-solid group-data-[state=open]:border-neon-accent"
+            "transition-colors border-2 border-dotted rounded-2xl group-hover:border-solid group-hover:border-neon-accent group-data-[state=open]:border-solid group-data-[state=open]:border-neon-accent"
         )}
       >
         {kanji}
@@ -39,9 +40,29 @@ export const KanjiKeywordTileContent = ({
   );
 };
 
+/** In a game: a boxed tile that opens the kanji's info modal. */
+export const KanjiInfoTile = ({
+  kanji,
+  keyword,
+  onShowKanji,
+}: {
+  kanji: string;
+  keyword: string;
+  onShowKanji: ShowKanji;
+}) => (
+  <button
+    type="button"
+    className={cn(cnKanjiKeywordTile, "group")}
+    aria-label={`More about ${kanji}: ${keyword}`}
+    onClick={() => onShowKanji(kanji, keyword)}
+  >
+    <KanjiKeywordTileContent kanji={kanji} boxed />
+  </button>
+);
+
 /**
  * A kanji with its keyword underneath and no box, badge or hover: nothing to
- * tap. For games, where a kanji must not lead out of the round.
+ * tap. For a kanji the app has no information on, next to `KanjiInfoTile`s.
  */
 export const KanjiKeywordTile = ({ kanji }: { kanji: string }) => (
   <div className={cnKanjiKeywordTile}>

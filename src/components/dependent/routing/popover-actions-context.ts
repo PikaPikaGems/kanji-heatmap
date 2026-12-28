@@ -10,3 +10,13 @@ import { createContext, useContext } from "react";
 export const PopoverActionsContext = createContext(true);
 
 export const usePopoverActions = () => useContext(PopoverActionsContext);
+
+export type ShowKanji = (kanji: string, keyword: string) => void;
+
+/**
+ * Inside a game's modal: swaps that modal for a kanji's info modal, so a
+ * kanji tapped in it never opens a second modal on top. Null outside one.
+ */
+export const ShowKanjiContext = createContext<ShowKanji | null>(null);
+
+export const useShowKanji = () => useContext(ShowKanjiContext);
