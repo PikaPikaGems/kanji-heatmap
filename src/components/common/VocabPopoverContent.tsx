@@ -12,6 +12,8 @@ import { openWordExplain } from "@/lib/ai-explain/word-explain-dialog";
 import { useCurrentOwner } from "@/lib/engine/content-owner";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
+import { markUnofficialReadings } from "@/lib/kanji/anchor-words";
+import { useWordTags } from "@/providers/kanji-representative-word-hooks";
 import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
 import {
   type ShowKanji,
@@ -171,6 +173,8 @@ export const VocabPopoverContent = ({
   const indonesianGloss = useIndonesianGloss(word);
   const definition = indonesianGloss ?? englishDefinition;
   const definitionLoading = englishLoading && indonesianGloss == null;
+  const tags = useWordTags(word)?.tags ?? [];
+  const reading = markUnofficialReadings(kana ?? "", tags);
   const [showAllLinks, setShowAllLinks] = useState(false);
   const maxLinks = 6;
   const canSeeAllLinks = vocabExternalLinks.length <= maxLinks;
@@ -199,7 +203,7 @@ export const VocabPopoverContent = ({
             {definition && (
               <div className="animate-fade-in-fast">
                 <ExpandableGloss
-                  definition={`${kana ?? ""} ${kana ? "・" : ""} ${definition}`}
+                  definition={`${reading} ${kana ? "・" : ""} ${definition}`}
                   maxLen={120}
                 />
               </div>
