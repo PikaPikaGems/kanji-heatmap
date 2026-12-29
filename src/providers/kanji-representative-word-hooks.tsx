@@ -76,8 +76,21 @@ export const useAnchorWordKanji = (word: string): string | null => {
   return owner ?? null;
 };
 
-/** Until `loaded`, only the main word and its readings are known (no secondary word yet). */
-export type LoadingAnchorWords = KanjiAnchorWords & { loaded: boolean };
+/**
+ * Until "loaded", only the main word and its readings are known (no secondary
+ * word yet). "failed" stays that way: the word files couldn't be read.
+ */
+export type LoadingAnchorWords = KanjiAnchorWords & {
+  status: "loading" | "loaded" | "failed";
+};
+
+/** An anchor word before its details arrive: the word and maybe its readings. */
+const toUnloadedAnchorWord = (word: string, reading: string) =>
+  withFrequencyTags(
+    toAnchorWordBasics(word, reading, undefined),
+    undefined,
+    undefined
+  );
 
 /**
  * A kanji's anchor words with their glosses, tags, ranks and tiers. The main
@@ -91,7 +104,7 @@ export const useKanjiAnchorWords = (
   const ready = useIsKanjiWorkerReady();
   const base = useKanjiRepresentativeWord(kanji);
 
-  const { data } = useWorkerQuery<KanjiAnchorWords | null>(
+  const { data, status } = useWorkerQuery<KanjiAnchorWords | null>(
     ready && base != null
       ? () => requestWorker({ type: "kanji-anchor-words", payload: kanji })
       : null,
@@ -101,17 +114,30 @@ export const useKanjiAnchorWords = (
 
   if (base == null) return null;
   if (data != null && data.main.word === base.word) {
-    return { ...data, loaded: true };
+    return { ...data, status: "loaded" };
   }
   return {
-    main: withFrequencyTags(
-      toAnchorWordBasics(base.word, base.reading, undefined),
-      undefined,
-      undefined
-    ),
+    main: toUnloadedAnchorWord(base.word, base.reading),
     secondary: null,
-    loaded: false,
+    status: status === "error" ? "failed" : "loading",
   };
+};
+
+/**
+ * `useKanjiAnchorWords` for a surface with a loading state of its own: while
+ * loading, the secondary word is there too (the anchor index has it, but not
+ * its readings), so nothing appears later. "no-index" until the anchor index
+ * has loaded; null for a kanji without an anchor word.
+ */
+export const useAnchorWordsForDetails = (
+  kanji: string
+): LoadingAnchorWords | "no-index" | null => {
+  const getAnchors = useGetAnchorIndexFn();
+  const anchors = useKanjiAnchorWords(kanji);
+  if (getAnchors == null) return "no-index";
+  const secondary = getAnchors(kanji)?.secondary;
+  if (anchors?.status !== "loading" || !secondary) return anchors;
+  return { ...anchors, secondary: toUnloadedAnchorWord(secondary, "") };
 };
 
 /**

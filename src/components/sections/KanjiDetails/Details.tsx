@@ -29,6 +29,7 @@ import { KanjiWordStatusActions } from "./KanjiWordStatusActions";
 import { StudyNotesAccordion } from "./StudyNotesAccordion";
 import { SingleColumnViewSwitch } from "./SingleColumnViewSwitch";
 import { useSingleColumnView } from "@/hooks/use-single-column-view";
+import { useDrawerOpensAtMastery } from "@/hooks/use-open-at-mastery";
 import { cn } from "@/lib/utils";
 import { YourProgressAccordion } from "./YourProgressAccordion";
 import { StrokeAnimationLoadingScreen } from "./StrokeAnimationLoadingScreen";
@@ -178,6 +179,10 @@ export const KanjiDetails = ({
   const getInfo = useGetKanjiInfoFn();
   const [aiSettings] = useAiExplainSettings();
   const [singleColumn] = useSingleColumnView();
+  // As it was when the drawer opened: changing the setting (or the page) under
+  // an open drawer must not close or move what the user is reading.
+  const opensAtMastery = useDrawerOpensAtMastery();
+  const [startAtMastery] = useState(opensAtMastery);
 
   if (getInfo == null) {
     return <BasicLoading />;
@@ -189,11 +194,17 @@ export const KanjiDetails = ({
     <div className="py-2 mx-2">
       <KanjiWordStatusActions kanji={kanji} />
       <div className={cn("relative p-0 m-0", !singleColumn && "md:hidden")}>
-        <SimpleAccordion trigger={`${kanji} Reference Card`} defaultOpen={true}>
+        <SimpleAccordion
+          trigger={`${kanji} Reference Card`}
+          defaultOpen={!startAtMastery}
+        >
           {smallScreenNode}
         </SimpleAccordion>
       </div>
-      <SimpleAccordion trigger={"General Information"} defaultOpen={true}>
+      <SimpleAccordion
+        trigger={"General Information"}
+        defaultOpen={!startAtMastery}
+      >
         <General kanji={kanji} />
       </SimpleAccordion>
       <StrokeOrderAccordion kanji={kanji} />
@@ -242,7 +253,7 @@ export const KanjiDetails = ({
         </SimpleAccordion>
       )}
       <StudyNotesAccordion kanji={kanji} />
-      <YourProgressAccordion kanji={kanji} />
+      <YourProgressAccordion kanji={kanji} startHere={startAtMastery} />
       <SimpleAccordion trigger={"Frequency Ranks"}>
         <FrequencyInfo freqRankInfo={data?.frequency} kanji={kanji} />
       </SimpleAccordion>
