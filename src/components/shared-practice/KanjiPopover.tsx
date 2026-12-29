@@ -96,7 +96,9 @@ export const KanjiPopover = ({
             {kanji}
           </button>
         }
-        contentClassName="w-auto min-w-28 max-w-[min(21rem,calc(100vw-1.5rem))] p-0"
+        // One fixed width, so switching a reading to romaji can't resize it:
+        // room for four 4-digit frequency badges in their widest style.
+        contentClassName="w-[min(20rem,calc(100vw-2rem))] p-0"
         content={
           <div className="flex flex-col items-center p-4 text-center">
             {/* The same badges as the kanji drawer's general information. */}
@@ -117,9 +119,10 @@ export const KanjiPopover = ({
             <div className="w-full mt-3">
               <KanjiReadingBadges kanji={kanji} />
             </div>
-            {/* Its frequency ranks, as on the kanji card. */}
+            {/* Its frequency ranks, as on the kanji card. They may use some of
+                the side padding, to stay on one row on small phones. */}
             {frequency && (
-              <div className="mt-2">
+              <div className="mt-2 -mx-3">
                 <FrequencyBadges frequency={frequency} />
               </div>
             )}

@@ -6,9 +6,8 @@ export const MasteryMetricBadge = () => {
   const [metric] = useHeatmapMetric();
 
   return (
-    // Absolute like the item count badge, so it never joins the ControlBar
-    // flex row; it sits at the opposite (right) end of the same line.
-    <div className="absolute top-[50px] right-1 px-2 text-xs font-extrabold bg-opacity-75 border rounded-lg bg-background">
+    // The item count badge keeps its width; this one is cut short if needed.
+    <div className="min-w-0 truncate px-2 text-xs font-extrabold bg-opacity-75 border rounded-lg bg-background">
       {getHeatmapMetricLabel(metric)}
     </div>
   );

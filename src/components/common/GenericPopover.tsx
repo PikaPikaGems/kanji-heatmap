@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/popover";
 import { SmallUnexpectedErrorFallback } from "../error/SmallUnexpectedErrorFallback";
 import { ErrorBoundary } from "../error";
-import { cn } from "@/lib/utils";
 
 export const GenericPopover = ({
   trigger,
@@ -16,6 +15,7 @@ export const GenericPopover = ({
   showArrow = true,
   modal = false,
   focusOnOpen = true,
+  heightAllowance = "1rem",
   open,
   onOpenChange,
 }: {
@@ -31,6 +31,11 @@ export const GenericPopover = ({
   modal?: boolean;
   /** When false, opening leaves focus where it was instead of moving to the first button inside. */
   focusOnOpen?: boolean;
+  /**
+   * Room the height cap leaves for the box's own padding and border. Too much,
+   * and a popover that just fits still scrolls, cutting off its last pixels.
+   */
+  heightAllowance?: string;
   /** Pass both for a controlled popover; omit for uncontrolled. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -39,23 +44,23 @@ export const GenericPopover = ({
     <Popover modal={modal} open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
-        className={cn("flex flex-col", contentClassName)}
-        // A long popover (the radical popover's details) can be taller than
-        // the space beside its trigger; scroll inside it instead of running
-        // off the screen. The cap is on the whole box, its padding and border
-        // included, at the space Radix says is available (2px less, so
-        // rounding never makes it overflow and flip), but never under half
-        // the screen: a cap at a small space would always "fit", so the
-        // popover would never flip to the roomier side when it grows.
-        style={{
-          maxHeight:
-            "max(calc(var(--radix-popover-content-available-height) - 2px), 50dvh)",
-        }}
+        className={contentClassName}
         collisionPadding={16}
         onOpenAutoFocus={focusOnOpen ? undefined : (e) => e.preventDefault()}
       >
         {showArrow && <PopoverCardArrow />}
-        <div className="min-h-0 overflow-y-auto">
+        {/* A long popover (the radical popover's details) can be taller than
+            the space beside its trigger; scroll inside it instead of running
+            off the screen. The cap is the space Radix says is available
+            (minus heightAllowance), but never under half the screen: a cap
+            at a small space would always "fit", so the popover would never
+            flip to the roomier side when it grows. */}
+        <div
+          className="overflow-y-auto"
+          style={{
+            maxHeight: `max(calc(var(--radix-popover-content-available-height) - ${heightAllowance}), 50dvh)`,
+          }}
+        >
           <ErrorBoundary
             fallback={
               <div className="p-4">
