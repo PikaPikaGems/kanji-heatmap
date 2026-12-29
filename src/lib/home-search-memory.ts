@@ -1,10 +1,10 @@
 import { URL_PARAMS } from "@/lib/settings/url-params";
 
 /**
- * `/` and `/mastery` share one search, sort and filter (their URL params);
- * every other param (`bg-src`, `open`, …) stays with the page that set it.
+ * These pages share one search, sort and filter (their URL params); every
+ * other param (`bg-src`, `open`, …) stays with the page that set it.
  */
-export const SEARCH_SHARING_PAGES = ["/", "/mastery"];
+export const SEARCH_SHARING_PAGES = ["/", "/mastery", "/bookmarks/edit"];
 
 const collectParamNames = (value: string | object): string[] =>
   typeof value === "string"

@@ -279,9 +279,9 @@ export const MasteryPanels = ({
   const visible = picked.length > 0 ? picked : available;
   const isVisible = (cardType: CardType) => visible.includes(cardType);
 
-  const onShownChange = (changed: CardType, checked: boolean) => {
+  const onShownChange = (checked: CardType[]) => {
     for (const cardType of available) {
-      setShown(cardType, cardType === changed ? checked : isVisible(cardType));
+      setShown(cardType, checked.includes(cardType));
     }
   };
 
@@ -299,7 +299,6 @@ export const MasteryPanels = ({
           secondaryReading: isVisible("secondaryReading"),
         }}
         onChange={onShownChange}
-        lastTitle="At least one card stays shown"
         className="px-1 mb-4"
       />
       <div

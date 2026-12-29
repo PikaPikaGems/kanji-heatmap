@@ -29,7 +29,7 @@ export const ListScreenLayout = ({
                 overlap. Absolute so it never joins the ControlBar flex row
                 and squeezes the sort/presentation icon buttons out of view.
                 It hangs over the tiles, so taps between badges go through. */}
-            <div className="absolute top-[50px] left-2 right-1 flex justify-between gap-2 pointer-events-none [&>*]:pointer-events-auto">
+            <div className="absolute top-[48px] left-2 right-1 flex justify-between gap-2 pointer-events-none [&>*]:pointer-events-auto">
               {badge}
             </div>
           </ErrorBoundary>

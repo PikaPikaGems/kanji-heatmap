@@ -39,7 +39,7 @@ const GRID_COLUMNS_CN = [
 export const MasteryBars = ({
   metric,
   shownKinds,
-  onKindChange,
+  onKindsChange,
   pile,
   allKanji,
   getInfo,
@@ -47,7 +47,7 @@ export const MasteryBars = ({
 }: {
   metric: MasteryMetric;
   shownKinds: MasteryKindFilter;
-  onKindChange: (kind: MasteryCardKind, checked: boolean) => void;
+  onKindsChange: (checked: MasteryCardKind[]) => void;
   pile: readonly ReviewPileItemView[];
   allKanji: readonly string[];
   getInfo: GetBasicKanjiInfo;
@@ -76,7 +76,7 @@ export const MasteryBars = ({
           className="text-center text-balance"
         />
       </div>
-      <MasteryKindFilters shown={shownKinds} onChange={onKindChange} />
+      <MasteryKindFilters shown={shownKinds} onChange={onKindsChange} />
       <div
         key={`${showJouyou ? "jouyou" : "jlpt"}-${kinds.join("-")}`}
         className={`grid gap-3 animate-fade-in-fast ${GRID_COLUMNS_CN[kinds.length]}`}

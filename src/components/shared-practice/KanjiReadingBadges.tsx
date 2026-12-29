@@ -26,11 +26,17 @@ const withoutRendaku = (readings: string[]) =>
     (r, i) => readings.findIndex((o) => unvoiced(o) === unvoiced(r)) === i
   );
 
+type Reading = {
+  kana: string;
+  official: boolean;
+  phonetic: boolean;
+};
+
 /**
  * Two readings and a "+N" badge that shows the rest (all of them when
- * there are three or fewer): onyomi first, then kunyomi, without rendaku
- * repeats. Each is a KanjiReadingBadge: dashed when the jōyō table doesn't
- * list it, lime when the phonetic component gives it.
+ * there are three or fewer): official ones first, each group onyomi then
+ * kunyomi, without rendaku repeats. Each is a KanjiReadingBadge: dashed when
+ * the jōyō table doesn't list it, lime when the phonetic component gives it.
  */
 export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
   const general = useKanjiInfo(kanji, "general")
@@ -41,19 +47,30 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
 
   if (general == null) return null;
 
-  const allOnyomi = withoutRendaku(general.allOn);
-  const allKunyomi = withoutRendaku(general.allKun);
-  // "+N" only saves a badge when it hides at least two readings.
-  const hasMore = allOnyomi.length + allKunyomi.length > COLLAPSED_READINGS + 1;
-  const collapsed = hasMore && !showAll;
-  const onyomi = collapsed ? allOnyomi.slice(0, COLLAPSED_READINGS) : allOnyomi;
-  const kunyomi = collapsed
-    ? allKunyomi.slice(0, COLLAPSED_READINGS - onyomi.length)
-    : allKunyomi;
-  const hiddenCount =
-    allOnyomi.length + allKunyomi.length - onyomi.length - kunyomi.length;
+  const readings: Reading[] = [
+    ...withoutRendaku(general.allOn).map((on) => ({
+      kana: on,
+      official: general.officialOn.includes(on),
+      phonetic: isPhonetic(on),
+    })),
+    ...withoutRendaku(general.allKun).map((kun) => ({
+      kana: kun,
+      official: general.officialKun.includes(kun),
+      phonetic: false,
+    })),
+  ];
+  if (readings.length === 0) return null;
 
-  if (onyomi.length === 0 && kunyomi.length === 0) return null;
+  const officialFirst = [
+    ...readings.filter((reading) => reading.official),
+    ...readings.filter((reading) => !reading.official),
+  ];
+  // "+N" only saves a badge when it hides at least two readings.
+  const collapsed = readings.length > COLLAPSED_READINGS + 1 && !showAll;
+  const visible = collapsed
+    ? officialFirst.slice(0, COLLAPSED_READINGS)
+    : officialFirst;
+  const hiddenCount = readings.length - visible.length;
 
   return (
     // Keyed so the full list fades in when "+N" opens it.
@@ -64,20 +81,12 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
         showAll && "animate-fade-in-fast"
       )}
     >
-      {onyomi.map((on) => (
+      {visible.map(({ kana, official, phonetic }) => (
         <KanjiReadingBadge
-          key={on}
-          kana={on}
-          official={general.officialOn.includes(on)}
-          phonetic={isPhonetic(on)}
-          className="m-0.5 px-2 py-0.5 sm:py-0.5 text-base sm:text-base"
-        />
-      ))}
-      {kunyomi.map((kun) => (
-        <KanjiReadingBadge
-          key={kun}
-          kana={kun}
-          official={general.officialKun.includes(kun)}
+          key={kana}
+          kana={kana}
+          official={official}
+          phonetic={phonetic}
           className="m-0.5 px-2 py-0.5 sm:py-0.5 text-base sm:text-base"
         />
       ))}

@@ -16,7 +16,7 @@ const BookmarksLink = () => {
     <Link
       href={href}
       aria-label={`${count} Bookmarked: edit bookmarks`}
-      className="inline-flex items-center gap-1 px-2 text-xs font-extrabold text-green-500 transition-colors border rounded-lg border-green-500/50 bg-background hover:text-cyan-600 hover:border-cyan-600 dark:hover:text-neon-accent dark:hover:border-neon-accent"
+      className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-extrabold text-green-500 transition-colors border rounded-full border-green-500/50 bg-background hover:text-cyan-600 hover:border-cyan-600 dark:hover:text-neon-accent dark:hover:border-neon-accent"
     >
       <Bookmark className="fill-current size-3" aria-hidden="true" />
       {count}
@@ -47,7 +47,7 @@ const ItemsCountLayout = ({
   return (
     <div className="flex gap-2 shrink-0">
       {count != null ? (
-        <div className="px-2 text-xs font-extrabold bg-opacity-75 border rounded-lg bg-background">
+        <div className="px-2 py-0.5 text-xs font-extrabold bg-opacity-75 border rounded-full bg-background">
           {page && (
             <span
               role="img"

@@ -19,10 +19,14 @@ import { MasteryTopLists } from "./MasteryTopLists";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { Accordion } from "@/components/ui/accordion";
 import { cnWarningText } from "@/lib/generic-cn";
-import type { MasteryMetric } from "@/lib/engine/mastery-metrics";
+import type {
+  MasteryCardKind,
+  MasteryMetric,
+} from "@/lib/engine/mastery-metrics";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks";
 import type { MasteryKindFilter } from "./MasteryKindFilters";
+import { MASTERY_CARD_KINDS } from "./mastery-tally";
 
 // The top lists' tiles link `?open=<kanji>`, which opens the drawer here.
 const KanjiDrawerGlobal = lazy(
@@ -76,6 +80,11 @@ export const KanjiMasteryBody = () => {
   );
   // Saved before Reading II existed: its key is missing, so it shows.
   const shownKinds = { ...ALL_KINDS_SHOWN, ...savedKinds };
+  const onKindsChange = (checked: MasteryCardKind[]) => {
+    for (const kind of MASTERY_CARD_KINDS) {
+      setShownKind(kind, checked.includes(kind));
+    }
+  };
   const getAnchor = useGetAnchorIndexFn();
 
   if (loggedIn && pile.status === "failed") {
@@ -122,7 +131,7 @@ export const KanjiMasteryBody = () => {
             <MasteryBars
               metric={metric}
               shownKinds={shownKinds}
-              onKindChange={setShownKind}
+              onKindsChange={onKindsChange}
               pile={rows}
               allKanji={allKanji}
               getInfo={getInfo}

@@ -2,11 +2,12 @@ import { useId } from "react";
 import {
   ACTIVITY_KIND_GROUPS,
   ACTIVITY_KIND_FILTER_LABELS,
-  ActivityKind,
+  ALL_ACTIVITY_KINDS,
   ActivityKindFilters,
 } from "@/lib/activity";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { toggleOrAll } from "@/lib/toggle-or-all";
 
 const KindCheckbox = ({
   id,
@@ -17,14 +18,10 @@ const KindCheckbox = ({
   id: string;
   label: string;
   checked: boolean;
-  onChange: (checked: boolean) => void;
+  onChange: () => void;
 }) => (
   <div className="flex items-center gap-2">
-    <Checkbox
-      id={id}
-      checked={checked}
-      onCheckedChange={(v) => onChange(v === true)}
-    />
+    <Checkbox id={id} checked={checked} onCheckedChange={onChange} />
     <Label htmlFor={id} className="text-xs font-semibold cursor-pointer">
       {label}
     </Label>
@@ -33,16 +30,18 @@ const KindCheckbox = ({
 
 /**
  * The heatmap's activity checkboxes in groups like the practice menu's
- * (Kanji Mastery, with Items Added, and Practice Games).
+ * (Kanji Mastery, with Items Added, and Practice Games). Unchecking the last
+ * one of both groups checks them all again.
  */
 export const ActivityKindFiltersRow = ({
   filters,
   onChange,
 }: {
   filters: ActivityKindFilters;
-  onChange: (kind: ActivityKind, checked: boolean) => void;
+  onChange: (filters: ActivityKindFilters) => void;
 }) => {
   const idBase = useId();
+  const checked = ALL_ACTIVITY_KINDS.filter((kind) => filters[kind]);
   return (
     <div className="flex flex-col items-center gap-3">
       {ACTIVITY_KIND_GROUPS.map(({ heading, kinds }) => (
@@ -57,7 +56,14 @@ export const ActivityKindFiltersRow = ({
                 id={`${idBase}-${kind}`}
                 label={ACTIVITY_KIND_FILTER_LABELS[kind]}
                 checked={filters[kind]}
-                onChange={(checked) => onChange(kind, checked)}
+                onChange={() => {
+                  const next = toggleOrAll(ALL_ACTIVITY_KINDS, checked, kind);
+                  onChange(
+                    Object.fromEntries(
+                      ALL_ACTIVITY_KINDS.map((k) => [k, next.includes(k)])
+                    ) as ActivityKindFilters
+                  );
+                }}
               />
             ))}
           </div>
