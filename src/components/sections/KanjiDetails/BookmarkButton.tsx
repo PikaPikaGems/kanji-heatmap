@@ -22,14 +22,17 @@ const pillCn = (bookmarked: boolean) =>
       : "border border-dashed border-foreground/50 text-muted-foreground hover:text-foreground"
   }`;
 
-/** The pill's icon and text: the bookmark is filled in once bookmarked. */
+/**
+ * The pill's icon and text: the bookmark is filled in once bookmarked. The ⭐️
+ * marks a premium feature; it is not the bookmark's icon.
+ */
 const BookmarkLabel = ({ bookmarked }: { bookmarked: boolean }) => (
   <>
     <Bookmark
       className={cn("size-3", bookmarked && "fill-current")}
       aria-hidden="true"
     />
-    {bookmarked ? "Bookmarked" : "Bookmark"}
+    {bookmarked ? "Bookmarked" : "Bookmark ⭐️"}
   </>
 );
 

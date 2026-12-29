@@ -4,6 +4,7 @@ import type { GetBasicKanjiInfo } from "@/lib/kanji/kanji-worker-types";
 import { RecapTile } from "@/components/shared-practice/RecapTile";
 import { formatInterval } from "@/lib/engine/format-interval";
 import { ALL_CARD_TYPES, CARD_TYPE_LABELS } from "@/lib/engine/card-types";
+import { MEASURE_INTROS } from "@/lib/engine/mastery-heatmap-metrics";
 import { SubsectionAccordionItem } from "@/components/common/SubsectionAccordionItem";
 import { SegmentedTabsList } from "@/components/ui/segmented-tabs";
 import { Tabs } from "@/components/ui/tabs";
@@ -155,7 +156,7 @@ export const MasteryTopLists = ({
       pile={pile}
       getInfo={getInfo}
       title="Top 10 Least Stable"
-      about="Cards are ranked by stability, lowest first. The time below each card estimates how long after review it takes for recall to drop to 90%. Cards being relearned appear in Recent Mistakes instead."
+      about={`Cards are ranked by stability (the time below each card), lowest first. ${MEASURE_INTROS.stability} Cards being relearned appear in Recent Mistakes instead.`}
       cardsFor={leastStableCards}
       captionFor={(card) => formatInterval(card.stability * DAY_MS)}
       empty={(cardType) => ({
