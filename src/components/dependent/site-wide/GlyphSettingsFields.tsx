@@ -249,6 +249,19 @@ export const GlyphSettingsFields = () => {
         value={settings.minKanji}
         onChange={(minKanji) => setSetting("minKanji", minKanji)}
       />
+      <GlyphSettingSwitch
+        label="Show in-between glyphs"
+        description={
+          <>
+            <span className="whitespace-nowrap">宇 = 宀 + 二 + 亅.</span> 于 is
+            inside 宇, but it isn&apos;t one of our parts for any kanji.
+          </>
+        }
+        checked={settings.showInnerGlyphs}
+        onChange={(showInnerGlyphs) =>
+          setSetting("showInnerGlyphs", showInnerGlyphs)
+        }
+      />
       <GlyphSettingRadios
         label="Group by"
         options={GROUP_BY_OPTIONS}

@@ -23,6 +23,7 @@ export const GlyphScreenContent = ({
     directPartsOnly,
     mergeVariants,
     minKanji,
+    showInnerGlyphs,
     groupBy,
     showSoundHints,
     types,
@@ -43,6 +44,7 @@ export const GlyphScreenContent = ({
           directPartsOnly,
           mergeVariants,
           minKanji,
+          showInnerGlyphs,
           groupBy,
           ...types,
         ].join()}

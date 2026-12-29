@@ -19,15 +19,19 @@ const settingsSummary = ({
   directPartsOnly,
   mergeVariants,
   minKanji,
+  showInnerGlyphs,
 }: GlyphSettingsValues) => {
   const total = GLYPH_TYPE_ARR.length;
   const shown =
     types.length === total
       ? "All glyph types"
       : `${types.length} of ${total} glyph types`;
-  const others = [directPartsOnly, mergeVariants, minKanji > 1].filter(
-    Boolean
-  ).length;
+  const others = [
+    directPartsOnly,
+    mergeVariants,
+    minKanji > 1,
+    showInnerGlyphs,
+  ].filter(Boolean).length;
   return others > 0 ? `${shown} (+${others})` : shown;
 };
 
