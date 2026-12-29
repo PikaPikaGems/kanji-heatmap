@@ -10,7 +10,12 @@ import { PRACTICE_SESSION_SIZE } from "@/components/shared-practice/constants";
 import { copyForCode } from "@/lib/engine/engine-copy";
 import { ratingIntervalLabels } from "@/lib/engine/format-interval";
 import { refreshDueCounts } from "@/lib/engine/use-due-count";
+import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
 import { useEngineApi } from "@/lib/engine/use-engine-query";
+import {
+  useRememberEndScreen,
+  useRestoredEndScreen,
+} from "@/hooks/use-remembered-end-screen";
 import type { MasteryCard } from "./use-mastery-item-lookup";
 
 /** A card the user answered this round, with the rating it got. */
@@ -25,7 +30,8 @@ export type SaveFailure = {
   kanji: string;
   rating: FsrsRating;
   code: string;
-  at: Date;
+  /** Milliseconds, not a Date: it is saved as JSON with the end screen. */
+  at: number;
 };
 
 /**
@@ -58,6 +64,16 @@ export type MasteryState =
     };
 
 type ReviewedCount = { now: number; before: number };
+
+/** What the end screen needs to show again after a reload. */
+type EndedRound = {
+  /** Another account never sees this one's round. */
+  userId: string | null;
+  state: Extract<MasteryState, { status: "ended" }>;
+  results: MasteryResult[];
+  saveError: string | null;
+  saveFailures: SaveFailure[];
+};
 
 /**
  * Due cards fetched per round, to pick the round's cards from. More than one
@@ -93,10 +109,29 @@ export const useMasterySession = ({
   wordFor: ((kanji: string, cardType: CardType) => string | null) | null;
 }) => {
   const api = useEngineApi();
-  const [state, setState] = useState<MasteryState>({ status: "start" });
-  const [results, setResults] = useState<MasteryResult[]>([]);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [saveFailures, setSaveFailures] = useState<SaveFailure[]>([]);
+  const account = useSteadyAccountStatus();
+  const userId = account.kind === "active" ? account.userId : null;
+  const game = `mastery.${cardType}`;
+  const saved = useRestoredEndScreen<EndedRound>(game);
+  const restored = saved?.userId === userId ? saved : null;
+  const [state, setState] = useState<MasteryState>(
+    restored?.state ?? { status: "start" }
+  );
+  const [results, setResults] = useState<MasteryResult[]>(
+    restored?.results ?? []
+  );
+  const [saveError, setSaveError] = useState<string | null>(
+    restored?.saveError ?? null
+  );
+  const [saveFailures, setSaveFailures] = useState<SaveFailure[]>(
+    restored?.saveFailures ?? []
+  );
+
+  const ended: EndedRound | null =
+    state.status === "ended"
+      ? { userId, state, results, saveError, saveFailures }
+      : null;
+  useRememberEndScreen(game, ended);
 
   const queueRef = useRef<{ cards: DueCard[]; next: number }>({
     cards: [],
@@ -113,7 +148,9 @@ export const useMasterySession = ({
   const runRef = useRef(0);
   const closedRef = useRef(false);
   // Read when a round ends, never rendered from directly.
-  const reviewedRef = useRef<ReviewedCount>({ now: 0, before: 0 });
+  const reviewedRef = useRef<ReviewedCount>(
+    restored?.state.reviewed ?? { now: 0, before: 0 }
+  );
 
   // Effect needed: cancels the open review handle when the screen unmounts
   // (navigation), where no event handler runs.
@@ -257,7 +294,7 @@ export const useMasterySession = ({
       setSaveError(copyForCode(result.error.code));
       setSaveFailures((prev) => [
         ...prev,
-        { kanji: item.kanji, rating, code: result.error.code, at: new Date() },
+        { kanji: item.kanji, rating, code: result.error.code, at: Date.now() },
       ]);
     })();
   };

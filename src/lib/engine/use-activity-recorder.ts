@@ -46,16 +46,19 @@ const errorForCode = (code: string): SaveError => {
  * account is active, and a write the account can't take right now is not
  * attempted. Either way `saveError` says why that round's end screen shows
  * "Not saved" (null when it saved, or when logged out, which
- * ProgressNotSavedNotice words itself).
+ * ProgressNotSavedNotice words itself). `restoredError` is the `saveError` of
+ * an end screen brought back after a reload.
  */
-export const useActivityRecorder = () => {
+export const useActivityRecorder = (restoredError: SaveError | null = null) => {
   const account = useAccountStatus();
   const blocker = useWriteBlocker();
   const api = useEngineApi();
   const startedAtRef = useRef(Date.now());
   // Counts rounds so a late answer never shows on a later round.
   const [round, setRound] = useState(0);
-  const [failure, setFailure] = useState<SaveFailure | null>(null);
+  const [failure, setFailure] = useState<SaveFailure | null>(
+    restoredError && { round: 0, error: restoredError }
+  );
 
   const startRound = () => {
     startedAtRef.current = Date.now();

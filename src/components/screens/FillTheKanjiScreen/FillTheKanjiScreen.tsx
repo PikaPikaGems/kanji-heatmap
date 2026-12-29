@@ -4,7 +4,14 @@ import { useAllSetBatchStats } from "@/hooks/use-all-set-batch-stats";
 import { PracticeShell } from "@/components/shared-practice";
 import KanjiDrawerGlobal from "@/components/screens/ListScreen/Drawer/KanjiDrawerGlobal";
 import { fillTheKanjiPageMeta } from "@/lib/pages/practice-pages";
-import { useActivityRecorder } from "@/lib/engine/use-activity-recorder";
+import {
+  type SaveError,
+  useActivityRecorder,
+} from "@/lib/engine/use-activity-recorder";
+import {
+  useRememberEndScreen,
+  useRestoredEndScreen,
+} from "@/hooks/use-remembered-end-screen";
 import {
   batchLabel,
   isValidBatch,
@@ -21,20 +28,47 @@ import { useFillTheKanjiSettings } from "./use-fill-the-kanji-settings";
 
 type Phase = "initial" | "playing" | "ended";
 
+/** What the end screen needs to show again after a reload. */
+type EndedBatch = {
+  setId: string;
+  batch: number;
+  progress: number;
+  results: ItemResult[];
+  saveError: SaveError | null;
+};
+
+const GAME = "fill_the_kanji";
+
 const FillTheKanjiScreen = () => {
   useHtmlDocumentTitle(fillTheKanjiPageMeta.heading);
 
-  const { settings, setId, batch, selectBatch } = useFillTheKanjiSettings();
-  const recorder = useActivityRecorder();
+  const { settings, setId, batch, selectBatch, linksElsewhere } =
+    useFillTheKanjiSettings();
+  const saved = useRestoredEndScreen<EndedBatch>(GAME);
+  // A link to another batch opens that one, not the last one's results.
+  const [restored] = useState(
+    saved?.setId === setId && saved.batch === batch && !linksElsewhere
+      ? saved
+      : null
+  );
+  const recorder = useActivityRecorder(restored?.saveError);
   const allStats = useAllSetBatchStats();
-  const [phase, setPhase] = useState<Phase>("initial");
-  const [progress, setProgress] = useState(0);
-  const [results, setResults] = useState<ItemResult[] | null>(null);
+  const [phase, setPhase] = useState<Phase>(restored ? "ended" : "initial");
+  const [progress, setProgress] = useState(restored?.progress ?? 0);
+  const [results, setResults] = useState<ItemResult[] | null>(
+    restored?.results ?? null
+  );
   // Bumped per start so "Retry Mistakes" remounts the game with new blanks.
   const [playKey, setPlayKey] = useState(0);
   // Sentences being retried; null while playing a full batch. A retry isn't
   // a batch attempt, so it isn't recorded in the stats.
   const [retryJp, setRetryJp] = useState<string[] | null>(null);
+
+  const ended: EndedBatch | null =
+    phase === "ended" && results
+      ? { setId, batch, progress, results, saveError: recorder.saveError }
+      : null;
+  useRememberEndScreen(GAME, ended);
 
   const headerProgress =
     phase === "initial"

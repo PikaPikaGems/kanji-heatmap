@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSetOpenedParam } from "@/hooks/routing-hooks";
-import { useActivityRecorder } from "@/lib/engine/use-activity-recorder";
+import {
+  useRememberEndScreen,
+  useRestoredEndScreen,
+} from "@/hooks/use-remembered-end-screen";
+import {
+  type SaveError,
+  useActivityRecorder,
+} from "@/lib/engine/use-activity-recorder";
 import {
   practiceRoundRecord,
   type PracticeActivityType,
@@ -9,6 +16,18 @@ import { runCardId, writeSavedRun } from "./saved-run";
 import { PracticeItem } from "./types";
 
 export type PracticeSessionPhase = "initial" | "loading" | "playing" | "ended";
+
+/** What the end screen needs to show again, and to go on with the run. */
+type EndedPracticeRound<TResult> = {
+  progress: number;
+  deck: PracticeItem[];
+  dealt: { cursor: number; roundStart: number };
+  results: TResult[];
+  runResults: TResult[];
+  hasMore: boolean;
+  filtersKey: string;
+  saveError: SaveError | null;
+};
 
 /**
  * Shared practice-session state machine used by the recognition and
@@ -37,22 +56,47 @@ export const usePracticeSession = <
   onSessionStart?: () => void;
   onGoToInitial?: () => void;
 }) => {
-  const [phase, setPhase] = useState<PracticeSessionPhase>("initial");
-  const [progress, setProgress] = useState(0);
-  const [deck, setDeck] = useState<PracticeItem[]>([]);
+  const restored =
+    useRestoredEndScreen<EndedPracticeRound<TResult>>(activityType);
+  const [phase, setPhase] = useState<PracticeSessionPhase>(
+    restored ? "ended" : "initial"
+  );
+  const [progress, setProgress] = useState(restored?.progress ?? 0);
+  const [deck, setDeck] = useState<PracticeItem[]>(restored?.deck ?? []);
   // How many deck items have been dealt into rounds, now and when this round
   // started (the progress bar counts up from one to the other).
-  const [dealt, setDealt] = useState({ cursor: 0, roundStart: 0 });
+  const [dealt, setDealt] = useState(
+    restored?.dealt ?? { cursor: 0, roundStart: 0 }
+  );
   const { cursor } = dealt;
   const [sessionItems, setSessionItems] = useState<PracticeItem[]>([]);
   const [sessionKey, setSessionKey] = useState(0);
-  const [results, setResults] = useState<TResult[] | null>(null);
-  const [runResults, setRunResults] = useState<TResult[]>([]);
-  const [hasMore, setHasMore] = useState(true);
+  const [results, setResults] = useState<TResult[] | null>(
+    restored?.results ?? null
+  );
+  const [runResults, setRunResults] = useState<TResult[]>(
+    restored?.runResults ?? []
+  );
+  const [hasMore, setHasMore] = useState(restored?.hasMore ?? true);
   const setOpenedKanji = useSetOpenedParam();
-  const recorder = useActivityRecorder();
-  // The run's filters, for saving it; set when a run starts, never rendered.
-  const filtersKeyRef = useRef("");
+  const recorder = useActivityRecorder(restored?.saveError);
+  // The run's filters, for saving it; set when a run starts.
+  const [filtersKey, setFiltersKey] = useState(restored?.filtersKey ?? "");
+
+  const ended: EndedPracticeRound<TResult> | null =
+    phase === "ended" && results
+      ? {
+          progress,
+          deck,
+          dealt,
+          results,
+          runResults,
+          hasMore,
+          filtersKey,
+          saveError: recorder.saveError,
+        }
+      : null;
+  useRememberEndScreen(activityType, ended);
 
   // Effect needed: syncs the external ?open= URL param — the kanji drawer is
   // only allowed on the end screen, and this also clears a stale param when
@@ -104,15 +148,19 @@ export const usePracticeSession = <
    */
   const startGame = (
     builtDeck: PracticeItem[],
-    filtersKey: string,
+    newFiltersKey: string,
     startAt = 0
   ) => {
     onSessionStart?.();
     setRunResults([]);
     setHasMore(true);
-    filtersKeyRef.current = filtersKey;
+    setFiltersKey(newFiltersKey);
     const kanji = builtDeck.map((item) => runCardId(activityType, item));
-    writeSavedRun(activityType, { filtersKey, kanji, cursor: startAt });
+    writeSavedRun(activityType, {
+      filtersKey: newFiltersKey,
+      kanji,
+      cursor: startAt,
+    });
     const chunk = builtDeck.slice(startAt, startAt + sessionSize);
     play(chunk, startAt + chunk.length, startAt, builtDeck);
   };
@@ -130,7 +178,7 @@ export const usePracticeSession = <
       activityType,
       moreLeft
         ? {
-            filtersKey: filtersKeyRef.current,
+            filtersKey,
             kanji: deck.map((item) => runCardId(activityType, item)),
             cursor,
           }
