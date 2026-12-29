@@ -18,6 +18,11 @@ export type GlyphSettings = {
    * counts itself, as in `matches`. Never changes the search results.
    */
   minKanji: 1 | 2 | 3;
+  /**
+   * Also lists glyphs that no kanji splits into (于: 宇 is 宀 二 亅). They are
+   * only names in the parts graph. Never changes the search results.
+   */
+  showInnerGlyphs: boolean;
   /** How the drawer lists the glyphs; never changes the search results. */
   groupBy: GlyphGroupBy;
   /** Gives sound hints a lime border; never changes the search results. */
@@ -29,6 +34,7 @@ export const DEFAULT_GLYPH_SETTINGS: GlyphSettings = {
   directPartsOnly: false,
   mergeVariants: false,
   minKanji: 1,
+  showInnerGlyphs: false,
   groupBy: "type",
   showSoundHints: false,
   types: [...GLYPH_TYPE_ARR],
@@ -81,7 +87,7 @@ export const countGlyphs = (
   drawer: GlyphDrawerEntry[],
   settings: Pick<
     GlyphSettings,
-    "directPartsOnly" | "mergeVariants" | "minKanji"
+    "directPartsOnly" | "mergeVariants" | "minKanji" | "showInnerGlyphs"
   >
 ): CountedGlyph[] => {
   const glyphs = new Set(drawer.map(({ glyph }) => glyph));
@@ -90,6 +96,7 @@ export const countGlyphs = (
       ({ glyph }) =>
         !settings.mergeVariants || toOriginalGlyph(glyph, glyphs) === glyph
     )
+    .filter(({ counts }) => settings.showInnerGlyphs || counts.directOnly > 0)
     .map((entry) => ({
       part: entry.glyph,
       type: entry.type,

@@ -103,7 +103,7 @@ const useGlyphGraphData = (kanji: string) => {
 };
 
 /**
- * No text for a group with no name of its own (𠔉 馬 together, in 騰): its
+ * No text for a group with no name of its own (龹 馬 together, in 騰): its
  * dashed tile and stroke range are enough.
  */
 const GRAPH_LABELS = { group: "" };

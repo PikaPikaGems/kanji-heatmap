@@ -501,7 +501,7 @@ export const SettingsModal = ({
           <p className="px-2 mb-1 text-xs text-left text-muted-foreground">
             Also in the glyph drawer&apos;s own settings.
           </p>
-          <div className="text-left">
+          <div className="mt-4 text-left">
             <GlyphSettingsFields />
           </div>
         </SimpleAccordion>
