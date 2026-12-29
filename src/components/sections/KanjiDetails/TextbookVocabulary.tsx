@@ -4,6 +4,7 @@ import {
   TextbookWordEntry,
   toCommonWordEntries,
 } from "@/lib/sample-vocabulary";
+import { TEXTBOOK_VOCABULARY_SHORTCUTS } from "./pagination-hooks";
 import { VocabularySection } from "./VocabularySection";
 
 export const TextbookVocabulary = ({ kanji }: { kanji: string }) => {
@@ -18,10 +19,7 @@ export const TextbookVocabulary = ({ kanji }: { kanji: string }) => {
       title="Textbook Vocabulary"
       words={loading ? null : toCommonWordEntries(data?.[kanji] ?? {})}
       failed={error !== null}
-      shortcuts={{
-        prev: { key: "a", label: "a" },
-        next: { key: "d", label: "d" },
-      }}
+      shortcuts={TEXTBOOK_VOCABULARY_SHORTCUTS}
     />
   );
 };
