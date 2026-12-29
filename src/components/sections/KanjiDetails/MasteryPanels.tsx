@@ -132,8 +132,8 @@ const LevelProgress = ({ card, now }: CardAtTime) => {
     return (
       <>
         <LevelBar level={-1} share={0} />
-        <p className="mb-1.5 text-xs text-muted-foreground">
-          Starts after your first review
+        <p className="mb-1.5 text-xs">
+          <b>Let&apos;s go!</b> 1 review to {MASTERY_LEVEL_LABELS[0]} 🌱
         </p>
       </>
     );
