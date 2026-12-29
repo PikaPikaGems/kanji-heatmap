@@ -60,6 +60,7 @@ const StrokeAnimation = lazy(
 const MAX_EXAMPLES = 4;
 
 const sampleWordReading = (details: KanjiWordDetails) =>
+  details.reading ??
   details.wordPartDetails.map(([part, kana]) => kana ?? part).join("");
 
 /**

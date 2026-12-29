@@ -42,6 +42,7 @@ const transformKanjiWordDetails = (
 
   const result = {
     word: wordDetails.word,
+    reading: wordDetails.reading,
     definition: wordDetails.meaning,
     spacedKana,
     highlightIndex,
