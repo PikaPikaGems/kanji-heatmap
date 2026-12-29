@@ -143,7 +143,7 @@ export const ReviewRatings = ({
   itemsAdded?: { count: number; period: string };
 }) => (
   <section className="w-full px-4 py-3 mt-4 border rounded-xl border-foreground/5 bg-muted/10">
-    <h3 className="pb-2 mb-2 text-xs font-bold text-center uppercase border-b text-muted-foreground">
+    <h3 className="pb-2 mb-2 text-xs font-bold text-center uppercase border-b border-foreground/5 text-muted-foreground">
       Kanji mastery ⭐️ review ratings
     </h3>
     {ALL_CARD_TYPES.map((cardType) => (
