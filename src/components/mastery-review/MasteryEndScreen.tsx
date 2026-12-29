@@ -20,6 +20,7 @@ const CONTINUE_KEYS = ["Enter", " "] as const;
  */
 export const MasteryEndScreen = ({
   results,
+  reviewError,
   saveError,
   saveFailures,
   cardType,
@@ -29,6 +30,7 @@ export const MasteryEndScreen = ({
   onDone,
 }: {
   results: MasteryResult[];
+  reviewError?: string;
   /** Set when a grade could not be saved. */
   saveError: string | null;
   /** The grades behind `saveError`, for the "View more" report. */
@@ -46,7 +48,7 @@ export const MasteryEndScreen = ({
   const openedKanji = useOpenedParam();
   const setOpenedKanji = useSetOpenedParam();
   const nextDueAt = useNextDueAt(cardType);
-  const hasMore = moreDue > 0;
+  const canContinue = moreDue > 0 && !reviewError;
 
   // A tile can open the kanji drawer; don't carry it into the next screen.
   const more = () => {
@@ -60,13 +62,15 @@ export const MasteryEndScreen = ({
 
   // While a tile's drawer or the report is open, Enter and Escape belong to it.
   const overlayOpen = openedKanji != null || reportOpen;
-  useEnterAction(hasMore ? more : done, !overlayOpen, CONTINUE_KEYS);
+  useEnterAction(canContinue ? more : done, !overlayOpen, CONTINUE_KEYS);
   useEnterAction(done, !overlayOpen, ["Escape"]);
 
   return (
     <RoundRecap
       cheer={cheer}
-      subtitle={hasMore ? `${moreDue} more due now` : nextDueCopy(nextDueAt)}
+      subtitle={
+        moreDue > 0 ? `${moreDue} more due now` : nextDueCopy(nextDueAt)
+      }
       tiles={results.map(({ kanji, keyword, rating }) => ({
         kanji,
         keyword,
@@ -78,16 +82,22 @@ export const MasteryEndScreen = ({
         seenBefore: reviewed.before,
         total: reviewed.now + moreDue,
       }}
-      onContinue={hasMore ? more : undefined}
+      onContinue={canContinue ? more : undefined}
       onEnd={done}
       notice={
-        saveError && (
+        (reviewError || saveError) && (
           <>
             <UserNotice className={cn("text-center", cnWarningText)}>
-              Some answers weren&apos;t saved.{" "}
-              <NoticeAction onClick={() => setReportOpen(true)}>
-                View more
-              </NoticeAction>
+              {reviewError}
+              {saveError && (
+                <>
+                  {reviewError && " "}
+                  Some answers weren&apos;t saved.{" "}
+                  <NoticeAction onClick={() => setReportOpen(true)}>
+                    View more
+                  </NoticeAction>
+                </>
+              )}
             </UserNotice>
             <UnsavedAnswersDialog
               open={reportOpen}

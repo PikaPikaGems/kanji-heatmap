@@ -2,6 +2,7 @@ import type { RecentFailedOperation, SyncOperation } from "engine-contract";
 import { CARD_TYPE_LABELS } from "@/lib/engine/card-types";
 import {
   copyForCode,
+  REVIEW_SETTINGS_REJECTED_COPY,
   ROUND_REJECTED_COPY,
   TOO_LONG_COPY,
 } from "@/lib/engine/engine-copy";
@@ -91,6 +92,13 @@ export const recoverableNoteText = (
  * know its activity yet.
  */
 export const failedOperationCopy = (op: RecentFailedOperation): string => {
+  if (
+    op.operationType === "review-settings-update" &&
+    op.state === "permanently-rejected" &&
+    op.code === "schema_version_mismatch"
+  ) {
+    return REVIEW_SETTINGS_REJECTED_COPY;
+  }
   if (op.code !== "validation_failed") return copyForCode(op.code);
   if (op.operationType === "note-save") return TOO_LONG_COPY;
   if (

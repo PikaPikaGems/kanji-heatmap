@@ -1,7 +1,4 @@
-import {
-  copyForWriteBlocker,
-  REVIEW_SETTINGS_UPDATE_COPY,
-} from "@/lib/engine/engine-copy";
+import { copyForWriteBlocker } from "@/lib/engine/engine-copy";
 import {
   getWriteBlocker,
   type AccountStatus,
@@ -11,9 +8,7 @@ import {
 export const getMasteryBlocker = (
   status: Extract<AccountStatus, { kind: "active" }>
 ): string | null => {
-  if (status.reviewSettings.status === "update_required") {
-    return REVIEW_SETTINGS_UPDATE_COPY;
-  }
+  // Settings saves can be blocked while beginReview still has compatible settings.
   const blocker = getWriteBlocker(status);
   return blocker ? copyForWriteBlocker(blocker) : null;
 };

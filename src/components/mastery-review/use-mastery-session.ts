@@ -49,6 +49,8 @@ export type MasteryState =
     }
   | {
       status: "ended";
+      /** A settings mismatch interrupted a round with answers to show. */
+      reviewError?: string;
       /** Cards of this type still due right now. */
       moreDue: number;
       /** Cards reviewed since the start screen, now and before this round. */
@@ -128,6 +130,7 @@ export const useMasterySession = ({
 
   const openNext = async (engine: EngineAPI, run: number) => {
     const queue = queueRef.current;
+    let reviewError: string | undefined;
     while (run === runRef.current && queue.next < queue.cards.length) {
       const card = queue.cards[queue.next];
       queue.next += 1;
@@ -139,12 +142,20 @@ export const useMasterySession = ({
         cardType,
         expectedVersion: card.version,
       });
-      // stale_version or any other error: skip this card silently.
-      if (!opened.ok) continue;
-
       if (run !== runRef.current) {
-        void engine.reviews.cancel(opened.value.handleId);
+        if (opened.ok) void engine.reviews.cancel(opened.value.handleId);
         return;
+      }
+      if (!opened.ok) {
+        // Missing compatible settings affects every remaining card.
+        if (opened.error.code !== "schema_version_mismatch") continue;
+        reviewError = copyForCode(opened.error.code);
+        if (reviewedRef.current.now === reviewedRef.current.before) {
+          setState({ status: "start", error: reviewError });
+          return;
+        }
+        // Keep this round's results and any unsaved answers available.
+        break;
       }
       // The card asks about the word it was added with.
       const shown = getCard(card.kanji, cardType, opened.value.word);
@@ -168,6 +179,7 @@ export const useMasterySession = ({
     if (run !== runRef.current) return;
     setState({
       status: "ended",
+      reviewError,
       moreDue: left.ok ? left.value : 0,
       reviewed: { ...reviewedRef.current },
     });
