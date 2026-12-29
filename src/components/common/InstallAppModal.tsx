@@ -30,10 +30,12 @@ const TAP_ADD_TO_HOME_SCREEN = (
 
 const SAFARI_STEPS: ReactNode[] = [
   <>
-    Tap <strong>··· (the three dots)</strong> next to the address bar, then tap{" "}
+    Tap <strong>≡ (the page menu)</strong> on the left of the address bar, then
+    tap{" "}
     <strong className="inline-flex items-center translate-y-0.5">
       <UploadIcon className="w-3 h-3 mx-1" /> Share
     </strong>{" "}
+    (on iOS 26, tap <strong>···</strong> on the right instead)
   </>,
   FIND_ADD_TO_HOME_SCREEN,
   TAP_ADD_TO_HOME_SCREEN,
