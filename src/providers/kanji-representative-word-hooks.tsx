@@ -13,6 +13,7 @@ import KANJI_WORKER_SINGLETON from "@/kanji-worker/kanji-worker-promise-wrapper"
 import {
   AnchorIndexContext,
   useIsKanjiWorkerReady,
+  useRememberedWordQuery,
   useWorkerQuery,
 } from "@/kanji-worker/kanji-worker-hooks";
 
@@ -130,18 +131,22 @@ export const useWordsWithKanji = (kanji: string): WordsWithKanji | null => {
   return data ?? null;
 };
 
+type WordTags = { tags: string[]; tier: string } | null;
+
+const wordTagsByWord = new Map<string, WordTags>();
+
 /**
  * One word's tags and tier (anchor and sample words), from the worker. Null
  * while loading and when the word has none.
  */
 export const useWordTags = (word: string) => {
   const ready = useIsKanjiWorkerReady();
-  const { data } = useWorkerQuery<{ tags: string[]; tier: string } | null>(
-    ready ? () => requestWorker({ type: "word-tags", payload: word }) : null,
-    [ready, word],
-    false
+  const found = useRememberedWordQuery(
+    wordTagsByWord,
+    word,
+    ready ? () => requestWorker({ type: "word-tags", payload: word }) : null
   );
-  return data ?? null;
+  return found ?? null;
 };
 
 /**

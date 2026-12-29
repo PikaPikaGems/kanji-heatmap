@@ -6,7 +6,7 @@ import { useWordTags } from "@/providers/kanji-representative-word-hooks";
 /**
  * A word's tags and tier from word_frequency_tags.json (anchor and sample
  * words), for a word popover. Nothing for a word the file doesn't have.
- * Asked for when the popover opens.
+ * VocabPopover has already asked for them, so they are there when it opens.
  */
 export const WordFrequencyTags = ({
   word,

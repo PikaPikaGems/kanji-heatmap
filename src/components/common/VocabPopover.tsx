@@ -13,7 +13,11 @@ import {
 } from "@/components/dependent/routing/popover-actions-context";
 import { useSpeak } from "@/hooks/use-jp-speak";
 import { readSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
-import { useAnchorWordKanji } from "@/providers/kanji-representative-word-hooks";
+import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
+import {
+  useAnchorWordKanji,
+  useWordTags,
+} from "@/providers/kanji-representative-word-hooks";
 
 // Lazy: the modals' own words open this popover, so plain imports would be
 // cycles.
@@ -75,6 +79,11 @@ export const VocabPopover = ({
   const speak = useSpeak(word);
   const popoverActions = usePopoverActions();
   const anchorKanji = useAnchorWordKanji(word);
+  // Asked for with the button, not when the popover opens: the popover's
+  // content reads the same remembered answers, so it opens at its full height
+  // instead of growing, and jumping to a new spot, right after.
+  useWordTags(word);
+  useIndonesianGloss(word);
   const showKanjiInModal = useShowKanji();
   const showKanji: ShowKanji = (kanji, keyword) => {
     if (showKanjiInModal == null) {
