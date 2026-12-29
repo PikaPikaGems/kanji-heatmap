@@ -3,12 +3,16 @@ import { SearchType } from "@/lib/settings/settings";
 import { translateMap } from "@/lib/search-input-maps";
 import { translateValue } from "@/lib/wanakana-adapter";
 import {
+  cycleSearchType,
   DialogType,
   inferSearchTypeFromText,
   isDialogType,
+  originalAfterEdit,
+  recallOriginal,
   resolvePaste,
   searchTypeLabel,
   stripToKanji,
+  TypedText,
 } from "@/lib/search-input-logic";
 
 const INPUT_DEBOUNCE_TIME = 400;
@@ -37,7 +41,13 @@ export const useSearchInputController = ({
   const [parsedValue, setValue] = useState(
     translateValue(initialText, translateMap[searchType])
   );
-  // Ephemeral "Switched to Readings" chip after paste/IME auto-picks a type.
+  // Only read when switching types, so it never needs a render.
+  const typedRef = useRef<TypedText>({
+    original: parsedValue,
+    shown: parsedValue,
+  });
+  // Ephemeral "Switched to Readings" chip after paste/IME auto-picks a type
+  // or ↑ / ↓ steps to one.
   // Same idea as CopyButton's brief feedback — local state, no toast lib.
   // typeHintKey remounts the span so the CSS animation restarts on rapid switches.
   const [typeHint, setTypeHint] = useState<string | null>(null);
@@ -81,17 +91,24 @@ export const useSearchInputController = ({
     // by a debounce that still holds the pre-paste value.
     clearTimeout(timeoutRef.current);
     hasPendingSettleRef.current = false;
+    // Enter can switch the type of text that is already in the field.
+    const original = text === "" ? "" : recallOriginal(typedRef.current, text);
+    typedRef.current = { original, shown: text };
     setValue(text);
     onSettle(text, finalSearchType);
     setSearchType(finalSearchType);
+  };
+
+  const announceType = (nextType: SearchType) => {
+    setTypeHint(searchTypeLabel(nextType));
+    setTypeHintKey((key) => key + 1);
   };
 
   // Same as onSyncAll, but briefly announce when the search type was
   // auto-changed (e.g. kana paste/Enter → Readings).
   const syncAndAnnounceType = (text: string, nextType: SearchType) => {
     if (nextType !== searchType) {
-      setTypeHint(searchTypeLabel(nextType));
-      setTypeHintKey((key) => key + 1);
+      announceType(nextType);
     }
     onSyncAll(text, nextType);
   };
@@ -105,6 +122,16 @@ export const useSearchInputController = ({
     clearTimeout(timeoutRef.current);
     hasPendingSettleRef.current = false;
     onSettle(parsedValue.trim(), searchType);
+  };
+
+  // Show typed text the way the current type wants it (e.g. romaji →
+  // hiragana), remembering what was typed. Returns the shown text.
+  const showTypedText = (fieldText: string) => {
+    const shown = translateValue(fieldText, translateMap[searchType]);
+    const original = originalAfterEdit(typedRef.current, fieldText);
+    typedRef.current = { original, shown };
+    setValue(shown);
+    return shown;
   };
 
   const settleAfterDebounce = (updatedValue: string) => {
@@ -173,12 +200,7 @@ export const useSearchInputController = ({
     // Translate first (e.g. romaji → hiragana) so the field and the
     // settled search query stay in sync. Settling the raw keystrokes
     // would search a different string than what the user sees.
-    const updatedValue = translateValue(
-      e.target.value,
-      translateMap[searchType]
-    );
-
-    setValue(updatedValue);
+    const updatedValue = showTypedText(e.target.value);
     // NOTE: this is based on https://react.dev/learn/referencing-values-with-refs
     // TODO: Read https://www.developerway.com/posts/debouncing-in-react
     settleAfterDebounce(updatedValue);
@@ -197,9 +219,7 @@ export const useSearchInputController = ({
       return;
     }
 
-    const updatedValue = translateValue(raw, translateMap[searchType]);
-    setValue(updatedValue);
-    settleAfterDebounce(updatedValue);
+    settleAfterDebounce(showTypedText(raw));
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -217,6 +237,29 @@ export const useSearchInputController = ({
     ) {
       e.preventDefault();
       clearSearch();
+      return;
+    }
+
+    // ↓ / ↑ step to the next / previous search type. With a modifier they
+    // keep their usual job (e.g. Shift+↑ selects). Holding one down doesn't
+    // race through the types. Drawer types have nothing typed to carry over.
+    const hasModifier = e.shiftKey || e.ctrlKey || e.altKey || e.metaKey;
+    if (
+      (e.key === "ArrowDown" || e.key === "ArrowUp") &&
+      !hasModifier &&
+      !isDrawerType
+    ) {
+      e.preventDefault();
+      if (e.repeat) {
+        return;
+      }
+      const nextType = cycleSearchType(
+        recallOriginal(typedRef.current, parsedValue),
+        searchType,
+        e.key === "ArrowDown" ? 1 : -1
+      );
+      announceType(nextType);
+      onSelectType(nextType);
       return;
     }
 
@@ -283,12 +326,13 @@ export const useSearchInputController = ({
       searchType === "glyphs" ||
       searchType === "scott-parts"
         ? ""
-        : parsedValue;
+        : recallOriginal(typedRef.current, parsedValue);
     // Similar only wants kanji in the field — strip leftovers from prior types.
     const newParsedValue =
       newType === "similar"
         ? stripToKanji(baseText)
         : translateValue(baseText, translateMap[newType]);
+    typedRef.current = { original: baseText, shown: newParsedValue };
     setValue(newParsedValue);
     onSettle(newParsedValue.trim(), newType);
   };

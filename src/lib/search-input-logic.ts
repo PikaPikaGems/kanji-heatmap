@@ -56,6 +56,66 @@ export const inferSearchTypeFromText = (
   return null;
 };
 
+// What ↓ / ↑ in the search box step through. Kanji only make sense in the
+// kanji types, and Similar can't hold anything else, so they cycle apart.
+const TEXT_TYPE_CYCLE: SearchType[] = [
+  "keyword",
+  "meanings",
+  "readings",
+  "onyomi",
+  "kunyomi",
+];
+const KANJI_TYPE_CYCLE: SearchType[] = ["multi-kanji", "similar"];
+
+/** The search type one step after (1) or before (-1) the current one. */
+export const cycleSearchType = (
+  text: string,
+  currentType: SearchType,
+  step: 1 | -1
+): SearchType => {
+  const cycle = hasKanji(text) ? KANJI_TYPE_CYCLE : TEXT_TYPE_CYCLE;
+  const index = cycle.indexOf(currentType);
+  // The current type isn't in this cycle: enter it at the matching end.
+  if (index === -1) {
+    return step === 1 ? cycle[0] : cycle[cycle.length - 1];
+  }
+  return cycle[(index + step + cycle.length) % cycle.length];
+};
+
+/**
+ * The search text as it was typed, next to what the field shows for it.
+ * Converting to kana and back loses letters (love → ぉゔぇ → ovye), so
+ * switching types converts from `original` instead.
+ */
+export type TypedText = { original: string; shown: string };
+
+/**
+ * What was originally typed for the text now in the field. The field's own
+ * text when it no longer shows what we recorded (e.g. a search link).
+ */
+export const recallOriginal = (typed: TypedText, fieldText: string) =>
+  // Trimmed: a settled search comes back without its outer spaces.
+  typed.shown.trim() === fieldText.trim() ? typed.original.trim() : fieldText;
+
+/**
+ * The original after an edit: letters added at the end are added to it.
+ * After any other edit (deleting, typing in the middle) the field's text is
+ * the new original, since one kana can stand for several letters.
+ */
+export const originalAfterEdit = (
+  typed: TypedText,
+  fieldText: string
+): string => {
+  // Settling may have trimmed the field since `typed` was recorded.
+  const { original, shown } = fieldText.startsWith(typed.shown)
+    ? typed
+    : { original: typed.original.trim(), shown: typed.shown.trim() };
+  if (shown === "" || !fieldText.startsWith(shown)) {
+    return fieldText;
+  }
+  return original + fieldText.slice(shown.length);
+};
+
 export type PasteResolution = {
   /** The full new field value after inserting the paste. */
   value: string;
