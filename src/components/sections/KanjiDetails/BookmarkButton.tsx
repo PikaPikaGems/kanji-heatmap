@@ -22,21 +22,17 @@ const pillCn = (bookmarked: boolean) =>
       : "border border-dashed border-foreground/50 text-muted-foreground hover:text-foreground"
   }`;
 
-/** The pill's icon and text: the bookmark is filled in once bookmarked. */
-const BookmarkLabel = ({
-  bookmarked,
-  starred,
-}: {
-  bookmarked: boolean;
-  /** Adds the ⭐️ that marks a premium feature, until bookmarked. */
-  starred?: boolean;
-}) => (
+/**
+ * The pill's icon and text: the bookmark is filled in once bookmarked. The ⭐️
+ * marks a premium feature; it is not the bookmark's icon.
+ */
+const BookmarkLabel = ({ bookmarked }: { bookmarked: boolean }) => (
   <>
     <Bookmark
       className={cn("size-3", bookmarked && "fill-current")}
       aria-hidden="true"
     />
-    {bookmarked ? "Bookmarked" : starred ? "Bookmark ⭐️" : "Bookmark"}
+    {bookmarked ? "Bookmarked" : "Bookmark ⭐️"}
   </>
 );
 
@@ -65,7 +61,7 @@ const ActiveBookmarkButton = ({ kanji }: { kanji: string }) => {
     );
   };
 
-  const label = <BookmarkLabel bookmarked={bookmarked} starred />;
+  const label = <BookmarkLabel bookmarked={bookmarked} />;
   return (
     <div className="flex flex-col items-end">
       {blocker ? (
