@@ -1,8 +1,11 @@
-import { useId } from "react";
 import type { MasteryCardKind } from "@/lib/engine/mastery-metrics";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { ShownCheckboxes } from "@/components/common/ShownCheckboxes";
 import { KIND_TITLES, MASTERY_CARD_KINDS } from "./mastery-tally";
+
+const KIND_OPTIONS = MASTERY_CARD_KINDS.map((key) => ({
+  key,
+  label: KIND_TITLES[key],
+}));
 
 export type MasteryKindFilter = Record<MasteryCardKind, boolean>;
 
@@ -16,32 +19,12 @@ export const MasteryKindFilters = ({
 }: {
   shown: MasteryKindFilter;
   onChange: (kind: MasteryCardKind, checked: boolean) => void;
-}) => {
-  const idBase = useId();
-  const checkedCount = MASTERY_CARD_KINDS.filter((kind) => shown[kind]).length;
-  return (
-    <div className="flex flex-wrap items-center justify-center mb-3 gap-x-5 gap-y-2">
-      {MASTERY_CARD_KINDS.map((kind) => {
-        const id = `${idBase}-${kind}`;
-        const isLast = shown[kind] && checkedCount === 1;
-        return (
-          <div key={kind} className="flex items-center gap-2">
-            <Checkbox
-              id={id}
-              checked={shown[kind]}
-              disabled={isLast}
-              onCheckedChange={(v) => onChange(kind, v === true)}
-            />
-            <Label
-              htmlFor={id}
-              className="text-xs font-semibold cursor-pointer"
-              title={isLast ? "At least one card type stays shown" : undefined}
-            >
-              {KIND_TITLES[kind]}
-            </Label>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+}) => (
+  <ShownCheckboxes
+    options={KIND_OPTIONS}
+    shown={shown}
+    onChange={onChange}
+    lastTitle="At least one card type stays shown"
+    className="justify-center mb-3"
+  />
+);

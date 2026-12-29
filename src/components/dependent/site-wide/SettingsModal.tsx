@@ -47,6 +47,7 @@ import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
 import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { LevelColorsPicker } from "./LevelColorsPicker";
+import { MasteryViewPicker } from "./MasteryViewPicker";
 import { ChimePicker } from "./ChimePicker";
 import { useSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
 import { useShowSingleColumnSwitch } from "@/hooks/use-single-column-view";
@@ -460,6 +461,8 @@ export const SettingsModal = ({
           <LevelColorsPicker />
 
           <FreqBadgeStylePicker />
+
+          <MasteryViewPicker />
 
           <div className="mt-2">
             <WordTagTintRow />

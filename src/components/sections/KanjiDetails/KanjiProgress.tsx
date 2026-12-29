@@ -20,10 +20,13 @@ import type { ReviewPileItemView } from "engine-contract";
 import { getBandFillCn } from "@/lib/engine/mastery-colors";
 import { NEW_LABEL } from "@/lib/engine/mastery-heatmap-metrics";
 import {
+  isCardStarted,
   itemBand,
   itemCards,
   MASTERY_LEVEL_LABELS,
 } from "@/lib/engine/mastery-metrics";
+import { useMasteryView } from "@/hooks/use-mastery-view";
+import { MasteryPanels } from "./MasteryPanels";
 import { ProgressTable, type ProgressTableWords } from "./ProgressTable";
 import { RemoveFromReviewPile } from "./RemoveFromReviewPile";
 import { RetiredWordNote } from "@/components/dependent/review-pile/RetiredWordNote";
@@ -66,6 +69,16 @@ const wordsFromItem = (item: ReviewPileItemView): ProgressTableWords => ({
   secondaryReading: item.secondary?.word,
 });
 
+/** The kanji's cards, in the view picked in User Preferences. */
+const CardsProgress = (props: {
+  item: ReviewPileItemView | null;
+  words: ProgressTableWords;
+}) => {
+  const [view] = useMasteryView();
+  if (view === "table") return <ProgressTable {...props} />;
+  return <MasteryPanels {...props} />;
+};
+
 /** "Combined mastery: ● Fresh (lowest of 3 cards)", above the table. */
 const CombinedMastery = ({ item }: { item: ReviewPileItemView }) => {
   const band = itemBand(item, "combined", "mastery", Date.now());
@@ -99,7 +112,7 @@ const SignedOutKanjiProgress = ({ kanji }: { kanji: string }) => {
       <LoggedOutCard className="mx-1 mt-2">
         Log in to track your progress on this kanji.
       </LoggedOutCard>
-      <ProgressTable item={null} words={wordsFromData(kanji, pile)} />
+      <CardsProgress item={null} words={wordsFromData(kanji, pile)} />
     </div>
   );
 };
@@ -149,7 +162,7 @@ const NotInPileKanjiProgress = ({
           </p>
         )}
       </div>
-      <ProgressTable item={null} words={wordsFromData(kanji, pile)} />
+      <CardsProgress item={null} words={wordsFromData(kanji, pile)} />
     </div>
   );
 };
@@ -194,8 +207,13 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
     item.secondary == null ? pile?.words.secondaryWord : undefined;
   return (
     <div className="flex flex-col gap-1 pb-1">
+      {!itemCards(item).some(isCardStarted) && (
+        <UserNotice icon="🌱" className="px-1 pt-1">
+          No reviews yet. This fills in after your first review.
+        </UserNotice>
+      )}
       <CombinedMastery item={item} />
-      <ProgressTable item={item} words={wordsFromItem(item)} />
+      <CardsProgress item={item} words={wordsFromItem(item)} />
       {retired.length > 0 && (
         <RetiredWordNote
           retired={retired}

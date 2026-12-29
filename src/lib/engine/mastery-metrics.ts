@@ -71,16 +71,25 @@ const GROWING_LEVEL = 1;
 const MATURE_LEVEL = 2;
 const MASTERED_LEVEL = 3;
 
+/** The two spans, in days, that decide a card's level. */
+const levelDays = (card: CardProgress, now: number) => {
+  if (!card.firstReviewedAt || !card.lastReviewedAt) {
+    return { ageDays: 0, intervalDays: 0 };
+  }
+  return {
+    ageDays: (now - Date.parse(card.firstReviewedAt)) / DAY_MS,
+    intervalDays:
+      (Date.parse(card.dueAt) - Date.parse(card.lastReviewedAt)) / DAY_MS,
+  };
+};
+
 /**
  * 0-based mastery level of a started card at time `now` (ms): first match
  * wins. Started cards always carry both review times; without them nothing
  * proves the card has lasted, so it stays Fresh.
  */
 export const masteryLevel = (card: CardProgress, now: number): number => {
-  if (!card.firstReviewedAt || !card.lastReviewedAt) return FRESH_LEVEL;
-  const ageDays = (now - Date.parse(card.firstReviewedAt)) / DAY_MS;
-  const intervalDays =
-    (Date.parse(card.dueAt) - Date.parse(card.lastReviewedAt)) / DAY_MS;
+  const { ageDays, intervalDays } = levelDays(card, now);
 
   if (ageDays >= MASTERED_MIN_DAYS && intervalDays >= MASTERED_MIN_DAYS) {
     return MASTERED_LEVEL;
@@ -92,6 +101,46 @@ export const masteryLevel = (card: CardProgress, now: number): number => {
     return FRESH_LEVEL;
   }
   return GROWING_LEVEL;
+};
+
+/** Where each level starts, in days, lowest level first. */
+const LEVEL_START_DAYS = [
+  0,
+  FRESH_BELOW_DAYS,
+  MATURE_MIN_DAYS,
+  MASTERED_MIN_DAYS,
+] as const;
+
+/**
+ * How far a started card is into its level: `share` (0 to 1) of the way to
+ * the next one, and in words what is still missing (null once Mastered).
+ */
+export const masteryProgress = (
+  card: CardProgress,
+  now: number
+): { level: number; share: number; next: string | null } => {
+  const level = masteryLevel(card, now);
+  if (level === MASTERED_LEVEL) return { level, share: 1, next: null };
+
+  const { ageDays, intervalDays } = levelDays(card, now);
+  const start = LEVEL_START_DAYS[level];
+  const goal = LEVEL_START_DAYS[level + 1];
+  const share = (Math.min(ageDays, intervalDays) - start) / (goal - start);
+  // Rounded down, so a card just short of the goal never reads as there.
+  const nowDays = (days: number) =>
+    days < 1 ? "now under 1" : `now ${Math.floor(days)}`;
+  const missing = [
+    intervalDays < goal &&
+      `the gap between reviews reaches ${goal} days (${nowDays(intervalDays)})`,
+    ageDays < goal &&
+      `it's been ${goal} days since your first review (${nowDays(ageDays)})`,
+  ].filter(Boolean);
+
+  return {
+    level,
+    share: Math.min(1, Math.max(0, share)),
+    next: `${MASTERY_LEVEL_LABELS[level + 1]} once ${missing.join(" and ")}`,
+  };
 };
 
 /**

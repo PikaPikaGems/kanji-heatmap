@@ -1,0 +1,154 @@
+import { type PointerEvent, useState } from "react";
+import { cn } from "@/lib/utils";
+import type { ForgettingCurve } from "./forgetting-curve";
+
+const POINTS = 40;
+const TARGET_RECALL = 0.9;
+const formatShare = (share: number) => `${Math.round(share * 100)}%`;
+
+/** A label under the chart, kept inside its left and right edges. */
+const DayMark = ({
+  label,
+  left,
+  below,
+}: {
+  label: string;
+  left: number;
+  /** On the second line, when the two marks would overlap. */
+  below?: boolean;
+}) => (
+  <span
+    className={cn("absolute -translate-x-1/2", below && "top-3.5")}
+    style={{ left: `clamp(1rem, ${left}%, calc(100% - 1.25rem))` }}
+  >
+    {label}
+  </span>
+);
+
+/** Recall from the last review on, with today and the next review marked. */
+export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
+  /** The day under the pointer. */
+  const [pointedDay, setPointedDay] = useState<number | null>(null);
+  const { endDays, elapsedDays, dueDays, recallAt } = curve;
+
+  // The bottom is 80%, or lower in steps of 10 when recall falls below it.
+  const floor = Math.max(
+    0,
+    Math.min(0.8, Math.floor(recallAt(endDays) * 10) / 10)
+  );
+  const toX = (days: number) => (days / endDays) * 100;
+  const toY = (recall: number) => ((1 - recall) / (1 - floor)) * 100;
+  const line = Array.from({ length: POINTS + 1 }, (_, i) => {
+    const days = (endDays * i) / POINTS;
+    return `${toX(days)},${toY(recallAt(days))}`;
+  }).join(" ");
+  const todayX = toX(elapsedDays);
+  const dueX = toX(dueDays);
+
+  const marksOverlap = Math.abs(todayX - dueX) < 30;
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    const share = Math.min(1, Math.max(0, (e.clientX - left) / width));
+    setPointedDay(share * endDays);
+  };
+
+  return (
+    <div
+      role="img"
+      aria-label={`Estimated recall since your last review: ${formatShare(recallAt(elapsedDays))} today, ${formatShare(recallAt(dueDays))} at the next review`}
+      className="pl-9 mt-3 mb-3 text-[11px] leading-none text-muted-foreground tabular-nums"
+    >
+      <div
+        className="relative h-24 border-b border-foreground/20"
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => setPointedDay(null)}
+      >
+        {[1, TARGET_RECALL, floor].map((recall) => (
+          <span
+            key={recall}
+            className="absolute pr-1.5 -translate-y-1/2 right-full"
+            style={{ top: `${toY(recall)}%` }}
+          >
+            {formatShare(recall)}
+          </span>
+        ))}
+        <svg
+          aria-hidden
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full text-theme-color-with-opacity-100"
+        >
+          <polygon
+            points={`0,100 ${line} 100,100`}
+            fill="currentColor"
+            className="opacity-15 dark:opacity-25"
+          />
+          <polyline
+            points={line}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <span
+          className="absolute inset-x-0 border-t border-dashed border-muted-foreground/70"
+          style={{ top: `${toY(TARGET_RECALL)}%` }}
+        />
+        <span
+          className="absolute bottom-0 w-px bg-foreground"
+          style={{ left: `${dueX}%`, top: `${toY(recallAt(dueDays))}%` }}
+        />
+        <span
+          className="absolute -translate-x-1/2 -translate-y-1/2 border-2 rounded-full size-3 border-foreground background-theme-color-with-opacity-100"
+          style={{
+            left: `${todayX}%`,
+            top: `${toY(recallAt(elapsedDays))}%`,
+          }}
+        />
+        {pointedDay != null && (
+          <span
+            className={cn(
+              "absolute inset-y-0 flex items-end pb-1.5 font-bold whitespace-nowrap pointer-events-none border-foreground/50 text-foreground",
+              pointedDay > endDays / 2
+                ? "pr-1.5 border-r -translate-x-full"
+                : "pl-1.5 border-l"
+            )}
+            style={{ left: `${toX(pointedDay)}%` }}
+          >
+            {formatShare(recallAt(pointedDay))} · day {Math.round(pointedDay)}
+          </span>
+        )}
+      </div>
+      <div className={cn("relative mt-1.5", marksOverlap ? "h-7" : "h-3.5")}>
+        <DayMark label="Today" left={todayX} />
+        <DayMark label="Review" left={dueX} below={marksOverlap} />
+      </div>
+    </div>
+  );
+};
+
+/** The same space before the first review, with a dashed line. */
+export const EmptyForgettingCurve = () => (
+  <div className="relative h-24 mt-3 mb-4 border-b border-l border-foreground/20">
+    <svg
+      aria-hidden
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="w-full h-full text-muted-foreground/60"
+    >
+      <path
+        d="M1 5C30 45 60 68 99 82"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeDasharray="4 5"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+    <span className="absolute top-1 right-0 text-xs text-right max-w-32 text-muted-foreground">
+      Starts after your first review
+    </span>
+  </div>
+);
