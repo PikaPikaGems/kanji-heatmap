@@ -197,6 +197,32 @@ export const radicalFamily = (
 };
 
 /**
+ * The radical's family, split in two. Other forms are the other glyphs (水
+ * has ⺡ and 氺). Other names belong to the head glyph in a position, with no
+ * glyph of their own (方 on the left is ほうへん); they are given only for the
+ * head, since they share its glyph.
+ */
+export const radicalFamilyParts = (
+  radical: string,
+  radicals: Pick<RadicalsFile, "aliases" | "families"> | null | undefined
+): { forms: string[]; names: { ja: string; pos?: string }[] } => {
+  const family = radicalFamily(radical, radicals);
+  if (family == null) return { forms: [], names: [] };
+  const forms = family.members.filter(
+    (member): member is string =>
+      typeof member === "string" && member !== family.current
+  );
+  const names =
+    family.current === family.head
+      ? family.members.filter(
+          (member): member is { ja: string; pos?: string } =>
+            typeof member !== "string"
+        )
+      : [];
+  return { forms, names };
+};
+
+/**
  * Map a displayed component to the codepoint the radical drawer / decomposition
  * index actually uses (艸 → 艹 → ⺾).
  */

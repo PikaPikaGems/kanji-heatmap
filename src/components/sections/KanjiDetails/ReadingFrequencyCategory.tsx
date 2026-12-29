@@ -90,7 +90,10 @@ export const ReadingFrequencyCategory = ({ kanji }: { kanji: string }) => {
 
   if (!kanjiReadingData?.length) {
     return (
-      <div className="w-full p-4 text-base text-center">{`There is no reading usefulness data for ${kanji} right now.`}</div>
+      <DefaultErrorFallback
+        message={`There is no reading usefulness data for ${kanji} right now.`}
+        showDefaultCta={false}
+      />
     );
   }
 
@@ -131,11 +134,12 @@ export const ReadingFrequencyCategory = ({ kanji }: { kanji: string }) => {
 
 /**
  * Reading Usefulness, as the kanji drawer and the game's kanji modal show it.
- * "Expand view" only in the drawer: in the game it would open a modal on top
- * of that one.
+ * "Expand view" only once there are readings to show, and only in the drawer:
+ * in the game it would open a modal on top of that one.
  */
 export const ReadingUsefulness = ({ kanji }: { kanji: string }) => {
   const isInDrawer = usePopoverActions();
+  const { kanjiReadingData } = useKanjiReadingDetails(kanji);
   return (
     <ErrorBoundary details="ReadingFrequencyCategory in KanjiDetails">
       <ReadingFrequencyCategory kanji={kanji} />
@@ -146,6 +150,7 @@ export const ReadingUsefulness = ({ kanji }: { kanji: string }) => {
             <KanjiKeywordTitle kanji={kanji} keyword="Reading Usefulness" />
           }
           description={`How useful each reading of ${kanji} is`}
+          showButton={Boolean(kanjiReadingData?.length)}
         >
           <ReadingFrequencyCategory kanji={kanji} />
         </ExpandedView>

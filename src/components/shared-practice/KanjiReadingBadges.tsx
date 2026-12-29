@@ -6,7 +6,7 @@ import type { GeneralKanjiItem } from "@/lib/kanji/kanji-info-types";
 import { useIsPhoneticOnyomi } from "@/hooks/use-is-phonetic-onyomi";
 import { cn } from "@/lib/utils";
 
-/** Readings shown before "· · ·"; three or fewer are all shown. */
+/** Readings shown before "+N"; three or fewer are all shown. */
 const COLLAPSED_READINGS = 2;
 
 /**
@@ -27,7 +27,7 @@ const withoutRendaku = (readings: string[]) =>
   );
 
 /**
- * Two readings and a "· · ·" badge that shows the rest (all of them when
+ * Two readings and a "+N" badge that shows the rest (all of them when
  * there are three or fewer): onyomi first, then kunyomi, without rendaku
  * repeats. Each is a KanjiReadingBadge: dashed when the jōyō table doesn't
  * list it, lime when the phonetic component gives it.
@@ -43,18 +43,20 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
 
   const allOnyomi = withoutRendaku(general.allOn);
   const allKunyomi = withoutRendaku(general.allKun);
-  // "· · ·" only saves a badge when it hides at least two readings.
+  // "+N" only saves a badge when it hides at least two readings.
   const hasMore = allOnyomi.length + allKunyomi.length > COLLAPSED_READINGS + 1;
   const collapsed = hasMore && !showAll;
   const onyomi = collapsed ? allOnyomi.slice(0, COLLAPSED_READINGS) : allOnyomi;
   const kunyomi = collapsed
     ? allKunyomi.slice(0, COLLAPSED_READINGS - onyomi.length)
     : allKunyomi;
+  const hiddenCount =
+    allOnyomi.length + allKunyomi.length - onyomi.length - kunyomi.length;
 
   if (onyomi.length === 0 && kunyomi.length === 0) return null;
 
   return (
-    // Keyed so the full list fades in when "· · ·" opens it.
+    // Keyed so the full list fades in when "+N" opens it.
     <div
       key={String(showAll)}
       className={cn(
@@ -81,7 +83,8 @@ export const KanjiReadingBadges = ({ kanji }: { kanji: string }) => {
       ))}
       {collapsed && (
         <ShowAllBadge
-          label="Show all readings"
+          hiddenCount={hiddenCount}
+          label={`Show ${hiddenCount} more readings`}
           onClick={() => setShowAll(true)}
           className="m-0.5 px-2 py-0.5 text-base"
         />

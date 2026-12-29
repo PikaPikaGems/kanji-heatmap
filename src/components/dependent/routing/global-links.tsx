@@ -21,7 +21,7 @@ import { Link } from "./router-adapter";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { RadicalDetailsDialogContent } from "@/components/dependent/site-wide/RadicalDetailsDialog";
 import { useRadicalSummary } from "@/components/dependent/site-wide/use-radical-summary";
-import { resolveRadicalForSearch } from "@/lib/radicals";
+import { radicalFamilyParts, resolveRadicalForSearch } from "@/lib/radicals";
 import { useSavedGlyphSettings } from "@/hooks/use-glyph-settings";
 import { partCharacter } from "@/lib/kanji/part-character";
 import { countMatches, type GlyphDrawerEntry } from "@/lib/glyph-search";
@@ -369,6 +369,7 @@ export const RadicalPopoverContent = ({
 }) => {
   const { info, keyword, isKanji, name } = useRadicalSummary(radical);
   const { data: text } = useRadicalPopoverText(radical);
+  const { forms } = radicalFamilyParts(radical, useRadicals());
   const showActions = usePopoverActions();
   return (
     <div className="max-w-xs p-1" data-vaul-no-drag>
@@ -413,6 +414,7 @@ export const RadicalPopoverContent = ({
                     <InfoIcon size={14} />
                     <PopoverActionText>
                       Learn more about radical {radical}
+                      {forms.length > 0 && ` (${forms.join(", ")})`}
                     </PopoverActionText>
                   </button>
                 </DialogTrigger>

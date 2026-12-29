@@ -1,22 +1,22 @@
-import { ReactNode } from "react";
 import { badgeVariants } from "@/components/ui/badge-utils";
 import { cn } from "@/lib/utils";
 
 /**
- * A badge-shaped button at the end of a cut-short list of badges that shows
+ * A badge-shaped "+3" button at the end of a cut-short list of badges that shows
  * the rest. `className` sizes it like the badges beside it.
  */
 export const ShowAllBadge = ({
   label,
   onClick,
   className,
-  children = "· · ·",
+  hiddenCount,
 }: {
   /** Screen-reader name, e.g. "Show all readings". */
   label: string;
   onClick: () => void;
   className?: string;
-  children?: ReactNode;
+  /** How many badges are hidden, shown as "+3". */
+  hiddenCount: number;
 }) => (
   <button
     type="button"
@@ -28,6 +28,6 @@ export const ShowAllBadge = ({
     aria-label={label}
     onClick={onClick}
   >
-    {children}
+    +{hiddenCount}
   </button>
 );

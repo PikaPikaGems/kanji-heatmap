@@ -104,7 +104,7 @@ const IndonesianMeaningsRow = ({ kanji }: { kanji: string }) => {
 };
 
 /**
- * A row's readings, cut to `visible` and a "· · ·" that shows
+ * A row's readings, cut to `visible` and a "+N" that shows
  * `all` of them. Key it by kanji so it closes again on the next kanji.
  */
 const CollapsibleReadings = ({
@@ -114,9 +114,9 @@ const CollapsibleReadings = ({
   renderBadge,
 }: {
   all: string[];
-  /** The ones shown at first; all of them leaves out "· · ·". */
+  /** The ones shown at first; all of them leaves out "+N". */
   visible: string[];
-  /** For the "· · ·" button's screen-reader name, e.g. "nanori". */
+  /** For the "+N" button's screen-reader name, e.g. "nanori". */
   name: string;
   renderBadge: (reading: string) => ReactNode;
 }) => {
@@ -124,7 +124,7 @@ const CollapsibleReadings = ({
   const hiddenCount = showAll ? 0 : all.length - visible.length;
 
   return (
-    // Keyed so the full list fades in when "· · ·" opens it.
+    // Keyed so the full list fades in when "+N" opens it.
     <div
       key={String(showAll)}
       className={cn(
@@ -135,6 +135,7 @@ const CollapsibleReadings = ({
       {(showAll ? all : visible).map(renderBadge)}
       {hiddenCount > 0 && (
         <ShowAllBadge
+          hiddenCount={hiddenCount}
           label={`Show ${hiddenCount} more ${name}`}
           onClick={() => setShowAll(true)}
           className="m-1 py-1 sm:py-2 px-3 text-lg sm:text-xl"
@@ -144,11 +145,11 @@ const CollapsibleReadings = ({
   );
 };
 
-/** Nanori shown before "· · ·": a kanji with at most one more shows them all. */
+/** Nanori shown before "+N": a kanji with at most one more shows them all. */
 const COLLAPSED_NANORI = 3;
 
 /**
- * A kanji's nanori, cut to three and "· · ·" when there are five or more.
+ * A kanji's nanori, cut to three and "+N" when there are five or more.
  * Plain badges: the solid / dashed (official or not) distinction is only for
  * onyomi and kunyomi.
  */
@@ -168,7 +169,7 @@ const NanoriBadges = ({ nanori }: { nanori: string[] }) => (
 );
 
 /**
- * A kanji's kunyomi: only the official ones, then "· · ·" for the rest. A
+ * A kanji's kunyomi: only the official ones, then "+N" for the rest. A
  * kanji without official kunyomi shows them all.
  */
 const KunyomiBadges = ({
@@ -380,7 +381,7 @@ export const General = ({
           </p>
         </div>
       ),
-      // Keyed by kanji so "· · ·" closes again on the next kanji.
+      // Keyed by kanji so "+N" closes again on the next kanji.
       items:
         data.nanori.length === 0
           ? []
