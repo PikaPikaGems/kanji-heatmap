@@ -211,8 +211,8 @@ export const BareGeneral = ({ kanji }: { kanji: string }) => {
 };
 
 /**
- * `glyphs` and `examples` add a Glyphs row (the kanji's parts) and an
- * Examples row after the readings (both only in the info modal);
+ * `examples` and `glyphs` add an Examples row and a Glyphs row (the kanji's
+ * parts) after the readings (both only in the info modal);
  * `showActions={false}` leaves out the Actions row (hear, copy, share…).
  */
 export const General = ({
@@ -391,19 +391,19 @@ export const General = ({
           : [<NanoriBadges key={kanji} nanori={data.nanori} />],
     });
   }
+  if (examples != null) {
+    readingRows.push({
+      label: "Examples",
+      description: "Words that use this kanji, its anchor words first.",
+      items: [<div key="examples">{examples}</div>],
+    });
+  }
   if (glyphs != null) {
     readingRows.push({
       label: "Glyphs",
       description:
         "The parts this kanji is made of, in writing order. ×2 means it has that part twice; kana under a keyword is the reading that part hints at.",
       items: [<div key="glyphs">{glyphs}</div>],
-    });
-  }
-  if (examples != null) {
-    readingRows.push({
-      label: "Examples",
-      description: "Words that use this kanji, its anchor words first.",
-      items: [<div key="examples">{examples}</div>],
     });
   }
   if (showActions) {
