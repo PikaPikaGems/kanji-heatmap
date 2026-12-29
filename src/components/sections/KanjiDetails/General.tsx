@@ -398,7 +398,7 @@ export const General = ({
   if (showActions) {
     readingRows.push({
       label: "Actions",
-      description: "Hear, copy, share, or search by this kanji",
+      description: "Hear, share, or search by this kanji",
       items: [<KanjiActions key={kanji} kanji={kanji} />],
     });
   }

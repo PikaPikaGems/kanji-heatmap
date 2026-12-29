@@ -120,8 +120,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1
       engine-contract:
-        specifier: github:PikaPikaGems/experimental-engine-contract#f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28
-        version: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28
+        specifier: github:PikaPikaGems/experimental-engine-contract#aa4f0eb49f06af734b062baacefe35b4c4b6f60d
+        version: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/aa4f0eb49f06af734b062baacefe35b4c4b6f60d
       kanji-glyph-graph:
         specifier: github:PikaPikaGems/kanji-glyph-graph#a659ce0668287b1b9d11fcf53c88f7df5ff21898
         version: https://codeload.github.com/PikaPikaGems/kanji-glyph-graph/tar.gz/a659ce0668287b1b9d11fcf53c88f7df5ff21898(react@18.3.1)
@@ -3144,8 +3144,8 @@ packages:
   emoji-regex@9.2.2:
     resolution: {integrity: sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==}
 
-  engine-contract@https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28:
-    resolution: {tarball: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28}
+  engine-contract@https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/aa4f0eb49f06af734b062baacefe35b4c4b6f60d:
+    resolution: {tarball: https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/aa4f0eb49f06af734b062baacefe35b4c4b6f60d}
     version: 1.0.0
 
   entities@6.0.1:
@@ -8090,7 +8090,7 @@ snapshots:
 
   emoji-regex@9.2.2: {}
 
-  engine-contract@https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/f5f79bee2d09b5f0ef5d8855fa70d5cb24b85e28: {}
+  engine-contract@https://codeload.github.com/PikaPikaGems/experimental-engine-contract/tar.gz/aa4f0eb49f06af734b062baacefe35b4c4b6f60d: {}
 
   entities@6.0.1: {}
 

@@ -157,6 +157,7 @@ const WritingMasteryPhase = ({
     return (
       <MasteryEndScreen
         results={session.results}
+        reviewError={state.reviewError}
         saveError={session.saveError}
         saveFailures={session.saveFailures}
         cardType="writing"

@@ -88,6 +88,9 @@ export const OLD_PENDING_COPY =
 export const REVIEW_SETTINGS_UPDATE_COPY =
   "Refresh the app to update review settings.";
 
+export const REVIEW_SETTINGS_REJECTED_COPY =
+  "Your review settings couldn't sync because the server doesn't support their format. Save them again once the app and server are compatible.";
+
 /** Message for an engine `{ code }` error, with a generic fallback. */
 export const copyForCode = (code: string): string =>
   CODE_COPY[code] ?? "Something went wrong. Try again.";

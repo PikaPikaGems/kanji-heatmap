@@ -78,7 +78,7 @@ const TableShell = ({ children }: { children: ReactNode }) => (
   <div className="h-full px-3 py-1.5 border rounded-xl border-foreground/5 bg-muted/10">
     <table className="w-full h-full text-xs">
       <thead>
-        <tr className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground border-b border-dashed">
+        <tr className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground border-b border-foreground/5">
           <th className="py-1.5 font-bold text-left" colSpan={2}>
             Practice Games
           </th>

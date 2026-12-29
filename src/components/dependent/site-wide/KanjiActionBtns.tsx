@@ -82,8 +82,6 @@ export const KanjiActions = ({ kanji }: { kanji: string }) => {
     <>
       <GlyphGraphButton kanji={kanji} />
       <SpeakButton word={kanji} iconType="headphones" />
-      <CopyButton textToCopy={kanji} iconType="clipboard" />
-      <CopyButton textToCopy={kanjiPageUrl(kanji)} iconType="link" />
       <ShareKanjiButton kanji={kanji} />
       <KanjiSearchButton kanji={kanji} />
     </>
