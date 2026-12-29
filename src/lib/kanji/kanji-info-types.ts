@@ -5,6 +5,8 @@ export type KanjiInfoRequestType = "hover-card" | "general" | "radical-keyword";
 
 type VocabWord = {
   word: string;
+  /** All its readings, "・"-joined; wordPartDetails only has the first. */
+  reading?: string;
   meaning: string;
   wordPartDetails: WordPartDetail[];
 };
@@ -19,6 +21,8 @@ export type VocabExtendedInfo = {
 };
 export type KanjiWordDetails = {
   word: string;
+  /** All its readings, "・"-joined; wordPartDetails only has the first. */
+  reading?: string;
   meaning: string;
   // word: part details
   // "行為": [["行", "こう"], ["為","い"]]
