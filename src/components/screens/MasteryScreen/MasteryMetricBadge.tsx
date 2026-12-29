@@ -7,7 +7,7 @@ export const MasteryMetricBadge = () => {
 
   return (
     // The item count badge keeps its width; this one is cut short if needed.
-    <div className="min-w-0 truncate px-2 py-0.5 text-xs font-extrabold bg-opacity-75 border rounded-lg bg-background">
+    <div className="min-w-0 truncate px-2 py-0.5 text-xs font-extrabold bg-opacity-75 border rounded-full bg-background">
       {getHeatmapMetricLabel(metric)}
     </div>
   );
