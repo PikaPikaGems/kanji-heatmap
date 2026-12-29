@@ -56,9 +56,6 @@ const EditPresentationPopover = ({
     <ItemPresentationSettingsFrame>
       <DesignSettings />
       <H2>Border Color Meaning</H2>
-      <p className="text-xs text-muted-foreground">
-        Always study status on this screen.
-      </p>
       <StudyStatusBorderMeanings />
       <BackgroundColorTabs />
     </ItemPresentationSettingsFrame>
