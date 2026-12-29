@@ -12,8 +12,9 @@ const readOpenAtMastery = () =>
 
 /**
  * User Preferences → Presentation: on /mastery, the kanji drawer opens at "My
- * Mastery", its other sections closed (on by default). Off, it opens as on
- * every other page. Stays in sync across hook instances and tabs.
+ * Mastery", with "My Memory Notes" under it open in View Mode and the other
+ * sections closed (on by default). Off, it opens as on every other page. Stays
+ * in sync across hook instances and tabs.
  */
 export const useOpenAtMastery = (): [boolean, (next: boolean) => void] => {
   const enabled = useStorageValue(

@@ -9,22 +9,37 @@ import { studyNotesTitle } from "./section-titles";
 const KanjiStudyNotes = lazy(() => import("./KanjiStudyNotes"));
 
 /** The notes themselves, as the kanji drawer and the game's kanji modal show them. */
-export const StudyNotes = ({ kanji }: { kanji: string }) => (
+export const StudyNotes = ({
+  kanji,
+  startInView = false,
+}: {
+  kanji: string;
+  startInView?: boolean;
+}) => (
   <ErrorBoundary details="KanjiStudyNotes in KanjiDetails">
     <Suspense fallback={<SectionLoading />}>
-      <KanjiStudyNotes key={kanji} kanji={kanji} />
+      <KanjiStudyNotes key={kanji} kanji={kanji} startInView={startInView} />
     </Suspense>
   </ErrorBoundary>
 );
 
-/** Notes live in the account, so builds without the study engine have none. */
-export const StudyNotesAccordion = ({ kanji }: { kanji: string }) => {
+/**
+ * Notes live in the account, so builds without the study engine have none.
+ * With `startInView` it starts open, in View Mode.
+ */
+export const StudyNotesAccordion = ({
+  kanji,
+  startInView,
+}: {
+  kanji: string;
+  startInView: boolean;
+}) => {
   const status = useAccountStatus();
   if (isAccountUiHidden(status)) return null;
 
   return (
-    <SimpleAccordion trigger={studyNotesTitle(kanji)}>
-      <StudyNotes kanji={kanji} />
+    <SimpleAccordion trigger={studyNotesTitle(kanji)} defaultOpen={startInView}>
+      <StudyNotes kanji={kanji} startInView={startInView} />
     </SimpleAccordion>
   );
 };

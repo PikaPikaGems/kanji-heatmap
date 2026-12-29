@@ -122,11 +122,16 @@ const reconcile = (
   return { ...session, base: { revision, content } };
 };
 
+/** An empty note starts in Edit Mode, unless the notes start in View Mode. */
+const startsInEdit = (note: KanjiNoteView | null, startInView: boolean) =>
+  !startInView && (note?.content ?? "") === "";
+
 const initialState = (
   note: KanjiNoteView | null,
-  storedDraft: string
+  storedDraft: string,
+  startInView: boolean
 ): NotesState =>
-  (note?.content ?? "").length === 0
+  startsInEdit(note, startInView)
     ? startEdit(note, storedDraft)
     : { mode: "view", kept: null, changedElsewhere: false };
 
@@ -135,21 +140,23 @@ const LoadedActiveStudyNotes = ({
   api,
   note,
   writeBlocker,
+  startInView,
 }: {
   kanji: string;
   api: EngineAPI;
   /** Latest watched note: null when never written. */
   note: KanjiNoteView | null;
   writeBlocker: WriteBlocker | null;
+  startInView: boolean;
 }) => {
   const maxBytes = api.notes.notesMaxUtf8Bytes;
   const [state, setState] = useState<NotesState>(() =>
-    initialState(note, readNoteDraft(kanji))
+    initialState(note, readNoteDraft(kanji), startInView)
   );
   const [loginDraft, setLoginDraft] = useState<LoginDraft>(() => {
     const text = readNoteDraft(kanji);
     if (!text) return null;
-    return (note?.content ?? "") === ""
+    return startsInEdit(note, startInView)
       ? { kind: "in-editor" }
       : { kind: "offered", text };
   });
@@ -417,10 +424,12 @@ export const ActiveStudyNotes = ({
   kanji,
   api,
   writeBlocker,
+  startInView,
 }: {
   kanji: string;
   api: EngineAPI;
   writeBlocker: WriteBlocker | null;
+  startInView: boolean;
 }) => {
   const snapshot = useEngineQuery(`notes.watch:${kanji}`, (engine) =>
     engine.notes.watch(kanji)
@@ -460,6 +469,7 @@ export const ActiveStudyNotes = ({
       api={api}
       note={note}
       writeBlocker={live ? writeBlocker : (writeBlocker ?? "cache_rebuilding")}
+      startInView={startInView}
     />
   );
 };
