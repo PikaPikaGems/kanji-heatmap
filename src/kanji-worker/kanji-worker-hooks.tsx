@@ -110,33 +110,6 @@ export const useWorkerQuery = <T,>(
   return state;
 };
 
-/**
- * One word's answer from the worker, kept in `answers` once it arrives, so a
- * later mount has it on its first render. Popovers need that: content that
- * arrives after opening makes them grow and jump. Undefined while loading;
- * pass `run = null` to not ask.
- */
-export const useRememberedWordQuery = <T,>(
-  answers: Map<string, T>,
-  word: string,
-  run: (() => Promise<T>) | null
-): T | undefined => {
-  const known = run == null ? undefined : answers.get(word);
-  const { data } = useWorkerQuery<T>(
-    run != null && known === undefined
-      ? () =>
-          run().then((answer) => {
-            answers.set(word, answer);
-            return answer;
-          })
-      : null,
-    [run != null, word],
-    false
-  );
-  // Not `??`: a remembered null ("this word has none") is an answer.
-  return known !== undefined ? known : data;
-};
-
 export const useIsKanjiWorkerReady = () => {
   const ready = useContextWithCatch(
     IsReadyContext,

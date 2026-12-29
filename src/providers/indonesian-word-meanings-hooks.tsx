@@ -1,7 +1,7 @@
 import KANJI_WORKER_SINGLETON from "@/kanji-worker/kanji-worker-promise-wrapper";
 import {
   useIsKanjiWorkerReady,
-  useRememberedWordQuery,
+  useWorkerQuery,
 } from "@/kanji-worker/kanji-worker-hooks";
 import { usePreferIndonesianGlosses } from "@/hooks/use-prefer-indonesian-glosses";
 
@@ -14,8 +14,6 @@ const requestWorker = KANJI_WORKER_SINGLETON.request;
 export const downloadIndonesianWordMeanings = () =>
   requestWorker({ type: "indonesian-word-meanings-load" });
 
-const glossesByWord = new Map<string, string | null>();
-
 /**
  * One word's Indonesian gloss, or null when it has none or "Prefer Indonesian
  * vocabulary glosses" is off (then nothing is fetched). Previous data is not
@@ -25,13 +23,13 @@ export function useIndonesianGloss(word: string) {
   const ready = useIsKanjiWorkerReady();
   const [preferIndonesian] = usePreferIndonesianGlosses();
 
-  const gloss = useRememberedWordQuery(
-    glossesByWord,
-    word,
+  const { data } = useWorkerQuery<string | null>(
     ready && preferIndonesian && word
       ? () => requestWorker({ type: "indonesian-word-meaning", payload: word })
-      : null
+      : null,
+    [ready, preferIndonesian, word],
+    false
   );
 
-  return gloss ?? null;
+  return data ?? null;
 }

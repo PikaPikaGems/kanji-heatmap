@@ -193,13 +193,12 @@ export const VocabPopoverContent = ({
         onShowKanji={onShowKanji}
       />
 
-      {(definition || optionalSection || definitionLoading) && (
-        // optionalSection (e.g. frequency tags) can render nothing: then the
-        // block is empty, and it hides with its separator so two separators
-        // don't stack.
-        <div className="[&:has(>[data-gloss]:empty)]:hidden">
+      {/* A word without a gloss has no frequency tags either (the word files
+          list the same words), so optionalSection never shows alone. */}
+      {(definition || definitionLoading) && (
+        <div>
           <DottedSeparator />
-          <div data-gloss className="my-2">
+          <div className="my-2">
             {optionalSection}
             {definitionLoading && <GlossSkeleton />}
             {definition && (
