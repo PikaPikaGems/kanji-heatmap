@@ -27,7 +27,7 @@ export const usePileWords = (
 ): { words: PileWords; loaded: boolean } | null => {
   const anchors = useKanjiAnchorWords(kanji);
   if (anchors == null) return null;
-  return { words: toPileWords(anchors), loaded: anchors.loaded };
+  return { words: toPileWords(anchors), loaded: anchors.status === "loaded" };
 };
 
 const DUPLICATE_WORD_COPY = "The two words of this kanji are the same.";

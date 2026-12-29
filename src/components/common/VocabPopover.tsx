@@ -11,18 +11,13 @@ import {
   usePopoverActions,
   useShowKanji,
 } from "@/components/dependent/routing/popover-actions-context";
+import { AnchorWordDetailsModal } from "@/components/sections/KanjiDetails/AnchorWordsModal";
 import { useSpeak } from "@/hooks/use-jp-speak";
 import { readSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
 import { useAnchorWordKanji } from "@/providers/kanji-representative-word-hooks";
 
-// Lazy: the modals' own words open this popover, so plain imports would be
-// cycles.
-const AnchorWordDetailsModal = lazy(() =>
-  import("@/components/sections/KanjiDetails/RepresentativeStudyWord").then(
-    (m) => ({ default: m.AnchorWordDetailsModal })
-  )
-);
-
+// Lazy: the modal's own words open this popover, so a plain import would be
+// a cycle.
 const KanjiRecallInfoModal = lazy(() =>
   import("@/components/shared-practice/KanjiRecallInfoModal").then((m) => ({
     default: m.KanjiRecallInfoModal,
@@ -121,14 +116,12 @@ export const VocabPopover = ({
       {openedModal?.kind === "anchor-details" && (
         <PopoverActionsContext.Provider value={popoverActions && !inPractice}>
           <ShowKanjiContext.Provider value={showKanji}>
-            <Suspense fallback={null}>
-              <AnchorWordDetailsModal
-                kanji={openedModal.kanji}
-                word={word}
-                open={open === "modal"}
-                onOpenChange={onModalOpenChange}
-              />
-            </Suspense>
+            <AnchorWordDetailsModal
+              kanji={openedModal.kanji}
+              word={word}
+              open={open === "modal"}
+              onOpenChange={onModalOpenChange}
+            />
           </ShowKanjiContext.Provider>
         </PopoverActionsContext.Provider>
       )}

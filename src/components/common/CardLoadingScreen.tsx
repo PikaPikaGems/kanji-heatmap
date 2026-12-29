@@ -1,26 +1,5 @@
 import { KanjiCardLayout } from "@/components/sections/KanjiInfoCard/CardLayout";
-import { cn } from "@/lib/utils";
-
-/**
- * One placeholder, pulsing in step with the others: a soft grey fill, with a
- * dotted outline where the loaded item has one (word buttons, parts).
- */
-const Bone = ({
-  className,
-  dotted = false,
-}: {
-  className: string;
-  dotted?: boolean;
-}) => (
-  <span
-    className={cn(
-      "block animate-pulse bg-foreground/10",
-      dotted && "border-2 border-dotted border-foreground/30",
-      className
-    )}
-    aria-hidden
-  />
-);
+import { Bone } from "@/components/common/Bone";
 
 /** A sample word slot: its reading (kana + highlighted pill), then the word. */
 const WordBones = () => (
