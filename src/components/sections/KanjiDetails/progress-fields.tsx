@@ -122,7 +122,7 @@ export const PROGRESS_FIELDS = {
   },
   stability: studiedField(
     "Stability",
-    "About how long the memory lasts before you're likely to start forgetting it. It grows each time you remember.",
+    MEASURE_INTROS.stability,
     (card) => formatDaysHuman(card.stability),
     { measure: "stability", of: (card) => stabilityBand(card.stability) }
   ),

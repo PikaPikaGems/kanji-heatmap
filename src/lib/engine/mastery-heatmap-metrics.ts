@@ -150,10 +150,14 @@ export const SCALE_END_LABELS: Record<MasteryMetric, string> = {
   difficulty: "Very easy",
 };
 
-/** One line on what a measure means, above its bands in the legend. */
+/**
+ * What a measure means, wherever the app explains it (the /mastery legend,
+ * the kanji drawer, the dashboard): change the wording here only.
+ */
 export const MEASURE_INTROS: Record<MasteryMetric, string> = {
   mastery: "How settled each card is in your memory.",
-  stability: "Estimated days until recall drops to 90%.",
+  stability:
+    "Estimated time after a review until your chance of remembering drops to 90%. It usually grows when you remember, and shrinks when you forget.",
   difficulty: "FSRS difficulty, 1 to 10. Brighter is easier.",
 };
 

@@ -57,7 +57,7 @@ const getCombinedNote = (measure: MasteryMetric): string => {
 };
 
 /**
- * What a measure's squares mean: optionally its title and one-line meaning,
+ * What a measure's squares mean: optionally its title and meaning,
  * then each band, then (for a combined metric) how the cards combine. The
  * body of every mastery legend popover.
  */
@@ -68,7 +68,7 @@ export const MeasureLegendContent = ({
 }: {
   measure: MasteryMetric;
   combined: boolean;
-  /** With a title, the one-line meaning goes under it. */
+  /** With a title, the meaning goes under it. */
   title?: string;
 }) => (
   <div className="px-4 py-3 text-left w-72">
@@ -90,7 +90,7 @@ export const MeasureLegendContent = ({
 );
 
 /**
- * The measure's one-line meaning; its ⓘ opens what each square means (and,
+ * The measure's meaning; its ⓘ opens what each square means (and,
  * for a combined metric, how its cards combine).
  */
 export const MeasureIntro = ({
