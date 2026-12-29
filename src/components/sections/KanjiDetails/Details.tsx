@@ -252,8 +252,8 @@ export const KanjiDetails = ({
           </ErrorBoundary>
         </SimpleAccordion>
       )}
-      <StudyNotesAccordion kanji={kanji} />
       <YourProgressAccordion kanji={kanji} startHere={startAtMastery} />
+      <StudyNotesAccordion kanji={kanji} startInView={startAtMastery} />
       <SimpleAccordion trigger={"Frequency Ranks"}>
         <FrequencyInfo freqRankInfo={data?.frequency} kanji={kanji} />
       </SimpleAccordion>
