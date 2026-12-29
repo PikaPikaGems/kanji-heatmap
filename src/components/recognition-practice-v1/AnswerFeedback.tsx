@@ -1,10 +1,12 @@
 import { PracticeButton } from "@/components/ui/practice-button";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
-import { SpeakButton } from "@/components/common/SpeakButton";
+import { SpeakButtonView } from "@/components/common/SpeakButton";
 import { PracticeWordPopover } from "@/components/shared-practice/PracticeWordPopover";
 import { Button } from "@/components/ui/button";
-import { Eye } from "@/components/icons";
+import { Eye, Volume2 } from "@/components/icons";
 import { useArmedConfirmKey } from "@/hooks/use-armed-confirm-key";
+import { useSpeakWithStatus } from "@/hooks/use-jp-speak";
+import { useSpeakKeys } from "@/hooks/use-speak-keys";
 
 /** Inline answer reveal shown in place of the input controls. */
 export const AnswerFeedback = ({
@@ -28,6 +30,11 @@ export const AnswerFeedback = ({
   // Don't treat the Enter that opened feedback as "Continue".
   useArmedConfirmKey({ onConfirm: onNext });
 
+  // Only mounted once answered, so ! and @ can't give the reading away.
+  const normal = useSpeakWithStatus(word);
+  const slow = useSpeakWithStatus(word, true);
+  useSpeakKeys({ speak: normal.speak, speakSlowly: slow.speak });
+
   return (
     <div
       className="flex flex-col items-center gap-8"
@@ -50,7 +57,13 @@ export const AnswerFeedback = ({
             </Button>
           }
         />
-        <SpeakButton word={word} iconType="volume-2" />
+        {/* One button for both speeds, so it shows @'s spinner too. */}
+        <SpeakButtonView
+          status={slow.status === "preparing" ? slow.status : normal.status}
+          onSpeak={normal.speak}
+          icon={<Volume2 />}
+          label="Say it"
+        />
         {readings.map((r) => (
           <RomajiBadge key={r} kana={r} />
         ))}

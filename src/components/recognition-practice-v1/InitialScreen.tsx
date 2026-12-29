@@ -3,6 +3,7 @@ import {
   CHIME_SOUND,
   PracticeInitialScreen,
   SoundAfterAnswering,
+  SpeakKeysTip,
   sessionSummary,
   usePracticeDeck,
 } from "@/components/shared-practice";
@@ -72,6 +73,7 @@ export const InitialScreen = ({
           onChange={(sound) => setSetting("sound", sound)}
         />
       }
+      sessionTip={<SpeakKeysTip when="after you answer" what="word" />}
     />
   );
 };

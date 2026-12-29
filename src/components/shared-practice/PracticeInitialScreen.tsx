@@ -44,6 +44,7 @@ export const PracticeInitialScreen = ({
   onFilterChange,
   filterNote,
   sessionOptions,
+  sessionTip,
   sessionSummary,
   showRandomizeFont = true,
   deckSize,
@@ -64,6 +65,8 @@ export const PracticeInitialScreen = ({
   filterNote?: string;
   /** Mode-specific controls, first in the session options. */
   sessionOptions?: ReactNode;
+  /** A small note, last in the session options. */
+  sessionTip?: ReactNode;
   /** The closed session options' one-line summary (see `sessionSummary`). */
   sessionSummary: string;
   /** Reading practice keeps this; writing practice hides it. */
@@ -131,6 +134,7 @@ export const PracticeInitialScreen = ({
               onChange={(v) => onFilterChange("randomizeFont", v)}
             />
           )}
+          {sessionTip}
         </SessionOptions>
       </div>
     </div>

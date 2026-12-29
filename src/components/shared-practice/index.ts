@@ -23,6 +23,7 @@ export { RecapTile } from "./RecapTile";
 export { RoundRecap } from "./RoundRecap";
 export { SessionOptions } from "./SessionOptions";
 export type { RoundRecapTile } from "./RoundRecap";
+export { SpeakKeysTip } from "./SpeakKeysTip";
 export { ToggleRow } from "./ToggleRow";
 export { SoundAfterAnswering } from "./SoundAfterAnswering";
 export { CHIME_SOUND, sessionSummary } from "./sound-setting";
