@@ -196,7 +196,7 @@ const CardPanel = ({
   const ratings = card?.ratingsSummary ?? {};
 
   return (
-    <article className="grid grid-rows-subgrid row-span-5 gap-0 overflow-hidden text-left border snap-start rounded-xl border-foreground/15 bg-muted/10">
+    <article className="grid grid-rows-subgrid row-span-5 text-left border-l first:border-l-0 snap-start border-foreground/15">
       <header
         className={cn(
           "flex items-center justify-between gap-2 px-3.5 py-2.5",
@@ -315,10 +315,8 @@ export const MasteryPanels = ({
       />
       <div
         className={cn(
-          "grid grid-flow-col grid-rows-[repeat(5,auto)] gap-x-3 overflow-x-auto snap-x",
-          visible.length === 1
-            ? "auto-cols-[minmax(0,28rem)]"
-            : "auto-cols-[minmax(13.5rem,1fr)]"
+          "grid grid-flow-col auto-cols-[minmax(13.5rem,1fr)] grid-rows-[repeat(5,auto)] overflow-x-auto snap-x border rounded-xl border-foreground/15 bg-muted/10",
+          visible.length === 1 && "max-w-md"
         )}
       >
         {visible.map((cardType) => (
