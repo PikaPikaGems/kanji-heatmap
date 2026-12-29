@@ -19,7 +19,7 @@ const BookmarksLink = () => {
       className="inline-flex items-center gap-1 px-2 text-xs font-extrabold text-green-500 transition-colors border rounded-lg border-green-500/50 bg-background hover:text-cyan-600 hover:border-cyan-600 dark:hover:text-neon-accent dark:hover:border-neon-accent"
     >
       <Bookmark className="fill-current size-3" aria-hidden="true" />
-      {count} Bookmarked
+      {count}
     </Link>
   );
 };
@@ -42,10 +42,10 @@ const ItemsCountLayout = ({
   /** Filters hid some matches: a dot in the chip says so. */
   hiddenByFilters?: boolean;
 }) => {
+  const isEveryKanji = count === KANJI_COUNT;
+  const items = `${count} ${count !== 1 ? "Items" : "Item"}`;
   return (
-    // Always absolute so this never joins the ControlBar flex row and
-    // squeezes the sort/presentation icon buttons out of view.
-    <div className="absolute top-[50px] flex flex-wrap gap-1">
+    <div className="flex gap-2 shrink-0">
       {count != null ? (
         <div className="px-2 text-xs font-extrabold bg-opacity-75 border rounded-lg bg-background">
           {page && (
@@ -68,8 +68,14 @@ const ItemsCountLayout = ({
               </span>
             </span>
           )}
-          {count} {count !== 1 ? "Items" : "Item"}{" "}
-          {KANJI_COUNT !== count ? "Matched" : ""}
+          {isEveryKanji ? (
+            items
+          ) : (
+            <>
+              <span className="sm:hidden">{count} Matched</span>
+              <span className="hidden sm:inline">{items} Matched</span>
+            </>
+          )}
         </div>
       ) : null}
       <KnownBadge />

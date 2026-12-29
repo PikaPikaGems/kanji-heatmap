@@ -19,7 +19,7 @@ export const ListScreenFallback = () => (
         />
       </section>
     </div>
-    <div className="relative pt-24 -z-0 min-h-48 overflow-x-hidden">
+    <div className="relative pt-[6.25rem] -z-0 min-h-48 overflow-x-hidden">
       <LoadingKanjis />
     </div>
   </>
