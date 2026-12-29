@@ -41,7 +41,7 @@ export const ExpandedView = ({
           className={className}
           title={title}
           description={description}
-          bodyClassName="px-6"
+          bodyClassName="sm:px-6"
         >
           {children}
         </ScrollableDialogContent>

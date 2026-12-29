@@ -72,7 +72,7 @@ export const GlyphGraphModal = ({
       description={`Parts graph of ${kanji}`}
       // The panel scrolls its graph itself, between its tabs and its cog.
       scrollBody={false}
-      bodyClassName="px-4 pb-4 sm:px-6"
+      bodyClassName="px-3 pb-3 sm:px-6 sm:pb-4"
     >
       {open && (
         <LazyGlyphGraphPanel

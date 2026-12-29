@@ -48,7 +48,10 @@ const DialogContent = React.forwardRef<
     >
       {children}
       {!hideClose && (
-        <DialogPrimitive.Close asChild className="absolute top-3 right-3">
+        <DialogPrimitive.Close
+          asChild
+          className="absolute top-2 right-2 sm:top-3 sm:right-3"
+        >
           <Button
             variant="ghost"
             size="icon"

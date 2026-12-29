@@ -67,7 +67,7 @@ const SyncOperationsBody = ({
   return (
     <div className="flex flex-col flex-1 min-h-0 text-left">
       {/* Only the list scrolls; the buttons below stay in view. */}
-      <div className="flex flex-col flex-1 min-h-0 gap-4 px-6 pt-1 pb-4 overflow-y-auto">
+      <div className="flex flex-col flex-1 min-h-0 gap-4 px-5 pt-1 pb-4 overflow-y-auto sm:px-6">
         <SyncHeader sync={sync} />
         <Tabs
           value={tab}
