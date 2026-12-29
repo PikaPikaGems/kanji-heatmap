@@ -211,15 +211,18 @@ export const BareGeneral = ({ kanji }: { kanji: string }) => {
 };
 
 /**
- * `examples` adds an Examples row after Onyomi (the info modal's words);
+ * `glyphs` and `examples` add a Glyphs row (the kanji's parts) and an
+ * Examples row after the readings (both only in the info modal);
  * `showActions={false}` leaves out the Actions row (hear, copy, share…).
  */
 export const General = ({
   kanji,
+  glyphs,
   examples,
   showActions = true,
 }: {
   kanji: string;
+  glyphs?: ReactNode;
   examples?: ReactNode;
   showActions?: boolean;
 }) => {
@@ -386,6 +389,14 @@ export const General = ({
         data.nanori.length === 0
           ? []
           : [<NanoriBadges key={kanji} nanori={data.nanori} />],
+    });
+  }
+  if (glyphs != null) {
+    readingRows.push({
+      label: "Glyphs",
+      description:
+        "The parts this kanji is made of, in writing order. ×2 means it has that part twice; kana under a keyword is the reading that part hints at.",
+      items: [<div key="glyphs">{glyphs}</div>],
     });
   }
   if (examples != null) {
