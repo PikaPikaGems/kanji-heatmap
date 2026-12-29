@@ -15,7 +15,10 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
   <span className="flex flex-col items-center gap-0.5 text-[10px] font-normal leading-tight tracking-wide text-center uppercase text-muted-foreground">
     {piece.keyword}
     {piece.sound && (
-      <span className="text-xs normal-case kanji-font" lang="ja">
+      <span
+        className="text-xs normal-case whitespace-nowrap kanji-font"
+        lang="ja"
+      >
         {piece.sound}
       </span>
     )}
@@ -24,7 +27,8 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
 
 /**
  * The parts wrapping in rows, in writing order, each above its keyword, in
- * equal columns so neighbouring keywords never touch. In a popover
+ * columns at least as wide as their longest word, so neighbouring keywords
+ * never touch (週: CIRCUMFERENCE, MOVEMENT). In a popover
  * (`copyable`) they are centered, about three a row, and a click (or tap) on
  * one copies it; otherwise they are plain text, lined up from the left.
  */
@@ -40,7 +44,7 @@ export const PartsList = ({
     className={cn(
       "relative flex flex-wrap items-start gap-y-5",
       copyable
-        ? "justify-center gap-x-4 max-w-[min(17rem,calc(100vw-5rem))]"
+        ? "justify-center gap-x-4 max-w-[min(19rem,calc(100vw-5rem))]"
         : "gap-x-2"
     )}
   >
@@ -55,7 +59,7 @@ export const PartsList = ({
       return (
         <span
           key={piece.part}
-          className="flex flex-col items-center w-20 gap-1"
+          className="flex flex-col items-center gap-1 w-min min-w-20"
           title={
             piece.sound
               ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
