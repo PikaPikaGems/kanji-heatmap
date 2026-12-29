@@ -2,8 +2,9 @@ import { HintChip } from "@/components/common/HintChip";
 
 /**
  * Ephemeral "Switched to <type>" chip shown when a paste or IME commit
- * auto-changes the search type. Keyed so the CSS animation restarts on
- * rapid consecutive switches; hides itself when the animation ends.
+ * auto-changes the search type, or ↑ / ↓ steps to one. Keyed so the
+ * CSS animation restarts on rapid consecutive switches; hides itself when
+ * the animation ends.
  */
 export const SearchTypeHint = ({
   hint,

@@ -17,6 +17,7 @@ const BasicSelect = ({
   selectItemCNFunc,
   label,
   isLabelSrOnly,
+  hint,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -30,6 +31,8 @@ const BasicSelect = ({
   }[];
   label: string;
   isLabelSrOnly?: boolean;
+  /** Shown above the options in the open list, e.g. a keyboard tip. */
+  hint?: ReactNode;
 }) => {
   const id = useId();
 
@@ -53,6 +56,7 @@ const BasicSelect = ({
           </SelectValue>
         </SelectTrigger>
         <SelectContent className="max-w-72 max-h-64 sm:max-h-96 sm:max-w-96 ">
+          {hint}
           <SelectGroup>
             {options.map((option) => {
               return (
