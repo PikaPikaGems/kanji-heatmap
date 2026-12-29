@@ -116,10 +116,10 @@ const LevelBar = ({ level, share }: { level: number; share: number }) => (
         <div
           key={label}
           title={label}
-          className="h-2.5 overflow-hidden rounded-sm first:rounded-l-full last:rounded-r-full bg-secondary"
+          className="h-2.5 overflow-hidden rounded-sm bg-secondary"
         >
           <div
-            className="h-full background-theme-color-with-opacity-100"
+            className="h-full rounded-sm background-theme-color-with-opacity-100"
             style={{ width: `${filled * 100}%` }}
           />
         </div>
@@ -161,6 +161,8 @@ const DifficultyScale = ({ card }: { card: CardProgress | null }) => {
           started ? "background-theme-color-with-opacity-50" : "bg-secondary"
         )}
       >
+        {/* The halfway point, under the dot. */}
+        <span className="absolute w-0.5 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full left-1/2 top-1/2 bg-muted-foreground" />
         {started && (
           <span
             className="absolute -translate-x-1/2 -translate-y-1/2 border-2 rounded-full top-1/2 size-3.5 border-foreground background-theme-color-with-opacity-100"
