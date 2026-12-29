@@ -56,11 +56,9 @@ const WordDetailsRow = ({
     owner.status === "known" && isAiToolReady(settings, "vocab");
   if (!anchorKanji && !showAiExplain) return null;
   return (
-    // Pinned to the popover's bottom edge (-mb-2 over its padding), so when a
-    // small screen makes the popover scroll, the cut is never through this row.
-    <div className="sticky bottom-0 -mb-2 bg-popover">
+    <>
       <DottedSeparator />
-      <div className="flex items-center justify-center gap-1.5 pt-3 pb-4">
+      <div className="flex items-center justify-center gap-1.5 pt-3 pb-2">
         {anchorKanji && (
           <DetailsButton
             aria-label={`View Details: anchor word of ${anchorKanji}`}
@@ -80,7 +78,7 @@ const WordDetailsRow = ({
           </DetailsButton>
         )}
       </div>
-    </div>
+    </>
   );
 };
 
