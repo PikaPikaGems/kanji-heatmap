@@ -155,7 +155,7 @@ export const ReviewRatings = ({
     ))}
     <RatingsRow label="Combined 🔥" ratings={combinedRatings(ratings)} />
     {itemsAdded && (
-      <div className="pt-3 mt-2 border-t border-dotted border-foreground/20">
+      <div className="pt-3 mt-2 border-t border-dotted border-foreground/10">
         <ItemsAddedCaption
           count={itemsAdded.count}
           period={itemsAdded.period}
