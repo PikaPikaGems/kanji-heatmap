@@ -218,7 +218,7 @@ const WordTagTintRow = () => {
 
 const OpenAtMasteryRow = () => {
   const [enabled, setEnabled] = useOpenAtMastery();
-  const label = `Open kanji at "My Mastery" on the ${masteryPageMeta.title} page`;
+  const label = "Jump to My Mastery";
 
   return (
     <div className="text-left">
@@ -229,7 +229,8 @@ const OpenAtMasteryRow = () => {
         aria-label={label}
       />
       <p className="ml-[52px] text-xs text-muted-foreground">
-        The kanji drawer scrolls to it, with every other section closed.
+        On the {masteryPageMeta.title} page, kanji open at this section, with
+        the others closed.
       </p>
     </div>
   );
