@@ -7,20 +7,12 @@ import { CopyableGlyph } from "@/components/common/CopyableGlyph";
 import { partCharacter } from "@/lib/kanji/part-character";
 import { CopiesBadge } from "@/components/common/CopiesBadge";
 
-const isMultiCharacter = (piece: BreakdownPiece) => [...piece.part].length > 1;
-
 /**
  * SMALL UPPERCASE KEYWORD, then on its own line the sound part's reading at
  * a legible size.
  */
 const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
-  <span
-    className={cn(
-      "flex flex-col items-center text-[10px] font-normal leading-tight tracking-wide text-center uppercase text-muted-foreground",
-      // A multi-character part has a row of its own: no need to wrap.
-      !isMultiCharacter(piece) && "max-w-16"
-    )}
-  >
+  <span className="flex flex-col items-center gap-0.5 text-[10px] font-normal leading-tight tracking-wide text-center uppercase text-muted-foreground">
     {piece.keyword}
     {piece.sound && (
       <span className="text-xs normal-case kanji-font" lang="ja">
@@ -31,49 +23,64 @@ const Keyword = ({ piece }: { piece: BreakdownPiece }) => (
 );
 
 /**
- * The parts wrapping in rows (about three a row), each above its keyword; a
- * click (or tap) on one copies it.
- * A part of several characters (寝's sound part ヨ冖又) goes last, on a row
- * of its own.
+ * The parts wrapping in rows, in writing order, each above its keyword, in
+ * equal columns so neighbouring keywords never touch. In a popover
+ * (`copyable`) they are centered, about three a row, and a click (or tap) on
+ * one copies it; otherwise they are plain text, lined up from the left.
  */
-const PartsList = ({ pieces }: { pieces: BreakdownPiece[] }) => {
-  const ordered = [
-    ...pieces.filter((piece) => !isMultiCharacter(piece)),
-    ...pieces.filter(isMultiCharacter),
-  ];
-  return (
-    // Positioned: every part's "Copied" chip shows under the whole list.
-    <span className="relative flex flex-wrap items-start justify-center gap-x-2 gap-y-4 max-w-56">
-      {ordered.map((piece) => (
+export const PartsList = ({
+  pieces,
+  copyable,
+}: {
+  pieces: BreakdownPiece[];
+  copyable: boolean;
+}) => (
+  // Positioned: every part's "Copied" chip shows under the whole list.
+  <span
+    className={cn(
+      "relative flex flex-wrap items-start gap-y-5",
+      copyable
+        ? "justify-center gap-x-4 max-w-[min(17rem,calc(100vw-5rem))]"
+        : "gap-x-2"
+    )}
+  >
+    {pieces.map((piece) => {
+      const glyph = (
+        <span lang="ja">
+          <PartGlyph part={piece.part} />
+        </span>
+      );
+      const glyphCn =
+        "block p-1.5 text-4xl leading-none whitespace-nowrap rounded-xl kanji-font";
+      return (
         <span
           key={piece.part}
-          className={cn(
-            "flex flex-col items-center gap-0.5 min-w-16",
-            isMultiCharacter(piece) && "basis-full"
-          )}
+          className="flex flex-col items-center w-20 gap-1"
           title={
             piece.sound
               ? `Sound hint: kanji with ${piece.part} are often read ${piece.sound}`
               : undefined
           }
         >
-          <CopyableGlyph
-            text={partCharacter(piece.part)}
-            chipInParent
-            className="block p-1.5 text-4xl leading-none whitespace-nowrap rounded-xl kanji-font"
-          >
-            <span lang="ja">
-              <PartGlyph part={piece.part} />
-            </span>
-          </CopyableGlyph>
+          {copyable ? (
+            <CopyableGlyph
+              text={partCharacter(piece.part)}
+              chipInParent
+              className={glyphCn}
+            >
+              {glyph}
+            </CopyableGlyph>
+          ) : (
+            <span className={glyphCn}>{glyph}</span>
+          )}
           <Keyword piece={piece} />
           {/* A part the kanji has more than once: its ×N, below its keyword. */}
-          <CopiesBadge copies={piece.copies} className="static" />
+          <CopiesBadge copies={piece.copies} className="static mt-0.5" />
         </span>
-      ))}
-    </span>
-  );
-};
+      );
+    })}
+  </span>
+);
 
 /**
  * Opens a popover of a kanji's parts, wrapping in rows, each above its
@@ -93,8 +100,8 @@ export const KanjiPartsPopover = ({
     // keyword whose font is taller than its line then has room below it,
     // instead of counting as overflow and showing a scrollbar.
     content={
-      <div className="p-4 overflow-x-clip">
-        <PartsList pieces={pieces} />
+      <div className="p-5 overflow-x-clip">
+        <PartsList pieces={pieces} copyable />
       </div>
     }
   />
