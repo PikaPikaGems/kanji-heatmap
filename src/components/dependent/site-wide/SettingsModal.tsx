@@ -51,6 +51,8 @@ import { MasteryViewPicker } from "./MasteryViewPicker";
 import { ChimePicker } from "./ChimePicker";
 import { useSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
 import { useShowSingleColumnSwitch } from "@/hooks/use-single-column-view";
+import { useOpenAtMastery } from "@/hooks/use-open-at-mastery";
+import { masteryPageMeta } from "@/lib/pages/nav-links";
 import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
@@ -211,6 +213,25 @@ const WordTagTintRow = () => {
       onCheckedChange={setTinted}
       aria-label="Color-tint word tags"
     />
+  );
+};
+
+const OpenAtMasteryRow = () => {
+  const [enabled, setEnabled] = useOpenAtMastery();
+  const label = `Open kanji at "My Mastery" on the ${masteryPageMeta.title} page`;
+
+  return (
+    <div className="text-left">
+      <SwitchRow
+        label={label}
+        checked={enabled}
+        onCheckedChange={setEnabled}
+        aria-label={label}
+      />
+      <p className="ml-[52px] text-xs text-muted-foreground">
+        The kanji drawer scrolls to it, with every other section closed.
+      </p>
+    </div>
   );
 };
 
@@ -467,6 +488,7 @@ export const SettingsModal = ({
           <div className="mt-2">
             <WordTagTintRow />
             <ShowSingleColumnSwitchRow />
+            <OpenAtMasteryRow />
           </div>
         </SimpleAccordion>
 
