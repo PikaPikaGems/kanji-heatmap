@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { cnEmptyBar } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 
 export type BarSegment = { key: string; value: number; cn: string };
@@ -21,7 +22,8 @@ export const StackedBar = ({
   return (
     <div
       className={cn(
-        "flex w-full h-1 overflow-hidden rounded-full bg-secondary",
+        "flex w-full h-1 overflow-hidden rounded-full",
+        cnEmptyBar,
         className
       )}
       {...props}
