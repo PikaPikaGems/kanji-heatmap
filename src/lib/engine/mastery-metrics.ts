@@ -232,15 +232,3 @@ export const itemBand = (
   if (!cards.every(isCardStarted)) return null;
   return Math.min(...cards.map((card) => cardBand(card, measure, now)));
 };
-
-/**
- * One emoji per band, weakest first, shared by every measure since band 0 is
- * always the weakest: a waxing moon that ends in a flame. New is the
- * new moon.
- */
-const NOT_STARTED_EMOJI = "🌑";
-const BAND_EMOJIS = ["🌒", "🌓", "🌖", "🔥"] as const;
-
-/** The emoji of a band from `itemBand` and friends; `null` is New. */
-export const bandEmoji = (band: number | null): string =>
-  band == null ? NOT_STARTED_EMOJI : BAND_EMOJIS[band];

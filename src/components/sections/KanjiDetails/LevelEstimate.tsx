@@ -1,7 +1,6 @@
 import type { CardProgress } from "engine-contract";
 import { forecastLevels } from "@/lib/engine/level-forecast";
 import {
-  bandEmoji,
   levelDays,
   MASTERED_LEVEL,
   MASTERY_LEVEL_LABELS,
@@ -45,7 +44,7 @@ const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
   if (level === MASTERED_LEVEL) {
     return (
       <div className="animate-fade-in-fast">
-        <p className="font-bold">You&apos;ve mastered it! {bandEmoji(level)}</p>
+        <p className="font-bold">You&apos;ve mastered it! 🎉</p>
         <FieldLabel label={age} title="Age" definition={AGE_DEFINITION} />
       </div>
     );
