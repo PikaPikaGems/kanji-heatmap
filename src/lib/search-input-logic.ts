@@ -47,6 +47,10 @@ export const inferSearchTypeFromText = (
     return "multi-kanji";
   }
   if (wanakana.isKana(parseReadingQuery(text).reading)) {
+    // 音読み and 訓読み take kana too: keep the narrower type that was picked.
+    if (currentType === "onyomi" || currentType === "kunyomi") {
+      return null;
+    }
     return "readings";
   }
   // Multi-kanji expects Japanese characters — a roman word belongs in meanings.
