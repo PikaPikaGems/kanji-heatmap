@@ -10,21 +10,20 @@ const KIND_OPTIONS = MASTERY_CARD_KINDS.map((key) => ({
 export type MasteryKindFilter = Record<MasteryCardKind, boolean>;
 
 /**
- * Which card types get a card, like the activity filters' checkboxes. The
- * last one checked can't be unchecked, so at least one card always shows.
+ * Which card types get a card, like the activity filters' checkboxes. Unchecking
+ * the last one checks them all again, so at least one card always shows.
  */
 export const MasteryKindFilters = ({
   shown,
   onChange,
 }: {
   shown: MasteryKindFilter;
-  onChange: (kind: MasteryCardKind, checked: boolean) => void;
+  onChange: (checked: MasteryCardKind[]) => void;
 }) => (
   <ShownCheckboxes
     options={KIND_OPTIONS}
     shown={shown}
     onChange={onChange}
-    lastTitle="At least one card type stays shown"
     className="justify-center mb-3"
   />
 );

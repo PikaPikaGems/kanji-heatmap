@@ -15,6 +15,7 @@ import {
   type GlyphGroupBy,
   type GlyphSettings,
 } from "@/lib/glyph-settings";
+import { toggleOrAll } from "@/lib/toggle-or-all";
 import { cn } from "@/lib/utils";
 
 const GROUP_BY_OPTIONS: { value: GlyphGroupBy; label: string }[] = [
@@ -112,29 +113,23 @@ const GlyphTypeRow = ({
   count,
   examples,
   checked,
-  disabled,
   onChange,
 }: {
   type: GlyphType;
   count: number;
   examples: string[];
   checked: boolean;
-  disabled: boolean;
-  onChange: (checked: boolean) => void;
+  onChange: () => void;
 }) => {
   const id = useId();
   const { label, description } = GLYPH_TYPE_INFO[type];
   return (
-    <div
-      className="flex items-center gap-3 px-2 py-3"
-      title={disabled ? "At least one glyph type stays shown" : undefined}
-    >
+    <div className="flex items-center gap-3 px-2 py-3">
       <Checkbox
         id={id}
         className="self-start mt-0.5"
         checked={checked}
-        disabled={disabled}
-        onCheckedChange={(value) => onChange(value === true)}
+        onCheckedChange={onChange}
       />
       <label
         htmlFor={id}
@@ -172,6 +167,7 @@ const listedExamples = (type: GlyphType, glyphs: CountedGlyph[]) => {
   return usual.length > 0 ? usual : listed.slice(0, 3);
 };
 
+/** Unchecking the last type checks them all again. */
 const GlyphTypeRows = ({
   types,
   glyphs,
@@ -185,22 +181,14 @@ const GlyphTypeRows = ({
   return (
     <>
       {GLYPH_TYPE_ARR.map((type) => {
-        const checked = types.includes(type);
         return (
           <GlyphTypeRow
             key={type}
             type={type}
             count={counts[type]}
             examples={listedExamples(type, glyphs)}
-            checked={checked}
-            disabled={checked && types.length === 1}
-            onChange={(include) =>
-              onChange(
-                GLYPH_TYPE_ARR.filter((other) =>
-                  other === type ? include : types.includes(other)
-                )
-              )
-            }
+            checked={types.includes(type)}
+            onChange={() => onChange(toggleOrAll(GLYPH_TYPE_ARR, types, type))}
           />
         );
       })}

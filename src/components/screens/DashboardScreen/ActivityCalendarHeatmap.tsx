@@ -168,9 +168,7 @@ const ActivityCalendarHeatmapBody = () => {
       <div className="mt-2">
         <ActivityKindFiltersRow
           filters={filters}
-          onChange={(kind, checked) =>
-            setSetting("filters", { ...filters, [kind]: checked })
-          }
+          onChange={(next) => setSetting("filters", next)}
         />
       </div>
       <HeatmapLegendRow

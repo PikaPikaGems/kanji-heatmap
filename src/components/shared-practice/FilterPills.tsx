@@ -1,3 +1,4 @@
+import { toggleOrAll } from "@/lib/toggle-or-all";
 import { cn } from "@/lib/utils";
 
 type PillOption<V extends string> = {
@@ -15,7 +16,7 @@ type PillOption<V extends string> = {
 /**
  * One row of on/off pills for a "Kanji to include" filter. An empty
  * selection means every value (as the deck filter reads it), so it shows
- * all pills on; the last pill left on can't be turned off.
+ * all pills on; turning off the last pill turns them all back on.
  */
 export const FilterPills = <V extends string>({
   label,
@@ -28,30 +29,22 @@ export const FilterPills = <V extends string>({
   selected: V[];
   onChange: (values: V[]) => void;
 }) => {
-  const on = new Set(
-    selected.length > 0 ? selected : options.map((o) => o.value)
-  );
-  const toggle = (value: V) => {
-    const next = options
-      .map((o) => o.value)
-      .filter((v) => (v === value ? !on.has(v) : on.has(v)));
-    if (next.length === 0) return;
-    onChange(next);
-  };
+  const all = options.map((o) => o.value);
+  const on = selected.length > 0 ? selected : all;
 
   return (
     <fieldset className="flex flex-col gap-2 text-left">
       <legend className="pb-2 text-sm font-semibold">{label}</legend>
       <div className="flex gap-1">
         {options.map(({ value, label: name, shortLabel, dotCn, borderCn }) => {
-          const pressed = on.has(value);
+          const pressed = on.includes(value);
           return (
             <button
               key={value}
               type="button"
               aria-pressed={pressed}
               aria-label={name}
-              onClick={() => toggle(value)}
+              onClick={() => onChange(toggleOrAll(all, on, value))}
               className={cn(
                 "relative flex items-center justify-center flex-1 gap-1 px-2 py-1 text-xs font-bold border rounded-xl transition-colors",
                 pressed
