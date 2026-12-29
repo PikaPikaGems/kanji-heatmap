@@ -1,6 +1,7 @@
 import type { CardProgress } from "engine-contract";
 import { forecastLevels } from "@/lib/engine/level-forecast";
 import {
+  bandEmoji,
   levelDays,
   MASTERED_LEVEL,
   MASTERY_LEVEL_LABELS,
@@ -40,36 +41,37 @@ const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
   if (query.status === "loading") return null;
 
   const level = masteryLevel(card, now);
+  const age = ageLabel(levelDays(card, now).ageDays);
+  if (level === MASTERED_LEVEL) {
+    return (
+      <div className="animate-fade-in-fast">
+        <p className="font-bold">You&apos;ve mastered it! {bandEmoji(level)}</p>
+        <FieldLabel label={age} title="Age" definition={AGE_DEFINITION} />
+      </div>
+    );
+  }
+
   const settings = snapshotValue(query);
   // The next level and Mastered, which are the same one for a Mature card.
   const ahead = [level + 1, MASTERED_LEVEL].filter(
-    (next, i, all) => next <= MASTERED_LEVEL && all.indexOf(next) === i
+    (next, i, all) => all.indexOf(next) === i
   );
-  const days =
-    settings && level < MASTERED_LEVEL
-      ? forecastLevels(card, settings, ahead, now)
-      : [];
+  const days = settings ? forecastLevels(card, settings, ahead, now) : [];
   const estimates = ahead.flatMap((next, i) => {
     const wait = days[i];
     if (wait == null) return [];
-    const label = countDays(Math.max(1, Math.ceil(wait)));
-    return `~${label} to ${MASTERY_LEVEL_LABELS[next]}`;
+    const left = countDays(Math.max(1, Math.ceil(wait)));
+    return `~${left} to ${MASTERY_LEVEL_LABELS[next]}`;
   });
-  const progress =
-    level === MASTERED_LEVEL
-      ? MASTERY_LEVEL_LABELS[MASTERED_LEVEL]
-      : estimates.join(", ");
 
   return (
-    <span className="animate-fade-in-fast">
+    <div className="animate-fade-in-fast">
       <FieldLabel
-        label={[progress, ageLabel(levelDays(card, now).ageDays)]
-          .filter(Boolean)
-          .join(". ")}
+        label={[estimates.join(", "), age].filter(Boolean).join(". ")}
         title={estimates.length > 0 ? "Time to level up" : "Age"}
         definition={estimates.length > 0 ? ESTIMATE_DEFINITION : AGE_DEFINITION}
       />
-    </span>
+    </div>
   );
 };
 
