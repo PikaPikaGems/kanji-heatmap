@@ -155,7 +155,7 @@ export const InstallAppModal = ({
         title="Install Kanji Heatmap on iOS"
         description="Install Kanji Heatmap on iPhone or iPad"
         titleClassName="text-left"
-        bodyClassName="px-6 pb-6"
+        bodyClassName="px-5 sm:px-6"
       >
         <p className="mt-3 mb-5 text-xs font-bold text-left">
           Follow the steps below for full-screen access and one-tap launch — no

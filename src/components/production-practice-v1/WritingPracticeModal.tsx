@@ -23,7 +23,7 @@ export const WritingPracticeModal = ({
         size="md"
         title={<span className="text-3xl kanji-font">{kanji}</span>}
         description={`Practice writing stroke order for ${kanji}`}
-        headerClassName="pt-4"
+        headerClassName="sm:pt-4"
         titleClassName="flex items-center text-center"
       >
         <ErrorBoundary details="StrokeAnimation in WritingPracticeModal">

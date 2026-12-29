@@ -263,7 +263,7 @@ export const KanjiRecallInfoModal = ({
         {/* Its own scroller, so a swapped-in kanji starts at the top. */}
         <div
           key={view.visit}
-          className="flex-1 min-h-0 px-6 pb-6 overflow-y-auto"
+          className="flex-1 min-h-0 px-3 pb-4 overflow-y-auto sm:px-6 sm:pb-6"
         >
           <ShowKanjiContext.Provider value={showKanji}>
             <RecallInfo kanji={current.kanji} />

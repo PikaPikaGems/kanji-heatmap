@@ -196,7 +196,7 @@ export const FsrsSettingsForm = ({
 
   return (
     <>
-      <div className="flex-1 min-h-0 px-4 pb-6 overflow-y-auto text-left">
+      <div className="flex-1 min-h-0 px-3 pb-4 overflow-y-auto text-left sm:px-4 sm:pb-6">
         {(blocker !== null || notice !== null) && (
           <div className="flex flex-col gap-2 px-2 pt-2 pb-3">
             {blocker !== null && <BlockerNotice blocker={blocker} />}
@@ -284,7 +284,7 @@ export const FsrsSettingsForm = ({
           </p>
         </div>
       </div>
-      <div className="flex flex-col gap-3 px-6 py-4 border-t shrink-0">
+      <div className="flex flex-col gap-3 px-5 py-3 border-t shrink-0 sm:px-6 sm:py-4">
         {/* A blocker notice above already says why saving failed. */}
         {save.kind === "error" && blocker === null && (
           <p role="alert" className={cn("text-sm text-left", cnWarningText)}>

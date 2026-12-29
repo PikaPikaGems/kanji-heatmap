@@ -457,7 +457,7 @@ const AnchorWordsModal = ({
         </span>
       }
       description={`The anchor words of ${kanji}`}
-      bodyClassName="px-6"
+      bodyClassName="sm:px-6"
     >
       <div className="space-y-3 text-left">
         <AnchorWordTabs anchors={anchors} initialTab={initialTab} inModal />
