@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import type {
   CardProgress,
   CardType,
   ReviewPileItemView,
 } from "engine-contract";
+import { ErrorBoundary } from "@/components/error";
 import { ShownCheckboxes } from "@/components/common/ShownCheckboxes";
 import { RatingsBar } from "@/components/screens/DashboardScreen/ReviewRatings";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -28,6 +29,8 @@ import { PROGRESS_FIELDS } from "./progress-fields";
 import { CardTypeIcon, FieldLabel, FieldValue } from "./ProgressFieldParts";
 import type { ProgressTableWords } from "./ProgressTable";
 import { RatingsLegend } from "./RatingCounts";
+
+const LevelEstimate = lazy(() => import("./LevelEstimate"));
 
 type FieldId = keyof typeof PROGRESS_FIELDS;
 
@@ -130,18 +133,23 @@ const LevelProgress = ({ card, now }: CardAtTime) => {
       <>
         <LevelBar level={-1} share={0} />
         <p className="mb-1.5 text-xs text-muted-foreground">
-          Fresh after your first review
+          Starts after your first review
         </p>
       </>
     );
   }
-  const { level, share, next } = masteryProgress(card, now);
+  const { level, share } = masteryProgress(card, now);
   return (
     <>
       <LevelBar level={level} share={share} />
-      <p className="mb-1.5 text-xs text-pretty text-muted-foreground">
-        {next ?? "Top level reached"}
-      </p>
+      {/* Two lines tall from the start, so nothing moves once it loads. */}
+      <div className="mb-1.5 min-h-8 text-xs text-pretty">
+        <ErrorBoundary fallback={<span />}>
+          <Suspense fallback={null}>
+            <LevelEstimate card={card} now={now} />
+          </Suspense>
+        </ErrorBoundary>
+      </div>
     </>
   );
 };

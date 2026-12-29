@@ -69,10 +69,10 @@ export const MASTERY_LEVEL_LABELS: readonly string[] = MASTERY_LEVELS.map(
 const FRESH_LEVEL = 0;
 const GROWING_LEVEL = 1;
 const MATURE_LEVEL = 2;
-const MASTERED_LEVEL = 3;
+export const MASTERED_LEVEL = 3;
 
 /** The two spans, in days, that decide a card's level. */
-const levelDays = (card: CardProgress, now: number) => {
+export const levelDays = (card: CardProgress, now: number) => {
   if (!card.firstReviewedAt || !card.lastReviewedAt) {
     return { ageDays: 0, intervalDays: 0 };
   }
@@ -104,7 +104,7 @@ export const masteryLevel = (card: CardProgress, now: number): number => {
 };
 
 /** Where each level starts, in days, lowest level first. */
-const LEVEL_START_DAYS = [
+export const LEVEL_START_DAYS = [
   0,
   FRESH_BELOW_DAYS,
   MATURE_MIN_DAYS,
@@ -113,34 +113,20 @@ const LEVEL_START_DAYS = [
 
 /**
  * How far a started card is into its level: `share` (0 to 1) of the way to
- * the next one, and in words what is still missing (null once Mastered).
+ * the next one. The words for it are `LevelEstimate`'s.
  */
 export const masteryProgress = (
   card: CardProgress,
   now: number
-): { level: number; share: number; next: string | null } => {
+): { level: number; share: number } => {
   const level = masteryLevel(card, now);
-  if (level === MASTERED_LEVEL) return { level, share: 1, next: null };
+  if (level === MASTERED_LEVEL) return { level, share: 1 };
 
   const { ageDays, intervalDays } = levelDays(card, now);
   const start = LEVEL_START_DAYS[level];
   const goal = LEVEL_START_DAYS[level + 1];
   const share = (Math.min(ageDays, intervalDays) - start) / (goal - start);
-  // Rounded down, so a card just short of the goal never reads as there.
-  const nowDays = (days: number) =>
-    days < 1 ? "now under 1" : `now ${Math.floor(days)}`;
-  const missing = [
-    intervalDays < goal &&
-      `the gap between reviews reaches ${goal} days (${nowDays(intervalDays)})`,
-    ageDays < goal &&
-      `it's been ${goal} days since your first review (${nowDays(ageDays)})`,
-  ].filter(Boolean);
-
-  return {
-    level,
-    share: Math.min(1, Math.max(0, share)),
-    next: `${MASTERY_LEVEL_LABELS[level + 1]} once ${missing.join(" and ")}`,
-  };
+  return { level, share: Math.min(1, Math.max(0, share)) };
 };
 
 /**
