@@ -17,9 +17,16 @@ const Message = ({ children }: { children: string }) => (
  * shows depends on it: an editor saved by the engine when logged in, a
  * throwaway draft when logged out, and an explanation otherwise (including
  * an account whose data hasn't downloaded to this device yet). The caller
- * hides the whole section in builds without the engine.
+ * hides the whole section in builds without the engine. `startInView` starts
+ * an empty note in View Mode too, not in Edit Mode.
  */
-const KanjiStudyNotes = ({ kanji }: { kanji: string }) => {
+const KanjiStudyNotes = ({
+  kanji,
+  startInView,
+}: {
+  kanji: string;
+  startInView: boolean;
+}) => {
   const status = useAccountStatus();
   const download = useDataDownload();
   const writeBlocker = useWriteBlocker();
@@ -39,6 +46,7 @@ const KanjiStudyNotes = ({ kanji }: { kanji: string }) => {
       <SignedOutStudyNotes
         kanji={kanji}
         maxBytes={api.notes.notesMaxUtf8Bytes}
+        startInView={startInView}
       />
     );
   }
@@ -49,7 +57,12 @@ const KanjiStudyNotes = ({ kanji }: { kanji: string }) => {
   }
 
   return (
-    <ActiveStudyNotes kanji={kanji} api={api} writeBlocker={writeBlocker} />
+    <ActiveStudyNotes
+      kanji={kanji}
+      api={api}
+      writeBlocker={writeBlocker}
+      startInView={startInView}
+    />
   );
 };
 

@@ -11,13 +11,15 @@ import { type NotesMode, StudyNotesPanel } from "./StudyNotesPanel";
 export const SignedOutStudyNotes = ({
   kanji,
   maxBytes,
+  startInView,
 }: {
   kanji: string;
   maxBytes: number;
+  startInView: boolean;
 }) => {
   const [text, setText] = useState(() => readNoteDraft(kanji));
   const [mode, setMode] = useState<NotesMode>(
-    text.length > 0 ? "view" : "edit"
+    startInView || text.length > 0 ? "view" : "edit"
   );
 
   const handleChange = (value: string) => {

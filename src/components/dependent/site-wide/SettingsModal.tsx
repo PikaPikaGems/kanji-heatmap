@@ -230,7 +230,7 @@ const OpenAtMasteryRow = () => {
       />
       <p className="ml-[52px] text-xs text-muted-foreground">
         On the {masteryPageMeta.title} page, kanji open at this section, with
-        the others closed.
+        your memory notes open below it and the other sections closed.
       </p>
     </div>
   );
@@ -484,11 +484,14 @@ export const SettingsModal = ({
 
           <FreqBadgeStylePicker />
 
-          <MasteryViewPicker />
-
           <div className="mt-2">
             <WordTagTintRow />
             <ShowSingleColumnSwitchRow />
+          </div>
+
+          <MasteryViewPicker />
+
+          <div className="mt-2">
             <OpenAtMasteryRow />
           </div>
         </SimpleAccordion>
