@@ -205,7 +205,7 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
 const tagKey = (tag: WordTag) => (tag.kind === "book" ? tag.id : tag.kind);
 
 /**
- * Shows the top tags of a word; the rest are revealed by a "· · ·" badge,
+ * Shows the top tags of a word; the rest are revealed by a "+N" badge,
  * which always hides at least two (a single extra tag just shows).
  */
 export const WordTagBadges = ({
@@ -241,9 +241,10 @@ export const WordTagBadges = ({
 
   const collapsed = !showAll && tags.length > maxVisible + 1;
   const visibleTags = collapsed ? tags.slice(0, maxVisible) : tags;
+  const hiddenCount = tags.length - visibleTags.length;
 
   return (
-    // Keyed so the full list fades in when "· · ·" opens it.
+    // Keyed so the full list fades in when "+N" opens it.
     <div
       key={String(showAll)}
       className={cn(
@@ -257,7 +258,8 @@ export const WordTagBadges = ({
       ))}
       {collapsed && (
         <ShowAllBadge
-          label={`Show ${tags.length - visibleTags.length} more tags`}
+          hiddenCount={hiddenCount}
+          label={`Show ${hiddenCount} more tags`}
           onClick={() => setShowAll(true)}
           className="px-1.5 m-1"
         />

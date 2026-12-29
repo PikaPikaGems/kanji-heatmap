@@ -96,7 +96,7 @@ export const KanjiPopover = ({
             {kanji}
           </button>
         }
-        contentClassName="w-auto min-w-28 max-w-[min(17rem,calc(100vw-1.5rem))] p-0"
+        contentClassName="w-auto min-w-28 max-w-[min(21rem,calc(100vw-1.5rem))] p-0"
         content={
           <div className="flex flex-col items-center p-4 text-center">
             {/* The same badges as the kanji drawer's general information. */}

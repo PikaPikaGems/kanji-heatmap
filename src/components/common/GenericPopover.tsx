@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/popover";
 import { SmallUnexpectedErrorFallback } from "../error/SmallUnexpectedErrorFallback";
 import { ErrorBoundary } from "../error";
+import { cn } from "@/lib/utils";
 
 export const GenericPopover = ({
   trigger,
@@ -38,24 +39,23 @@ export const GenericPopover = ({
     <Popover modal={modal} open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
-        className={contentClassName}
+        className={cn("flex flex-col", contentClassName)}
+        // A long popover (the radical popover's details) can be taller than
+        // the space beside its trigger; scroll inside it instead of running
+        // off the screen. The cap is on the whole box, its padding and border
+        // included, at the space Radix says is available (2px less, so
+        // rounding never makes it overflow and flip), but never under half
+        // the screen: a cap at a small space would always "fit", so the
+        // popover would never flip to the roomier side when it grows.
+        style={{
+          maxHeight:
+            "max(calc(var(--radix-popover-content-available-height) - 2px), 50dvh)",
+        }}
         collisionPadding={16}
         onOpenAutoFocus={focusOnOpen ? undefined : (e) => e.preventDefault()}
       >
         {showArrow && <PopoverCardArrow />}
-        {/* A long popover (the radical popover's details) can be taller than
-            the space beside its trigger; scroll inside it instead of running
-            off the screen. The cap is the space Radix says is available
-            (minus 1rem for padding), but never under half the screen: a cap
-            at a small space would always "fit", so the popover would never
-            flip to the roomier side when it grows. */}
-        <div
-          className="overflow-y-auto"
-          style={{
-            maxHeight:
-              "max(calc(var(--radix-popover-content-available-height) - 1rem), 50dvh)",
-          }}
-        >
+        <div className="min-h-0 overflow-y-auto">
           <ErrorBoundary
             fallback={
               <div className="p-4">

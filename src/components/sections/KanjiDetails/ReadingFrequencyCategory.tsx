@@ -90,7 +90,10 @@ export const ReadingFrequencyCategory = ({ kanji }: { kanji: string }) => {
 
   if (!kanjiReadingData?.length) {
     return (
-      <div className="w-full p-4 text-base text-center">{`There is no reading usefulness data for ${kanji} right now.`}</div>
+      <DefaultErrorFallback
+        message={`There is no reading usefulness data for ${kanji} right now.`}
+        showDefaultCta={false}
+      />
     );
   }
 

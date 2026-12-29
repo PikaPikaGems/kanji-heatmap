@@ -14,7 +14,7 @@ import {
   useRadicals,
 } from "@/kanji-worker/kanji-worker-hooks";
 import {
-  radicalFamily,
+  radicalFamilyParts,
   radicalInfo,
   type RadicalPopoverDetails,
   type RadicalPopoverText,
@@ -109,32 +109,6 @@ const ExampleKanji = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/**
- * The radical's family, split in two. Other forms are the other glyphs (水
- * shows ⺡ and 氺), each opening its own entry. Other names belong to the
- * head glyph in a position, with no glyph of their own (方 on the left is
- * ほうへん); they are shown only on the head, since they share its glyph.
- */
-const familyParts = (
-  radical: string,
-  radicals: ReturnType<typeof useRadicals>
-): { forms: string[]; names: { ja: string; pos?: string }[] } => {
-  const family = radicalFamily(radical, radicals);
-  if (family == null) return { forms: [], names: [] };
-  const forms = family.members.filter(
-    (member): member is string =>
-      typeof member === "string" && member !== family.current
-  );
-  const names =
-    family.current === family.head
-      ? family.members.filter(
-          (member): member is { ja: string; pos?: string } =>
-            typeof member !== "string"
-        )
-      : [];
-  return { forms, names };
-};
-
 const RadicalForms = ({
   forms,
   onSelect,
@@ -184,8 +158,7 @@ const REFERENCES = "📚 References";
 
 /**
  * Each part is a collapsible section, as in the kanji and anchor word
- * dialogs. The names, the meaning and the hints start open; other forms and
- * the references start closed.
+ * dialogs. All start open except the references.
  */
 const RadicalDetailsBody = ({
   radical,
@@ -199,7 +172,7 @@ const RadicalDetailsBody = ({
   const { data } = useRadicalPopoverText(radical);
   const text: RadicalPopoverDetails = data ?? {};
   const english = info?.cn;
-  const { forms, names } = familyParts(radical, radicals);
+  const { forms, names } = radicalFamilyParts(radical, radicals);
   const sources = refsBySite(text);
   const meaningTitle = `🧠 Meaning Hint: ${english}*`;
   const soundTitle = `🔊 Sound Hint: ${(text.sounds ?? []).join("・")}*`;
@@ -208,7 +181,13 @@ const RadicalDetailsBody = ({
       // A new radical (another form) starts with its own sections open.
       key={radical}
       type="multiple"
-      defaultValue={[JAPANESE_NAME, CHINESE_MEANING, meaningTitle, soundTitle]}
+      defaultValue={[
+        JAPANESE_NAME,
+        CHINESE_MEANING,
+        meaningTitle,
+        soundTitle,
+        OTHER_FORMS,
+      ]}
       className="text-sm text-left"
     >
       {info && (
