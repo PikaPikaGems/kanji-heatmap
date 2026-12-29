@@ -71,7 +71,7 @@ const AnchorWordLink = ({
 );
 
 /**
- * The core dictionary links, then "· · ·" that reveals the rest (the ones
+ * The core dictionary links, then "+N" that reveals the rest (the ones
  * the vocab popover lists under "Explore in the wild").
  */
 const AnchorWordLinks = ({ word }: { word: string }) => {
@@ -97,11 +97,11 @@ const AnchorWordLinks = ({ word }: { word: string }) => {
       ) : (
         <button
           type="button"
-          aria-label={`See more links for ${word}`}
+          aria-label={`Show ${vocabExternalLinksMore.length} more links for ${word}`}
           onClick={() => setShowMore(true)}
-          className="inline-flex items-center px-3 py-1 text-xs font-bold tracking-widest transition-colors border border-dashed rounded-full border-foreground/30 hover:bg-accent hover:text-accent-foreground"
+          className="inline-flex items-center px-3 py-1 text-xs font-bold transition-colors border border-dashed rounded-full border-foreground/30 hover:bg-accent hover:text-accent-foreground"
         >
-          · · ·
+          +{vocabExternalLinksMore.length}
         </button>
       )}
     </div>
