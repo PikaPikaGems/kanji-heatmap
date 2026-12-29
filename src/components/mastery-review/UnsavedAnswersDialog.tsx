@@ -110,7 +110,7 @@ const ReportBody = ({
     `Unsaved answers (${failures.length})`,
     ...failures.map(
       (f) =>
-        `${f.kanji} · ${f.rating} · ${f.code} · ${f.at.toISOString()} · ${copyForCode(f.code)}`
+        `${f.kanji} · ${f.rating} · ${f.code} · ${new Date(f.at).toISOString()} · ${copyForCode(f.code)}`
     ),
     "",
     ...accountLines(account, email),

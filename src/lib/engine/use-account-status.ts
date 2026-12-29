@@ -1,12 +1,18 @@
 import type {
+  AuthStatus,
+  EngineAPI,
   ReviewSettingsCompatibility,
   UTCTimestamp,
   WriteAccess,
 } from "engine-contract";
 import type { DataDownload } from "./data-download";
-import { type EngineUnavailableReason, useEngineState } from "./engine";
-import { AUTH_STATUS_KEY } from "./store-cache";
-import { useEngineQuery } from "./use-engine-query";
+import {
+  type EngineState,
+  type EngineUnavailableReason,
+  useEngineState,
+} from "./engine";
+import { AUTH_STATUS_KEY, getCachedStore, keepLastReady } from "./store-cache";
+import { type EngineQuerySnapshot, useEngineQuery } from "./use-engine-query";
 
 /**
  * Everything account-dependent UI branches on. One union instead of separate
@@ -33,12 +39,12 @@ export type AccountStatus =
       reviewSettings: ReviewSettingsCompatibility;
     };
 
-export const useAccountStatus = (): AccountStatus => {
-  const engine = useEngineState();
-  const snapshot = useEngineQuery(AUTH_STATUS_KEY, (api) =>
-    api.auth.watchStatus()
-  );
+const watchAuthStatus = (api: EngineAPI) => api.auth.watchStatus();
 
+const toAccountStatus = (
+  engine: EngineState,
+  snapshot: EngineQuerySnapshot<AuthStatus>
+): AccountStatus => {
   if (engine.status === "unavailable") {
     return { kind: "unavailable", reason: engine.reason };
   }
@@ -65,6 +71,27 @@ export const useAccountStatus = (): AccountStatus => {
     reviewSettings: status.reviewSettings,
   };
 };
+
+export const useAccountStatus = (): AccountStatus =>
+  toAccountStatus(
+    useEngineState(),
+    useEngineQuery(AUTH_STATUS_KEY, watchAuthStatus)
+  );
+
+/**
+ * The account status without the short "loading" while the engine checks the
+ * account again (it does soon after every start). For a screen that would
+ * lose its state if it were swapped for a loading screen in between.
+ */
+export const useSteadyAccountStatus = (): AccountStatus =>
+  toAccountStatus(
+    useEngineState(),
+    useEngineQuery(`${AUTH_STATUS_KEY}:steady`, (api) =>
+      keepLastReady(getCachedStore(api, AUTH_STATUS_KEY, watchAuthStatus), {
+        onlyWhileWatched: true,
+      })
+    )
+  );
 
 /**
  * Why a mutation can't run right now, or null when it can. Use it to disable

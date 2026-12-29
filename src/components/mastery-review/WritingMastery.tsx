@@ -14,7 +14,7 @@ import {
 import type { ProductionPracticeSettings } from "@/components/production-practice-v1/types";
 import { useHandwritingBackend } from "@/components/production-practice-v1/use-handwriting-backend";
 import { snapshotValue } from "@/lib/engine/store-cache";
-import { useAccountStatus } from "@/lib/engine/use-account-status";
+import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
 import { REVIEW_PILE_ALL_KEY } from "@/lib/engine/use-due-count";
 import { useEngineQuery } from "@/lib/engine/use-engine-query";
 import { writingMasteryPageMeta } from "@/lib/pages/practice-pages";
@@ -245,7 +245,7 @@ const WritingMasteryRun = ({ blocker }: { blocker: string | null }) => {
 /** /writing-mastery: review due writing cards from the review pile. */
 const WritingMastery = () => {
   useHtmlDocumentTitle(writingMasteryPageMeta.heading);
-  const status = useAccountStatus();
+  const status = useSteadyAccountStatus();
 
   if (status.kind !== "active") {
     return (
@@ -258,7 +258,12 @@ const WritingMastery = () => {
     );
   }
 
-  return <WritingMasteryRun blocker={getMasteryBlocker(status)} />;
+  return (
+    <WritingMasteryRun
+      key={status.userId}
+      blocker={getMasteryBlocker(status)}
+    />
+  );
 };
 
 export default WritingMastery;
