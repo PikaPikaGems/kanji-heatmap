@@ -6,13 +6,13 @@ import {
   RadioRow,
   SessionOptions,
   SoundAfterAnswering,
+  SpeakKeysTip,
   sessionSummary,
 } from "@/components/shared-practice";
 import { LeavePractice } from "@/components/shared-practice/EndSessionButton";
 import { cnSectionHeading } from "@/lib/generic-cn";
 import { LevelGridSelector } from "@/components/shared-practice/LevelGridSelector";
 import { useEnterAction } from "@/hooks/use-enter-action";
-import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
 import { useAllSetBatchStats } from "@/hooks/use-all-set-batch-stats";
 import { SaveProgressHint } from "@/components/dependent/account/SaveProgressHint";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
@@ -181,12 +181,6 @@ const ModePicker = ({
   </fieldset>
 );
 
-const Key = ({ children }: { children: string }) => (
-  <kbd className="px-1.5 py-0.5 font-mono text-[11px] border rounded bg-muted">
-    {children}
-  </kbd>
-);
-
 export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
   const { settings, setId, batch, setSetting, selectSet, selectBatch } =
     useFillTheKanjiSettings();
@@ -195,7 +189,6 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
   const loggedIn = useAccountStatus().kind === "active";
 
   useEnterAction(onStart);
-  const isCoarsePointer = useCoarsePointer();
   const mode = modeOf(settings);
   const tileCount = isTileCount(settings.tileCount)
     ? settings.tileCount
@@ -266,12 +259,7 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
               current={tileCount}
               onChange={(count) => setSetting("tileCount", count)}
             />
-            {!isCoarsePointer && (
-              <p className="text-xs text-left text-muted-foreground">
-                Tip: during a batch, press <Key>!</Key> to hear the sentence, or{" "}
-                <Key>@</Key> to hear it slowly.
-              </p>
-            )}
+            <SpeakKeysTip when="during a batch" what="sentence" />
           </SessionOptions>
         </div>
       </div>
