@@ -5,9 +5,8 @@ import { useWordTags } from "@/providers/kanji-representative-word-hooks";
 
 /**
  * A word's tags and tier from word_frequency_tags.json (anchor and sample
- * words), for a word popover. Asked for when the popover opens, so the row
- * keeps its height until they arrive: a popover that changes height after
- * opening jumps to a new spot.
+ * words), for a word popover. Nothing for a word the file doesn't have.
+ * Asked for when the popover opens.
  */
 export const WordFrequencyTags = ({
   word,
@@ -20,14 +19,15 @@ export const WordFrequencyTags = ({
   className?: string;
 }) => {
   const found = useWordTags(word);
-  const rowClassName = cn("min-h-10", className);
-  if (found == null) return <div aria-hidden className={rowClassName} />;
+  if (found == null) return null;
+  // No wrapper: with no tags the badges render nothing, so a popover's
+  // gloss block can tell it is empty.
   return (
     <WordTagBadges
       entry={toTagsWordEntry(word, found.tags, found.tier)}
       isName={found.tags.includes("name")}
       maxVisible={maxVisible}
-      className={cn("animate-fade-in-fast", rowClassName)}
+      className={cn("animate-fade-in-fast", className)}
     />
   );
 };
