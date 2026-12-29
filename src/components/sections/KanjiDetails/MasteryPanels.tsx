@@ -5,10 +5,8 @@ import type {
   ReviewPileItemView,
 } from "engine-contract";
 import { ShownCheckboxes } from "@/components/common/ShownCheckboxes";
-import { StackedBar } from "@/components/common/StackedBar";
-import { RATING_FILL } from "@/components/shared-practice/rating-border";
+import { RatingsBar } from "@/components/screens/DashboardScreen/ReviewRatings";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { RATINGS, totalRatings } from "@/lib/activity";
 import {
   ALL_CARD_TYPES,
   CARD_TYPE_LABELS,
@@ -19,6 +17,7 @@ import {
   MASTERY_LEVEL_LABELS,
   masteryProgress,
 } from "@/lib/engine/mastery-metrics";
+import { cnEmptyBar } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 import {
   EmptyForgettingCurve,
@@ -107,19 +106,16 @@ const PanelSection = ({
   </section>
 );
 
-/** The unfilled part of a bar: a gray that shows on white and on black. */
-const cnEmptyBar = "bg-foreground/15";
-
 /** Fresh to Mastered as four blocks, filled as far as the card has come. */
 const LevelBar = ({ level, share }: { level: number; share: number }) => (
-  <div className="grid grid-cols-4 gap-0.5 my-2" aria-hidden>
+  <div className="grid grid-cols-4 gap-0.5 my-2.5" aria-hidden>
     {MASTERY_LEVEL_LABELS.map((label, i) => {
       const filled = i < level ? 1 : i === level ? Math.max(share, 0.06) : 0;
       return (
         <div
           key={label}
           title={label}
-          className={cn("h-2.5 overflow-hidden rounded-sm", cnEmptyBar)}
+          className={cn("h-1 overflow-hidden rounded-sm", cnEmptyBar)}
         >
           <div
             className="h-full rounded-sm background-theme-color-with-opacity-100"
@@ -193,7 +189,6 @@ const CardPanel = ({
 }: CardAtTime & { cardType: CardType; word: string }) => {
   const at = { card, now };
   const curve = hasReviews(card) ? getForgettingCurve(card) : null;
-  const ratings = card?.ratingsSummary ?? {};
 
   return (
     <article className="grid grid-rows-subgrid row-span-5 text-left border-l first:border-l-0 snap-start border-foreground/15">
@@ -237,16 +232,9 @@ const CardPanel = ({
 
       <PanelSection title="Track record">
         <MainValue field="accuracy" named {...at} />
-        <StackedBar
-          aria-hidden
-          className={cn("h-2 my-2", cnEmptyBar)}
-          total={totalRatings(ratings)}
-          segments={RATINGS.map((rating) => ({
-            key: rating,
-            value: ratings[rating] ?? 0,
-            cn: RATING_FILL[rating],
-          }))}
-        />
+        <div className="my-2.5" aria-hidden>
+          <RatingsBar ratings={card?.ratingsSummary ?? {}} />
+        </div>
         <DetailRow field="answers" {...at} />
         <DetailRow field="correct" {...at} />
         <DetailRow field="reviews" {...at} />
