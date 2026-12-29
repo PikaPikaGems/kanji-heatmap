@@ -103,9 +103,15 @@ const TileChoices = ({
   </p>
 );
 
-/** Plain sentence, sentence with furigana, then the translation. */
+/** Plain sentence, sentence with furigana, translation, then any notes. */
 const clipboardText = (item: FillTheKanjiItem, source: string) =>
-  [source, plainSentence(item.jp), item.jp, item.en].join("\n");
+  [
+    source,
+    plainSentence(item.jp),
+    item.jp,
+    item.en,
+    ...(item.notes ? [item.notes] : []),
+  ].join("\n");
 
 const CONFIRM_KEYS = ["Enter", " "] as const;
 
