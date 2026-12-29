@@ -30,9 +30,9 @@ const ESTIMATE_DEFINITION = (
 );
 
 /**
- * "~48 days to Growing, ~400 days to Mastered. Age: 34 days" for a reviewed
- * card, naming only the levels it can still reach. Loads ts-fsrs for the
- * forecast, so it is a lazy component.
+ * Two lines on how far a reviewed card is: "Keep going! ~48 days to Growing",
+ * then "~400 to Mastered. Age: 34 days", naming only the levels it can still
+ * reach. Loads ts-fsrs for the forecast, so it is a lazy component.
  */
 const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
   const query = useEngineQuery("reviews.settings.watchCurrent", (api) =>
@@ -52,24 +52,29 @@ const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
   }
 
   const settings = snapshotValue(query);
-  // The next level and Mastered, which are the same one for a Mature card.
-  const ahead = [level + 1, MASTERED_LEVEL].filter(
-    (next, i, all) => all.indexOf(next) === i
-  );
-  const days = settings ? forecastLevels(card, settings, ahead, now) : [];
-  const estimates = ahead.flatMap((next, i) => {
-    const wait = days[i];
-    if (wait == null) return [];
-    const left = countDays(Math.max(1, Math.ceil(wait)));
-    return `~${left} to ${MASTERY_LEVEL_LABELS[next]}`;
-  });
+  const [toNext, toMastered] = settings
+    ? forecastLevels(card, settings, [level + 1, MASTERED_LEVEL], now).map(
+        (days) => (days != null ? Math.max(1, Math.ceil(days)) : null)
+      )
+    : [];
+  // For a Mature card the next level is Mastered: named once.
+  const showMastered = toMastered != null && level + 1 < MASTERED_LEVEL;
 
   return (
     <div className="animate-fade-in-fast">
+      <p>
+        <b>Keep going!</b>
+        {toNext != null &&
+          ` ~${countDays(toNext)} to ${MASTERY_LEVEL_LABELS[level + 1]}`}
+      </p>
       <FieldLabel
-        label={[estimates.join(", "), age].filter(Boolean).join(". ")}
-        title={estimates.length > 0 ? "Time to level up" : "Age"}
-        definition={estimates.length > 0 ? ESTIMATE_DEFINITION : AGE_DEFINITION}
+        label={
+          showMastered
+            ? `~${toMastered.toLocaleString()} to ${MASTERY_LEVEL_LABELS[MASTERED_LEVEL]}. ${age}`
+            : age
+        }
+        title={toNext != null ? "Time to level up" : "Age"}
+        definition={toNext != null ? ESTIMATE_DEFINITION : AGE_DEFINITION}
       />
     </div>
   );
