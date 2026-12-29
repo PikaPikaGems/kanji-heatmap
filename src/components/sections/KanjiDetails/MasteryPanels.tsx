@@ -107,6 +107,9 @@ const PanelSection = ({
   </section>
 );
 
+/** The unfilled part of a bar: a gray that shows on white and on black. */
+const cnEmptyBar = "bg-foreground/15";
+
 /** Fresh to Mastered as four blocks, filled as far as the card has come. */
 const LevelBar = ({ level, share }: { level: number; share: number }) => (
   <div className="grid grid-cols-4 gap-0.5 my-2" aria-hidden>
@@ -116,7 +119,7 @@ const LevelBar = ({ level, share }: { level: number; share: number }) => (
         <div
           key={label}
           title={label}
-          className="h-2.5 overflow-hidden rounded-sm bg-secondary"
+          className={cn("h-2.5 overflow-hidden rounded-sm", cnEmptyBar)}
         >
           <div
             className="h-full rounded-sm background-theme-color-with-opacity-100"
@@ -158,7 +161,7 @@ const DifficultyScale = ({ card }: { card: CardProgress | null }) => {
       <div
         className={cn(
           "relative h-1 mx-1.5 mt-3 mb-2.5 rounded-full",
-          started ? "background-theme-color-with-opacity-50" : "bg-secondary"
+          started ? "background-theme-color-with-opacity-50" : cnEmptyBar
         )}
       >
         {/* The halfway point, under the dot. */}
@@ -236,7 +239,7 @@ const CardPanel = ({
         <MainValue field="accuracy" named {...at} />
         <StackedBar
           aria-hidden
-          className="h-2 my-2"
+          className={cn("h-2 my-2", cnEmptyBar)}
           total={totalRatings(ratings)}
           segments={RATINGS.map((rating) => ({
             key: rating,
