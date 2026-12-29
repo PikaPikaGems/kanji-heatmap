@@ -28,12 +28,23 @@ const TAP_ADD_TO_HOME_SCREEN = (
   </>
 );
 
+const SHARE_LABEL = (
+  <strong className="inline-flex items-center translate-y-0.5">
+    <UploadIcon className="w-3 h-3 mx-1" /> Share
+  </strong>
+);
+
 const SAFARI_STEPS: ReactNode[] = [
   <>
-    Tap <strong>··· (the three dots)</strong> next to the address bar, then tap{" "}
-    <strong className="inline-flex items-center translate-y-0.5">
-      <UploadIcon className="w-3 h-3 mx-1" /> Share
-    </strong>{" "}
+    Open the Share menu:
+    <span className="block mt-1">
+      <strong>iOS 27:</strong> tap <strong>≡</strong> on the left of the address
+      bar, then {SHARE_LABEL}
+    </span>
+    <span className="block mt-1">
+      <strong>iOS 26:</strong> tap <strong>···</strong> on the right of the
+      address bar, then {SHARE_LABEL}
+    </span>
   </>,
   FIND_ADD_TO_HOME_SCREEN,
   TAP_ADD_TO_HOME_SCREEN,
