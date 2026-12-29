@@ -252,15 +252,21 @@ const plainWord = (furigana: string) =>
     .map(([text]) => text)
     .join("");
 
-/** A sample word from its furigana slot in kanji_words.json, with its gloss. */
+/** A sample word from its furigana slot in kanji_words.json, with all its readings and its gloss. */
 const sampleWordInfo = (
   furigana: string | undefined,
+  readings: Record<string, string>,
   meanings: Record<string, string>
 ) => {
   if (!furigana) return null;
   const parts = decodeFurigana(furigana);
   const word = parts.map(([text]) => text).join("");
-  return { word, meaning: meanings[word] ?? "", wordPartDetails: parts };
+  return {
+    word,
+    reading: readings[word],
+    meaning: meanings[word] ?? "",
+    wordPartDetails: parts,
+  };
 };
 
 /** Every kanji's words, plain: two anchor words, then two sample words. */
@@ -502,16 +508,25 @@ const requireKanji = async (kanji: string) => {
 };
 
 const handleKanjiHover = requirePayload(async (kanji: string) => {
-  const [main, mainInfoMap, partsMap, components, radicals, words, meanings] =
-    await Promise.all([
-      requireKanji(kanji),
-      CORE,
-      loadKanjiParts(),
-      loadComponents(),
-      loadRadicals(),
-      loadKanjiWords(),
-      loadWordMeanings(),
-    ]);
+  const [
+    main,
+    mainInfoMap,
+    partsMap,
+    components,
+    radicals,
+    words,
+    readings,
+    meanings,
+  ] = await Promise.all([
+    requireKanji(kanji),
+    CORE,
+    loadKanjiParts(),
+    loadComponents(),
+    loadRadicals(),
+    loadKanjiWords(),
+    loadWordReadings(),
+    loadWordMeanings(),
+  ]);
 
   const partsInfo = partsMap[kanji];
   if (partsInfo == null) {
@@ -520,8 +535,8 @@ const handleKanjiHover = requirePayload(async (kanji: string) => {
 
   const [, , sample1, sample2] = words[kanji] ?? [];
   const vocabInfo: VocabExtendedInfo["vocabInfo"] = {
-    first: sampleWordInfo(sample1, meanings),
-    second: sampleWordInfo(sample2, meanings),
+    first: sampleWordInfo(sample1, readings, meanings),
+    second: sampleWordInfo(sample2, readings, meanings),
   };
   return extractKanjiHoverData(
     main,

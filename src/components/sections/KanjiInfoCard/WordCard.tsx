@@ -8,11 +8,14 @@ import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFreque
  */
 export const WordCard = ({
   word,
+  reading,
   spacedKana,
   highlightIndex,
   definition,
 }: {
   word: string;
+  /** All its readings, "・"-joined, for the popover. */
+  reading?: string;
   spacedKana: string;
   highlightIndex: number;
   definition: string;
@@ -24,7 +27,7 @@ export const WordCard = ({
       </div>
       <ExampleWordPopover
         word={word}
-        readingOverride={spacedKana.split(" ").join("")}
+        readingOverride={reading ?? spacedKana.split(" ").join("")}
         wordTranslationOverride={definition || undefined}
         className="px-4 py-2 m-1 mt-2 text-4xl border border-dotted border-foreground/[0.075]"
         optionalSection={<WordFrequencyTags word={word} />}
