@@ -77,6 +77,9 @@ export const useChallengeSearchParam = () => {
 
   return {
     settings,
+    /** The URL names another challenge, about to replace this one. */
+    linksElsewhere:
+      challengeFromUrl != null && challengeFromUrl !== settings.challengeSet,
     setSetting,
     selectChallengeSet,
     syncChallengeToUrl,
