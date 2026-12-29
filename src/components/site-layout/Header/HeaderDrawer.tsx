@@ -219,15 +219,21 @@ const HeaderDrawer = ({
       <DrawerPrimitive.Root
         direction="right"
         open={isSidebarShown}
+        // Only closing comes through here: the trigger opens it by itself.
         onOpenChange={(open) => {
-          if (open) {
-            setOpenedModal("sidebar");
-            return;
-          }
-          if (isSidebarShown) setOpenedModal("none");
+          if (!open && isSidebarShown) setOpenedModal("none");
         }}
       >
-        <DrawerPrimitive.Trigger asChild>
+        <DrawerPrimitive.Trigger
+          asChild
+          // Open it from our state, not through vaul. When vaul's own trigger
+          // opens a drawer in iOS Safari, vaul pins the page and scrolls it to
+          // 0, so the virtualized kanji list behind the menu goes blank.
+          onClick={(e) => {
+            e.preventDefault();
+            onAction("sidebar");
+          }}
+        >
           <Button variant="outline" size="iconXl" aria-label="Open menu">
             <Menu className="w-7 h-7" />
           </Button>
