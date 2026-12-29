@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { KanjiKeywordTitle } from "@/components/common/KanjiKeywordTitle";
+import { PartsList } from "@/components/common/KanjiBreakdown";
 import SimpleAccordion from "@/components/common/SimpleAccordion";
 import { General } from "@/components/sections/KanjiDetails/General";
 import { PartsGraph } from "@/components/sections/KanjiDetails/PartsGraph";
@@ -19,6 +20,7 @@ import { PracticeWordPopover } from "./PracticeWordPopover";
 import type { PracticeWord } from "./types";
 import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
 import { ErrorBoundary } from "@/components/error";
+import { toBreakdownPieces } from "@/lib/kanji/kanji-breakdown";
 import { lazy, Suspense, useState } from "react";
 import { StrokeAnimationLoadingScreen } from "@/components/sections/KanjiDetails/StrokeAnimationLoadingScreen";
 import { TextbookVocabulary } from "@/components/sections/KanjiDetails/TextbookVocabulary";
@@ -47,8 +49,8 @@ const StrokeAnimation = lazy(
 
 /*
  * "More information" about a kanji from inside a game, in the kanji drawer's
- * own pieces and order: General Information (without its actions, with
- * Selected Examples), Stroke Order · Writing Practice, Kanji Parts
+ * own pieces and order: General Information (without its actions, with its
+ * Glyphs and Selected Examples), Stroke Order · Writing Practice, Kanji Parts
  * Breakdown, Visually Similar Kanji (when it has any), Anchor Words,
  * Textbook Vocabulary, Other Words, Reading Usefulness, Memory Notes and
  * Mastery (when the account UI shows) and Frequency Ranks. The drawer's
@@ -118,6 +120,7 @@ const FREQUENCY = "Frequency Ranks";
 const RecallInfo = ({ kanji }: { kanji: string }) => {
   const hover = useKanjiInfo(kanji, "hover-card");
   const info = hover.data as HoverItemReturnData | null;
+  const pieces = info ? toBreakdownPieces(kanji, info) : [];
   const similars = useSimilarKanjiList(kanji);
   const anchorWordsTitle = useAnchorWordsTitle(kanji);
   const showAccount = !isAccountUiHidden(useAccountStatus());
@@ -131,6 +134,11 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
           <General
             kanji={kanji}
             showActions={false}
+            glyphs={
+              pieces.length > 0 ? (
+                <PartsList pieces={pieces} copyable={false} />
+              ) : undefined
+            }
             examples={<ExampleWords kanji={kanji} info={info} />}
           />
         </SimpleAccordion>

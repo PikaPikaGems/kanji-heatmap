@@ -11,7 +11,7 @@ import {
 } from "@/components/recognition-practice-v1/constants";
 import type { RecognitionPracticeSettings } from "@/components/recognition-practice-v1/types";
 import { useLockVisualViewportScroll } from "@/components/recognition-practice-v1/use-lock-visual-viewport-scroll";
-import { useAccountStatus } from "@/lib/engine/use-account-status";
+import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
 import {
   readingMasteryPageMeta,
   type PracticePageMeta,
@@ -212,7 +212,7 @@ export const ReadingMasteryGame = ({
   cardType: ReadingCardType;
 }) => {
   useHtmlDocumentTitle(page.heading);
-  const status = useAccountStatus();
+  const status = useSteadyAccountStatus();
 
   if (status.kind !== "active") {
     return (
@@ -224,6 +224,7 @@ export const ReadingMasteryGame = ({
 
   return (
     <ReadingMasteryRun
+      key={status.userId}
       page={page}
       cardType={cardType}
       blocker={getMasteryBlocker(status)}

@@ -8,6 +8,7 @@ import { useDataDownload } from "@/lib/engine/data-download";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
 import KanjiProgress from "./KanjiProgress";
 import { masteryTitle } from "./section-titles";
+import { StartScrolledHere } from "./StartScrolledHere";
 
 /**
  * The kanji's mastery, as the kanji drawer and the game's kanji modal show it.
@@ -39,14 +40,25 @@ export const KanjiMastery = ({ kanji }: { kanji: string }) => {
   );
 };
 
-/** Progress lives in the account, so builds without the study engine have none. */
-export const YourProgressAccordion = ({ kanji }: { kanji: string }) => {
+/**
+ * Progress lives in the account, so builds without the study engine have none.
+ * With `startHere` it starts open and scrolled to.
+ */
+export const YourProgressAccordion = ({
+  kanji,
+  startHere,
+}: {
+  kanji: string;
+  startHere: boolean;
+}) => {
   const status = useAccountStatus();
   if (isAccountUiHidden(status)) return null;
 
-  return (
-    <SimpleAccordion trigger={masteryTitle(kanji)}>
+  const section = (
+    <SimpleAccordion trigger={masteryTitle(kanji)} defaultOpen={startHere}>
       <KanjiMastery kanji={kanji} />
     </SimpleAccordion>
   );
+  if (!startHere) return section;
+  return <StartScrolledHere>{section}</StartScrolledHere>;
 };

@@ -3,7 +3,14 @@ import useHtmlDocumentTitle from "@/hooks/use-html-document-title";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
 import { useSpeedKatakanaStats } from "@/hooks/use-speed-katakana-stats";
 import { useVisualViewport } from "@/hooks/use-visual-viewport";
-import { useActivityRecorder } from "@/lib/engine/use-activity-recorder";
+import {
+  type SaveError,
+  useActivityRecorder,
+} from "@/lib/engine/use-activity-recorder";
+import {
+  useRememberEndScreen,
+  useRestoredEndScreen,
+} from "@/hooks/use-remembered-end-screen";
 import { summarizeChallengeSetStats } from "@/lib/speed-katakana/stats";
 import { speedKatakanaPageMeta } from "@/lib/pages/practice-pages";
 import { SpeedKatakanaHeader } from "./SpeedKatakanaHeader";
@@ -16,20 +23,40 @@ import { useChallengeSearchParam } from "./use-challenge-search-param";
 
 type Phase = "initial" | "playing" | "ended";
 
+/** What the end screen needs to show again after a reload. */
+type EndedChallenge = {
+  challengeSet: number;
+  progress: number;
+  stats: SessionStats;
+  saveError: SaveError | null;
+};
+
+const GAME = "speed_katakana";
+
 const nextChallengeSet = (current: number) =>
   current >= SPEED_KATAKANA_TOTAL_CHALLENGES ? 1 : current + 1;
 
 const SpeedKatakanaScreen = () => {
   useHtmlDocumentTitle(speedKatakanaPageMeta.heading);
 
-  const [phase, setPhase] = useState<Phase>("initial");
-  const { settings, selectChallengeSet } = useChallengeSearchParam();
-  const [progress, setProgress] = useState(0);
-  const [stats, setStats] = useState<SessionStats | null>(null);
+  const { settings, selectChallengeSet, linksElsewhere } =
+    useChallengeSearchParam();
+  const saved = useRestoredEndScreen<EndedChallenge>(GAME);
+  // A link to another challenge opens that one, not the last one's results.
+  const [restored] = useState(
+    saved?.challengeSet === settings.challengeSet && !linksElsewhere
+      ? saved
+      : null
+  );
+  const [phase, setPhase] = useState<Phase>(restored ? "ended" : "initial");
+  const [progress, setProgress] = useState(restored?.progress ?? 0);
+  const [stats, setStats] = useState<SessionStats | null>(
+    restored?.stats ?? null
+  );
   const { completed: completedSetsCount } = summarizeChallengeSetStats(
     useSpeedKatakanaStats()
   );
-  const recorder = useActivityRecorder();
+  const recorder = useActivityRecorder(restored?.saveError);
   const isCoarsePointer = useCoarsePointer();
 
   // Pin the play area to the area above the on-screen keyboard. See the hook.
@@ -41,6 +68,17 @@ const SpeedKatakanaScreen = () => {
   // Start handler to open the keyboard; the game then transfers focus to its own
   // input once it mounts, which iOS keeps the keyboard open across.
   const primerRef = useRef<HTMLInputElement | null>(null);
+
+  const ended: EndedChallenge | null =
+    phase === "ended" && stats
+      ? {
+          challengeSet: settings.challengeSet,
+          progress,
+          stats,
+          saveError: recorder.saveError,
+        }
+      : null;
+  useRememberEndScreen(GAME, ended);
 
   const headerProgress =
     phase === "initial"

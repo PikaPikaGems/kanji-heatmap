@@ -147,6 +147,11 @@ export const useFillTheKanjiSettings = () => {
     settings: resolved,
     setId,
     batch,
+    /** The URL names another set or batch, about to replace this one. */
+    linksElsewhere:
+      setFromUrl != null &&
+      (setFromUrl !== setId ||
+        (batchFromUrl != null && batchFromUrl !== batch)),
     setSetting,
     selectSet,
     selectBatch,

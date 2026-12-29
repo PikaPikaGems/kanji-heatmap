@@ -1,5 +1,19 @@
 import { SectionLoading } from "@/components/common/SectionLoading";
-import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
+import {
+  useAnchorWordsForDetails,
+  type LoadingAnchorWords,
+} from "@/providers/kanji-representative-word-hooks";
+import {
+  AnchorWordsLoading,
+  BadgeBone,
+  GlossBone,
+  ReadingsBone,
+  TagsBone,
+} from "./AnchorWordsLoading";
+import {
+  AnchorWordsModal,
+  WhatIsARepresentativeStudyWord,
+} from "./AnchorWordsModal";
 import {
   ANCHOR_TIER_LABELS,
   hasAnchorRanks,
@@ -19,19 +33,14 @@ import { WordTagBadges } from "./WordTagBadges";
 import { WordFrequencyTags } from "./WordFrequencyTags";
 import { ExampleWordPopover } from "@/components/common/ExampleWordPopover";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
-import { GenericPopover } from "@/components/common/GenericPopover";
 import {
   vocabExternalLinks,
   vocabExternalLinksCore,
 } from "@/lib/external-links";
-import { InfoIcon } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
-import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { ExpandViewButton } from "@/components/common/ExpandViewButton";
 import { Table, TableBody, TableRow } from "@/components/ui/table";
 import { LabelCell, TableCellGrow } from "./General";
 import { WordMeanings } from "@/components/common/WordMeanings";
-import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 import { useIndonesianGloss } from "@/providers/indonesian-word-meanings-hooks";
 import { IndonesianMeaningsCredit } from "@/components/common/IndonesianMeaningsCredit";
@@ -115,37 +124,6 @@ const VocabDetailsComingSoon = () => (
   </p>
 );
 
-const WhatIsARepresentativeStudyWord = () => {
-  return (
-    <>
-      <GenericPopover
-        trigger={
-          <span className={cnDottedUnderlineTrigger}>
-            <strong>What is an Anchor Word? (Experimental)</strong>
-            <InfoIcon size={14} />
-          </span>
-        }
-        content={
-          <div className="p-4 text-xs text-left w-72">
-            <p className="py-2">
-              An <strong>Anchor Word</strong> is a Japanese word chosen to
-              create a strong, memorable connection between a kanji and one of
-              its vocabulary words. Each kanji in Kanji Heatmap has a main
-              Anchor Word, and many also have a secondary one, usually with
-              another reading of the kanji. No word is used by two kanji.
-            </p>
-            <p className="py-2">
-              Anchor Words are selected by {`Kanji Heatmap's`} algorithm, which
-              is still experimental and being refined. As the algorithm
-              improves, Anchor Words may change over time.
-            </p>
-          </div>
-        }
-      />
-    </>
-  );
-};
-
 /**
  * One anchor word's table: the word, readings, gloss, tags, flags, tier, links. No
  * Links row and no "seen" tag inside the game's kanji info modal
@@ -154,9 +132,12 @@ const WhatIsARepresentativeStudyWord = () => {
 const AnchorWordGeneral = ({
   anchor,
   inModal,
+  loading,
 }: {
   anchor: AnchorWord;
   inModal: boolean;
+  /** Only the word (and the main one's readings) is known yet. */
+  loading: boolean;
 }) => {
   const isInDrawer = usePopoverActions();
   const { word, readings, englishGloss, tier, tags } = anchor;
@@ -164,138 +145,157 @@ const AnchorWordGeneral = ({
   // Null unless "Prefer Indonesian vocabulary glosses" is on and the word has one.
   const indonesianGloss = useIndonesianGloss(word);
 
-  const rows: { label: string; description: ReactNode; content: ReactNode }[] =
-    [
-      {
-        label: "Word",
-        description:
-          "This Anchor Word. Tap it for its kanji, meaning and more links.",
-        content: (
-          <ExampleWordPopover
-            word={word}
-            wordTranslationOverride={englishGloss}
-            readingOverride={reading}
-            className="text-4xl"
-            optionalSection={<WordFrequencyTags word={word} />}
-            showAnchorDetails={!inModal}
-          />
-        ),
-      },
-      {
-        label: "Readings",
-        description: (
-          <div className="space-y-2">
-            <p>How the word is read.</p>
-            <p>
-              {UNOFFICIAL_READING_EMOJI} Not an official (常用漢字表) reading of
-              the kanji.
-            </p>
-          </div>
-        ),
-        content: readings.map((r) => (
-          <RomajiBadge
-            key={r}
-            kana={r}
-            className="text-lg"
-            unofficial={isUnofficialReading(tags, r)}
-          />
-        )),
-      },
-      ...(indonesianGloss
-        ? [
-            {
-              label: "Indonesian Gloss",
-              description: (
-                <>
-                  A short Indonesian meaning of the word.{" "}
-                  <IndonesianMeaningsCredit />
-                </>
-              ),
-              content: (
-                <div className="animate-fade-in-fast">
-                  <WordMeanings gloss={indonesianGloss} className="text-sm" />
-                </div>
-              ),
-            },
-          ]
-        : []),
-      {
-        label: "Gloss",
-        description: "A short English meaning of the word.",
-        content: <WordMeanings gloss={englishGloss} className="text-sm" />,
-      },
-      {
-        label: "Tags",
-        description: "Its JLPT level and the word lists it is in.",
-        content: (
-          <WordTagBadges
-            entry={toTagsWordEntry(anchor.word, tags)}
-            group="lists"
-            showEmptyState
-            maxVisible={Infinity}
-            className="-m-1"
-          />
-        ),
-      },
-      {
-        label: "Flags",
-        description: (
-          <div className="space-y-2">
-            <p>👤 Name: a proper noun.</p>
-            <p>⚠️ Alt: usually written with a different spelling.</p>
-            <p>⚠️ UK: usually written in kana.</p>
-            {isInDrawer && <p>👀 seen: checked by our team.</p>}
-          </div>
-        ),
-        content: (
-          <WordTagBadges
-            entry={toTagsWordEntry(anchor.word, tags)}
-            isName={tags.includes("name")}
-            group="flags"
-            showSeenTag={isInDrawer}
-            showEmptyState
-            maxVisible={Infinity}
-            className="-m-1"
-          />
-        ),
-      },
-      {
-        label: "Tier",
-        description:
-          "How common the word is, from one score across the frequency lists below: the 2,000 most frequent words are Basic, the next 4,000 Common, the next 6,000 Fluent, the rest Advanced.",
-        content: tier ? (
-          <Badge className="px-1.5 m-1 whitespace-nowrap" variant="outline">
-            {tier} {ANCHOR_TIER_LABELS[tier] ?? ""}
-          </Badge>
-        ) : null,
-      },
-      {
-        label: "Actions",
-        description: "Hear, copy or share the word.",
-        content: <VocabActions word={word} kana={reading} />,
-      },
-      ...(isInDrawer
-        ? [
-            {
-              label: "Links",
-              description: `Look up ${word} in dictionaries and see it used in the wild.`,
-              content: <AnchorWordLinks word={word} />,
-            },
-          ]
-        : []),
-    ];
+  // While loading, a row with a `bone` shows that instead of its content.
+  const rows: {
+    label: string;
+    description: ReactNode;
+    content: ReactNode;
+    bone?: ReactNode;
+  }[] = [
+    {
+      label: "Word",
+      description:
+        "This Anchor Word. Tap it for its kanji, meaning and more links.",
+      content: (
+        <ExampleWordPopover
+          word={word}
+          wordTranslationOverride={englishGloss}
+          readingOverride={reading}
+          className="text-4xl"
+          optionalSection={<WordFrequencyTags word={word} />}
+          showAnchorDetails={!inModal}
+        />
+      ),
+    },
+    {
+      label: "Readings",
+      description: (
+        <div className="space-y-2">
+          <p>How the word is read.</p>
+          <p>
+            {UNOFFICIAL_READING_EMOJI} Not an official (常用漢字表) reading of
+            the kanji.
+          </p>
+        </div>
+      ),
+      content: readings.map((r) => (
+        <RomajiBadge
+          key={r}
+          kana={r}
+          className="text-lg"
+          unofficial={isUnofficialReading(tags, r)}
+        />
+      )),
+      // The main word's readings are known from the start.
+      bone: readings.length === 0 ? <ReadingsBone /> : undefined,
+    },
+    ...(indonesianGloss
+      ? [
+          {
+            label: "Indonesian Gloss",
+            description: (
+              <>
+                A short Indonesian meaning of the word.{" "}
+                <IndonesianMeaningsCredit />
+              </>
+            ),
+            content: (
+              <div className="animate-fade-in-fast">
+                <WordMeanings gloss={indonesianGloss} className="text-sm" />
+              </div>
+            ),
+          },
+        ]
+      : []),
+    {
+      label: "Gloss",
+      description: "A short English meaning of the word.",
+      content: <WordMeanings gloss={englishGloss} className="text-sm" />,
+      bone: <GlossBone />,
+    },
+    {
+      label: "Tags",
+      description: "Its JLPT level and the word lists it is in.",
+      content: (
+        <WordTagBadges
+          entry={toTagsWordEntry(anchor.word, tags)}
+          group="lists"
+          showEmptyState
+          maxVisible={Infinity}
+          className="-m-1"
+        />
+      ),
+      bone: <TagsBone />,
+    },
+    {
+      label: "Flags",
+      description: (
+        <div className="space-y-2">
+          <p>👤 Name: a proper noun.</p>
+          <p>⚠️ Alt: usually written with a different spelling.</p>
+          <p>⚠️ UK: usually written in kana.</p>
+          {isInDrawer && <p>👀 seen: checked by our team.</p>}
+        </div>
+      ),
+      content: (
+        <WordTagBadges
+          entry={toTagsWordEntry(anchor.word, tags)}
+          isName={tags.includes("name")}
+          group="flags"
+          showSeenTag={isInDrawer}
+          showEmptyState
+          maxVisible={Infinity}
+          className="-m-1"
+        />
+      ),
+      bone: <BadgeBone />,
+    },
+    {
+      label: "Tier",
+      description:
+        "How common the word is, from one score across the frequency lists below: the 2,000 most frequent words are Basic, the next 4,000 Common, the next 6,000 Fluent, the rest Advanced.",
+      content: tier ? (
+        <Badge className="px-1.5 m-1 whitespace-nowrap" variant="outline">
+          {tier} {ANCHOR_TIER_LABELS[tier] ?? ""}
+        </Badge>
+      ) : null,
+      bone: <BadgeBone />,
+    },
+    {
+      label: "Actions",
+      description: "Hear, copy or share the word.",
+      content: <VocabActions word={word} kana={reading} />,
+    },
+    ...(isInDrawer
+      ? [
+          {
+            label: "Links",
+            description: `Look up ${word} in dictionaries and see it used in the wild.`,
+            content: <AnchorWordLinks word={word} />,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <Table className="table-fixed">
       <TableBody>
-        {rows.map(({ label, description, content }) => (
+        {rows.map(({ label, description, content, bone }) => (
           <TableRow key={label} className="text-left">
             <LabelCell label={label} description={description} />
             <TableCellGrow>
-              {content == null ? (
+              {loading && bone ? (
+                bone
+              ) : content == null ? (
                 <div> - </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-1">
+                <div
+                  className={cn(
+                    "flex flex-wrap items-center gap-1",
+                    // Fades in where its placeholder was.
+                    bone != null && "animate-fade-in-fast"
+                  )}
+                >
                   {content}
                 </div>
               )}
@@ -319,9 +319,12 @@ const GENERAL = "General Information";
 const AnchorWordPanel = ({
   anchor,
   inModal,
+  loading,
 }: {
   anchor: AnchorWord;
   inModal: boolean;
+  /** Only the word (and the main one's readings) is known yet. */
+  loading: boolean;
 }) => {
   const [aiSettings] = useAiExplainSettings();
   const { word, readings, englishGloss, ranks } = anchor;
@@ -329,13 +332,24 @@ const AnchorWordPanel = ({
   const sections: { title: string; content: ReactNode }[] = [
     {
       title: GENERAL,
-      content: <AnchorWordGeneral anchor={anchor} inModal={inModal} />,
+      content: (
+        <AnchorWordGeneral
+          anchor={anchor}
+          inModal={inModal}
+          loading={loading}
+        />
+      ),
     },
-    ...(hasAnchorRanks(ranks)
+    // Listed while loading too: nearly every word has ranks.
+    ...(loading || hasAnchorRanks(ranks)
       ? [
           {
             title: "Frequency Ranks",
-            content: <AnchorWordFrequencyRanks word={word} ranks={ranks} />,
+            content: loading ? (
+              <SectionLoading label="Loading frequency ranks" delayed />
+            ) : (
+              <AnchorWordFrequencyRanks word={word} ranks={ranks} />
+            ),
           },
         ]
       : []),
@@ -344,7 +358,10 @@ const AnchorWordPanel = ({
       ? [
           {
             title: "AI Explain",
-            content: (
+            // The prompt needs the word's readings and gloss.
+            content: loading ? (
+              <SectionLoading label="Loading AI controls" />
+            ) : (
               <Suspense
                 fallback={<SectionLoading label="Loading AI controls" />}
               >
@@ -383,27 +400,34 @@ const AnchorWordPanel = ({
   );
 };
 
-type AnchorTab = "main" | "secondary";
+export type AnchorTab = "main" | "secondary";
 
-type KanjiAnchors = { main: AnchorWord; secondary: AnchorWord | null };
+const TabLabel = ({ name, word }: { name: string; word: string }) => (
+  <span className="whitespace-nowrap">
+    {name} · <span className="kanji-font">{word}</span>
+  </span>
+);
 
 /** One panel, or Main / Secondary tabs when there is a secondary word. */
-const AnchorWordTabs = ({
+export const AnchorWordTabs = ({
   anchors,
   inModal = false,
   initialTab = "main",
 }: {
-  anchors: KanjiAnchors;
+  anchors: LoadingAnchorWords;
   inModal?: boolean;
   initialTab?: AnchorTab;
 }) => {
   const [tab, setTab] = useState<AnchorTab>(initialTab);
-  const { main, secondary } = anchors;
+  const { main, secondary, status } = anchors;
+  const loading = status === "loading";
   // Arrowing to a kanji without a secondary word falls back to the main one.
   const shown: AnchorTab = secondary ? tab : "main";
 
   if (!secondary) {
-    return <AnchorWordPanel anchor={main} inModal={inModal} />;
+    return (
+      <AnchorWordPanel anchor={main} inModal={inModal} loading={loading} />
+    );
   }
 
   return (
@@ -425,75 +449,10 @@ const AnchorWordTabs = ({
         <AnchorWordPanel
           anchor={shown === "main" ? main : secondary}
           inModal={inModal}
+          loading={loading}
         />
       </div>
     </Tabs>
-  );
-};
-
-/** The same anchor words, roomier, in a modal. */
-const AnchorWordsModal = ({
-  kanji,
-  anchors,
-  initialTab,
-  open,
-  onOpenChange,
-}: {
-  kanji: string;
-  anchors: KanjiAnchors;
-  initialTab?: AnchorTab;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <ScrollableDialogContent
-      className="max-w-3xl"
-      title={
-        <span className="flex items-baseline gap-3">
-          <span className="text-3xl kanji-font" lang="ja">
-            {kanji}
-          </span>
-          <span className="text-base font-bold">Anchor Words</span>
-        </span>
-      }
-      description={`The anchor words of ${kanji}`}
-      bodyClassName="sm:px-6"
-    >
-      <div className="space-y-3 text-left">
-        <AnchorWordTabs anchors={anchors} initialTab={initialTab} inModal />
-        <div className="pt-6 pl-2">
-          <WhatIsARepresentativeStudyWord />
-        </div>
-      </div>
-    </ScrollableDialogContent>
-  </Dialog>
-);
-
-/**
- * The anchor words modal from a vocab popover's "⚓️ View Details": the kanji's
- * anchor words, open on the tab of `word`.
- */
-export const AnchorWordDetailsModal = ({
-  kanji,
-  word,
-  open,
-  onOpenChange,
-}: {
-  kanji: string;
-  word: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) => {
-  const anchors = useKanjiAnchorWords(kanji);
-  if (!anchors) return null;
-  return (
-    <AnchorWordsModal
-      kanji={kanji}
-      anchors={anchors}
-      initialTab={anchors.main.word === word ? "main" : "secondary"}
-      open={open}
-      onOpenChange={onOpenChange}
-    />
   );
 };
 
@@ -505,8 +464,16 @@ export const AnchorWordDetailsModal = ({
  */
 export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
   const isInDrawer = usePopoverActions();
-  const anchors = useKanjiAnchorWords(kanji);
+  const anchors = useAnchorWordsForDetails(kanji);
   const [modalOpen, setModalOpen] = useState(false);
+
+  if (anchors === "no-index") {
+    return (
+      <div className="py-3 text-left">
+        <AnchorWordsLoading />
+      </div>
+    );
+  }
 
   if (!anchors) {
     return (
@@ -532,9 +499,3 @@ export const RepresentativeStudyWord = ({ kanji }: { kanji: string }) => {
     </div>
   );
 };
-
-const TabLabel = ({ name, word }: { name: string; word: string }) => (
-  <span className="whitespace-nowrap">
-    {name} · <span className="kanji-font">{word}</span>
-  </span>
-);
