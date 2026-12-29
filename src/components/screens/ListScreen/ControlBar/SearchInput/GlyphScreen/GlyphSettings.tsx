@@ -1,9 +1,6 @@
 import { Settings2 } from "lucide-react";
 import { GenericPopover } from "@/components/common/GenericPopover";
-import {
-  GlyphSettingsFields,
-  GlyphSettingsHeading,
-} from "@/components/dependent/site-wide/GlyphSettingsFields";
+import { GlyphSettingsFields } from "@/components/dependent/site-wide/GlyphSettingsFields";
 import { useGlyphSettings } from "@/hooks/use-glyph-settings";
 import { cnDottedUnderlineTrigger } from "@/lib/generic-cn";
 import { GLYPH_TYPE_ARR } from "@/lib/glyph-search";
@@ -55,7 +52,6 @@ export const GlyphSettings = () => {
       }
       content={
         <div className="px-3 pt-5 pb-3 text-left" data-vaul-no-drag>
-          <GlyphSettingsHeading>Glyph Settings</GlyphSettingsHeading>
           <GlyphSettingsFields />
         </div>
       }

@@ -32,7 +32,7 @@ const MIN_KANJI_OPTIONS: {
   { value: 3, label: "In 3+ kanji" },
 ];
 
-export const GlyphSettingsHeading = ({ children }: { children: ReactNode }) => (
+const GlyphSettingsHeading = ({ children }: { children: ReactNode }) => (
   <div className={cn(cnSectionHeading, "pb-3 mx-2 mb-1 border-b")}>
     {children}
   </div>
@@ -219,6 +219,15 @@ export const GlyphSettingsFields = () => {
 
   return (
     <>
+      <GlyphSettingsHeading>Glyph Types Included</GlyphSettingsHeading>
+      <GlyphTypeRows
+        types={settings.types}
+        glyphs={countGlyphs(drawer, settings)}
+        onChange={(types) => setSetting("types", types)}
+      />
+      <div className="mt-4">
+        <GlyphSettingsHeading>Glyph Settings</GlyphSettingsHeading>
+      </div>
       <GlyphSettingSwitch
         label="Show direct parts only"
         description={
@@ -275,14 +284,6 @@ export const GlyphSettingsFields = () => {
         onChange={(showSoundHints) =>
           setSetting("showSoundHints", showSoundHints)
         }
-      />
-      <div className="mt-4">
-        <GlyphSettingsHeading>Glyph Types Included</GlyphSettingsHeading>
-      </div>
-      <GlyphTypeRows
-        types={settings.types}
-        glyphs={countGlyphs(drawer, settings)}
-        onChange={(types) => setSetting("types", types)}
       />
     </>
   );
