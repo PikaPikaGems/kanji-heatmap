@@ -16,7 +16,7 @@ export type MasteryStripColumn = {
 /** The strip's frame and its "Kanji Mastery ⭐️" header, like the games table. */
 const StripShell = ({ children }: { children: ReactNode }) => (
   <div className="px-3 py-1.5 border rounded-xl border-foreground/5 bg-muted/10">
-    <p className="py-1.5 text-[10px] font-bold tracking-wider text-left uppercase border-b border-dashed text-muted-foreground">
+    <p className="py-1.5 text-[10px] font-bold tracking-wider text-left uppercase border-b text-muted-foreground">
       Kanji Mastery ⭐️
     </p>
     <div className="grid grid-cols-3 divide-x divide-dotted divide-foreground/15">
