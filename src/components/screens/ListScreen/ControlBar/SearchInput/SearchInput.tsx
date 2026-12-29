@@ -97,6 +97,11 @@ export const SearchInput = ({
           options={SEARCH_TYPE_OPTIONS}
           label="Search Type"
           isLabelSrOnly={true}
+          hint={
+            <span className="hidden px-2 pt-1.5 pb-2 text-xs text-muted-foreground [@media(pointer:fine)]:block">
+              Switch faster: ↑ ↓ in the search box
+            </span>
+          }
         />
       </div>
 

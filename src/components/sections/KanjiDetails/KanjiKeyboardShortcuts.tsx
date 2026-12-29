@@ -1,64 +1,42 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { GenericPopover } from "@/components/common/GenericPopover";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { useSpeak } from "@/hooks/use-jp-speak";
 import useKeyboardListener from "@/hooks/use-keyboard-listener";
 import { useNextPrevKanji } from "@/hooks/use-next-prev-kanji";
 import { useSetOpenedParam } from "@/hooks/routing-hooks";
-import { GLOBAL_KEYBOARD_SHORTCUTS } from "@/lib/options/constants";
 import { useChangeFont } from "@/hooks/use-change-font";
 import { Keyboard } from "@/components/icons";
 import { checkIfInputField } from "@/lib/utils";
+import { KeyboardShortcutsDialogContent } from "./KeyboardShortcutsDialogContent";
 
-const kbdClass =
-  "h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[12px] font-medium opacity-100 sm:flex";
-
-const IconMeanings = ({
-  kbd,
-  text,
-  onClick,
-}: {
-  kbd: string;
-  text: string;
-  onClick: () => void;
-}) => {
-  return (
-    <>
-      <button
-        onClick={onClick}
-        className="flex items-center w-full justify-left"
-      >
-        <kbd className={kbdClass}>{kbd}</kbd>
-        <span className="ml-2 text-xs">{text}</span>
-      </button>
-    </>
-  );
-};
-
+/**
+ * The kanji drawer's keyboard shortcuts, and the button that lists them. The
+ * button hides on touch screens; the keys still work there, for a tablet with
+ * a keyboard.
+ */
 export const KanjiKeyboardShortcuts = ({ kanji }: { kanji: string }) => {
+  const [dialogOpen, setDialogOpen] = useState(false);
   const speakKanji = useSpeak(kanji);
   const kanjis = useNextPrevKanji(kanji);
-  const setOpen = useSetOpenedParam();
+  const setOpenedKanji = useSetOpenedParam();
   const nextFont = useChangeFont();
 
-  const prevKanji = () => {
-    if (kanjis?.prev) {
-      setOpen(kanjis?.prev);
-    }
-  };
-  const nextKanji = () => {
-    if (kanjis?.next) {
-      setOpen(kanjis?.next);
+  const openKanji = (target: string | null | undefined) => {
+    if (target) {
+      setOpenedKanji(target);
     }
   };
 
   useKeyboardListener({
     ArrowLeft: (event) => {
-      if (checkIfInputField(event.target as HTMLElement)) return;
-      prevKanji();
+      // Paused under the dialog, so the kanji doesn't change behind it.
+      if (dialogOpen || checkIfInputField(event.target as HTMLElement)) return;
+      openKanji(kanjis?.prev);
     },
     ArrowRight: (event) => {
-      if (checkIfInputField(event.target as HTMLElement)) return;
-      nextKanji();
+      if (dialogOpen || checkIfInputField(event.target as HTMLElement)) return;
+      openKanji(kanjis?.next);
     },
     "!": (event) => {
       if (checkIfInputField(event.target as HTMLElement)) return;
@@ -66,46 +44,30 @@ export const KanjiKeyboardShortcuts = ({ kanji }: { kanji: string }) => {
     },
   });
 
-  if (kanjis == null) {
-    return (
-      <Button
-        variant={"outline"}
-        size="iconXl"
-        className="relative"
-        disabled={true}
-      >
-        <Keyboard />
-      </Button>
-    );
-  }
-
   return (
-    <GenericPopover
-      trigger={
+    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <DialogTrigger asChild>
         <Button
-          variant={"outline"}
+          variant="outline"
           size="icon"
-          className="h-8 w-8 relative rounded-xl"
+          className="relative hidden w-8 h-8 rounded-xl [@media(pointer:fine)]:inline-flex"
+          aria-label="Keyboard shortcuts"
+          title="Keyboard Shortcuts"
         >
           <Keyboard />
         </Button>
-      }
-      content={
-        <div className="p-2 flex flex-col space-y-1">
-          <IconMeanings
-            kbd={GLOBAL_KEYBOARD_SHORTCUTS.nextFont}
-            onClick={nextFont}
-            text="Change font"
-          />
-          <IconMeanings
-            kbd="!"
-            text="Kanji Default Reading"
-            onClick={speakKanji}
-          />
-          <IconMeanings kbd="→" text="Next Kanji" onClick={nextKanji} />
-          <IconMeanings kbd="←" text="Previous Kanji" onClick={prevKanji} />
-        </div>
-      }
-    />
+      </DialogTrigger>
+      <KeyboardShortcutsDialogContent
+        kanji={kanji}
+        prevKanji={kanjis?.prev}
+        nextKanji={kanjis?.next}
+        onOpenKanji={(target) => {
+          setDialogOpen(false);
+          openKanji(target);
+        }}
+        onSpeak={speakKanji}
+        onChangeFont={nextFont}
+      />
+    </Dialog>
   );
 };

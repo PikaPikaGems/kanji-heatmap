@@ -4,6 +4,16 @@ export type KeyShortcut = { key: string; shiftKey?: boolean; label: string };
 
 export type PaginationShortcuts = { prev: KeyShortcut; next: KeyShortcut };
 
+export const TEXTBOOK_VOCABULARY_SHORTCUTS: PaginationShortcuts = {
+  prev: { key: "a", label: "a" },
+  next: { key: "d", label: "d" },
+};
+
+export const OTHER_WORDS_SHORTCUTS: PaginationShortcuts = {
+  prev: { key: "a", shiftKey: true, label: "Shift + A" },
+  next: { key: "d", shiftKey: true, label: "Shift + D" },
+};
+
 export const useKeyboardPagination = (
   shortcuts: PaginationShortcuts | undefined,
   onPrev: () => void,

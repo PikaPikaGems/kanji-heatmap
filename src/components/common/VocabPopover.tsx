@@ -98,6 +98,8 @@ export const VocabPopover = ({
         }}
         trigger={trigger}
         contentClassName={contentClassName}
+        // No padding on the box: its border, and 2px so rounding can't flip it.
+        heightAllowance="4px"
         modal={modal}
         focusOnOpen={focusOnOpen}
         content={
