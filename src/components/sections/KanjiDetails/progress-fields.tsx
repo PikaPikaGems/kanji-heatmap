@@ -8,7 +8,6 @@ import {
   NEW_LABEL,
 } from "@/lib/engine/mastery-heatmap-metrics";
 import {
-  bandEmoji,
   difficultyBand,
   isCardStarted,
   MASTERY_LEVEL_LABELS,
@@ -41,8 +40,6 @@ export type ProgressCell = {
   text: ReactNode;
   /** Fill of a small swatch before the text, as on the /mastery heatmap. */
   swatchCn?: string;
-  /** The band's emoji before the swatch (see `bandEmoji`). */
-  emoji?: string;
 };
 
 export type ProgressField = {
@@ -89,7 +86,6 @@ const studiedField = (
     return {
       text: value(card, now),
       swatchCn: getBandFillCn(band.measure, of),
-      emoji: bandEmoji(of),
     };
   },
 });
@@ -99,7 +95,6 @@ const masteryCell = (card: CardProgress | null, now: number): ProgressCell => {
   return {
     text: level == null ? NEW_LABEL : MASTERY_LEVEL_LABELS[level],
     swatchCn: getBandFillCn("mastery", level),
-    emoji: bandEmoji(level),
   };
 };
 

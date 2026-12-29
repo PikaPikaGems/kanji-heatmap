@@ -28,12 +28,23 @@ const TAP_ADD_TO_HOME_SCREEN = (
   </>
 );
 
+const SHARE_LABEL = (
+  <strong className="inline-flex items-center translate-y-0.5">
+    <UploadIcon className="w-3 h-3 mx-1" /> Share
+  </strong>
+);
+
 const SAFARI_STEPS: ReactNode[] = [
   <>
-    Tap <strong>··· (the three dots)</strong> next to the address bar, then tap{" "}
-    <strong className="inline-flex items-center translate-y-0.5">
-      <UploadIcon className="w-3 h-3 mx-1" /> Share
-    </strong>{" "}
+    Open the Share menu:
+    <span className="block mt-1">
+      <strong>iOS 27:</strong> tap <strong>≡</strong> on the left of the address
+      bar, then {SHARE_LABEL}
+    </span>
+    <span className="block mt-1">
+      <strong>iOS 26:</strong> tap <strong>···</strong> on the right of the
+      address bar, then {SHARE_LABEL}
+    </span>
   </>,
   FIND_ADD_TO_HOME_SCREEN,
   TAP_ADD_TO_HOME_SCREEN,
@@ -155,7 +166,7 @@ export const InstallAppModal = ({
         title="Install Kanji Heatmap on iOS"
         description="Install Kanji Heatmap on iPhone or iPad"
         titleClassName="text-left"
-        bodyClassName="px-6 pb-6"
+        bodyClassName="px-5 sm:px-6"
       >
         <p className="mt-3 mb-5 text-xs font-bold text-left">
           Follow the steps below for full-screen access and one-tap launch — no

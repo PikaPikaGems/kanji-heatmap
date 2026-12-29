@@ -115,7 +115,7 @@ const AllHintsModal = ({
       size="md"
       title={`All hints (${mainWords.length + otherWords.length})`}
       description="Every word that has the missing kanji"
-      bodyClassName="px-6"
+      bodyClassName="px-5 sm:px-6"
       // The game's window-level keys (Enter / Space submit, "?" is Forgot)
       // must not play the card behind the modal.
       onKeyDown={(e) => e.stopPropagation()}

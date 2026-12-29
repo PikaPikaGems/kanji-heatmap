@@ -56,9 +56,13 @@ export const ScrollableDialogContent = ({
     {...props}
   >
     {/* Tall enough (and padded right) that the body starts below the
-        corner close button and a long title never runs under it. */}
+        corner close button and a long title never runs under it. Phones get
+        tighter padding here and in the body, to leave room for the content. */}
     <DialogHeader
-      className={cn("shrink-0 pl-6 pr-16 pt-5 pb-4", headerClassName)}
+      className={cn(
+        "min-h-14 shrink-0 justify-center py-2 pl-5 pr-14 sm:min-h-0 sm:pl-6 sm:pr-16 sm:pt-5 sm:pb-4",
+        headerClassName
+      )}
     >
       {titleStart == null ? (
         <DialogTitle className={cn("m-0", titleClassName)}>{title}</DialogTitle>
@@ -77,7 +81,7 @@ export const ScrollableDialogContent = ({
     <div
       className={cn(
         scrollBody
-          ? "min-h-0 flex-1 overflow-y-auto px-4 pb-6"
+          ? "min-h-0 flex-1 overflow-y-auto px-3 pb-4 sm:px-4 sm:pb-6"
           : "flex min-h-0 flex-1 flex-col",
         bodyClassName
       )}
