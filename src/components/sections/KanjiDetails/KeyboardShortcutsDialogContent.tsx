@@ -74,7 +74,7 @@ const ShortcutRow = ({
   );
 };
 
-/** Every keyboard shortcut that works in the kanji drawer and the search box. */
+/** The keyboard shortcuts of the kanji drawer, the search box and listening in the practice games. */
 export const KeyboardShortcutsDialogContent = ({
   kanji,
   prevKanji,
@@ -93,7 +93,7 @@ export const KeyboardShortcutsDialogContent = ({
   <ScrollableDialogContent
     size="md"
     title="Keyboard Shortcuts"
-    description="Keyboard shortcuts for the kanji, its vocabulary and the search box"
+    description="Keyboard shortcuts for the kanji, its vocabulary, the search box and the practice games"
     titleClassName="text-left"
     bodyClassName="px-5 sm:px-6"
   >
@@ -154,6 +154,13 @@ export const KeyboardShortcutsDialogContent = ({
             </>
           }
         />
+      </Section>
+      <Section
+        title="Practice games"
+        note="In Reading Mastery, Reading Practice and Extra Words, after you answer. In Fill in the Kanji, any time during a batch."
+      >
+        <ShortcutRow keys={["!"]} text="Hear the word or sentence" />
+        <ShortcutRow keys={["@"]} text="Hear it slowly" />
       </Section>
     </div>
   </ScrollableDialogContent>

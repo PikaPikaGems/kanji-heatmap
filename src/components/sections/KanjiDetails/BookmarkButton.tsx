@@ -1,5 +1,6 @@
 import { WriteBlockedPopover } from "@/components/dependent/account/WriteBlockedDialog";
 import { useState } from "react";
+import { Bookmark } from "lucide-react";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import type { ActionStatus } from "@/components/dependent/account/action-status";
 import { copyForCode, UPDATE_BROWSER_COPY } from "@/lib/engine/engine-copy";
@@ -20,6 +21,17 @@ const pillCn = (bookmarked: boolean) =>
       ? "bg-green-500/15 text-green-500 border border-green-500"
       : "border border-dashed border-foreground/50 text-muted-foreground hover:text-foreground"
   }`;
+
+/** The pill's icon and text: the bookmark is filled in once bookmarked. */
+const BookmarkLabel = ({ bookmarked }: { bookmarked: boolean }) => (
+  <>
+    <Bookmark
+      className={cn("size-3", bookmarked && "fill-current")}
+      aria-hidden="true"
+    />
+    {bookmarked ? "Bookmarked" : "Bookmark"}
+  </>
+);
 
 /** Logged in: reads `bookmarks.watch(kanji)` and toggles with add / remove. */
 const ActiveBookmarkButton = ({ kanji }: { kanji: string }) => {
@@ -46,7 +58,7 @@ const ActiveBookmarkButton = ({ kanji }: { kanji: string }) => {
     );
   };
 
-  const label = bookmarked ? "✓ Bookmarked" : "Bookmark ⭐️";
+  const label = <BookmarkLabel bookmarked={bookmarked} />;
   return (
     <div className="flex flex-col items-end">
       {blocker ? (
@@ -95,7 +107,7 @@ export const BookmarkButton = ({ kanji }: { kanji: string }) => {
   if (status.kind === "signed-out") {
     return (
       <button type="button" className={pillCn(false)} onClick={openLoginDialog}>
-        Bookmark
+        <BookmarkLabel bookmarked={false} />
       </button>
     );
   }
@@ -104,7 +116,7 @@ export const BookmarkButton = ({ kanji }: { kanji: string }) => {
       <GenericPopover
         trigger={
           <button type="button" className={pillCn(false)}>
-            Bookmark
+            <BookmarkLabel bookmarked={false} />
           </button>
         }
         content={
@@ -122,7 +134,7 @@ export const BookmarkButton = ({ kanji }: { kanji: string }) => {
         blocker={blocker}
         trigger={
           <button type="button" className={pillCn(false)}>
-            Bookmark
+            <BookmarkLabel bookmarked={false} />
           </button>
         }
       />
@@ -130,7 +142,7 @@ export const BookmarkButton = ({ kanji }: { kanji: string }) => {
   }
   return (
     <button type="button" className={pillCn(false)} disabled>
-      Bookmark
+      <BookmarkLabel bookmarked={false} />
     </button>
   );
 };

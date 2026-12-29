@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { isInOverlay } from "@/lib/is-in-overlay";
 import { SpeakStatus, useSpeakWithStatus } from "@/hooks/use-jp-speak";
 import { useKeepAiVoiceWarm } from "@/hooks/use-ai-voice";
+import { useSpeakKeys } from "@/hooks/use-speak-keys";
 import { useCorrectSound } from "@/hooks/use-correct-sound";
 import {
   plainSentence,
@@ -115,7 +116,7 @@ export const useFillTheKanjiGame = ({
     slow: useSpeakWithStatus(sentence, true),
   };
   const speak = speech.normal.speak;
-  const speakSlowly = speech.slow.speak;
+  useSpeakKeys({ speak, speakSlowly: speech.slow.speak });
   // Games keep the AI voice in memory so words after a pause play promptly.
   useKeepAiVoiceWarm();
   const playCorrect = useCorrectSound();
@@ -247,16 +248,12 @@ export const useFillTheKanjiGame = ({
     undo,
     submit,
     allFilled,
-    speak,
-    speakSlowly,
   });
   handlersRef.current = {
     pickTile,
     undo,
     submit,
     allFilled,
-    speak,
-    speakSlowly,
   };
   const tilesRef = useRef<string[]>([]);
   tilesRef.current = card?.tiles ?? [];
@@ -274,16 +271,6 @@ export const useFillTheKanjiGame = ({
       if (tileIndex !== -1) {
         e.preventDefault();
         handlersRef.current.pickTile(tilesRef.current[tileIndex]);
-        return;
-      }
-      if (e.key === "!") {
-        e.preventDefault();
-        handlersRef.current.speak();
-        return;
-      }
-      if (e.key === "@") {
-        e.preventDefault();
-        handlersRef.current.speakSlowly();
         return;
       }
       if (e.key === "Backspace" || e.key === "Delete") {
