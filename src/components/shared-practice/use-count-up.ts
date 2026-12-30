@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+/** Keep in step with .animate-deck-progress-fill in index.css. */
 const COUNT_UP_MS = 900;
 
 /** Animates from `from` (default 0) up to `target` over COUNT_UP_MS on mount. */
