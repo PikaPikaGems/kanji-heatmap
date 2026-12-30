@@ -111,7 +111,7 @@ export const FailedRequests = () => {
                   <FailedRequestRow
                     key={`${entry.name} ${problemText(entry)}`}
                     entry={entry}
-                    important={id !== "other"}
+                    important={id === "core" || id === "game"}
                   />
                 ))}
               </ul>
