@@ -10,6 +10,7 @@ import {
   SearchRequest,
   VocabInfoResponse,
   WorkerApi,
+  WorkerFailedRequestMessage,
   SoundPartInfo,
 } from "@/lib/kanji/kanji-worker-types";
 import type { VocabExtendedInfo } from "@/lib/kanji/kanji-info-types";
@@ -20,6 +21,7 @@ import {
   type AnchorWordBasics,
   type KanjiAnchorWords,
 } from "@/lib/kanji/anchor-words";
+import { watchFetch } from "@/lib/failed-requests/watch-fetch";
 import { decodeFurigana } from "@/lib/furigana";
 import {
   fetchComponents,
@@ -239,6 +241,12 @@ const loadIndonesianMeanings = lazyDataset(() =>
  * vocabulary glosses" is on; opt-in, so it is not part of `preload`.
  */
 const loadIndonesianWordMeanings = lazyDataset(fetchIndonesianWordMeanings);
+
+// Before the first request. A worker has no localStorage, so the page saves
+// its failures.
+watchFetch((failedRequest) =>
+  self.postMessage({ failedRequest } satisfies WorkerFailedRequestMessage)
+);
 
 // Starts immediately: the worker exists to answer questions about this map.
 const CORE = loadMainInfo();
