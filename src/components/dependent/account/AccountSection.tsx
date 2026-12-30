@@ -14,6 +14,7 @@ import {
 import { AccountCard } from "./AccountCard";
 import { ActiveAccount } from "./ActiveAccount";
 import { FsrsSettingsItem } from "./FsrsSettingsItem";
+import { KeyboardShortcutsTrigger } from "@/components/dependent/site-wide/KeyboardShortcutsDialog";
 import { AiStudyToolsTrigger } from "@/components/dependent/site-wide/ai-tools/AiStudyToolsDialog";
 
 /**
@@ -52,7 +53,7 @@ const NoCardNotice = ({ status }: { status: AccountStatus }) => {
 };
 
 /** Dialogs the account area opens; the sidebar closes for them, then returns. */
-export type AccountDialog = "login" | "fsrs" | "ai-tools";
+export type AccountDialog = "login" | "fsrs" | "ai-tools" | "shortcuts";
 
 /** "Not logged in", with the sync chip's cloud-off icon when offline. */
 const GuestStatusLine = () => {
@@ -78,6 +79,9 @@ const AccountBody = ({
   onAction: (dialog: AccountDialog) => void;
 }) => {
   const aiItem = <AiStudyToolsTrigger onClick={() => onAction("ai-tools")} />;
+  const shortcutsItem = (
+    <KeyboardShortcutsTrigger onClick={() => onAction("shortcuts")} />
+  );
   const fsrsItem = <FsrsSettingsItem onClick={() => onAction("fsrs")} />;
   if (status.kind === "signed-out") {
     return (
@@ -89,6 +93,7 @@ const AccountBody = ({
             {tools}
             {fsrsItem}
             {aiItem}
+            {shortcutsItem}
           </>
         }
       >
@@ -108,6 +113,7 @@ const AccountBody = ({
             {tools}
             {fsrsItem}
             {aiItem}
+            {shortcutsItem}
           </>
         }
       />
@@ -120,6 +126,7 @@ const AccountBody = ({
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         {tools}
         {aiItem}
+        {shortcutsItem}
       </div>
       <div className="flex justify-center">
         <NetworkStatusBadge />
@@ -131,9 +138,8 @@ const AccountBody = ({
 /**
  * Account area of the sidebar. `tools` are the icon buttons every build shows
  * (App & Device Info, User Preferences): they sit in the card's bottom row
- * with FSRS settings and AI Study Tools, or on their own where the card would
- * be while there is no account to show. Renders
- * nothing in a build without accounts (see `hasNoAccounts`).
+ * with FSRS settings, AI Study Tools and Keyboard Shortcuts, or on their own
+ * where the card would be while there is no account to show. Renders nothing in a build without accounts (see `hasNoAccounts`).
  */
 export const AccountSection = ({
   tools,

@@ -37,6 +37,11 @@ import {
   openAiStudyTools,
   useAiStudyToolsDialog,
 } from "@/lib/ai-explain/ai-tools-dialog";
+import {
+  openKeyboardShortcuts,
+  useKeyboardShortcutsDialog,
+} from "@/lib/keyboard-shortcuts-dialog";
+import { KeyboardShortcutsTrigger } from "@/components/dependent/site-wide/KeyboardShortcutsDialog";
 import { AiStudyToolsTrigger } from "@/components/dependent/site-wide/ai-tools/AiStudyToolsDialog";
 import { useRecoveryDialogOpen } from "@/lib/engine/recovery-dialog";
 import {
@@ -68,8 +73,9 @@ const InfoLink = ({ href, title }: { href: string; title: string }) => (
 
 /**
  * What the sidebar has open: itself, or one of the dialogs it closes for and
- * returns to when that dialog closes. "login", "fsrs" and "ai-tools" are
- * app-wide dialogs with their own open state (see `isSidebarShown`).
+ * returns to when that dialog closes. "login", "fsrs", "ai-tools" and
+ * "shortcuts" are app-wide dialogs with their own open state (see
+ * `isSidebarShown`).
  */
 type OpenedModal =
   | "none"
@@ -172,6 +178,7 @@ const HeaderDrawerContent = ({
             <div className="flex items-center gap-1.5">
               {tools}
               <AiStudyToolsTrigger onClick={() => onAction("ai-tools")} />
+              <KeyboardShortcutsTrigger onClick={() => onAction("shortcuts")} />
             </div>
             <NetworkStatusBadge />
           </div>
@@ -192,25 +199,29 @@ const HeaderDrawer = ({
     initiallyOpen ? "sidebar" : "none"
   );
   const due = useDueCount();
-  // The login, FSRS and AI Study Tools dialogs are app-wide: the sidebar
-  // comes back once they (and the recovery dialog the login can hand over
-  // to) have all closed.
+  // The login, FSRS, AI Study Tools and shortcuts dialogs are app-wide: the
+  // sidebar comes back once they (and the recovery dialog the login can hand
+  // over to) have all closed.
   const loginOpen = useLoginDialog().open;
   const fsrsOpen = useFsrsSettingsOpen();
   const recoveryOpen = useRecoveryDialogOpen();
   const aiToolsOpen = useAiStudyToolsDialog().open;
-  const appDialogOpen = loginOpen || fsrsOpen || recoveryOpen || aiToolsOpen;
+  const shortcutsOpen = useKeyboardShortcutsDialog().open;
+  const appDialogOpen =
+    loginOpen || fsrsOpen || recoveryOpen || aiToolsOpen || shortcutsOpen;
   const isSidebarShown =
     openedModal === "sidebar" ||
     ((openedModal === "login" ||
       openedModal === "fsrs" ||
-      openedModal === "ai-tools") &&
+      openedModal === "ai-tools" ||
+      openedModal === "shortcuts") &&
       !appDialogOpen);
 
   const onAction = (modal: OpenedModal) => {
     if (modal === "login") openLoginDialog();
     if (modal === "fsrs") openFsrsSettings();
     if (modal === "ai-tools") openAiStudyTools();
+    if (modal === "shortcuts") openKeyboardShortcuts();
     setOpenedModal(modal);
   };
 

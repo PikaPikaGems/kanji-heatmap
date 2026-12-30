@@ -7,27 +7,31 @@ import { RefreshPageBtn } from "@/components/common/RefreshPageBtn";
 import { NetworkStatusBadge } from "@/components/common/NetworkStatusBadge";
 import { SettingsModal } from "@/components/dependent/site-wide/SettingsModal";
 import { AiStudyToolsTrigger } from "@/components/dependent/site-wide/ai-tools/AiStudyToolsDialog";
+import { KeyboardShortcutsTrigger } from "@/components/dependent/site-wide/KeyboardShortcutsDialog";
 import { FsrsSettingsItem } from "@/components/dependent/account/FsrsSettingsItem";
 import { openAiStudyTools } from "@/lib/ai-explain/ai-tools-dialog";
 import { openFsrsSettings } from "@/lib/engine/fsrs-settings-dialog";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
+import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-dialog";
 import { cn } from "@/lib/utils";
 
 /**
  * A page's footer, one line each:
  * 1. Tools, as in the sidebar's account row (App & Device Info, User
- *    Preferences, FSRS settings, AI Study Tools), then Refresh and `toolNode`.
+ *    Preferences, FSRS settings, AI Study Tools, Keyboard Shortcuts), then
+ *    Refresh.
  * 2. The contact icons and the Online / Offline badge.
  * 3. `optionsNode`, a page's own display options.
  * 4. A dotted line, then Ririkku and `footerNode`.
  */
 export const BottomBar = ({
-  toolNode,
+  kanji,
   optionsNode,
   footerNode,
   justify = "start",
 }: {
-  toolNode?: ReactNode;
+  /** The open kanji, in the kanji drawer: the shortcuts dialog acts on it. */
+  kanji?: string;
   optionsNode?: ReactNode;
   footerNode?: ReactNode;
   justify?: "start" | "center";
@@ -47,9 +51,11 @@ export const BottomBar = ({
         <SettingsModal />
         {showFsrs && <FsrsSettingsItem onClick={openFsrsSettings} />}
         <AiStudyToolsTrigger onClick={() => openAiStudyTools()} />
+        <KeyboardShortcutsTrigger
+          onClick={() => openKeyboardShortcuts(kanji)}
+        />
         <DotIcon className="w-2 m-0" />
         <RefreshPageBtn />
-        {toolNode}
       </div>
       <div className={rowCn}>
         <LinksOutItems />
