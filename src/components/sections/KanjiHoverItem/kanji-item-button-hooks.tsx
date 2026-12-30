@@ -23,6 +23,7 @@ import {
 } from "@/lib/settings/settings";
 import { JLTPTtypes } from "@/lib/jlpt";
 import { TileColorContext } from "./tile-color-context";
+import { TileToggleContext } from "./tile-toggle-context";
 import { cnHatched } from "@/lib/generic-cn";
 
 // Corners, border widths and padding come from the tile settings below. Hover
@@ -209,6 +210,7 @@ export const useItemBtnCn = (
   const { borderColorMeaning, tileCorners } = settings;
   const itemType = settings.cardType;
   const tileColor = useContext(TileColorContext)?.(kanji);
+  const isUnavailable = useContext(TileToggleContext)?.isUnavailable?.(kanji);
 
   const kanjiInfo = getInfo?.(kanji);
 
@@ -261,7 +263,7 @@ export const useItemBtnCn = (
   const cornersCn = (TILE_CORNERS_CN[tileCorners] ??
     TILE_CORNERS_CN[defaultItemSettingsValue.tileCorners])[itemType];
   const shapeCn = `${getShapeBorderCn(settings, itemType)} ${cornersCn}`;
-  const btnCnRaw = `${baseCn} tile-hover-lift ${shapeCn} ${border} ${bgColor} ${textColor}${tileColor?.dimmed ? hatchedCn : ""}`;
+  const btnCnRaw = `${baseCn} tile-hover-lift ${shapeCn} ${border} ${bgColor} ${textColor}${tileColor?.dimmed || isUnavailable ? hatchedCn : ""}`;
 
   return itemType === "compact"
     ? `${btnCnRaw} kanji-font`

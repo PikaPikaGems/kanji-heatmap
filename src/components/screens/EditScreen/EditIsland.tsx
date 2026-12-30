@@ -1,10 +1,16 @@
-import { Bookmark, House } from "lucide-react";
+import type { ReactNode } from "react";
+import { Bookmark, House, Layers } from "lucide-react";
 import { Link } from "@/components/dependent/routing";
 import {
   ISLAND_ITEM_CN,
   IslandFrame,
 } from "@/components/site-layout/IslandFrame";
-import { useBookmarksSearch } from "@/hooks/use-bookmarks-search";
+import {
+  type KanjiSetSearch,
+  useBookmarksSearch,
+  useReviewPileSearch,
+} from "@/hooks/use-kanji-set-search";
+import { totalDue, useDueCount } from "@/lib/engine/use-due-count";
 import { exploreKanjiPageMeta } from "@/lib/pages/nav-links";
 import { defaultSearchTextSettings } from "@/lib/settings/search-settings-adapter";
 import type { TextSearch } from "@/lib/settings/settings";
@@ -22,12 +28,21 @@ const hasSameKanji = (a: TextSearch, b: TextSearch) => {
 };
 
 /**
- * Fills the search with the bookmarks. On only while the search is exactly
- * the current bookmarks, so un-bookmarking one turns it off; tapping it while
- * on clears the search. With no bookmarks to show, it only clears the search.
+ * Fills the search with a set of kanji (the bookmarks, the review pile). On
+ * only while the search is exactly the current set, so taking one out turns it
+ * off; tapping it while on clears the search. With nothing to show, it only
+ * clears the search.
  */
-const BookmarksSearchButton = () => {
-  const { count, search } = useBookmarksSearch();
+const KanjiSetSearchButton = ({
+  set: { count, search },
+  name,
+  icon,
+}: {
+  set: KanjiSetSearch;
+  /** What the set is called: "Show my {name}", "no {name}". */
+  name: string;
+  icon: ReactNode;
+}) => {
   const { textSearch } = useSearchSettings();
   const dispatch = useSearchSettingsDispatch();
   const isOn = !!count && hasSameKanji(textSearch, search);
@@ -38,8 +53,8 @@ const BookmarksSearchButton = () => {
       type="button"
       aria-label={
         count === 0
-          ? "Clear search (no bookmarks)"
-          : `Show my bookmarks${count === undefined ? "" : ` (${count})`}`
+          ? `Clear search (no ${name})`
+          : `Show my ${name}${count === undefined ? "" : ` (${count})`}`
       }
       aria-pressed={isOn}
       disabled={!count && !canClear}
@@ -54,7 +69,7 @@ const BookmarksSearchButton = () => {
           : "text-green-500 disabled:text-muted-foreground"
       )}
     >
-      <Bookmark className="fill-current size-3.5" aria-hidden="true" />
+      {icon}
       {/* Room for two digits, so the pill doesn't resize as the number loads. */}
       <span className="min-w-[2ch]">
         {count !== undefined && (
@@ -65,26 +80,73 @@ const BookmarksSearchButton = () => {
   );
 };
 
-/**
- * /bookmarks/edit's own island: home (`/`), and the bookmarks search.
- */
-export const EditIsland = () => (
-  <IslandFrame label="Edit bookmarks">
-    <Link
-      href={exploreKanjiPageMeta.href}
-      aria-label="Home"
-      className={cn(
-        ISLAND_ITEM_CN,
-        // Wider than w-9: the same 20px around the icon as in the bookmarks half.
-        "w-11 text-muted-foreground hover:text-foreground"
-      )}
-    >
-      <House className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
-    </Link>
-    <span
-      aria-hidden="true"
-      className="w-0.5 h-5 mx-0.5 rounded-full bg-foreground/15"
-    />
-    <BookmarksSearchButton />
-  </IslandFrame>
+const IslandDivider = () => (
+  <span
+    aria-hidden="true"
+    className="w-0.5 h-5 mx-0.5 rounded-full bg-foreground/15"
+  />
 );
+
+const HomeLink = () => (
+  <Link
+    href={exploreKanjiPageMeta.href}
+    aria-label="Home"
+    className={cn(
+      ISLAND_ITEM_CN,
+      // Wider than w-9: the same 20px around the icon as in the other half.
+      "w-11 text-muted-foreground hover:text-foreground"
+    )}
+  >
+    <House className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
+  </Link>
+);
+
+/** /bookmarks/edit's own island: home (`/`), and the bookmarks search. */
+export const EditBookmarksIsland = () => {
+  const search = useBookmarksSearch();
+
+  return (
+    <IslandFrame label="Edit bookmarks">
+      <HomeLink />
+      <IslandDivider />
+      <KanjiSetSearchButton
+        set={search}
+        name="bookmarks"
+        icon={<Bookmark className="fill-current size-3.5" aria-hidden="true" />}
+      />
+    </IslandFrame>
+  );
+};
+
+/** "12 due": each kanji adds up to three cards, all due right away. */
+const DueCount = () => {
+  const due = useDueCount();
+  if (due == null) return null;
+
+  return (
+    <>
+      <IslandDivider />
+      <span className="px-3 text-xs font-extrabold whitespace-nowrap animate-fade-in-fast">
+        {totalDue(due)} due
+      </span>
+    </>
+  );
+};
+
+/** /review-pile/edit's own island: home, the pile search and the cards due. */
+export const EditReviewPileIsland = () => {
+  const search = useReviewPileSearch();
+
+  return (
+    <IslandFrame label="Edit review pile">
+      <HomeLink />
+      <IslandDivider />
+      <KanjiSetSearchButton
+        set={search}
+        name="review pile"
+        icon={<Layers className="size-3.5" aria-hidden="true" />}
+      />
+      <DueCount />
+    </IslandFrame>
+  );
+};

@@ -1,5 +1,6 @@
 import type { ReviewPileItemView } from "engine-contract";
 import type {
+  AnchorIndexEntry,
   AnchorWordBasics,
   KanjiAnchorWords,
 } from "@/lib/kanji/anchor-words";
@@ -23,6 +24,15 @@ export const toPileWords = (
 ): PileWords => ({
   word: anchors.main.word,
   ...(anchors.secondary ? { secondaryWord: anchors.secondary.word } : {}),
+});
+
+/** `toPileWords` from the anchor index, which is there without a request. */
+export const indexToPileWords = ({
+  word,
+  secondary,
+}: AnchorIndexEntry): PileWords => ({
+  word,
+  ...(secondary ? { secondaryWord: secondary } : {}),
 });
 
 /**

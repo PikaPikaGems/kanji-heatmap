@@ -95,6 +95,13 @@ export const editBookmarksPageMeta = {
   description: "Tap kanji to add or remove bookmarks",
 } as const;
 
+export const editReviewPilePageMeta = {
+  href: "/review-pile/edit",
+  title: "Edit Review Pile",
+  emoji: "📚",
+  description: "Tap kanji to add or remove them from your review pile",
+} as const;
+
 /** Bottom floating island tabs (Dashboard / Explore / Mastery). */
 export const floatingIslandNavLinks: NavLinkItem[] = [
   { ...dashboardPageMeta, Icon: LayoutDashboard },
