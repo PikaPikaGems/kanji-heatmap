@@ -57,7 +57,9 @@ export function KanjiWorkerProvider({
           .then((index) => {
             if (!cancelled) setAnchorIndex(index);
           })
-          .catch(() => {});
+          .catch((error: unknown) => {
+            console.warn("Anchor words failed to load, tiles stay on ·", error);
+          });
         // Best-effort: warm lazy datasets in the worker after first paint path.
         void requestWorker({ type: "preload" }).catch(() => {});
       })
