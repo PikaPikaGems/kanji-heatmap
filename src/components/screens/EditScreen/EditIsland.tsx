@@ -63,15 +63,16 @@ const KanjiSetSearchButton = ({
       }
       className={cn(
         ISLAND_ITEM_CN,
-        "gap-1 px-3 text-xs font-extrabold border-2 border-transparent",
+        "gap-1 px-2 text-xs font-extrabold border-2 border-transparent",
         isOn
           ? "bg-green-500 text-black border-b-[4px] border-green-700"
           : "text-green-500 disabled:text-muted-foreground"
       )}
     >
       {icon}
-      {/* Room for two digits, so the pill doesn't resize as the number loads. */}
-      <span className="min-w-[2ch]">
+      {/* Room for two digits until the number loads, so the pill barely resizes
+          then; a single digit leaves no gap after it. */}
+      <span className={cn(count === undefined && "min-w-[2ch]")}>
         {count !== undefined && (
           <span className="animate-fade-in-fast">{count}</span>
         )}
@@ -86,8 +87,8 @@ const HomeLink = () => (
     aria-label="Home"
     className={cn(
       ISLAND_ITEM_CN,
-      // Wider than w-9: the same 20px around the icon as in the other half.
-      "w-11 text-muted-foreground hover:text-foreground"
+      // -mr-1: as far from the next icon as the other items are apart.
+      "w-9 -mr-1 text-muted-foreground hover:text-foreground"
     )}
   >
     <House className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
@@ -116,7 +117,7 @@ const DueCount = () => {
   if (due == null) return null;
 
   return (
-    <span className="px-3 text-xs font-extrabold whitespace-nowrap animate-fade-in-fast">
+    <span className="pl-1.5 pr-3 text-xs font-extrabold whitespace-nowrap animate-fade-in-fast">
       {totalDue(due)} due
     </span>
   );
