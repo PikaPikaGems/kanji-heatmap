@@ -1,6 +1,6 @@
 import { FILL_THE_KANJI_SETS } from "@/lib/fill-the-kanji/sets";
 
-export type RequestGroup = "core" | "game" | "other";
+export type RequestGroup = "core" | "game" | "vocabulary" | "other";
 
 export type RequestLabel = {
   group: RequestGroup;
@@ -65,8 +65,14 @@ const staticFileName = (path: string) => {
   if (path.startsWith("/sounds/")) return "Sound effect";
   if (path.startsWith("/yomiage/")) return "Offline Japanese voice";
   if (/^\/(onnx|js|assets)\//.test(path)) return "Handwriting model";
-  if (/^\/kanji-[a-z-]*words/.test(path) || path.startsWith("/kanji-words/"))
-    return "Vocabulary page";
+  return null;
+};
+
+/** A kanji's word lists, one file per kanji, named like their sections. */
+const vocabularyName = (path: string) => {
+  if (path.startsWith("/kanji-textbook-words")) return "Textbook Vocabulary";
+  if (path.startsWith("/kanji-other-words")) return "Other Words";
+  if (/^\/kanji-(common-)?words\//.test(path)) return "Sample Vocabulary";
   return null;
 };
 
@@ -106,6 +112,9 @@ export const describeRequest = (
   if (setId) return { group: "game", name: fillTheKanjiName(setId) };
   if (pathname.startsWith("/json/katakana/"))
     return { group: "game", name: "Speed Katakana" };
+
+  const vocabulary = vocabularyName(pathname);
+  if (vocabulary) return { group: "vocabulary", name: vocabulary };
 
   const lookup = pathname.match(/^\/api\/([^/]+)$/)?.[1];
   if (lookup && LOOKUP_NAMES[lookup]) return other(LOOKUP_NAMES[lookup]);

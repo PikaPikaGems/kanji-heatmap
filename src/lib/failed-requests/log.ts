@@ -34,12 +34,14 @@ export type FailedRequestLog = Record<RequestGroup, FailedRequestEntry[]>;
 const MAX_ROWS: Record<RequestGroup, number> = {
   core: 30,
   game: 20,
+  vocabulary: 10,
   other: 10,
 };
 
 export const readFailedRequests = (): FailedRequestLog => ({
   core: [],
   game: [],
+  vocabulary: [],
   other: [],
   ...safeReadJson<Partial<FailedRequestLog>>(FAILED_REQUESTS_KEY, {}),
 });
