@@ -18,14 +18,27 @@ export const useRemoveFromReviewPile = (
   const remove = async () => {
     if (!api || action.kind === "busy") return;
     setAction({ kind: "busy" });
-    const result = await api.reviews.pile.remove(kanji);
-    if (!result.ok) {
-      setAction({ kind: "error", message: copyForCode(result.error.code) });
+    try {
+      const result = await api.reviews.pile.remove(kanji);
+      if (!result.ok) {
+        setAction({ kind: "error", message: copyForCode(result.error.code) });
+        return;
+      }
+    } catch (error) {
+      // The engine throws for storage errors other than a full device.
+      console.error("Couldn't remove a kanji from the review pile", error);
+      setAction({
+        kind: "error",
+        message: "Something went wrong. Try again.",
+      });
       return;
     }
     setAction({ kind: "idle" });
     onRemoved?.();
   };
 
-  return { remove, action, hasApi: api != null };
+  /** Clears an error, e.g. when the dialog that shows it closes. */
+  const reset = () => setAction({ kind: "idle" });
+
+  return { remove, reset, action, hasApi: api != null };
 };

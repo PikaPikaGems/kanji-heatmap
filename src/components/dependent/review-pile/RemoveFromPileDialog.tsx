@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { DialogActions } from "@/components/common/DialogActions";
+import type { ActionStatus } from "@/components/dependent/account/action-status";
 import { Dialog } from "@/components/ui/dialog";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
@@ -7,17 +8,19 @@ import { useRemoveFromReviewPile } from "@/lib/engine/use-review-pile-remove";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 
-/** The confirmation inside the dialog; it owns the remove call. */
 const ConfirmRemove = ({
   kanji,
+  action,
+  canRemove,
   onCancel,
-  onRemoved,
+  onRemove,
 }: {
   kanji: string;
+  action: ActionStatus;
+  canRemove: boolean;
   onCancel: () => void;
-  onRemoved?: () => void;
+  onRemove: () => void;
 }) => {
-  const { remove, action, hasApi } = useRemoveFromReviewPile(kanji, onRemoved);
   const busy = action.kind === "busy";
 
   return (
@@ -41,8 +44,8 @@ const ConfirmRemove = ({
         </PracticeButton>
         <PracticeButton
           variant="danger"
-          disabled={!hasApi || busy}
-          onClick={() => void remove()}
+          disabled={!canRemove || busy}
+          onClick={onRemove}
         >
           {busy && <Loader2 className="animate-spin" />}
           Remove
@@ -56,6 +59,7 @@ const ConfirmRemove = ({
  * Asks before a reviewed kanji leaves the review pile: removing deletes the
  * history of all its cards (a later add starts them from scratch, with the
  * kanji's current anchor words). Shared by the drawer and /review-pile/edit.
+ * It can't be closed while removing, so an error always has a place to show.
  */
 export const RemoveFromPileDialog = ({
   kanji,
@@ -68,19 +72,37 @@ export const RemoveFromPileDialog = ({
   onOpenChange: (open: boolean) => void;
   /** Not needed where the dialog unmounts with the pile item (the drawer). */
   onRemoved?: () => void;
-}) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <ScrollableDialogContent
-      size="md"
-      title={`Remove ${kanji} from your review pile?`}
-      description="Removing deletes the review history of this kanji"
-      titleClassName="text-left"
+}) => {
+  const { remove, reset, action, hasApi } = useRemoveFromReviewPile(
+    kanji,
+    onRemoved
+  );
+
+  const close = () => {
+    if (action.kind === "busy") return;
+    reset();
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
     >
-      <ConfirmRemove
-        kanji={kanji}
-        onCancel={() => onOpenChange(false)}
-        onRemoved={onRemoved}
-      />
-    </ScrollableDialogContent>
-  </Dialog>
-);
+      <ScrollableDialogContent
+        size="md"
+        title={`Remove ${kanji} from your review pile?`}
+        description="Removing deletes the review history of this kanji"
+        titleClassName="text-left"
+      >
+        <ConfirmRemove
+          kanji={kanji}
+          action={action}
+          canRemove={hasApi}
+          onCancel={close}
+          onRemove={() => void remove()}
+        />
+      </ScrollableDialogContent>
+    </Dialog>
+  );
+};
