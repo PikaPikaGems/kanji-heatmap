@@ -10,12 +10,14 @@ import { cn } from "@/lib/utils";
 
 const ConfirmRemove = ({
   kanji,
+  isReviewed,
   action,
   canRemove,
   onCancel,
   onRemove,
 }: {
   kanji: string;
+  isReviewed: boolean;
   action: ActionStatus;
   canRemove: boolean;
   onCancel: () => void;
@@ -26,11 +28,18 @@ const ConfirmRemove = ({
   return (
     <div className="flex flex-col gap-5 px-2 pt-2 text-left">
       <div className="flex flex-col gap-2 text-sm">
-        <p>
-          This deletes the review history of every card of {kanji}. Adding it
-          again later starts them all from scratch, with its current anchor
-          words.
-        </p>
+        {isReviewed ? (
+          <p>
+            This deletes the review history of every card of {kanji}. Adding it
+            again later starts them all from scratch, with its current anchor
+            words.
+          </p>
+        ) : (
+          <p>
+            You&apos;re offline, so reviews of {kanji} from your other devices
+            may not show here yet. Removing it deletes them too.
+          </p>
+        )}
         <p className="font-bold">You can&apos;t undo this.</p>
       </div>
       {action.kind === "error" && (
@@ -56,18 +65,21 @@ const ConfirmRemove = ({
 };
 
 /**
- * Asks before a reviewed kanji leaves the review pile: removing deletes the
- * history of all its cards (a later add starts them from scratch, with the
- * kanji's current anchor words). Shared by the drawer and /review-pile/edit.
+ * Asks before a kanji leaves the review pile (see `asksBeforeRemoving`):
+ * removing deletes the history of all its cards (a later add starts them from
+ * scratch, with the kanji's current anchor words). Shared by the drawer and /review-pile/edit.
  * It can't be closed while removing, so an error always has a place to show.
  */
 export const RemoveFromPileDialog = ({
   kanji,
+  isReviewed,
   open,
   onOpenChange,
   onRemoved,
 }: {
   kanji: string;
+  /** Reviewed on this device. If not, it asks because the device is offline. */
+  isReviewed: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Not needed where the dialog unmounts with the pile item (the drawer). */
@@ -97,6 +109,7 @@ export const RemoveFromPileDialog = ({
       >
         <ConfirmRemove
           kanji={kanji}
+          isReviewed={isReviewed}
           action={action}
           canRemove={hasApi}
           onCancel={close}

@@ -4,7 +4,7 @@ import { NotDownloadedCard } from "@/components/dependent/account/DownloadNow";
 import { LoggedOutCard } from "@/components/dependent/account/LoggedOutCard";
 import { useDataDownload, useWriteBlocker } from "@/lib/engine/data-download";
 import { UPDATE_BROWSER_COPY } from "@/lib/engine/engine-copy";
-import { useAccountStatus } from "@/lib/engine/use-account-status";
+import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
 import {
   pileWordsLabel,
   useAddToReviewPile,
@@ -246,7 +246,9 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
  * builds without the engine.
  */
 const KanjiProgress = ({ kanji }: { kanji: string }) => {
-  const status = useAccountStatus();
+  // Steady: the engine checks the account again when back online, and a
+  // spinner then would close an open remove dialog.
+  const status = useSteadyAccountStatus();
   const download = useDataDownload();
 
   if (status.kind === "unavailable") {

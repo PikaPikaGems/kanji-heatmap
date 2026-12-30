@@ -7,18 +7,24 @@ import { isPileItemReviewed } from "@/lib/engine/mastery-metrics";
 import { indexToPileWords } from "@/lib/engine/retired-words";
 import { useReviewPileByKanji } from "@/lib/engine/use-review-pile";
 import { copyForAddError } from "@/lib/engine/use-review-pile-add";
+import { asksBeforeRemoving } from "@/lib/engine/use-review-pile-remove";
 import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks";
 import { tileSpot, type TileSpot } from "./tile-hint";
 import { useTileSave } from "./use-tile-save";
 
-/** The reviewed kanji the dialog asks about. Kept while it closes. */
-type Asking = { open: boolean; kanji: string; spot: TileSpot };
+/** The kanji the dialog asks about. Kept while it closes. */
+type Asking = {
+  open: boolean;
+  kanji: string;
+  isReviewed: boolean;
+  spot: TileSpot;
+};
 
 /**
  * Tiles below add their kanji to the review pile or remove it, saved right
- * away. Removing asks first when the kanji was reviewed (it has history to
- * lose). A kanji without an anchor word has nothing to be reviewed with: its
- * tile is hatched and a tap says why.
+ * away. Removing asks first when there can be reviews to lose. A kanji without
+ * an anchor word has nothing to be reviewed with: its tile is hatched and a tap
+ * says why.
  */
 export const ReviewPileToggle = ({ children }: { children: ReactNode }) => {
   const pile = useReviewPileByKanji();
@@ -43,8 +49,13 @@ export const ReviewPileToggle = ({ children }: { children: ReactNode }) => {
     }
 
     const item = pile.byKanji.get(kanji);
-    if (item && isPileItemReviewed(item)) {
-      return setAsking({ open: true, kanji, spot: tileSpot(tile) });
+    if (item && asksBeforeRemoving(item)) {
+      return setAsking({
+        open: true,
+        kanji,
+        isReviewed: isPileItemReviewed(item),
+        spot: tileSpot(tile),
+      });
     }
     if (item) {
       return void save(kanji, tile, {
@@ -86,6 +97,7 @@ export const ReviewPileToggle = ({ children }: { children: ReactNode }) => {
       {asking && (
         <RemoveFromPileDialog
           kanji={asking.kanji}
+          isReviewed={asking.isReviewed}
           open={asking.open}
           onOpenChange={(open) => setAsking({ ...asking, open })}
           onRemoved={() => {

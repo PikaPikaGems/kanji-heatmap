@@ -4,68 +4,16 @@ import { Trash2 } from "lucide-react";
 import { TextActionButton } from "@/components/common/AiActionButtons";
 import { RemoveFromPileDialog } from "@/components/dependent/review-pile/RemoveFromPileDialog";
 import { isPileItemReviewed } from "@/lib/engine/mastery-metrics";
-import { useRemoveFromReviewPile } from "@/lib/engine/use-review-pile-remove";
+import {
+  asksBeforeRemoving,
+  useRemoveFromReviewPile,
+} from "@/lib/engine/use-review-pile-remove";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 
-/** Never reviewed: no history to lose, so it is removed right away. */
-const RemoveNow = ({
-  kanji,
-  disabled,
-}: {
-  kanji: string;
-  disabled: boolean;
-}) => {
-  const { remove, action, hasApi } = useRemoveFromReviewPile(kanji);
-
-  return (
-    <>
-      <TextActionButton
-        icon={<Trash2 size={14} />}
-        className="text-rose-500"
-        busy={action.kind === "busy"}
-        disabled={disabled || !hasApi}
-        onClick={() => void remove()}
-      >
-        Remove {kanji} from review pile
-      </TextActionButton>
-      {action.kind === "error" && (
-        <p role="alert" className={cn("text-sm", cnWarningText)}>
-          {action.message}
-        </p>
-      )}
-    </>
-  );
-};
-
-/** Reviewed: a dialog asks first, since removing deletes the history. */
-const AskThenRemove = ({
-  kanji,
-  disabled,
-}: {
-  kanji: string;
-  disabled: boolean;
-}) => {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <TextActionButton
-        icon={<Trash2 size={14} />}
-        className="text-rose-500"
-        disabled={disabled}
-        onClick={() => setOpen(true)}
-      >
-        Remove {kanji} from review pile
-      </TextActionButton>
-      <RemoveFromPileDialog kanji={kanji} open={open} onOpenChange={setOpen} />
-    </>
-  );
-};
-
 /**
  * The low-key red "Remove {kanji} from review pile" action at the bottom of
- * Your progress. It asks first only when there is review history to lose.
+ * Your progress. It asks first only when there can be reviews to lose.
  */
 export const RemoveFromReviewPile = ({
   item,
@@ -74,8 +22,39 @@ export const RemoveFromReviewPile = ({
   item: ReviewPileItemView;
   disabled: boolean;
 }) => {
-  if (isPileItemReviewed(item)) {
-    return <AskThenRemove kanji={item.kanji} disabled={disabled} />;
-  }
-  return <RemoveNow kanji={item.kanji} disabled={disabled} />;
+  const { kanji } = item;
+  const [isAsking, setIsAsking] = useState(false);
+  // For removing right away; the dialog has its own.
+  const { remove, reset, action, hasApi } = useRemoveFromReviewPile(kanji);
+
+  const onClick = () => {
+    if (!asksBeforeRemoving(item)) return void remove();
+    reset();
+    setIsAsking(true);
+  };
+
+  return (
+    <>
+      <TextActionButton
+        icon={<Trash2 size={14} />}
+        className="text-rose-500"
+        busy={action.kind === "busy"}
+        disabled={disabled || !hasApi}
+        onClick={onClick}
+      >
+        Remove {kanji} from review pile
+      </TextActionButton>
+      {action.kind === "error" && (
+        <p role="alert" className={cn("text-sm", cnWarningText)}>
+          {action.message}
+        </p>
+      )}
+      <RemoveFromPileDialog
+        kanji={kanji}
+        isReviewed={isPileItemReviewed(item)}
+        open={isAsking}
+        onOpenChange={setIsAsking}
+      />
+    </>
+  );
 };
