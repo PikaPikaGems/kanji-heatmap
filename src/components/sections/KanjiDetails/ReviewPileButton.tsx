@@ -38,6 +38,16 @@ const AddLabel = ({ words }: { words: PileWords }) => (
   </>
 );
 
+/**
+ * Holds the button's place, unseen, until it's known whether the kanji is in
+ * the pile: "Add" would blink before its mastery.
+ */
+const LoadingPileButton = ({ words }: { words: PileWords }) => (
+  <button type="button" className={cn(reviewPileAddCn, "invisible")} disabled>
+    <AddLabel words={words} />
+  </button>
+);
+
 /** A short line under the button: why it is disabled, or why a call failed. */
 const Note = ({
   children,
@@ -118,12 +128,19 @@ const ActiveReviewPileButton = ({
   const current = snapshotValue(snapshot);
   const blocker = useWriteBlocker();
 
+  if (snapshot.status === "loading") {
+    return <LoadingPileButton words={words} />;
+  }
   if (current) {
-    return <PileMastery item={current} />;
+    return (
+      <div className="animate-fade-in-fast">
+        <PileMastery item={current} />
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col items-start min-w-0">
+    <div className="flex flex-col items-start min-w-0 animate-fade-in-fast">
       {blocker ? (
         // Can't save right now: the action opens the reason instead.
         <WriteBlockedPopover
@@ -238,9 +255,5 @@ export const ReviewPileButton = ({
       />
     );
   }
-  return (
-    <button type="button" className={reviewPileAddCn} disabled>
-      <AddLabel words={words} />
-    </button>
-  );
+  return <LoadingPileButton words={words} />;
 };
