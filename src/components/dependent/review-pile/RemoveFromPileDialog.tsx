@@ -4,9 +4,55 @@ import type { ActionStatus } from "@/components/dependent/account/action-status"
 import { Dialog } from "@/components/ui/dialog";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
+import {
+  type BehindReason,
+  useBehindReason,
+} from "@/lib/engine/sync-freshness";
 import { useRemoveFromReviewPile } from "@/lib/engine/use-review-pile-remove";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
+
+/**
+ * What removing deletes. It follows the sync, as it suggests waiting for it:
+ * reviews that arrive while the dialog is open show up here.
+ */
+const RemoveWarning = ({
+  kanji,
+  isReviewed,
+  behind,
+}: {
+  kanji: string;
+  isReviewed: boolean;
+  behind: BehindReason | null;
+}) => {
+  if (isReviewed) {
+    return (
+      <p>
+        This deletes the review history of every card of {kanji}. Adding it
+        again later starts them all from scratch, with its current anchor words.
+      </p>
+    );
+  }
+  if (behind === "offline") {
+    return (
+      <p>
+        You&apos;re offline. If you reviewed {kanji} on another device, you
+        might want to go online first to see those reviews. Removing it now
+        deletes them too.
+      </p>
+    );
+  }
+  if (behind === "syncing") {
+    return (
+      <p>
+        Still syncing. If you reviewed {kanji} on another device, you might want
+        to wait until syncing finishes to see those reviews. Removing it now
+        deletes them too.
+      </p>
+    );
+  }
+  return <p>Syncing is done. There are no reviews of {kanji} to delete.</p>;
+};
 
 const ConfirmRemove = ({
   kanji,
@@ -24,22 +70,13 @@ const ConfirmRemove = ({
   onRemove: () => void;
 }) => {
   const busy = action.kind === "busy";
+  const behind = useBehindReason();
+  const suggestsWaiting = !isReviewed && behind != null;
 
   return (
     <div className="flex flex-col gap-5 px-2 pt-2 text-left">
       <div className="flex flex-col gap-2 text-sm">
-        {isReviewed ? (
-          <p>
-            This deletes the review history of every card of {kanji}. Adding it
-            again later starts them all from scratch, with its current anchor
-            words.
-          </p>
-        ) : (
-          <p>
-            This device may not be up to date. If you reviewed {kanji} on
-            another device, those reviews will be deleted too.
-          </p>
-        )}
+        <RemoveWarning kanji={kanji} isReviewed={isReviewed} behind={behind} />
         <p className="font-bold">You can&apos;t undo this.</p>
       </div>
       {action.kind === "error" && (
@@ -57,7 +94,7 @@ const ConfirmRemove = ({
           onClick={onRemove}
         >
           {busy && <Loader2 className="animate-spin" />}
-          Remove
+          {suggestsWaiting ? "Remove anyway" : "Remove"}
         </PracticeButton>
       </DialogActions>
     </div>

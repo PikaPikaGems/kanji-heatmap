@@ -1,10 +1,12 @@
-import type { EngineAPI } from "engine-contract";
+import type { EngineAPI, SyncStatus } from "engine-contract";
+import { useNetworkState } from "@/hooks/use-network-state";
 import {
   createSyncStatusStore,
   getCachedStore,
   snapshotValue,
   SYNC_STATUS_KEY,
 } from "./store-cache";
+import { useSyncStatus } from "./sync-queries";
 
 /**
  * When this device may last have missed changes from other devices: the app
@@ -17,6 +19,10 @@ export const markMayBeBehind = () => {
   mayBeBehindSince = Date.now();
 };
 
+/** No sync has finished since `markMayBeBehind`. */
+const isSyncDue = (status: SyncStatus | undefined) =>
+  (status?.lastSyncedAt ?? 0) < mayBeBehindSince;
+
 /**
  * Whether this device can have missed changes made on another one: it is
  * offline, or no sync has finished since `markMayBeBehind`. Being online isn't
@@ -25,8 +31,19 @@ export const markMayBeBehind = () => {
  */
 export const mayBeBehind = (api: EngineAPI): boolean => {
   if (!navigator.onLine) return true;
-  const status = snapshotValue(
-    getCachedStore(api, SYNC_STATUS_KEY, createSyncStatusStore).getSnapshot()
+  return isSyncDue(
+    snapshotValue(
+      getCachedStore(api, SYNC_STATUS_KEY, createSyncStatusStore).getSnapshot()
+    )
   );
-  return (status?.lastSyncedAt ?? 0) < mayBeBehindSince;
+};
+
+export type BehindReason = "offline" | "syncing";
+
+/** Why `mayBeBehind` holds, live: null once a sync has finished. */
+export const useBehindReason = (): BehindReason | null => {
+  const { online } = useNetworkState();
+  const status = useSyncStatus();
+  if (!online) return "offline";
+  return isSyncDue(status) ? "syncing" : null;
 };

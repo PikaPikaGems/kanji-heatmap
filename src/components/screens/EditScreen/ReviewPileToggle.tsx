@@ -13,7 +13,10 @@ import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks
 import { tileSpot, type TileSpot } from "./tile-hint";
 import { useTileSave } from "./use-tile-save";
 
-/** The kanji the dialog asks about. Kept while it closes. */
+/**
+ * The kanji the dialog asks about. Kept while it closes, when the kanji may
+ * have left the pile (`isReviewed` is from the tap).
+ */
 type Asking = {
   open: boolean;
   kanji: string;
@@ -85,6 +88,9 @@ export const ReviewPileToggle = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  // Live: a sync can bring reviews in while the dialog is open.
+  const askingItem = asking && pile.byKanji.get(asking.kanji);
+
   return (
     <>
       <TileToggleContext.Provider
@@ -99,7 +105,9 @@ export const ReviewPileToggle = ({ children }: { children: ReactNode }) => {
       {asking && (
         <RemoveFromPileDialog
           kanji={asking.kanji}
-          isReviewed={asking.isReviewed}
+          isReviewed={
+            askingItem ? isPileItemReviewed(askingItem) : asking.isReviewed
+          }
           open={asking.open}
           onOpenChange={(open) => setAsking({ ...asking, open })}
           onRemoved={() => {
