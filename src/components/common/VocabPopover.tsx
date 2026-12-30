@@ -34,8 +34,12 @@ type VocabPopoverView = {
   open: "none" | "popover" | "anchor-details" | "kanji-info";
   /** The kanji whose anchor words show. */
   anchorDetails: string | null;
-  /** A game's kanji info. */
-  kanjiInfo: { kanji: string; keyword: string } | null;
+  /** A game's kanji info, and whether it replaced the anchor words. */
+  kanjiInfo: {
+    kanji: string;
+    keyword: string;
+    fromAnchorDetails: boolean;
+  } | null;
 };
 
 /**
@@ -87,7 +91,11 @@ export const VocabPopover = ({
       setView((view) => ({
         ...view,
         open: "kanji-info",
-        kanjiInfo: { kanji, keyword },
+        kanjiInfo: {
+          kanji,
+          keyword,
+          fromAnchorDetails: view.open === "anchor-details",
+        },
       }));
       return;
     }
@@ -152,6 +160,14 @@ export const VocabPopover = ({
             keyword={kanjiInfo.keyword}
             open={open === "kanji-info"}
             onOpenChange={openOrClose("kanji-info")}
+            openedFrom={
+              kanjiInfo.fromAnchorDetails && anchorDetails != null
+                ? {
+                    kanji: anchorDetails,
+                    onBack: () => openOrClose("anchor-details")(true),
+                  }
+                : undefined
+            }
           />
         </Suspense>
       )}

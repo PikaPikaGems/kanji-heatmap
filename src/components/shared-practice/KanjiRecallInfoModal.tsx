@@ -194,30 +194,36 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
   );
 };
 
+type AnchorDetails = { kanji: string; word: string };
+
 type InfoView = {
   open: boolean;
-  /** The kanji shown since opening, the current one last. */
-  trail: { kanji: string; keyword: string }[];
+  /**
+   * The kanji shown since opening, the current one last, each with the anchor
+   * words modal it was tapped in, if any.
+   */
+  trail: { kanji: string; keyword: string; tappedIn?: AnchorDetails }[];
   /** Counts the swaps: a new key, so each kanji starts fresh. */
   visit: number;
   /** The anchor words modal on top. Kept once closed, so it can fade out. */
-  anchorDetails: { open: boolean; kanji: string; word: string } | null;
+  anchorDetails: (AnchorDetails & { open: boolean }) | null;
 };
 
-/** Back to the kanji shown before this one, in the modal's title row. */
+/** Back to what was shown before this kanji, in the modal's title row. */
 const BackButton = ({
-  kanji,
+  to,
   onClick,
 }: {
-  kanji: string;
+  /** "水" or "水's anchor words", for the button's name. */
+  to: string;
   onClick: () => void;
 }) => (
   <Button
     variant="outline"
     size="iconXl"
     className="shrink-0 animate-fade-in-fast"
-    aria-label={`Back to ${kanji}`}
-    title={`Back to ${kanji}`}
+    aria-label={`Back to ${to}`}
+    title={`Back to ${to}`}
     onClick={onClick}
   >
     <ArrowLeft />
@@ -227,18 +233,22 @@ const BackButton = ({
 /**
  * "More information" from a kanji popover in a game. A kanji tapped inside
  * takes over the modal, from the top, and a back button leads to the one
- * before it; opening the modal again starts back at `kanji`.
+ * before it, or to the anchor words it was tapped in; opening the modal again
+ * starts back at `kanji`.
  */
 export const KanjiRecallInfoModal = ({
   open,
   onOpenChange,
   kanji,
   keyword,
+  openedFrom,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   kanji: string;
   keyword: string;
+  /** The anchor words modal this one replaced, to go back to. */
+  openedFrom?: { kanji: string; onBack: () => void };
 }) => {
   const start: InfoView = {
     open,
@@ -255,19 +265,33 @@ export const KanjiRecallInfoModal = ({
   const { trail, anchorDetails } = view;
   const current = trail[trail.length - 1];
   const previous = trail.at(-2);
-  const goTo = (nextTrail: typeof trail) =>
+  const goTo = (
+    nextTrail: InfoView["trail"],
+    nextAnchorDetails: InfoView["anchorDetails"]
+  ) =>
     setView({
       open,
       trail: nextTrail,
       visit: view.visit + 1,
-      anchorDetails: anchorDetails && { ...anchorDetails, open: false },
+      anchorDetails: nextAnchorDetails,
     });
-  const showKanji: ShowKanji = (nextKanji, nextKeyword) =>
+  const showKanji: ShowKanji = (nextKanji, nextKeyword) => {
+    const next = { kanji: nextKanji, keyword: nextKeyword };
+    if (anchorDetails?.open) {
+      const { kanji: anchorKanji, word } = anchorDetails;
+      goTo([...trail, { ...next, tappedIn: { kanji: anchorKanji, word } }], {
+        ...anchorDetails,
+        open: false,
+      });
+      return;
+    }
+    // The kanji already shown just starts over: nothing to go back to.
+    goTo(nextKanji === current.kanji ? trail : [...trail, next], anchorDetails);
+  };
+  const goBack = () =>
     goTo(
-      // The kanji already shown just starts over: nothing to go back to.
-      nextKanji === current.kanji
-        ? trail
-        : [...trail, { kanji: nextKanji, keyword: nextKeyword }]
+      trail.slice(0, -1),
+      current.tappedIn ? { ...current.tappedIn, open: true } : anchorDetails
     );
 
   return (
@@ -276,11 +300,22 @@ export const KanjiRecallInfoModal = ({
         size="wide"
         fillsPhone
         titleStart={
-          previous && (
+          previous ? (
             <BackButton
-              kanji={previous.kanji}
-              onClick={() => goTo(trail.slice(0, -1))}
+              to={
+                current.tappedIn
+                  ? `${current.tappedIn.kanji}'s anchor words`
+                  : previous.kanji
+              }
+              onClick={goBack}
             />
+          ) : (
+            openedFrom && (
+              <BackButton
+                to={`${openedFrom.kanji}'s anchor words`}
+                onClick={openedFrom.onBack}
+              />
+            )
           )
         }
         title={
