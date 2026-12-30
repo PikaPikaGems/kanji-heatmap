@@ -9,6 +9,7 @@ import { PracticeButton } from "@/components/ui/practice-button";
 import { NotificationDot } from "@/components/common/NotificationDot";
 import {
   editBookmarksPageMeta,
+  editReviewPilePageMeta,
   floatingIslandNavLinks,
 } from "@/lib/pages/nav-links";
 import { dueNavHrefs } from "@/lib/pages/mode-nav-links";
@@ -20,9 +21,14 @@ import { useScrollLockSettleRef } from "@/hooks/use-scroll-lock-fade-tick";
 import { cn } from "@/lib/utils";
 import { PracticeFabMenu } from "./PracticeFabMenu";
 
+const editHrefs = new Set<string>([
+  editBookmarksPageMeta.href,
+  editReviewPilePageMeta.href,
+]);
+
 const fabHrefs = new Set<string>([
   ...floatingIslandNavLinks.map((link) => link.href),
-  editBookmarksPageMeta.href,
+  ...editHrefs,
 ]);
 
 const prefetchPracticeRoutes = () => {
@@ -42,9 +48,9 @@ export const PracticeFab = () => {
   const [editTileColors] = useEditTileColors();
   const isFrequencyColored =
     location === "/" ||
-    (location === editBookmarksPageMeta.href && editTileColors === "frequency");
+    (editHrefs.has(location) && editTileColors === "frequency");
   // Secondary (contrast) only when the page heatmap bg is meaningful.
-  // Today that applies on `/` and `/bookmarks/edit` (colored by frequency). Once
+  // Today that applies on `/` and the edit pages (colored by frequency). Once
   // `/mastery` ships a heatmap, include it here too. `/dashboard` (and other
   // FAB routes) always stay primary.
   const useSecondaryVariant = isFrequencyColored && hasBgMeaning;

@@ -2,6 +2,7 @@ import { useEngineState } from "@/lib/engine/engine";
 import type { DueCounts } from "@/lib/engine/use-due-count";
 import {
   editBookmarksPageMeta,
+  editReviewPilePageMeta,
   masteryPageMeta,
   type NavLinkSection,
 } from "@/lib/pages/nav-links";
@@ -17,12 +18,14 @@ const MASTERY_HREFS: ReadonlySet<string> = new Set([
   readingMastery2PageMeta.href,
   writingMasteryPageMeta.href,
   editBookmarksPageMeta.href,
+  editReviewPilePageMeta.href,
 ]);
 
 /**
  * Drops the mastery links (Visualize, Reading I / II, Writing, Edit
- * Bookmarks) when this build has no study engine, and any section that leaves empty (so "Kanji Mastery"
- * disappears with them); nav-links.ts itself stays static.
+ * Bookmarks, Edit Review Pile) when this build has no study engine, and any
+ * section that leaves empty (so "Kanji Mastery" disappears with them);
+ * nav-links.ts itself stays static.
  */
 export const useVisibleNavSections = (
   sections: NavLinkSection[]
