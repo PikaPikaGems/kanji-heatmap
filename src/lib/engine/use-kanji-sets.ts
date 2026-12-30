@@ -1,12 +1,9 @@
-import type { EngineAPI, Kanji, QueryStore } from "engine-contract";
+import type { Kanji } from "engine-contract";
 import { isEngineAbsent } from "./account-ui";
 import { useEngineState } from "./engine";
-import {
-  BOOKMARKS_ALL_KEY,
-  keepLastReady,
-  REVIEW_PILE_ALL_KEY,
-} from "./store-cache";
-import { useEngineQuery } from "./use-engine-query";
+import { BOOKMARKS_ALL_KEY, keepLastReady } from "./store-cache";
+import { type EngineQuerySnapshot, useEngineQuery } from "./use-engine-query";
+import { useSteadyReviewPile } from "./use-review-pile";
 
 /**
  * - `loading`: the engine or the store hasn't answered yet.
@@ -31,12 +28,10 @@ const ABSENT: KanjiSetSnapshot = { status: "absent", kanji: EMPTY };
 const setsByValue = new WeakMap<object, KanjiSetSnapshot>();
 
 const useKanjiSet = <T extends object>(
-  key: string,
-  create: (api: EngineAPI) => QueryStore<T>,
+  snapshot: EngineQuerySnapshot<T>,
   toKanji: (value: T) => Iterable<Kanji>
 ): KanjiSetSnapshot => {
   const engine = useEngineState();
-  const snapshot = useEngineQuery(key, create);
 
   if (engine.status === "unavailable" && isEngineAbsent(engine.reason)) {
     return ABSENT;
@@ -61,16 +56,14 @@ const useKanjiSet = <T extends object>(
  */
 export const useBookmarkedKanji = (): KanjiSetSnapshot =>
   useKanjiSet(
-    BOOKMARKS_ALL_KEY,
-    (api) =>
-      keepLastReady(api.bookmarks.watchAll(), { onlyWhileWatched: true }),
+    useEngineQuery(BOOKMARKS_ALL_KEY, (api) =>
+      keepLastReady(api.bookmarks.watchAll(), { onlyWhileWatched: true })
+    ),
     (kanji) => kanji
   );
 
-/** Every kanji that has a review-pile item (`reviews.pile.watchAll()`). */
+/** Every kanji that has a review-pile item, kept around a sync likewise. */
 export const useReviewingKanji = (): KanjiSetSnapshot =>
-  useKanjiSet(
-    REVIEW_PILE_ALL_KEY,
-    (api) => api.reviews.pile.watchAll(),
-    (items) => items.map((item) => item.kanji)
+  useKanjiSet(useSteadyReviewPile(), (items) =>
+    items.map((item) => item.kanji)
   );

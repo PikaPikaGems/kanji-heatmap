@@ -211,6 +211,10 @@ const cardBand = (
 export const itemCards = (item: ReviewPileItemView): CardProgress[] =>
   ALL_CARD_TYPES.flatMap((cardType) => cardProgress(item, cardType) ?? []);
 
+/** Whether any of a pile item's cards was reviewed: it has history to lose. */
+export const isPileItemReviewed = (item: ReviewPileItemView): boolean =>
+  itemCards(item).some(isCardStarted);
+
 /**
  * The 0-based band a pile item falls in for one card kind and measure, or
  * `null` for "New". Band 0 is always the weakest (Fresh, the lowest

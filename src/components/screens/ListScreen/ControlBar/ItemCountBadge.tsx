@@ -1,6 +1,6 @@
 import { Bookmark } from "lucide-react";
 import { Link } from "@/components/dependent/routing/router-adapter";
-import { useEditBookmarksLink } from "@/hooks/use-bookmarks-search";
+import { useEditBookmarksLink } from "@/hooks/use-kanji-set-search";
 import { useBookmarkedKanji } from "@/lib/engine/use-kanji-sets";
 import { useKanjiSearchResult } from "@/kanji-worker/kanji-worker-hooks";
 import { isKanji } from "@/lib/utils";

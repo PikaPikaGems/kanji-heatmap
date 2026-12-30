@@ -5,11 +5,12 @@ import { useSyncAttention } from "@/components/dependent/account/old-pending";
 import { useLocation } from "@/components/dependent/routing/router-hooks";
 import { docPages } from "@/components/items/nav-items";
 import { useNetworkState } from "@/hooks/use-network-state";
-import { useBookmarkError } from "@/lib/engine/bookmark-error";
+import { useEditError } from "@/lib/engine/edit-error";
 import { useDataDownload } from "@/lib/engine/data-download";
 import {
   dashboardPageMeta,
   editBookmarksPageMeta,
+  editReviewPilePageMeta,
   exploreKanjiPageMeta,
   masteryPageMeta,
 } from "@/lib/pages/nav-links";
@@ -42,6 +43,7 @@ const LOGGED_OUT_BANNER_PATHS: string[] = [
   dashboardPageMeta.href,
   masteryPageMeta.href,
   editBookmarksPageMeta.href,
+  editReviewPilePageMeta.href,
 ];
 
 /** The bar is inverted (light text on dark), and smaller on phones. */
@@ -94,7 +96,7 @@ const OfflineBanner = () => (
 /**
  * Fixed bottom banner, one message at a time, the first that applies (the
  * same order as `getWriteBlocker`, so every screen names the same problem).
- * A bookmark that just failed to save on /bookmarks/edit goes before all of them:
+ * A tap that just failed to save on an edit page goes before all of them:
  * 1. the account's data hasn't downloaded (Download now, or go online),
  * 2. the account can't save (no premium; Learn more). Before saving paused:
  *    syncing can't unpause it while the server refuses the uploads,
@@ -110,11 +112,11 @@ const BottomBanner = () => {
   const account = useSteadyAccountStatus();
   const download = useDataDownload();
   const attention = useSyncAttention();
-  const bookmarkError = useBookmarkError();
+  const editError = useEditError();
 
   if (NO_BANNER_PATHS.includes(location)) return null;
 
-  if (bookmarkError) return <NoticeBanner>{bookmarkError}</NoticeBanner>;
+  if (editError) return <NoticeBanner>{editError}</NoticeBanner>;
   if (download !== "ready") {
     return (
       <NoticeBanner>

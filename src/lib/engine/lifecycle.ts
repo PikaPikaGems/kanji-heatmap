@@ -7,6 +7,7 @@ import {
 } from "./store-cache";
 import { GUEST_OWNER_ID } from "./content-owner";
 import { deleteRemovedAccountKeys } from "./removed-account-keys";
+import { markMayBeBehind } from "./sync-freshness";
 
 /** Pending writes are pushed this long after the last one, so bursts merge. */
 const PUSH_DEBOUNCE_MS = 1500;
@@ -60,6 +61,7 @@ const isActive = (snapshot: QuerySnapshot<AuthStatus>) =>
  *   catchUp() itself (login dialog), so later sign-ins are not touched here.
  * - Back online / tab visible again → requestSync() and refresh the session
  *   with me() (host/api/SESSION.md "Session expiry and sign-in recovery").
+ *   Until that sync is done, this device may be behind (sync-freshness.ts).
  * - The session is also refreshed with me() at startup and a few minutes
  *   before it expires. Past its deadline every write fails `stale_session`
  *   until me() runs, even while online.
@@ -183,6 +185,7 @@ export const startEngineLifecycle = (api: EngineAPI) => {
   });
 
   window.addEventListener("online", () => {
+    markMayBeBehind();
     // Failures while the connection was flaky say nothing about now.
     resetCatchUpBackoff();
     if (!active()) return;
@@ -192,6 +195,7 @@ export const startEngineLifecycle = (api: EngineAPI) => {
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
+    markMayBeBehind();
     if (!navigator.onLine || !active()) return;
     void refreshSession();
     api.sync.requestSync();

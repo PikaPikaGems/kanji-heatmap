@@ -4,7 +4,7 @@ import { NotDownloadedCard } from "@/components/dependent/account/DownloadNow";
 import { LoggedOutCard } from "@/components/dependent/account/LoggedOutCard";
 import { useDataDownload, useWriteBlocker } from "@/lib/engine/data-download";
 import { UPDATE_BROWSER_COPY } from "@/lib/engine/engine-copy";
-import { useAccountStatus } from "@/lib/engine/use-account-status";
+import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
 import {
   pileWordsLabel,
   useAddToReviewPile,
@@ -20,7 +20,7 @@ import type { ReviewPileItemView } from "engine-contract";
 import { getBandFillCn } from "@/lib/engine/mastery-colors";
 import { NEW_LABEL } from "@/lib/engine/mastery-heatmap-metrics";
 import {
-  isCardStarted,
+  isPileItemReviewed,
   itemBand,
   itemCards,
   MASTERY_LEVEL_LABELS,
@@ -207,7 +207,7 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
     item.secondary == null ? pile?.words.secondaryWord : undefined;
   return (
     <div className="flex flex-col gap-1 pb-1">
-      {!itemCards(item).some(isCardStarted) && (
+      {!isPileItemReviewed(item) && (
         <UserNotice icon="🌱" className="px-1 pt-1">
           No reviews yet. This fills in after your first review.
         </UserNotice>
@@ -231,7 +231,7 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
         </UserNotice>
       )}
       <div className="px-1 text-left">
-        <RemoveFromReviewPile kanji={kanji} disabled={blocker != null} />
+        <RemoveFromReviewPile item={item} disabled={blocker != null} />
       </div>
     </div>
   );
@@ -246,7 +246,9 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
  * builds without the engine.
  */
 const KanjiProgress = ({ kanji }: { kanji: string }) => {
-  const status = useAccountStatus();
+  // Steady: the engine checks the account again when back online, and a
+  // spinner then would close an open remove dialog.
+  const status = useSteadyAccountStatus();
   const download = useDataDownload();
 
   if (status.kind === "unavailable") {

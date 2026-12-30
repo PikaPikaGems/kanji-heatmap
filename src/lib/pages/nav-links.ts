@@ -5,6 +5,7 @@ import {
   EyeDashed,
   Flame,
   Keyboard,
+  Layers,
   LayoutDashboard,
   PencilLine,
   PenLine,
@@ -93,6 +94,13 @@ export const editBookmarksPageMeta = {
   title: "Edit Bookmarks",
   emoji: "🔖",
   description: "Tap kanji to add or remove bookmarks",
+} as const;
+
+export const editReviewPilePageMeta = {
+  href: "/review-pile/edit",
+  title: "Edit Review Pile",
+  emoji: "📚",
+  description: "Tap kanji to add or remove them from your review pile",
 } as const;
 
 /** Bottom floating island tabs (Dashboard / Explore / Mastery). */
@@ -197,6 +205,7 @@ export const headerNavSections: NavLinkSection[] = [
       readingMasteryNavLink,
       readingMastery2NavLink,
       { ...editBookmarksPageMeta, Icon: Bookmark },
+      { ...editReviewPilePageMeta, Icon: Layers },
     ],
   },
   practiceGamesSection,

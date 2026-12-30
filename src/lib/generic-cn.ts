@@ -9,7 +9,7 @@ export const cnDottedUnderlineTrigger =
 
 /**
  * Diagonal stripes for "nothing to show here": /mastery tiles with nothing to
- * color, and the progress table's "No 2nd word" cell.
+ * color, /review-pile/edit tiles that can't be added, and the progress table's "No 2nd word" cell.
  */
 export const cnHatched =
   "bg-[repeating-linear-gradient(135deg,hsl(var(--foreground)/0.14)_0_2px,transparent_2px_8px)]";
