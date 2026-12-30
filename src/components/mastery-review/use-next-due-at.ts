@@ -1,8 +1,7 @@
 import type { CardType, UTCTimestamp } from "engine-contract";
 import { cardProgress } from "@/lib/engine/card-types";
 import { snapshotValue } from "@/lib/engine/store-cache";
-import { useEngineQuery } from "@/lib/engine/use-engine-query";
-import { REVIEW_PILE_ALL_KEY } from "@/lib/engine/use-due-count";
+import { useSteadyReviewPile } from "@/lib/engine/use-review-pile";
 
 /**
  * When the next card of this type comes due: the earliest future `dueAt` in
@@ -12,9 +11,7 @@ import { REVIEW_PILE_ALL_KEY } from "@/lib/engine/use-due-count";
 export const useNextDueAt = (
   cardType: CardType
 ): UTCTimestamp | null | undefined => {
-  const pile = snapshotValue(
-    useEngineQuery(REVIEW_PILE_ALL_KEY, (api) => api.reviews.pile.watchAll())
-  );
+  const pile = snapshotValue(useSteadyReviewPile());
   if (pile == null) return undefined;
 
   // Timestamps are fixed-width UTC strings, so they compare as strings.

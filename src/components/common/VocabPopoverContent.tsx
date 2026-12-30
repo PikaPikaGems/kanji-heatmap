@@ -56,7 +56,7 @@ const WordDetailsRow = ({
     owner.status === "known" && isAiToolReady(settings, "vocab");
   if (!anchorKanji && !showAiExplain) return null;
   return (
-    <>
+    <div className="px-2 shrink-0">
       <DottedSeparator />
       <div className="flex items-center justify-center gap-1.5 pt-3 pb-2">
         {anchorKanji && (
@@ -78,7 +78,7 @@ const WordDetailsRow = ({
           </DetailsButton>
         )}
       </div>
-    </>
+    </div>
   );
 };
 
@@ -184,62 +184,66 @@ export const VocabPopoverContent = ({
       : vocabExternalLinks.slice(0, maxLinks);
 
   return (
-    <div className="p-2 w-72">
-      <WordKanjiLinks
-        wordKanjis={wordKanjis}
-        linked={!inPractice}
-        onShowKanji={onShowKanji}
-      />
+    // On small screens only the part above "View Details" scrolls, so that row
+    // and the padding under it are never cut off.
+    <div className="flex flex-col min-h-0 pb-2 w-72">
+      <div className="min-h-0 px-2 pt-2 overflow-y-auto">
+        <WordKanjiLinks
+          wordKanjis={wordKanjis}
+          linked={!inPractice}
+          onShowKanji={onShowKanji}
+        />
 
-      {(definition || optionalSection || definitionLoading) && (
-        // optionalSection (e.g. frequency tags) can render nothing: then the
-        // block is empty, and it hides with its separator so two separators
-        // don't stack.
-        <div className="[&:has(>[data-gloss]:empty)]:hidden">
-          <DottedSeparator />
-          <div data-gloss className="my-2">
-            {optionalSection}
-            {definitionLoading && <GlossSkeleton />}
-            {definition && (
-              <div className="animate-fade-in-fast">
-                <ExpandableGloss
-                  definition={`${reading} ${kana ? "・" : ""} ${definition}`}
-                  maxLen={120}
+        {(definition || optionalSection || definitionLoading) && (
+          // optionalSection (e.g. frequency tags) can render nothing: then the
+          // block is empty, and it hides with its separator so two separators
+          // don't stack.
+          <div className="[&:has(>[data-gloss]:empty)]:hidden">
+            <DottedSeparator />
+            <div data-gloss className="my-2">
+              {optionalSection}
+              {definitionLoading && <GlossSkeleton />}
+              {definition && (
+                <div className="animate-fade-in-fast">
+                  <ExpandableGloss
+                    definition={`${reading} ${kana ? "・" : ""} ${definition}`}
+                    maxLen={120}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        <DottedSeparator />
+        <WordActionIcons kana={kana ?? ""} word={word} />
+
+        {!inPractice && (
+          <>
+            <div className="flex flex-wrap justify-center pt-2 text-xs font-bold">
+              🧐 Explore {word} in the wild ↓
+            </div>
+            <div className="flex flex-wrap justify-center px-2 pb-2 text-xs">
+              {visibleLinks.map((item) => (
+                <ExternalTextLink
+                  key={item.name}
+                  href={item.url(word)}
+                  text={item.name}
                 />
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-      <DottedSeparator />
-      <WordActionIcons kana={kana ?? ""} word={word} />
-
-      {!inPractice && (
-        <>
-          <div className="flex flex-wrap justify-center pt-2 text-xs font-bold">
-            🧐 Explore {word} in the wild ↓
-          </div>
-          <div className="flex flex-wrap justify-center px-2 pb-2 text-xs">
-            {visibleLinks.map((item) => (
-              <ExternalTextLink
-                key={item.name}
-                href={item.url(word)}
-                text={item.name}
-              />
-            ))}
-            {!canSeeAllLinks && (
-              <button
-                className="px-1 py-1 mx-1 font-bold underline rounded-lg hover:bg-neon-accent hover:text-black"
-                onClick={() => {
-                  setShowAllLinks((prev) => !prev);
-                }}
-              >
-                {showAllLinks ? <>See less</> : <>See more</>}
-              </button>
-            )}
-          </div>
-        </>
-      )}
+              ))}
+              {!canSeeAllLinks && (
+                <button
+                  className="px-1 py-1 mx-1 font-bold underline rounded-lg hover:bg-neon-accent hover:text-black"
+                  onClick={() => {
+                    setShowAllLinks((prev) => !prev);
+                  }}
+                >
+                  {showAllLinks ? <>See less</> : <>See more</>}
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
       <WordDetailsRow
         word={word}
         english={englishDefinition}

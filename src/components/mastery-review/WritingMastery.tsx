@@ -15,8 +15,7 @@ import type { ProductionPracticeSettings } from "@/components/production-practic
 import { useHandwritingBackend } from "@/components/production-practice-v1/use-handwriting-backend";
 import { snapshotValue } from "@/lib/engine/store-cache";
 import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
-import { REVIEW_PILE_ALL_KEY } from "@/lib/engine/use-due-count";
-import { useEngineQuery } from "@/lib/engine/use-engine-query";
+import { useSteadyReviewPile } from "@/lib/engine/use-review-pile";
 import { writingMasteryPageMeta } from "@/lib/pages/practice-pages";
 import { getMasteryBlocker } from "./get-mastery-blocker";
 import { MasteryEndScreen } from "./MasteryEndScreen";
@@ -59,9 +58,7 @@ const WritingMasteryCard = ({
   onEnd: () => void;
 }) => {
   // Filler for the look-alike grid: the other kanji in the review pile.
-  const pile = snapshotValue(
-    useEngineQuery(REVIEW_PILE_ALL_KEY, (api) => api.reviews.pile.watchAll())
-  );
+  const pile = snapshotValue(useSteadyReviewPile());
 
   return (
     <Game

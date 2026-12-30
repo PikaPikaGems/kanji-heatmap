@@ -24,7 +24,7 @@ import { openLoginDialog } from "@/lib/engine/login-dialog";
 import { openSyncNowDialog } from "@/lib/engine/sync-now-dialog";
 import {
   getWriteBlocker,
-  useAccountStatus,
+  useSteadyAccountStatus,
 } from "@/lib/engine/use-account-status";
 import { openWriteBlockedDialog } from "@/lib/engine/write-blocked-dialog";
 import { BottomBannerLayout } from "./BottomBannerLayout";
@@ -107,7 +107,7 @@ const OfflineBanner = () => (
 const BottomBanner = () => {
   const [location] = useLocation();
   const { online } = useNetworkState();
-  const account = useAccountStatus();
+  const account = useSteadyAccountStatus();
   const download = useDataDownload();
   const attention = useSyncAttention();
   const bookmarkError = useBookmarkError();

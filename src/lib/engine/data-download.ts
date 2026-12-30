@@ -10,6 +10,7 @@ import {
   type AccountStatus,
   getWriteBlocker,
   useAccountStatus,
+  useSteadyAccountStatus,
   type WriteBlocker,
 } from "./use-account-status";
 import { useSyncStatus } from "./sync-queries";
@@ -49,7 +50,7 @@ export const getDataDownload = (
 };
 
 export const useDataDownload = (): DataDownload =>
-  getDataDownload(useAccountStatus(), useSyncStatus());
+  getDataDownload(useSteadyAccountStatus(), useSyncStatus());
 
 /** Why a write can't run right now (data not downloaded first), or null. */
 export const useWriteBlocker = (): WriteBlocker | null => {

@@ -126,9 +126,7 @@ export const VocabPopover = ({
         }}
         trigger={trigger}
         contentClassName={contentClassName}
-        // Taller than the space beside a word on most phones: scrolling there
-        // cut off the bottom of the "View Details" row.
-        whenTooTall="cover-trigger"
+        contentScrolls
         modal={modal}
         focusOnOpen={focusOnOpen}
         content={

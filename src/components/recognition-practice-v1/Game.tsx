@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { translateValue } from "@/lib/wanakana-adapter";
 import type { FsrsRating } from "engine-contract";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ import {
   GameHeader,
   type GamePosition,
 } from "@/components/shared-practice/GameHeader";
+import { focusInPlace } from "@/lib/focus-in-place";
 import {
   isForgotCommand,
   isForgotCommandPrefix,
@@ -99,12 +100,12 @@ export const Game = ({
     onCommit: handleChange,
   });
 
-  // Effect needed: imperative focus after render, when returning from
-  // feedback to the answer input.
-  useEffect(() => {
-    if (feedback == null) {
-      inputRef.current?.focus();
-    }
+  // Effect needed: imperative focus once the answer input is on the page (a
+  // new card, or back from feedback). `autoFocus` would make iOS slide the
+  // page. A layout effect runs as early as `autoFocus` did, still inside the
+  // tap, which iOS needs to open the keyboard.
+  useLayoutEffect(() => {
+    if (feedback == null) focusInPlace(inputRef.current);
   }, [index, feedback]);
 
   if (!current) {
@@ -224,7 +225,6 @@ export const Game = ({
             <Input
               ref={inputRef}
               value={inputValue}
-              autoFocus
               autoCapitalize="off"
               autoCorrect="off"
               autoComplete="off"
