@@ -20,7 +20,7 @@ import type { ReviewPileItemView } from "engine-contract";
 import { getBandFillCn } from "@/lib/engine/mastery-colors";
 import { NEW_LABEL } from "@/lib/engine/mastery-heatmap-metrics";
 import {
-  isCardStarted,
+  isPileItemReviewed,
   itemBand,
   itemCards,
   MASTERY_LEVEL_LABELS,
@@ -207,7 +207,7 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
     item.secondary == null ? pile?.words.secondaryWord : undefined;
   return (
     <div className="flex flex-col gap-1 pb-1">
-      {!itemCards(item).some(isCardStarted) && (
+      {!isPileItemReviewed(item) && (
         <UserNotice icon="🌱" className="px-1 pt-1">
           No reviews yet. This fills in after your first review.
         </UserNotice>
@@ -231,7 +231,7 @@ const ActiveKanjiProgress = ({ kanji }: { kanji: string }) => {
         </UserNotice>
       )}
       <div className="px-1 text-left">
-        <RemoveFromReviewPile kanji={kanji} disabled={blocker != null} />
+        <RemoveFromReviewPile item={item} disabled={blocker != null} />
       </div>
     </div>
   );
