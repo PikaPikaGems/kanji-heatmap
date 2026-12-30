@@ -49,8 +49,9 @@ export const writeSavedRun = (
       return;
     }
     localStorage.setItem(storageKey(activityType), JSON.stringify(run));
-  } catch {
+  } catch (error) {
     // ignore write failures (e.g. private mode quota)
+    console.warn("Couldn't save the practice run", error);
   }
 };
 

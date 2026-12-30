@@ -42,8 +42,9 @@ const readEndScreen = <T>(game: string): T | null => {
 const forgetEndScreen = () => {
   try {
     localStorage.removeItem(STORAGE_KEY);
-  } catch {
+  } catch (error) {
     // Blocked storage never saved one.
+    console.warn("Couldn't clear the saved end screen", error);
   }
 };
 

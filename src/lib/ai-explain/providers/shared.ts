@@ -58,7 +58,9 @@ export const readEvents = async (
     }
     if (pending.trim()) consume(pending.trim());
   } finally {
-    await reader.cancel().catch(() => undefined);
+    await reader.cancel().catch((error: unknown) => {
+      console.warn("Couldn't cancel the AI response stream", error);
+    });
     reader.releaseLock();
   }
 };

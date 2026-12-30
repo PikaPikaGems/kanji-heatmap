@@ -293,8 +293,9 @@ const usePreview = () => {
         if (callRef.current === call) setStatus("speaking");
       },
     })
-      .catch(() => {
+      .catch((error: unknown) => {
         // The status line explains failures.
+        console.warn("The voice preview failed", error);
       })
       .finally(() => {
         if (callRef.current === call) setStatus("idle");

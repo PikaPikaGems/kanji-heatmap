@@ -39,8 +39,9 @@ export async function forceHardRefresh() {
       dropAppShell(),
       new Promise((resolve) => setTimeout(resolve, CLEANUP_TIMEOUT_MS)),
     ]);
-  } catch {
+  } catch (error) {
     // Reload anyway.
+    console.warn("Couldn't clear the app shell before reloading", error);
   }
 
   window.location.replace(url.toString());

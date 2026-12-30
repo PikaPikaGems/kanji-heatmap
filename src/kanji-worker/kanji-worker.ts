@@ -387,7 +387,13 @@ const needsIndonesian = (request: SearchRequest) =>
  */
 const searchIndonesian = (request: SearchRequest) =>
   needsIndonesian(request)
-    ? loadIndonesianMeanings().catch(() => ({}))
+    ? loadIndonesianMeanings().catch((error: unknown) => {
+        console.warn(
+          "Indonesian meanings failed to load, searching English only",
+          error
+        );
+        return {};
+      })
     : Promise.resolve({});
 
 const searchPool = async (request: SearchRequest) => ({
@@ -553,7 +559,10 @@ const handleKanjiGeneral = requirePayload(async (kanji: string) => {
     loadGeneralInfo(),
     // Optional: without it (offline before it was cached) the section still
     // shows, only without the nanori row.
-    loadNanori().catch(() => null),
+    loadNanori().catch((error: unknown) => {
+      console.warn("Nanori failed to load", error);
+      return null;
+    }),
   ]);
 
   const generalInfo = generalMap[kanji];
@@ -764,7 +773,7 @@ const HANDLERS: {
   // Best-effort: allSettled so one failed fetch does not abort the rest;
   // lazyDataset clears failed promises so a later real request can retry.
   preload: async () => {
-    await Promise.allSettled([
+    const results = await Promise.allSettled([
       loadAnchorIndex(),
       loadKanjiParts(),
       loadSoundParts(),
@@ -781,6 +790,12 @@ const HANDLERS: {
       loadSphmnComponents(),
       loadGlyphSearch(),
     ]);
+    const errors = results.flatMap((result) =>
+      result.status === "rejected" ? [result.reason as unknown] : []
+    );
+    if (errors.length > 0) {
+      console.warn("Some kanji data failed to preload", errors);
+    }
     return null;
   },
   "component-map": () => loadComponents(),

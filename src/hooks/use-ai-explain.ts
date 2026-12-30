@@ -169,7 +169,10 @@ export const useAiExplain = () => {
     const expectedEpoch = getGeneratedContentEpoch();
     // A saved answer that can't be read is treated as missing.
     const cached = await readSentenceExplanation(sentence).catch(
-      () => undefined
+      (error: unknown) => {
+        console.warn("Couldn't read the saved explanation", error);
+        return undefined;
+      }
     );
     if (!showing()) return;
     if (cached !== undefined && !fresh) {

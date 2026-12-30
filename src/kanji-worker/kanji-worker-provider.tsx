@@ -61,7 +61,9 @@ export function KanjiWorkerProvider({
             console.warn("Anchor words failed to load, tiles stay on ·", error);
           });
         // Best-effort: warm lazy datasets in the worker after first paint path.
-        void requestWorker({ type: "preload" }).catch(() => {});
+        void requestWorker({ type: "preload" }).catch((error: unknown) => {
+          console.warn("Preloading the kanji data failed", error);
+        });
       })
       .catch(() => {
         if (!cancelled) setWorkerError(true);
