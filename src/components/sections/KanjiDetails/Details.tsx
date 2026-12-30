@@ -1,6 +1,6 @@
 import { SectionLoading } from "@/components/common/SectionLoading";
 import { lazy, ReactNode, Suspense, useState } from "react";
-import { Bug, Volume2 } from "lucide-react";
+import { Bug, Keyboard, Volume2 } from "lucide-react";
 import { ExpandViewButton } from "@/components/common/ExpandViewButton";
 import { WritingPracticeModal } from "@/components/production-practice-v1/WritingPracticeModal";
 import { useGetKanjiInfoFn } from "@/kanji-worker/kanji-worker-hooks";
@@ -9,7 +9,7 @@ import SimpleAccordion from "@/components/common/SimpleAccordion";
 import { BasicLoading } from "@/components/common/BasicLoading";
 import { FrequencyInfo } from "./FrequencyInfo";
 import { General } from "./General";
-import { KanjiKeyboardShortcuts } from "./KanjiKeyboardShortcuts";
+import { useKanjiShortcutKeys } from "./use-kanji-shortcut-keys";
 import { ReadingUsefulness } from "./ReadingFrequencyCategory";
 import { OtherWordsVocabulary } from "./OtherWordsVocabulary";
 import { TextbookVocabulary } from "./TextbookVocabulary";
@@ -38,6 +38,7 @@ import { useAiExplainSettings } from "@/hooks/use-ai-explain";
 import { hasStarterAiKey, isAiToolReady } from "@/lib/ai-explain/preferences";
 import { NoticeAction } from "@/components/common/UserNotice";
 import { NoteCard, NoteRow } from "@/components/common/NoteCard";
+import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-dialog";
 import { openLoginDialog } from "@/lib/engine/login-dialog";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
 
@@ -103,6 +104,9 @@ const SpeechNote = () => {
 };
 
 export const KanjiDetailsBottom = ({ kanji }: { kanji: string }) => {
+  // Here and not in the note, which the user can collapse.
+  useKanjiShortcutKeys(kanji);
+
   return (
     <div className="my-4">
       <NoteCard title="Note">
@@ -117,10 +121,16 @@ export const KanjiDetailsBottom = ({ kanji }: { kanji: string }) => {
             text="Suggest an edit."
           />
         </NoteRow>
+        <NoteRow icon={Keyboard}>
+          Use ← → to change kanji and ! to hear it.{" "}
+          <NoticeAction onClick={() => openKeyboardShortcuts(kanji)}>
+            See all shortcuts.
+          </NoticeAction>
+        </NoteRow>
       </NoteCard>
 
       <BottomBar
-        toolNode={<KanjiKeyboardShortcuts kanji={kanji} />}
+        kanji={kanji}
         optionsNode={<SingleColumnViewSwitch />}
         footerNode={<InstallAppModal />}
       />

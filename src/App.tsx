@@ -34,6 +34,7 @@ import { SyncOperationsDialog } from "@/components/dependent/sync-operations/Syn
 import { WriteBlockedDialog } from "@/components/dependent/account/WriteBlockedDialog";
 import { SyncNowDialog } from "@/components/dependent/account/SyncNowDialog";
 import { WordExplainDialog } from "@/components/dependent/site-wide/WordExplainDialog";
+import { KeyboardShortcutsDialog } from "@/components/dependent/site-wide/KeyboardShortcutsDialog";
 import { AiStudyToolsDialog } from "@/components/dependent/site-wide/ai-tools/AiStudyToolsDialog";
 import { RecoveryDialog } from "@/components/dependent/account/RecoveryDialog";
 import { LogoutDialog } from "@/components/dependent/account/LogoutDialog";
@@ -209,6 +210,7 @@ const App = () => {
             <WriteBlockedDialog />
             <WordExplainDialog />
             <AiStudyToolsDialog />
+            <KeyboardShortcutsDialog />
           </KanjiFunctionalityProvider>
         </GlobalKeyboardShortcutProvider>
       </ThemeProvider>
