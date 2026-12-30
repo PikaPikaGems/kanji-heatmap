@@ -246,8 +246,9 @@ export const writeAiExplainPreferences = (
 ) => {
   try {
     localStorage.setItem(AI_EXPLAIN_SETTINGS_KEY, JSON.stringify(preferences));
-  } catch {
+  } catch (error) {
     // Storage can throw (e.g. private mode); the preferences just aren't saved.
+    console.warn("Couldn't save the AI preferences", error);
   }
   notifyStorage(AI_EXPLAIN_SETTINGS_KEY);
 };
@@ -331,8 +332,9 @@ const moveLegacyChoicesToTools = () => {
   for (const field of LEGACY_FIELDS) delete rest[field];
   try {
     localStorage.setItem(AI_EXPLAIN_SETTINGS_KEY, JSON.stringify(rest));
-  } catch {
+  } catch (error) {
     // Storage can throw (e.g. private mode); this runs again next load.
+    console.warn("Couldn't save the migrated AI preferences", error);
   }
 };
 
@@ -380,8 +382,9 @@ const writeAllKeys = (keys: Map<string, StoredOwnerKeys>) => {
         AI_EXPLAIN_KEYS_KEY,
         JSON.stringify(Object.fromEntries(keys))
       );
-  } catch {
+  } catch (error) {
     // Storage can throw (e.g. private mode); the key just isn't saved.
+    console.warn("Couldn't save the AI provider keys", error);
   }
   notifyStorage(AI_EXPLAIN_KEYS_KEY);
 };
@@ -462,8 +465,9 @@ const moveSharedKeyToGuest = () => {
     });
   try {
     localStorage.setItem(AI_EXPLAIN_SETTINGS_KEY, JSON.stringify(preferences));
-  } catch {
+  } catch (error) {
     // Storage can throw (e.g. private mode); this runs again next load.
+    console.warn("Couldn't save the migrated AI preferences", error);
   }
 };
 moveSharedKeyToGuest();
@@ -695,8 +699,9 @@ export const addAiUsage = (record: AiUsageRecord) => {
         providers: { ...usage.providers, [record.provider]: next },
       })
     );
-  } catch {
+  } catch (error) {
     // Storage can throw (e.g. private mode); the usage just isn't counted.
+    console.warn("Couldn't save the AI usage", error);
   }
   notifyStorage(AI_EXPLAIN_USAGE_KEY);
 };

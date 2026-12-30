@@ -53,8 +53,9 @@ export const loadCorrectChime = () => {
     .then((blob) => {
       if (blob) loadedUrls.set(id, URL.createObjectURL(blob));
     })
-    .catch(() => {
+    .catch((error: unknown) => {
       // Offline before the first chime: the file's URL still works online.
+      console.warn("Couldn't load the chime", error);
     })
     .finally(() => loading.delete(id));
 };
@@ -76,7 +77,9 @@ export const playCorrectChime = () => {
   // (autoplay rules, no audio device): stay silent.
   playOnce()
     .catch(playOnce)
-    .catch(() => {});
+    .catch((error: unknown) => {
+      console.warn("Couldn't play the chime", error);
+    });
   // For the next one, if this chime isn't in memory yet.
   loadCorrectChime();
 };

@@ -29,7 +29,8 @@ export const removeLegacyStudyData = () => {
       LEGACY_KEY_PREFIXES.some((prefix) => key.startsWith(prefix))
     );
     for (const key of stale) localStorage.removeItem(key);
-  } catch {
+  } catch (error) {
     // Storage can be unavailable (private mode); nothing to clean then.
+    console.warn("Couldn't remove old study data", error);
   }
 };

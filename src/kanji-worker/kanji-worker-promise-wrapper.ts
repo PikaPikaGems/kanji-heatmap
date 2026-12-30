@@ -2,8 +2,10 @@ import type {
   KanjiWorkerRequestName,
   PostMessageResponseType,
   WorkerApi,
+  WorkerFailedRequestMessage,
   WorkerRequestOf,
 } from "@/lib/kanji/kanji-worker-types";
+import { logFailedRequest } from "@/lib/failed-requests/log";
 import KanjiWorker from "@/kanji-worker/kanji-worker.ts?worker";
 
 /**
@@ -26,7 +28,13 @@ const worker = new KanjiWorker();
 let requestId = 0;
 const pendingPromises = new Map<number, PendingPromise>();
 
-worker.onmessage = (event: MessageEvent<PostMessageResponseType>) => {
+worker.onmessage = (
+  event: MessageEvent<PostMessageResponseType | WorkerFailedRequestMessage>
+) => {
+  if ("failedRequest" in event.data) {
+    logFailedRequest(event.data.failedRequest);
+    return;
+  }
   const { id, response } = event.data;
   const promise = pendingPromises.get(id);
 

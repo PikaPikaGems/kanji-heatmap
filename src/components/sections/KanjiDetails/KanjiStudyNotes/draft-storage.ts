@@ -17,8 +17,9 @@ export const writeNoteDraft = (kanji: string, text: string) => {
   try {
     if (text.length === 0) sessionStorage.removeItem(draftKey(kanji));
     else sessionStorage.setItem(draftKey(kanji), text);
-  } catch {
+  } catch (error) {
     // Quota or blocked storage: the draft just won't survive a kanji switch.
+    console.warn("Couldn't save the study note draft", error);
   }
 };
 

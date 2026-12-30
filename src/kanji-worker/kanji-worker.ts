@@ -10,6 +10,7 @@ import {
   SearchRequest,
   VocabInfoResponse,
   WorkerApi,
+  WorkerFailedRequestMessage,
   SoundPartInfo,
 } from "@/lib/kanji/kanji-worker-types";
 import type { VocabExtendedInfo } from "@/lib/kanji/kanji-info-types";
@@ -20,6 +21,7 @@ import {
   type AnchorWordBasics,
   type KanjiAnchorWords,
 } from "@/lib/kanji/anchor-words";
+import { watchFetch } from "@/lib/failed-requests/watch-fetch";
 import { decodeFurigana } from "@/lib/furigana";
 import {
   fetchComponents,
@@ -52,6 +54,7 @@ import type {
   KanjiReadingsData,
   MultiKanjiStructureData,
 } from "@/lib/kanji-section-constants";
+import { withBackupRequests } from "./with-backup-requests";
 import {
   extractKanjiGeneralData,
   extractKanjiHoverData,
@@ -101,6 +104,13 @@ const lazyDataset = <T>(load: () => Promise<T>) => {
     return pending;
   };
 };
+
+/**
+ * A backup request skips the browser's HTTP cache: there it could wait for the
+ * hanging request to the same URL. The service worker still saves the answer.
+ */
+const backupInit = (isBackup: boolean): RequestInit | undefined =>
+  isBackup ? { cache: "no-store" } : undefined;
 
 const mapValues = <Raw, Value>(
   entries: Record<string, Raw>,
@@ -152,10 +162,14 @@ const loadSoundParts = lazyDataset(fetchSoundParts);
  * Each kanji's anchor and sample words. Asked for right after `init` (the
  * anchor index), so tiles, the anchor-words filter and mastery have it early.
  */
-const loadKanjiWords = lazyDataset(fetchKanjiWords);
+const loadKanjiWords = lazyDataset(() =>
+  withBackupRequests(({ isBackup }) => fetchKanjiWords(backupInit(isBackup)))
+);
 
 /** Every anchor and sample word's readings ("・"-joined): tiles and popovers. */
-const loadWordReadings = lazyDataset(fetchWordReadings);
+const loadWordReadings = lazyDataset(() =>
+  withBackupRequests(({ isBackup }) => fetchWordReadings(backupInit(isBackup)))
+);
 
 /** Every anchor and sample word's gloss: the card, popovers, drawer and games. */
 const loadWordMeanings = lazyDataset(fetchWordMeanings);
@@ -239,6 +253,12 @@ const loadIndonesianMeanings = lazyDataset(() =>
  * vocabulary glosses" is on; opt-in, so it is not part of `preload`.
  */
 const loadIndonesianWordMeanings = lazyDataset(fetchIndonesianWordMeanings);
+
+// Before the first request. A worker has no localStorage, so the page saves
+// its failures.
+watchFetch((failedRequest) =>
+  self.postMessage({ failedRequest } satisfies WorkerFailedRequestMessage)
+);
 
 // Starts immediately: the worker exists to answer questions about this map.
 const CORE = loadMainInfo();
@@ -387,7 +407,13 @@ const needsIndonesian = (request: SearchRequest) =>
  */
 const searchIndonesian = (request: SearchRequest) =>
   needsIndonesian(request)
-    ? loadIndonesianMeanings().catch(() => ({}))
+    ? loadIndonesianMeanings().catch((error: unknown) => {
+        console.warn(
+          "Indonesian meanings failed to load, searching English only",
+          error
+        );
+        return {};
+      })
     : Promise.resolve({});
 
 const searchPool = async (request: SearchRequest) => ({
@@ -553,7 +579,10 @@ const handleKanjiGeneral = requirePayload(async (kanji: string) => {
     loadGeneralInfo(),
     // Optional: without it (offline before it was cached) the section still
     // shows, only without the nanori row.
-    loadNanori().catch(() => null),
+    loadNanori().catch((error: unknown) => {
+      console.warn("Nanori failed to load", error);
+      return null;
+    }),
   ]);
 
   const generalInfo = generalMap[kanji];
@@ -764,7 +793,7 @@ const HANDLERS: {
   // Best-effort: allSettled so one failed fetch does not abort the rest;
   // lazyDataset clears failed promises so a later real request can retry.
   preload: async () => {
-    await Promise.allSettled([
+    const results = await Promise.allSettled([
       loadAnchorIndex(),
       loadKanjiParts(),
       loadSoundParts(),
@@ -781,6 +810,12 @@ const HANDLERS: {
       loadSphmnComponents(),
       loadGlyphSearch(),
     ]);
+    const errors = results.flatMap((result) =>
+      result.status === "rejected" ? [result.reason as unknown] : []
+    );
+    if (errors.length > 0) {
+      console.warn("Some kanji data failed to preload", errors);
+    }
     return null;
   },
   "component-map": () => loadComponents(),

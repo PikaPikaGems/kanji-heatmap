@@ -18,8 +18,9 @@ const readAccountEmail = (): string | null => {
 export const rememberAccountEmail = (email: string) => {
   try {
     localStorage.setItem(ACCOUNT_EMAIL_KEY, email);
-  } catch {
+  } catch (error) {
     // Storage can be unavailable (private mode); the row falls back to userId.
+    console.warn("Couldn't save the account email", error);
   }
   notifyStorage(ACCOUNT_EMAIL_KEY);
 };

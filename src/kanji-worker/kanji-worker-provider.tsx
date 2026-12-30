@@ -10,6 +10,7 @@ import {
   IsReadyContext,
   RadicalsContext,
 } from "./kanji-worker-hooks";
+import { retryUntilLoaded } from "./retry-until-loaded";
 import type { AnchorIndex } from "@/lib/kanji/anchor-words";
 import { componentKeyword } from "@/lib/radicals";
 
@@ -44,22 +45,26 @@ export function KanjiWorkerProvider({
   // result is then read synchronously during render.
   useEffect(() => {
     let cancelled = false;
+    let stopAnchorIndex: (() => void) | undefined;
 
     requestWorker({ type: "init" })
       .then((snapshot) => {
         if (cancelled) return;
         snapshotRef.current = snapshot;
         setIsReady(true);
-        // Right after the main info, ahead of the preload below. A failure
-        // leaves tiles on "·"; the screens that wait for it keep their
+        // Right after the main info, ahead of the preload below. Until it
+        // works, tiles show "·" and the screens that wait for it keep their
         // loading state.
-        requestWorker({ type: "anchor-index" })
-          .then((index) => {
-            if (!cancelled) setAnchorIndex(index);
-          })
-          .catch(() => {});
+        stopAnchorIndex = retryUntilLoaded({
+          load: () => requestWorker({ type: "anchor-index" }),
+          onLoaded: setAnchorIndex,
+          onFailed: (error) =>
+            console.warn("Anchor words failed to load, will try again", error),
+        });
         // Best-effort: warm lazy datasets in the worker after first paint path.
-        void requestWorker({ type: "preload" }).catch(() => {});
+        void requestWorker({ type: "preload" }).catch((error: unknown) => {
+          console.warn("Preloading the kanji data failed", error);
+        });
       })
       .catch(() => {
         if (!cancelled) setWorkerError(true);
@@ -67,6 +72,7 @@ export function KanjiWorkerProvider({
 
     return () => {
       cancelled = true;
+      stopAnchorIndex?.();
     };
   }, []);
 

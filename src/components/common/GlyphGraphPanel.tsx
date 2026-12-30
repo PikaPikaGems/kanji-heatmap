@@ -80,7 +80,10 @@ const useGlyphGraphData = (kanji: string) => {
           KANJI_WORKER_SINGLETON.request({
             type: "kanji-hover",
             payload: kanji,
-          }).catch(() => null),
+          }).catch((error: unknown) => {
+            console.warn("Couldn't load the graph's sound part", error);
+            return null;
+          }),
         ]);
         if (data == null) throw new Error(`No parts graph for ${kanji}`);
         const ready: Ready = {

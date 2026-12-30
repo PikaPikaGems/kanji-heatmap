@@ -91,7 +91,9 @@ export const startEngineLifecycle = (api: EngineAPI) => {
   const refreshSession = async () => {
     if (refreshing || !active() || !navigator.onLine) return;
     refreshing = true;
-    await api.auth.me().catch(() => undefined);
+    await api.auth.me().catch((error: unknown) => {
+      console.warn("Couldn't refresh the session", error);
+    });
     refreshing = false;
   };
 

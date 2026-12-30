@@ -120,7 +120,8 @@ export const readSavedSteps = (): Partial<SavedSteps> => {
 export const writeSavedSteps = (steps: SavedSteps) => {
   try {
     localStorage.setItem(SAVED_STEPS_KEY, JSON.stringify(steps));
-  } catch {
+  } catch (error) {
     // Storage can be unavailable (private mode); the presets are used then.
+    console.warn("Couldn't save the learning steps", error);
   }
 };

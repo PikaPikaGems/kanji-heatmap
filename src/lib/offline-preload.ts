@@ -87,6 +87,7 @@ function runPool(
 ): CancellablePreload {
   let cancelled = false;
   let done = 0;
+  const errors: unknown[] = [];
   const total = urls.length;
   let nextIndex = 0;
 
@@ -96,8 +97,10 @@ function runPool(
       if (index >= total) return;
       try {
         await fetch(urls[index], { mode: "cors", credentials: "omit" });
-      } catch {
-        // ignore — bounded-effort cache warm, not a correctness requirement
+      } catch (error) {
+        // Bounded-effort cache warm, not a correctness requirement. Reported
+        // once at the end: offline, every one of the files would fail.
+        errors.push(error);
       }
       done++;
       onProgress?.(done, total);
@@ -106,7 +109,13 @@ function runPool(
 
   const promise = Promise.all(
     Array.from({ length: Math.min(CONCURRENCY, total) }, worker)
-  ).then(() => undefined);
+  ).then(() => {
+    if (errors.length === 0) return;
+    console.warn(
+      `${errors.length} of ${total} offline files failed to download`,
+      errors[0]
+    );
+  });
 
   return {
     promise,
@@ -167,8 +176,9 @@ export function preloadFillTheKanjiSet(
           setId,
           new Set(fillTheKanjiChunkUrls(setId))
         );
-      } catch {
+      } catch (error) {
         // Old versions are still evicted by the cache's entry limit.
+        console.warn("Couldn't delete old Fill the Kanji files", error);
       }
     }),
   };
