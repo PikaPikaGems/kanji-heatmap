@@ -9,6 +9,7 @@ import {
   ShowKanjiContext,
   type ShowKanji,
   usePopoverActions,
+  useShowAnchorDetails,
   useShowKanji,
 } from "@/components/dependent/routing/popover-actions-context";
 import { AnchorWordDetailsModal } from "@/components/sections/KanjiDetails/AnchorWordsModal";
@@ -80,6 +81,7 @@ export const VocabPopover = ({
   const popoverActions = usePopoverActions();
   const anchorKanji = useAnchorWordKanji(word);
   const showKanjiInModal = useShowKanji();
+  const showAnchorDetailsInModal = useShowAnchorDetails();
   const showKanji: ShowKanji = (kanji, keyword) => {
     if (showKanjiInModal == null) {
       setView((view) => ({
@@ -91,6 +93,18 @@ export const VocabPopover = ({
     }
     setView((view) => ({ ...view, open: "none" }));
     showKanjiInModal(kanji, keyword);
+  };
+  const openAnchorDetails = (kanji: string) => {
+    if (showAnchorDetailsInModal == null) {
+      setView((view) => ({
+        ...view,
+        open: "anchor-details",
+        anchorDetails: kanji,
+      }));
+      return;
+    }
+    setView((view) => ({ ...view, open: "none" }));
+    showAnchorDetailsInModal(kanji, word);
   };
 
   return (
@@ -114,13 +128,7 @@ export const VocabPopover = ({
             anchorKanji={
               showAnchorDetails ? (anchorKanji ?? undefined) : undefined
             }
-            onOpenAnchorDetails={(kanji) =>
-              setView((view) => ({
-                ...view,
-                open: "anchor-details",
-                anchorDetails: kanji,
-              }))
-            }
+            onOpenAnchorDetails={openAnchorDetails}
             onShowKanji={showKanji}
           />
         }

@@ -9,6 +9,7 @@ import { General } from "@/components/sections/KanjiDetails/General";
 import { PartsGraph } from "@/components/sections/KanjiDetails/PartsGraph";
 import {
   PopoverActionsContext,
+  ShowAnchorDetailsContext,
   type ShowKanji,
   ShowKanjiContext,
 } from "@/components/dependent/routing/popover-actions-context";
@@ -26,6 +27,7 @@ import { StrokeAnimationLoadingScreen } from "@/components/sections/KanjiDetails
 import { TextbookVocabulary } from "@/components/sections/KanjiDetails/TextbookVocabulary";
 import { OtherWordsVocabulary } from "@/components/sections/KanjiDetails/OtherWordsVocabulary";
 import { ReadingUsefulness } from "@/components/sections/KanjiDetails/ReadingFrequencyCategory";
+import { AnchorWordDetailsModal } from "@/components/sections/KanjiDetails/AnchorWordsModal";
 import { RepresentativeStudyWord } from "@/components/sections/KanjiDetails/RepresentativeStudyWord";
 import { StudyNotes } from "@/components/sections/KanjiDetails/StudyNotesAccordion";
 import { KanjiMastery } from "@/components/sections/KanjiDetails/YourProgressAccordion";
@@ -192,6 +194,16 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
   );
 };
 
+type InfoView = {
+  open: boolean;
+  /** The kanji shown since opening, the current one last. */
+  trail: { kanji: string; keyword: string }[];
+  /** Counts the swaps: a new key, so each kanji starts fresh. */
+  visit: number;
+  /** The anchor words modal on top. Kept once closed, so it can fade out. */
+  anchorDetails: { open: boolean; kanji: string; word: string } | null;
+};
+
 /** Back to the kanji shown before this one, in the modal's title row. */
 const BackButton = ({
   kanji,
@@ -228,20 +240,28 @@ export const KanjiRecallInfoModal = ({
   kanji: string;
   keyword: string;
 }) => {
-  // `trail`: the kanji shown since opening, the current one last. `visit`
-  // counts the swaps: a new key, so each kanji starts fresh.
-  const start = { open, trail: [{ kanji, keyword }], visit: 0 };
+  const start: InfoView = {
+    open,
+    trail: [{ kanji, keyword }],
+    visit: 0,
+    anchorDetails: null,
+  };
   const [view, setView] = useState(start);
   // Reset while rendering, on opening rather than closing: the modal keeps
   // its kanji while it animates out.
   if (view.open !== open) {
     setView(open ? start : { ...view, open });
   }
-  const { trail } = view;
+  const { trail, anchorDetails } = view;
   const current = trail[trail.length - 1];
   const previous = trail.at(-2);
   const goTo = (nextTrail: typeof trail) =>
-    setView({ open, trail: nextTrail, visit: view.visit + 1 });
+    setView({
+      open,
+      trail: nextTrail,
+      visit: view.visit + 1,
+      anchorDetails: anchorDetails && { ...anchorDetails, open: false },
+    });
   const showKanji: ShowKanji = (nextKanji, nextKeyword) =>
     goTo(
       // The kanji already shown just starts over: nothing to go back to.
@@ -254,9 +274,7 @@ export const KanjiRecallInfoModal = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <ScrollableDialogContent
         size="wide"
-        // Loaded, it fills a phone's screen; it starts that tall, so it doesn't
-        // grow as its content arrives.
-        className="max-sm:h-[96dvh]"
+        fillsPhone
         titleStart={
           previous && (
             <BackButton
@@ -277,9 +295,35 @@ export const KanjiRecallInfoModal = ({
           className="flex-1 min-h-0 px-3 pb-4 overflow-y-auto sm:px-6 sm:pb-6"
         >
           <ShowKanjiContext.Provider value={showKanji}>
-            <RecallInfo kanji={current.kanji} />
+            <ShowAnchorDetailsContext.Provider
+              value={(anchorKanji, word) =>
+                setView((now) => ({
+                  ...now,
+                  anchorDetails: { open: true, kanji: anchorKanji, word },
+                }))
+              }
+            >
+              <RecallInfo kanji={current.kanji} />
+            </ShowAnchorDetailsContext.Provider>
           </ShowKanjiContext.Provider>
         </div>
+        {anchorDetails && (
+          <PopoverActionsContext.Provider value={false}>
+            <ShowKanjiContext.Provider value={showKanji}>
+              <AnchorWordDetailsModal
+                kanji={anchorDetails.kanji}
+                word={anchorDetails.word}
+                open={anchorDetails.open}
+                onOpenChange={(next) =>
+                  setView((now) => ({
+                    ...now,
+                    anchorDetails: { ...anchorDetails, open: next },
+                  }))
+                }
+              />
+            </ShowKanjiContext.Provider>
+          </PopoverActionsContext.Provider>
+        )}
       </ScrollableDialogContent>
     </Dialog>
   );

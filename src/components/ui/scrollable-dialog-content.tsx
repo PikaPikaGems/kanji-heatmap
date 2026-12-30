@@ -27,6 +27,12 @@ type ScrollableDialogContentProps = Omit<
    */
   size?: "md" | "wide" | "default";
   /**
+   * Fills a phone's screen from the start, so it doesn't grow as its content
+   * arrives. Only a thin strip is left around it there, too easy to tap by
+   * accident, so on phones a tap outside doesn't close it.
+   */
+  fillsPhone?: boolean;
+  /**
    * When false, the body is a flex slot only; children own scrolling
    * (e.g. Sort and Filter form with a sticky footer).
    */
@@ -44,6 +50,8 @@ export const ScrollableDialogContent = ({
   bodyClassName,
   size = "default",
   scrollBody = true,
+  fillsPhone = false,
+  onPointerDownOutside,
   ...props
 }: ScrollableDialogContentProps) => (
   <DialogContent
@@ -51,8 +59,15 @@ export const ScrollableDialogContent = ({
       "flex max-h-[96dvh] min-h-0 flex-col gap-0 overflow-hidden px-0 py-0",
       size === "md" && "max-w-md",
       size === "wide" && "md:w-[90vw] md:max-w-none",
+      fillsPhone && "max-sm:h-[96dvh]",
       className
     )}
+    onPointerDownOutside={(event) => {
+      if (fillsPhone && window.matchMedia("(max-width: 639px)").matches) {
+        event.preventDefault();
+      }
+      onPointerDownOutside?.(event);
+    }}
     {...props}
   >
     {/* Tall enough (and padded right) that the body starts below the
