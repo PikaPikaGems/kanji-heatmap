@@ -1,4 +1,4 @@
-import { useEditBookmarksLink } from "@/hooks/use-bookmarks-search";
+import { useEditBookmarksLink } from "@/hooks/use-kanji-set-search";
 import { useVisibleNavSections } from "@/lib/pages/mode-nav-links";
 import {
   editBookmarksPageMeta,

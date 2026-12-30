@@ -1,12 +1,19 @@
 import { lazy, Suspense } from "react";
 import { ListScreenFallback } from "../ListScreen/ListScreenFallback";
 
-const LazyEditScreen = lazy(() => import("./EditScreen"));
+const LazyEditBookmarksScreen = lazy(() => import("./EditBookmarksScreen"));
+const LazyEditReviewPileScreen = lazy(() => import("./EditReviewPileScreen"));
 
-const EditScreen = () => (
+const EditBookmarksScreen = () => (
   <Suspense fallback={<ListScreenFallback />}>
-    <LazyEditScreen />
+    <LazyEditBookmarksScreen />
   </Suspense>
 );
 
-export { EditScreen };
+const EditReviewPileScreen = () => (
+  <Suspense fallback={<ListScreenFallback />}>
+    <LazyEditReviewPileScreen />
+  </Suspense>
+);
+
+export { EditBookmarksScreen, EditReviewPileScreen };
