@@ -234,7 +234,9 @@ const GlyphGraphPanel = ({
 }: { kanji: string } & GlyphGraphPanelOptions) => {
   const loaded = useGlyphGraphData(kanji);
   if (loaded.status === "loading") {
-    return <SectionLoading label="Loading parts graph" delayed />;
+    return (
+      <SectionLoading label="Loading parts graph" delayed className="grow" />
+    );
   }
   if (loaded.status === "error") {
     return (

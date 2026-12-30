@@ -47,7 +47,11 @@ export const LazyGlyphGraphPanel = ({
   details: string;
 } & GlyphGraphPanelOptions) => (
   <ErrorBoundary details={details}>
-    <Suspense fallback={<SectionLoading label="Loading parts graph" delayed />}>
+    <Suspense
+      fallback={
+        <SectionLoading label="Loading parts graph" delayed className="grow" />
+      }
+    >
       <GlyphGraphPanel kanji={kanji} {...options} />
     </Suspense>
   </ErrorBoundary>
@@ -72,7 +76,8 @@ export const GlyphGraphModal = ({
       description={`Parts graph of ${kanji}`}
       // The panel scrolls its graph itself, between its tabs and its cog.
       scrollBody={false}
-      bodyClassName="px-3 pb-3 sm:px-6 sm:pb-4"
+      // As tall while the graph loads as with it, so the modal doesn't jump.
+      bodyClassName="min-h-[min(31.5rem,75dvh)] px-3 pb-3 sm:min-h-[min(36rem,75dvh)] sm:px-6 sm:pb-4"
     >
       {open && (
         <LazyGlyphGraphPanel

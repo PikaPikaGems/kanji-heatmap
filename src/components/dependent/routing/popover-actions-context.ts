@@ -20,3 +20,16 @@ export type ShowKanji = (kanji: string, keyword: string) => void;
 export const ShowKanjiContext = createContext<ShowKanji | null>(null);
 
 export const useShowKanji = () => useContext(ShowKanjiContext);
+
+export type ShowAnchorDetails = (kanji: string, word: string) => void;
+
+/**
+ * Inside a game's kanji info modal: opens a word's "⚓️ View Details" in a modal
+ * that one holds. A word's own modal would vanish with the word, when a kanji
+ * tapped in it swaps what the kanji info modal shows. Null outside one.
+ */
+export const ShowAnchorDetailsContext = createContext<ShowAnchorDetails | null>(
+  null
+);
+
+export const useShowAnchorDetails = () => useContext(ShowAnchorDetailsContext);

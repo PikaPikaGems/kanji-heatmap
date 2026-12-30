@@ -5,7 +5,7 @@ import { GenericPopover } from "@/components/common/GenericPopover";
 import type { ActionStatus } from "@/components/dependent/account/action-status";
 import { copyForCode, UPDATE_BROWSER_COPY } from "@/lib/engine/engine-copy";
 import { openLoginDialog } from "@/lib/engine/login-dialog";
-import { snapshotValue } from "@/lib/engine/store-cache";
+import { keepLastReady, snapshotValue } from "@/lib/engine/store-cache";
 import { useWriteBlocker } from "@/lib/engine/data-download";
 import {
   getWriteBlocker,
@@ -36,11 +36,21 @@ const BookmarkLabel = ({ bookmarked }: { bookmarked: boolean }) => (
   </>
 );
 
+/**
+ * Holds the pill's place, unseen, until it's known whether the kanji is
+ * bookmarked: "Bookmark" would blink before "Bookmarked".
+ */
+const LoadingBookmarkButton = () => (
+  <button type="button" className={cn(pillCn(false), "invisible")} disabled>
+    <BookmarkLabel bookmarked={false} />
+  </button>
+);
+
 /** Logged in: reads `bookmarks.watch(kanji)` and toggles with add / remove. */
 const ActiveBookmarkButton = ({ kanji }: { kanji: string }) => {
   const api = useEngineApi();
   const snapshot = useEngineQuery(`bookmarks.watch:${kanji}`, (engine) =>
-    engine.bookmarks.watch(kanji)
+    keepLastReady(engine.bookmarks.watch(kanji), { onlyWhileWatched: true })
   );
   const [action, setAction] = useState<ActionStatus>({ kind: "idle" });
 
@@ -61,9 +71,11 @@ const ActiveBookmarkButton = ({ kanji }: { kanji: string }) => {
     );
   };
 
+  if (snapshot.status === "loading") return <LoadingBookmarkButton />;
+
   const label = <BookmarkLabel bookmarked={bookmarked} />;
   return (
-    <div className="flex flex-col items-end">
+    <div className="flex flex-col items-end animate-fade-in-fast">
       {blocker ? (
         // Can't save right now: the pill opens the reason instead.
         <WriteBlockedPopover
@@ -143,9 +155,5 @@ export const BookmarkButton = ({ kanji }: { kanji: string }) => {
       />
     );
   }
-  return (
-    <button type="button" className={pillCn(false)} disabled>
-      <BookmarkLabel bookmarked={false} />
-    </button>
-  );
+  return <LoadingBookmarkButton />;
 };

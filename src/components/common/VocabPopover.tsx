@@ -9,6 +9,7 @@ import {
   ShowKanjiContext,
   type ShowKanji,
   usePopoverActions,
+  useShowAnchorDetails,
   useShowKanji,
 } from "@/components/dependent/routing/popover-actions-context";
 import { AnchorWordDetailsModal } from "@/components/sections/KanjiDetails/AnchorWordsModal";
@@ -24,16 +25,21 @@ const KanjiRecallInfoModal = lazy(() =>
   }))
 );
 
-/** What the popover opens: a kanji's anchor words, or a game's kanji info. */
-type VocabModal =
-  | { kind: "anchor-details"; kanji: string }
-  | { kind: "kanji-info"; kanji: string; keyword: string };
-
-/** The popover and the modal opened from it are never open together. */
+/**
+ * The popover and the modals opened from it are never open together. What
+ * each modal last showed is kept, so it can animate out, also while the other
+ * one replaces it.
+ */
 type VocabPopoverView = {
-  open: "none" | "popover" | "modal";
-  /** The last modal opened; kept after closing, so it can animate out. */
-  modal: VocabModal | null;
+  open: "none" | "popover" | "anchor-details" | "kanji-info";
+  /** The kanji whose anchor words show. */
+  anchorDetails: string | null;
+  /** A game's kanji info, and whether it replaced the anchor words. */
+  kanjiInfo: {
+    kanji: string;
+    keyword: string;
+    fromAnchorDetails: boolean;
+  } | null;
 };
 
 /**
@@ -63,31 +69,58 @@ export const VocabPopover = ({
     showAnchorDetails?: boolean;
   }) => {
   const { word, inPractice = false } = contentProps;
-  const [{ open, modal: openedModal }, setView] = useState<VocabPopoverView>({
-    open: "none",
-    modal: null,
-  });
+  const [{ open, anchorDetails, kanjiInfo }, setView] =
+    useState<VocabPopoverView>({
+      open: "none",
+      anchorDetails: null,
+      kanjiInfo: null,
+    });
+  // Closing one leaves the one that replaced it open.
+  const openOrClose = (view: VocabPopoverView["open"]) => (next: boolean) =>
+    setView((now) => {
+      if (next) return { ...now, open: view };
+      return now.open === view ? { ...now, open: "none" } : now;
+    });
   const speak = useSpeak(word);
   const popoverActions = usePopoverActions();
   const anchorKanji = useAnchorWordKanji(word);
   const showKanjiInModal = useShowKanji();
+  const showAnchorDetailsInModal = useShowAnchorDetails();
   const showKanji: ShowKanji = (kanji, keyword) => {
     if (showKanjiInModal == null) {
-      setView({ open: "modal", modal: { kind: "kanji-info", kanji, keyword } });
+      setView((view) => ({
+        ...view,
+        open: "kanji-info",
+        kanjiInfo: {
+          kanji,
+          keyword,
+          fromAnchorDetails: view.open === "anchor-details",
+        },
+      }));
       return;
     }
     setView((view) => ({ ...view, open: "none" }));
     showKanjiInModal(kanji, keyword);
   };
-  const onModalOpenChange = (next: boolean) =>
-    setView((view) => ({ ...view, open: next ? "modal" : "none" }));
+  const openAnchorDetails = (kanji: string) => {
+    if (showAnchorDetailsInModal == null) {
+      setView((view) => ({
+        ...view,
+        open: "anchor-details",
+        anchorDetails: kanji,
+      }));
+      return;
+    }
+    setView((view) => ({ ...view, open: "none" }));
+    showAnchorDetailsInModal(kanji, word);
+  };
 
   return (
     <>
       <GenericPopover
         open={open === "popover"}
         onOpenChange={(next) => {
-          setView((view) => ({ ...view, open: next ? "popover" : "none" }));
+          openOrClose("popover")(next);
           // Inside the tap: iPhone only lets a page speak from one.
           if (next && readSpeakOnWordOpen()) speak();
         }}
@@ -102,35 +135,38 @@ export const VocabPopover = ({
             anchorKanji={
               showAnchorDetails ? (anchorKanji ?? undefined) : undefined
             }
-            onOpenAnchorDetails={(kanji) =>
-              setView({
-                open: "modal",
-                modal: { kind: "anchor-details", kanji },
-              })
-            }
+            onOpenAnchorDetails={openAnchorDetails}
             onShowKanji={showKanji}
           />
         }
       />
-      {openedModal?.kind === "anchor-details" && (
+      {anchorDetails != null && (
         <PopoverActionsContext.Provider value={popoverActions && !inPractice}>
           <ShowKanjiContext.Provider value={showKanji}>
             <AnchorWordDetailsModal
-              kanji={openedModal.kanji}
+              kanji={anchorDetails}
               word={word}
-              open={open === "modal"}
-              onOpenChange={onModalOpenChange}
+              open={open === "anchor-details"}
+              onOpenChange={openOrClose("anchor-details")}
             />
           </ShowKanjiContext.Provider>
         </PopoverActionsContext.Provider>
       )}
-      {openedModal?.kind === "kanji-info" && (
+      {kanjiInfo != null && (
         <Suspense fallback={null}>
           <KanjiRecallInfoModal
-            kanji={openedModal.kanji}
-            keyword={openedModal.keyword}
-            open={open === "modal"}
-            onOpenChange={onModalOpenChange}
+            kanji={kanjiInfo.kanji}
+            keyword={kanjiInfo.keyword}
+            open={open === "kanji-info"}
+            onOpenChange={openOrClose("kanji-info")}
+            openedFrom={
+              kanjiInfo.fromAnchorDetails && anchorDetails != null
+                ? {
+                    kanji: anchorDetails,
+                    onBack: () => openOrClose("anchor-details")(true),
+                  }
+                : undefined
+            }
           />
         </Suspense>
       )}

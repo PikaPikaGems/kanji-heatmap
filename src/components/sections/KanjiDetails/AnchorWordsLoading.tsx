@@ -25,7 +25,9 @@ export const ReadingsBone = () => (
 
 export const GlossBone = () => (
   <Bones>
-    <Bone className="w-40 max-w-full h-4 my-0.5 rounded-full" />
+    {/* Two lines, as most glosses on a phone. */}
+    <Bone className="w-full h-4 my-0.5 rounded-full" />
+    <Bone className="w-24 h-4 my-0.5 rounded-full" />
   </Bones>
 );
 

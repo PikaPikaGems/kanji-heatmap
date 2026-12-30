@@ -12,6 +12,7 @@ import {
 import type { RecognitionPracticeSettings } from "@/components/recognition-practice-v1/types";
 import { useLockVisualViewportScroll } from "@/components/recognition-practice-v1/use-lock-visual-viewport-scroll";
 import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
+import { focusInPlace } from "@/lib/focus-in-place";
 import {
   readingMasteryPageMeta,
   type PracticePageMeta,
@@ -150,7 +151,7 @@ const ReadingMasteryRun = ({
   // Focus the sr-only primer inside the tap itself, so the soft keyboard
   // opens with the round and stays open while the next card loads.
   const start = () => {
-    primerRef.current?.focus();
+    focusInPlace(primerRef.current);
     void session.start();
   };
   // After the round's last card the end screen has no input, so the
@@ -158,7 +159,7 @@ const ReadingMasteryRun = ({
   const keepKeyboardOpen = () => {
     const { state } = session;
     const isLast = state.status === "card" && state.position >= state.total;
-    if (!isLast) primerRef.current?.focus();
+    if (!isLast) focusInPlace(primerRef.current);
   };
   const next = () => {
     keepKeyboardOpen();

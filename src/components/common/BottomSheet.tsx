@@ -10,9 +10,14 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 
-/** Dashed-top bottom-sheet chrome shared by the app's vaul drawers. */
+/**
+ * Dashed-top bottom-sheet chrome shared by the app's vaul drawers. It leaves
+ * the slide at vaul's own 0.5s, like the practice drawers: most of the slide
+ * happens in its first third, so at 0.2s a phone that misses two or three
+ * frames shows no slide at all.
+ */
 export const BOTTOM_SHEET_CHROME_CN =
-  "!select-text !duration-200 border-2 border-t-4 [border-top-style:dashed]";
+  "!select-text border-2 border-t-4 [border-top-style:dashed]";
 
 export const DrawerCloseButton = () => (
   <DrawerClose asChild className="absolute top-2 right-2">
