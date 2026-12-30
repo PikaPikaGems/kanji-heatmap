@@ -12,7 +12,6 @@ import {
   DrawerCloseButton,
 } from "@/components/common/BottomSheet";
 
-import { AfterDrawerSlidesIn } from "./AfterDrawerSlidesIn";
 import { KanjiInfoContent } from "./KanjiInfoContent";
 
 export function KanjiDrawerRaw({
@@ -38,9 +37,7 @@ export function KanjiDrawerRaw({
           Includes Sample Usage, Semantic Phonetic Compositions etc.
         </DrawerDescription>
         <ErrorBoundary>
-          <AfterDrawerSlidesIn>
-            <KanjiInfoContent kanji={kanji} />
-          </AfterDrawerSlidesIn>
+          <KanjiInfoContent kanji={kanji} />
         </ErrorBoundary>
         <DrawerCloseButton />
       </DrawerContent>
