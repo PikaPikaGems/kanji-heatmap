@@ -71,7 +71,9 @@ export const AnchorWordsModal = ({
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <ScrollableDialogContent
-      className="max-w-3xl"
+      // Loaded, it fills a phone's screen; it starts that tall, so it doesn't
+      // grow as its content arrives.
+      className="max-w-3xl max-sm:h-[96dvh]"
       title={
         <span className="flex items-baseline gap-3">
           <span className="text-3xl kanji-font" lang="ja">

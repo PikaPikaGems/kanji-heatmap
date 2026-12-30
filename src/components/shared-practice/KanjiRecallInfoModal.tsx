@@ -254,6 +254,9 @@ export const KanjiRecallInfoModal = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <ScrollableDialogContent
         size="wide"
+        // Loaded, it fills a phone's screen; it starts that tall, so it doesn't
+        // grow as its content arrives.
+        className="max-sm:h-[96dvh]"
         titleStart={
           previous && (
             <BackButton
