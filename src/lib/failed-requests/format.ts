@@ -18,6 +18,11 @@ export const FAILED_REQUEST_GROUPS: {
     hint: "Fill in the Kanji and Speed Katakana",
   },
   {
+    id: "vocabulary",
+    title: "Vocabulary",
+    hint: "Word lists in a kanji's details",
+  },
+  {
     id: "other",
     title: "Everything Else",
     hint: "Lookups, handwriting, AI, stroke order",
