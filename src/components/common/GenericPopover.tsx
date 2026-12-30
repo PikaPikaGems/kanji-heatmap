@@ -47,6 +47,10 @@ export const GenericPopover = ({
         className={contentClassName}
         collisionPadding={16}
         onOpenAutoFocus={focusOnOpen ? undefined : (e) => e.preventDefault()}
+        // Only a tap outside (or Esc) closes it, not focus moving. A popover
+        // that just closed gives focus back to its trigger a moment later, and
+        // that would close the next one, opened in the meantime.
+        onFocusOutside={(e) => e.preventDefault()}
       >
         {showArrow && <PopoverCardArrow />}
         {/* A long popover (the radical popover's details) can be taller than
