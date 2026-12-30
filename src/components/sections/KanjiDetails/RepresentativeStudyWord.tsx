@@ -310,7 +310,7 @@ const AnchorWordGeneral = ({
 const GENERAL = "General Information";
 
 /**
- * One anchor word in collapsible parts: General Information (open at first), Frequency
+ * One anchor word in collapsible parts: General Information, Frequency
  * Ranks (when the word is in a list), Vocabulary Details, and AI Explain (only
  * with AI study tools set up). Small headers inside the kanji details' own
  * Anchor Words section, like Character Structure; in the modal there is no
@@ -320,11 +320,16 @@ const AnchorWordPanel = ({
   anchor,
   inModal,
   loading,
+  openSections,
+  onOpenSectionsChange,
 }: {
   anchor: AnchorWord;
   inModal: boolean;
   /** Only the word (and the main one's readings) is known yet. */
   loading: boolean;
+  /** Titles of the open parts, shared by the main and secondary words. */
+  openSections: string[];
+  onOpenSectionsChange: (titles: string[]) => void;
 }) => {
   const [aiSettings] = useAiExplainSettings();
   const { word, readings, englishGloss, ranks } = anchor;
@@ -382,7 +387,14 @@ const AnchorWordPanel = ({
       <SimpleAccordion
         key={title}
         trigger={title}
-        defaultOpen={title === GENERAL}
+        open={openSections.includes(title)}
+        onOpenChange={(open) =>
+          onOpenSectionsChange(
+            open
+              ? [...openSections, title]
+              : openSections.filter((t) => t !== title)
+          )
+        }
       >
         {content}
       </SimpleAccordion>
@@ -390,7 +402,12 @@ const AnchorWordPanel = ({
   }
 
   return (
-    <Accordion type="multiple" defaultValue={[GENERAL]} className="pl-4">
+    <Accordion
+      type="multiple"
+      value={openSections}
+      onValueChange={onOpenSectionsChange}
+      className="pl-4"
+    >
       {sections.map(({ title, content }) => (
         <SubsectionAccordionItem key={title} title={title}>
           {content}
@@ -419,6 +436,8 @@ export const AnchorWordTabs = ({
   initialTab?: AnchorTab;
 }) => {
   const [tab, setTab] = useState<AnchorTab>(initialTab);
+  // Kept here, not in the panel, so switching tabs keeps the same parts open.
+  const [openSections, setOpenSections] = useState([GENERAL]);
   const { main, secondary, status } = anchors;
   const loading = status === "loading";
   // Arrowing to a kanji without a secondary word falls back to the main one.
@@ -426,7 +445,13 @@ export const AnchorWordTabs = ({
 
   if (!secondary) {
     return (
-      <AnchorWordPanel anchor={main} inModal={inModal} loading={loading} />
+      <AnchorWordPanel
+        anchor={main}
+        inModal={inModal}
+        loading={loading}
+        openSections={openSections}
+        onOpenSectionsChange={setOpenSections}
+      />
     );
   }
 
@@ -450,6 +475,8 @@ export const AnchorWordTabs = ({
           anchor={shown === "main" ? main : secondary}
           inModal={inModal}
           loading={loading}
+          openSections={openSections}
+          onOpenSectionsChange={setOpenSections}
         />
       </div>
     </Tabs>
