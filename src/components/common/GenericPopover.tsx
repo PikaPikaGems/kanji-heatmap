@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, type SyntheticEvent } from "react";
 import {
   Popover,
   PopoverCardArrow,
@@ -7,6 +7,13 @@ import {
 } from "@/components/ui/popover";
 import { SmallUnexpectedErrorFallback } from "../error/SmallUnexpectedErrorFallback";
 import { ErrorBoundary } from "../error";
+
+/**
+ * An open Dialog or Drawer cancels every wheel and touch scroll outside itself,
+ * from a listener on the document. A popover opened inside one is portaled out
+ * of it, so its scroll events must not get that far, or it can't be scrolled.
+ */
+const keepFromScrollLock = (e: SyntheticEvent) => e.stopPropagation();
 
 export const GenericPopover = ({
   trigger,
@@ -62,6 +69,10 @@ export const GenericPopover = ({
             40% of the screen, so that floor never pushes it off the screen. */}
         <div
           className={contentScrolls ? "flex flex-col" : "overflow-y-auto"}
+          data-vaul-no-drag
+          // A modal popover has its own scroll lock, which lets it scroll.
+          onWheel={modal ? undefined : keepFromScrollLock}
+          onTouchMove={modal ? undefined : keepFromScrollLock}
           style={{
             maxHeight: contentScrolls
               ? "max(calc(var(--radix-popover-content-available-height) - 4px), 40dvh)"
