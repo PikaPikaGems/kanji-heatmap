@@ -50,9 +50,12 @@ export const Cloze = ({
   );
 };
 
-/** The word's reading badges (tap for romaji), a size smaller than elsewhere. */
+/**
+ * The word's reading badges (tap for romaji) on one line, a size smaller than
+ * elsewhere.
+ */
 const ReadingBadges = ({ word }: { word: PracticeWord }) => (
-  <span className="flex flex-wrap items-center justify-center">
+  <span className="flex items-center justify-center whitespace-nowrap">
     {/* A review-pile word that is no longer an anchor word may have none. */}
     {word.reading
       .split("・")
@@ -75,6 +78,10 @@ const sizeCn = (length: number) =>
  * The card's words with the target kanji blanked, each in its own dashed
  * card with its reading badges under it. Kanji without a secondary word
  * show the main word alone. The speak buttons are in "View hints".
+ *
+ * The cards stay on one row: centered when they fit, else scrolled sideways
+ * from the first card. The row cancels the game's side padding to reach the
+ * screen's edges, and fades out over that same padding.
  */
 export const ClozeWords = ({
   item,
@@ -95,27 +102,31 @@ export const ClozeWords = ({
 
   return (
     <div
+      // A new card starts from its first word again.
+      key={item.kanji}
       lang="ja"
-      className="flex flex-wrap items-stretch justify-center max-w-full gap-3"
+      className="self-stretch overflow-x-auto shrink-0 -mx-4 sm:-mx-6 [-webkit-mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)]"
     >
-      {words.map((word) => (
-        <div
-          key={word.word}
-          className="flex flex-col items-center justify-between min-w-0 gap-2 px-4 py-4 border border-dashed rounded-2xl border-foreground/15"
-        >
-          <p
-            className={cn(
-              "leading-tight",
-              sizeCn(length),
-              item.fontIndex === null && "kanji-font"
-            )}
-            style={fontStyle}
+      <div className="flex items-stretch gap-2 px-4 mx-auto w-max sm:gap-3 sm:px-6">
+        {words.map((word) => (
+          <div
+            key={word.word}
+            className="flex flex-col items-center justify-between gap-2 px-3 py-4 border sm:px-4 border-dashed rounded-2xl border-foreground/15"
           >
-            <Cloze word={word.word} kanji={item.kanji} revealed={revealed} />
-          </p>
-          <ReadingBadges word={word} />
-        </div>
-      ))}
+            <p
+              className={cn(
+                "leading-tight",
+                sizeCn(length),
+                item.fontIndex === null && "kanji-font"
+              )}
+              style={fontStyle}
+            >
+              <Cloze word={word.word} kanji={item.kanji} revealed={revealed} />
+            </p>
+            <ReadingBadges word={word} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
