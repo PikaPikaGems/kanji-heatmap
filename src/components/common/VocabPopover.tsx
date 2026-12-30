@@ -126,8 +126,9 @@ export const VocabPopover = ({
         }}
         trigger={trigger}
         contentClassName={contentClassName}
-        // No padding on the box: its border, and 2px so rounding can't flip it.
-        heightAllowance="4px"
+        // Taller than the space beside a word on most phones: scrolling there
+        // cut off the bottom of the "View Details" row.
+        whenTooTall="cover-trigger"
         modal={modal}
         focusOnOpen={focusOnOpen}
         content={

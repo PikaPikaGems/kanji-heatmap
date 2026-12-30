@@ -386,6 +386,19 @@ button {
   }
 }
 
+/* End screens: the deck progress bar fills from where the last round left it
+   to its own transform. Same length and curve (easeOutCubic) as useCountUp,
+   so it moves together with the number under it. */
+.animate-deck-progress-fill {
+  animation: deck-progress-fill 0.9s cubic-bezier(0.3333, 1, 0.6667, 1);
+}
+
+@keyframes deck-progress-fill {
+  from {
+    transform: translateX(var(--deck-progress-from));
+  }
+}
+
 /* Badge waiting for the AI voice. Faster and deeper than Tailwind's
    animate-pulse (2s, only down to 50%), which on iPhone looked frozen.
    Only opacity and transform change, so it runs on the compositor and keeps
