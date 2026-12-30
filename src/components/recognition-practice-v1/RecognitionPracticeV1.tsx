@@ -4,6 +4,7 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import KanjiDrawerGlobal from "@/components/screens/ListScreen/Drawer/KanjiDrawerGlobal";
 import { EndSession, PracticeShell } from "@/components/shared-practice";
 import { usePracticeSession } from "@/components/shared-practice/use-practice-session";
+import { focusInPlace } from "@/lib/focus-in-place";
 import {
   recognitionPracticePageMeta,
   type PracticePageMeta,
@@ -42,7 +43,7 @@ export const ReadingPracticeGame = ({
     activityType,
     sessionSize: SESSION_SIZE,
     // Focus the sr-only primer so the soft keyboard opens with the session.
-    onSessionStart: () => primerRef.current?.focus(),
+    onSessionStart: () => focusInPlace(primerRef.current),
   });
   const { phase, results, hasMore } = session;
   // Only the extra words can have several cards per kanji.
