@@ -32,8 +32,7 @@ export const DictHeader = ({ label }: { label: string }) => (
 
 /**
  * Outline icon button + popover with the scrollable content container used by
- * both the Jisho and Jotoba lookups. Owns the vaul/touch-scroll handling so it
- * lives in one place.
+ * both the Jisho and Jotoba lookups.
  */
 export const DictionaryPopoverShell = ({
   icon,
@@ -65,10 +64,7 @@ export const DictionaryPopoverShell = ({
     content={
       <div
         className={contentClassName}
-        data-vaul-no-drag
         style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
-        onWheel={(e) => e.stopPropagation()}
-        onTouchMove={(e) => e.stopPropagation()}
       >
         {children}
       </div>
