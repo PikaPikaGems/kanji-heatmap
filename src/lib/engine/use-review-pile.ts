@@ -1,6 +1,29 @@
-import type { Kanji, ReviewPileItemView } from "engine-contract";
-import { getCachedStore, REVIEW_PILE_ALL_KEY } from "./store-cache";
-import { useEngineApi, useEngineQuery } from "./use-engine-query";
+import type { EngineAPI, Kanji, ReviewPileItemView } from "engine-contract";
+import {
+  getCachedStore,
+  keepLastReady,
+  REVIEW_PILE_ALL_KEY,
+} from "./store-cache";
+import {
+  type EngineQuerySnapshot,
+  useEngineApi,
+  useEngineQuery,
+} from "./use-engine-query";
+
+const watchPile = (api: EngineAPI) => api.reviews.pile.watchAll();
+
+/**
+ * The whole review pile, without the short "loading" every time the engine
+ * syncs or checks the account again, which would make what shows it flicker.
+ */
+export const useSteadyReviewPile = (): EngineQuerySnapshot<
+  ReviewPileItemView[]
+> =>
+  useEngineQuery(`${REVIEW_PILE_ALL_KEY}:steady`, (api) =>
+    keepLastReady(getCachedStore(api, REVIEW_PILE_ALL_KEY, watchPile), {
+      onlyWhileWatched: true,
+    })
+  );
 
 /**
  * - `loading`: the engine or the store hasn't answered yet.
@@ -39,9 +62,7 @@ const readyByValue = new WeakMap<object, ReviewPileSnapshot>();
  */
 export const useReviewPileByKanji = (): ReviewPileSnapshot => {
   const api = useEngineApi();
-  const snapshot = useEngineQuery(REVIEW_PILE_ALL_KEY, (a) =>
-    a.reviews.pile.watchAll()
-  );
+  const snapshot = useSteadyReviewPile();
 
   if (snapshot.status === "loading") return LOADING;
   if (snapshot.status === "unavailable") return UNAVAILABLE;
@@ -52,9 +73,7 @@ export const useReviewPileByKanji = (): ReviewPileSnapshot => {
       retry:
         snapshot.retryable && api
           ? () =>
-              void getCachedStore(api, REVIEW_PILE_ALL_KEY, (a) =>
-                a.reviews.pile.watchAll()
-              ).refresh()
+              void getCachedStore(api, REVIEW_PILE_ALL_KEY, watchPile).refresh()
           : null,
     };
   }

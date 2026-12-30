@@ -15,8 +15,7 @@ import {
   type RetiredWord,
 } from "@/lib/engine/retired-words";
 import { snapshotValue } from "@/lib/engine/store-cache";
-import { REVIEW_PILE_ALL_KEY } from "@/lib/engine/use-due-count";
-import { useEngineQuery } from "@/lib/engine/use-engine-query";
+import { useSteadyReviewPile } from "@/lib/engine/use-review-pile";
 import {
   findAnchorWord,
   type AnchorWordBasics,
@@ -47,9 +46,7 @@ export type MasteryCard =
 export const useMasteryItemLookup = () => {
   const getAnchorWords = useGetAnchorWordsFn();
   const getKanjiInfo = useGetKanjiInfoFn();
-  const pile = snapshotValue(
-    useEngineQuery(REVIEW_PILE_ALL_KEY, (api) => api.reviews.pile.watchAll())
-  );
+  const pile = snapshotValue(useSteadyReviewPile());
 
   /** The kanji's anchor words now, as a pile item would store them. */
   const currentWords = (kanji: string) => {

@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import type { CardType } from "engine-contract";
 import { ALL_CARD_TYPES } from "./card-types";
-import { useAccountStatus } from "./use-account-status";
-import { useEngineApi, useEngineQuery } from "./use-engine-query";
-
-/** Cached-store key of `reviews.pile.watchAll()` (see store-cache.ts). */
-export const REVIEW_PILE_ALL_KEY = "reviews.pile.watchAll";
+import { useSteadyAccountStatus } from "./use-account-status";
+import { useEngineApi } from "./use-engine-query";
+import { useSteadyReviewPile } from "./use-review-pile";
 
 const POLL_MS = 60_000;
 
@@ -27,10 +25,9 @@ export type DueCounts = Record<CardType, number>;
  */
 export const useDueCount = (): DueCounts | null => {
   const api = useEngineApi();
-  const account = useAccountStatus();
-  const pile = useEngineQuery(REVIEW_PILE_ALL_KEY, (a) =>
-    a.reviews.pile.watchAll()
-  );
+  // Steady: a sync checks the account again, and the counts would blink.
+  const account = useSteadyAccountStatus();
+  const pile = useSteadyReviewPile();
   const [counts, setCounts] = useState<DueCounts | null>(null);
   const active = account.kind === "active";
 
@@ -47,15 +44,21 @@ export const useDueCount = (): DueCounts | null => {
         ALL_CARD_TYPES.map((cardType) => api.reviews.getDueCount(cardType))
       ).then((results) => {
         if (cancelled) return;
-        const next = Object.fromEntries(
-          ALL_CARD_TYPES.map((cardType, i) => {
-            const result = results[i];
-            return [cardType, result.ok ? result.value : 0];
-          })
-        ) as DueCounts;
-        setCounts((prev) =>
-          prev && ALL_CARD_TYPES.every((t) => prev[t] === next[t]) ? prev : next
-        );
+        setCounts((prev) => {
+          // A count that couldn't be read keeps its last value.
+          const next = Object.fromEntries(
+            ALL_CARD_TYPES.map((cardType, i) => {
+              const result = results[i];
+              return [
+                cardType,
+                result.ok ? result.value : (prev?.[cardType] ?? 0),
+              ];
+            })
+          ) as DueCounts;
+          return prev && ALL_CARD_TYPES.every((t) => prev[t] === next[t])
+            ? prev
+            : next;
+        });
       });
     };
     const onVisibilityChange = () => {
