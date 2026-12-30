@@ -19,7 +19,7 @@ import { FrequencyInfo } from "@/components/sections/KanjiDetails/FrequencyInfo"
 import { useKanjiInfo } from "@/kanji-worker/kanji-worker-hooks";
 import { PracticeWordPopover } from "./PracticeWordPopover";
 import type { PracticeWord } from "./types";
-import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks";
+import { useAnchorWordsForDetails } from "@/providers/kanji-representative-word-hooks";
 import { ErrorBoundary } from "@/components/error";
 import { toBreakdownPieces } from "@/lib/kanji/kanji-breakdown";
 import { lazy, Suspense, useState } from "react";
@@ -79,7 +79,10 @@ const ExampleWords = ({
   kanji: string;
   info: HoverItemReturnData | null;
 }) => {
-  const anchors = useKanjiAnchorWords(kanji);
+  // Has the second anchor word from the start, so it doesn't push the words
+  // after it along when its details load.
+  const anchorWords = useAnchorWordsForDetails(kanji);
+  const anchors = anchorWords === "no-index" ? null : anchorWords;
   const words: PracticeWord[] = [];
   const add = (word: PracticeWord) => {
     if (!words.some((w) => w.word === word.word)) words.push(word);
