@@ -36,8 +36,8 @@ const ConfirmRemove = ({
           </p>
         ) : (
           <p>
-            This device may not be up to date, so reviews of {kanji} from your
-            other devices may not show here. Removing it deletes them too.
+            This device may not be up to date. If you reviewed {kanji} on
+            another device, those reviews will be deleted too.
           </p>
         )}
         <p className="font-bold">You can&apos;t undo this.</p>
