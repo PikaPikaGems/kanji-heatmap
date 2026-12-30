@@ -80,13 +80,6 @@ const KanjiSetSearchButton = ({
   );
 };
 
-const IslandDivider = () => (
-  <span
-    aria-hidden="true"
-    className="w-0.5 h-5 mx-0.5 rounded-full bg-foreground/15"
-  />
-);
-
 const HomeLink = () => (
   <Link
     href={exploreKanjiPageMeta.href}
@@ -108,7 +101,6 @@ export const EditBookmarksIsland = () => {
   return (
     <IslandFrame label="Edit bookmarks">
       <HomeLink />
-      <IslandDivider />
       <KanjiSetSearchButton
         set={search}
         name="bookmarks"
@@ -124,12 +116,9 @@ const DueCount = () => {
   if (due == null) return null;
 
   return (
-    <>
-      <IslandDivider />
-      <span className="px-3 text-xs font-extrabold whitespace-nowrap animate-fade-in-fast">
-        {totalDue(due)} due
-      </span>
-    </>
+    <span className="px-3 text-xs font-extrabold whitespace-nowrap animate-fade-in-fast">
+      {totalDue(due)} due
+    </span>
   );
 };
 
@@ -140,7 +129,6 @@ export const EditReviewPileIsland = () => {
   return (
     <IslandFrame label="Edit review pile">
       <HomeLink />
-      <IslandDivider />
       <KanjiSetSearchButton
         set={search}
         name="review pile"
