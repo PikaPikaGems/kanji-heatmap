@@ -54,6 +54,7 @@ import type {
   KanjiReadingsData,
   MultiKanjiStructureData,
 } from "@/lib/kanji-section-constants";
+import { withBackupRequests } from "./with-backup-requests";
 import {
   extractKanjiGeneralData,
   extractKanjiHoverData,
@@ -103,6 +104,13 @@ const lazyDataset = <T>(load: () => Promise<T>) => {
     return pending;
   };
 };
+
+/**
+ * A backup request skips the browser's HTTP cache: there it could wait for the
+ * hanging request to the same URL. The service worker still saves the answer.
+ */
+const backupInit = (isBackup: boolean): RequestInit | undefined =>
+  isBackup ? { cache: "no-store" } : undefined;
 
 const mapValues = <Raw, Value>(
   entries: Record<string, Raw>,
@@ -154,10 +162,14 @@ const loadSoundParts = lazyDataset(fetchSoundParts);
  * Each kanji's anchor and sample words. Asked for right after `init` (the
  * anchor index), so tiles, the anchor-words filter and mastery have it early.
  */
-const loadKanjiWords = lazyDataset(fetchKanjiWords);
+const loadKanjiWords = lazyDataset(() =>
+  withBackupRequests(({ isBackup }) => fetchKanjiWords(backupInit(isBackup)))
+);
 
 /** Every anchor and sample word's readings ("・"-joined): tiles and popovers. */
-const loadWordReadings = lazyDataset(fetchWordReadings);
+const loadWordReadings = lazyDataset(() =>
+  withBackupRequests(({ isBackup }) => fetchWordReadings(backupInit(isBackup)))
+);
 
 /** Every anchor and sample word's gloss: the card, popovers, drawer and games. */
 const loadWordMeanings = lazyDataset(fetchWordMeanings);

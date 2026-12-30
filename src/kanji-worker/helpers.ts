@@ -33,8 +33,12 @@ import type {
 } from "@/lib/kanji-section-constants";
 
 const createFetch = <T>(path: string) => {
-  return () =>
-    fetch(path).then((response) => {
+  return (init?: RequestInit) =>
+    fetch(path, init).then((response) => {
+      // An error page isn't data, and parsing it would hide the real reason.
+      if (response.ok === false) {
+        throw new Error(`${path} failed: ${response.status}`);
+      }
       const json = response.json();
       return json as Promise<T>;
     });
