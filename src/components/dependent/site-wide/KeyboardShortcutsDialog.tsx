@@ -17,6 +17,7 @@ import {
   closeKeyboardShortcuts,
   useKeyboardShortcutsDialog,
 } from "@/lib/keyboard-shortcuts-dialog";
+import { cnWarningText } from "@/lib/generic-cn";
 import { GLOBAL_KEYBOARD_SHORTCUTS } from "@/lib/options/constants";
 
 const Section = ({
@@ -151,7 +152,7 @@ const TouchScreenNotice = () => {
   const isTouchScreen = useCoarsePointer();
   if (!isTouchScreen) return null;
   return (
-    <UserNotice>
+    <UserNotice className={cnWarningText}>
       Keyboard shortcuts are not available on touch screens, unless you connect
       a keyboard.
     </UserNotice>

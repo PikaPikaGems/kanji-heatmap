@@ -65,8 +65,7 @@ const Avatar = ({ initial }: { initial: string | null }) =>
  * Sidebar account card: an avatar, the name with a status line under it
  * (sync state, or "Not logged in") and an optional icon action on the right;
  * whatever belongs under that row (login button, sync problems, notices) as
- * children; then a dotted divider, the row of icon tools (App & Device Info,
- * User Preferences, FSRS settings, AI Study Tools, Keyboard Shortcuts). Being
+ * children; then a dotted divider, the row of icon tools (`AccountTools`). Being
  * offline shows in the status line (a cloud-off icon), not as a separate chip.
  * Logged in and logged out share it.
  */

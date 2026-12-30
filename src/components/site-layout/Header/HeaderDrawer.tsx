@@ -14,12 +14,9 @@ import { cnTextLink } from "@/lib/generic-cn";
 import { HeaderTitle } from "./HeaderTitle";
 import { ModeToggle } from "@/components/dependent/site-wide/ModeToggle";
 import { PikaPikaLinks } from "@/components/common/PikaPikaLinks";
-import { DebugInfoModal, DebugInfoTrigger } from "../../common/DebugInfo";
+import { DebugInfoModal } from "../../common/DebugInfo";
 import { RefreshPageBtn } from "@/components/common/RefreshPageBtn";
-import {
-  SettingsModal,
-  SettingsModalTrigger,
-} from "@/components/dependent/site-wide/SettingsModal";
+import { SettingsModal } from "@/components/dependent/site-wide/SettingsModal";
 import {
   InstallAppEntry,
   InstallAppModal,
@@ -28,6 +25,7 @@ import {
   type AccountDialog,
   AccountSection,
 } from "@/components/dependent/account/AccountSection";
+import { AccountTools } from "@/components/dependent/account/AccountTools";
 import { openLoginDialog, useLoginDialog } from "@/lib/engine/login-dialog";
 import {
   openFsrsSettings,
@@ -41,8 +39,6 @@ import {
   openKeyboardShortcuts,
   useKeyboardShortcutsDialog,
 } from "@/lib/keyboard-shortcuts-dialog";
-import { KeyboardShortcutsTrigger } from "@/components/dependent/site-wide/KeyboardShortcutsDialog";
-import { AiStudyToolsTrigger } from "@/components/dependent/site-wide/ai-tools/AiStudyToolsDialog";
 import { useRecoveryDialogOpen } from "@/lib/engine/recovery-dialog";
 import {
   hasNoAccounts,
@@ -81,9 +77,7 @@ type OpenedModal =
   | "none"
   | "sidebar"
   | "install-guide"
-  | "settings"
   | "cum-use-graph"
-  | "debug-info"
   | AccountDialog;
 
 const HeaderDrawerContent = ({
@@ -95,15 +89,6 @@ const HeaderDrawerContent = ({
 }) => {
   const navSections = useHeaderNavSections();
   const noAccounts = hasNoAccounts(useAccountStatus());
-  const tools = (
-    <>
-      <DebugInfoTrigger onClick={() => onAction("debug-info")} />
-      <SettingsModalTrigger
-        title="User Preferences"
-        onClick={() => onAction("settings")}
-      />
-    </>
-  );
 
   return (
     <div className="flex flex-col h-full p-4 overflow-y-auto">
@@ -123,7 +108,7 @@ const HeaderDrawerContent = ({
             <ModeToggle />
           </div>
         </div>
-        <AccountSection tools={tools} onAction={onAction} />
+        <AccountSection onAction={onAction} />
         <CollapsibleNavLinkSections
           sections={navSections}
           dotHrefs={dueNavHrefs(due)}
@@ -176,9 +161,7 @@ const HeaderDrawerContent = ({
             onPointerDown={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-1.5">
-              {tools}
-              <AiStudyToolsTrigger onClick={() => onAction("ai-tools")} />
-              <KeyboardShortcutsTrigger onClick={() => onAction("shortcuts")} />
+              <AccountTools onAction={onAction} />
             </div>
             <NetworkStatusBadge />
           </div>

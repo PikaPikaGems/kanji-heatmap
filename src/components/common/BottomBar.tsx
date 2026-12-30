@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * A page's footer, one line each:
- * 1. Tools, as in the sidebar's account row (App & Device Info, User
- *    Preferences, FSRS settings, AI Study Tools, Keyboard Shortcuts), then
- *    Refresh.
+ * 1. Tools, in the same order as the sidebar's `AccountTools` (User
+ *    Preferences, FSRS settings, AI Study Tools, App & Device Info, Keyboard
+ *    Shortcuts), then Refresh.
  * 2. The contact icons and the Online / Offline badge.
  * 3. `optionsNode`, a page's own display options.
  * 4. A dotted line, then Ririkku and `footerNode`.
@@ -47,10 +47,10 @@ export const BottomBar = ({
   return (
     <div className="flex flex-col w-full gap-3 mt-4 mb-12">
       <div className={rowCn}>
-        <DebugInfo />
         <SettingsModal />
         {showFsrs && <FsrsSettingsItem onClick={openFsrsSettings} />}
         <AiStudyToolsTrigger onClick={() => openAiStudyTools()} />
+        <DebugInfo />
         <KeyboardShortcutsTrigger
           onClick={() => openKeyboardShortcuts(kanji)}
         />
