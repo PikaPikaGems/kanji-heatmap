@@ -1,5 +1,6 @@
 import { MonitorSmartphone, Wifi, WifiOff } from "lucide-react";
 import SimpleAccordion from "@/components/common/SimpleAccordion";
+import { FailedRequests } from "@/components/common/FailedRequests";
 import { OfflineDownloads } from "@/components/common/OfflineDownloads";
 import { useDebugReport } from "@/hooks/use-debug-report";
 import { Copy, CheckCircle } from "@/components/icons";
@@ -191,6 +192,11 @@ const DebugInfoBody = () => {
           <OfflineDownloads />
         </div>
       </SimpleAccordion>
+      <SimpleAccordion trigger="Failed Network Requests">
+        <div className="px-2 pb-2">
+          <FailedRequests />
+        </div>
+      </SimpleAccordion>
       <div className="flex justify-center pt-4">
         <CopyDebugButton text={text} />
       </div>
@@ -220,7 +226,7 @@ const DebugInfoContent = () => (
   <ScrollableDialogContent
     size="md"
     title="App & Device Info"
-    description="App version, device, network, storage and offline downloads"
+    description="App version, device, network, storage, offline downloads and failed network requests"
     titleClassName="text-left"
   >
     <DebugInfoBody />

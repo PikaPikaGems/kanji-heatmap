@@ -38,8 +38,9 @@ export const writeVoiceSample = async (keys: string[], blob: Blob) => {
         requestOf(key),
         new Response(blob, { headers: { "Content-Type": blob.type } })
       );
-  } catch {
+  } catch (error) {
     // Kept for this page only.
+    console.warn("Couldn't cache the voice sample", error);
   }
   return url;
 };
@@ -51,7 +52,8 @@ export const clearVoiceSamples = async () => {
   urls.clear();
   try {
     await caches.delete(CACHE_NAME);
-  } catch {
+  } catch (error) {
     // Nothing was saved.
+    console.warn("Couldn't clear the voice samples", error);
   }
 };

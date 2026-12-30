@@ -310,9 +310,12 @@ const asTracked = (table: unknown) => table as TrackedTable;
 /** Marks a record as used now; at most hourly, since it rewrites the record. */
 const touch = (table: TrackedTable, record?: Tracked & { id: string }) => {
   if (!record || Date.now() - record.lastUsedAt < 60 * 60 * 1000) return;
-  table.update(record.id, { lastUsedAt: Date.now() }).catch(() => {
-    /* Only cleanup order depends on this. */
-  });
+  table
+    .update(record.id, { lastUsedAt: Date.now() })
+    .catch((error: unknown) => {
+      // Only cleanup order depends on this.
+      console.warn("Couldn't mark the AI item as used", error);
+    });
 };
 
 type UsageRow = {
@@ -440,8 +443,9 @@ const requestPersistentStorage = () => {
   void storage
     .persisted()
     .then((persisted) => (persisted ? true : storage.persist()))
-    .catch(() => {
+    .catch((error: unknown) => {
       // Not granted or not supported: the warning in AI Study Tools says so.
+      console.warn("Couldn't ask for persistent storage", error);
     });
 };
 /** After an AI item is saved. */

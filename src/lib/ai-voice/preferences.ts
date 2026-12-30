@@ -88,8 +88,9 @@ export const readVoiceEngine = (): VoiceEngine => {
 export const writeVoiceEngine = (engine: VoiceEngine) => {
   try {
     localStorage.setItem(VOICE_ENGINE_KEY, engine);
-  } catch {
+  } catch (error) {
     // Storage can throw (e.g. private mode); the choice just isn't saved.
+    console.warn("Couldn't save the voice choice", error);
   }
   notifyStorage(VOICE_ENGINE_KEY);
 };
@@ -136,8 +137,9 @@ export const readAiVoiceSettings = (): AiVoiceSettings => {
 export const writeAiVoiceSettings = (settings: AiVoiceSettings) => {
   try {
     localStorage.setItem(AI_VOICE_SETTINGS_KEY, JSON.stringify(settings));
-  } catch {
+  } catch (error) {
     // Storage can throw (e.g. private mode); the settings just aren't saved.
+    console.warn("Couldn't save the AI voice settings", error);
   }
   notifyStorage(AI_VOICE_SETTINGS_KEY);
 };

@@ -9,8 +9,9 @@ const readFromStorage = <T>(storageKey: string, defaultValue: T): T => {
   if (localStorage.getItem(storageKey) == null) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(defaultValue));
-    } catch {
+    } catch (error) {
       // ignore write failures (e.g. private mode quota)
+      console.warn("Couldn't save the default setting", error);
     }
     return defaultValue;
   }

@@ -125,8 +125,9 @@ export const initAiVoice = async () => {
   try {
     const { cached, downloadMB } = await v.info();
     setState({ cached, downloadMB });
-  } catch {
+  } catch (error) {
     // Size info is only for display; leave it unknown.
+    console.warn("Couldn't read the AI voice info", error);
   }
 };
 
@@ -164,8 +165,9 @@ export const deleteAiVoiceFiles = async () => {
   if (!v) return;
   try {
     await v.clearCache();
-  } catch {
+  } catch (error) {
     // Deleting is best effort; the status line shows whatever state results.
+    console.warn("Couldn't delete the AI voice files", error);
   }
   setState({ cached: false, error: null });
 };
@@ -239,8 +241,9 @@ const preferPlaybackAudio = () => {
   try {
     typeBeforeAiVoice = session.type;
     session.type = "playback";
-  } catch {
+  } catch (error) {
     // Best effort; sound still plays when the switch is off silent.
+    console.warn("Couldn't set the audio session", error);
   }
 };
 
@@ -249,8 +252,9 @@ const restoreAudioSession = () => {
   if (!session || typeBeforeAiVoice == null) return;
   try {
     session.type = typeBeforeAiVoice;
-  } catch {
+  } catch (error) {
     // Best effort.
+    console.warn("Couldn't restore the audio session", error);
   }
   typeBeforeAiVoice = null;
 };
@@ -341,8 +345,9 @@ export const keepAiVoiceWarm = (): (() => void) => {
     try {
       warm = mod.createVoice({ idleTimeout: 0 });
       await warm.load();
-    } catch {
+    } catch (error) {
       // Keeping warm is only an optimisation; speak() still reloads on demand.
+      console.warn("Couldn't keep the AI voice loaded", error);
     }
   })();
 
@@ -350,8 +355,9 @@ export const keepAiVoiceWarm = (): (() => void) => {
     released = true;
     try {
       warm?.dispose();
-    } catch {
+    } catch (error) {
       // Already gone.
+      console.warn("Couldn't dispose of the warm AI voice", error);
     }
   };
 };

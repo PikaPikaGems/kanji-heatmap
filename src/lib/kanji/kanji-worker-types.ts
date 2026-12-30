@@ -1,3 +1,4 @@
+import type { FailedRequest } from "@/lib/failed-requests/watch-fetch";
 import type {
   AnchorIndex,
   AnchorWordBasics,
@@ -430,6 +431,9 @@ export type OnMessageRequestType = {
   id: number;
   data: KanjiWorkerRequest;
 };
+
+/** Sent unasked: a request made by the worker failed (see watchFetch). */
+export type WorkerFailedRequestMessage = { failedRequest: FailedRequest };
 
 export type PostMessageResponseType = {
   id: number;
