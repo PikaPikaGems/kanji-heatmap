@@ -7,6 +7,7 @@ import { isPileItemReviewed } from "@/lib/engine/mastery-metrics";
 import { indexToPileWords } from "@/lib/engine/retired-words";
 import { useReviewPileByKanji } from "@/lib/engine/use-review-pile";
 import { copyForAddError } from "@/lib/engine/use-review-pile-add";
+import { useEngineApi } from "@/lib/engine/use-engine-query";
 import { asksBeforeRemoving } from "@/lib/engine/use-review-pile-remove";
 import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks";
 import { tileSpot, type TileSpot } from "./tile-hint";
@@ -27,6 +28,7 @@ type Asking = {
  * says why.
  */
 export const ReviewPileToggle = ({ children }: { children: ReactNode }) => {
+  const api = useEngineApi();
   const pile = useReviewPileByKanji();
   const getAnchors = useGetAnchorIndexFn();
   const { checkCanSave, save, showHint } = useTileSave();
@@ -49,7 +51,7 @@ export const ReviewPileToggle = ({ children }: { children: ReactNode }) => {
     }
 
     const item = pile.byKanji.get(kanji);
-    if (item && asksBeforeRemoving(item)) {
+    if (api && item && asksBeforeRemoving(api, item)) {
       return setAsking({
         open: true,
         kanji,

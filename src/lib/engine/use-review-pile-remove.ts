@@ -1,17 +1,20 @@
 import { useState } from "react";
-import type { ReviewPileItemView } from "engine-contract";
+import type { EngineAPI, ReviewPileItemView } from "engine-contract";
 import type { ActionStatus } from "@/components/dependent/account/action-status";
 import { copyForCode } from "./engine-copy";
 import { isPileItemReviewed } from "./mastery-metrics";
+import { mayBeBehind } from "./sync-freshness";
 import { useEngineApi } from "./use-engine-query";
 
 /**
  * Whether to ask before removing a pile item: it was reviewed, or this device
- * is offline and can't know about reviews made on another one (removing would
- * delete those too). Call it on the tap, so it reads the connection then.
+ * may not know yet about reviews made on another one (removing would delete
+ * those too). Call it on the tap, so it reads the sync status then.
  */
-export const asksBeforeRemoving = (item: ReviewPileItemView): boolean =>
-  isPileItemReviewed(item) || !navigator.onLine;
+export const asksBeforeRemoving = (
+  api: EngineAPI,
+  item: ReviewPileItemView
+): boolean => isPileItemReviewed(item) || mayBeBehind(api);
 
 /**
  * Removes one kanji from the review pile, with its busy / error state. On
@@ -50,5 +53,5 @@ export const useRemoveFromReviewPile = (
   /** Clears an error, e.g. when the dialog that shows it closes. */
   const reset = () => setAction({ kind: "idle" });
 
-  return { remove, reset, action, hasApi: api != null };
+  return { remove, reset, action, api };
 };

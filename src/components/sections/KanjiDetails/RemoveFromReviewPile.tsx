@@ -25,10 +25,11 @@ export const RemoveFromReviewPile = ({
   const { kanji } = item;
   const [isAsking, setIsAsking] = useState(false);
   // For removing right away; the dialog has its own.
-  const { remove, reset, action, hasApi } = useRemoveFromReviewPile(kanji);
+  const { remove, reset, action, api } = useRemoveFromReviewPile(kanji);
 
   const onClick = () => {
-    if (!asksBeforeRemoving(item)) return void remove();
+    if (!api) return;
+    if (!asksBeforeRemoving(api, item)) return void remove();
     reset();
     setIsAsking(true);
   };
@@ -39,7 +40,7 @@ export const RemoveFromReviewPile = ({
         icon={<Trash2 size={14} />}
         className="text-rose-500"
         busy={action.kind === "busy"}
-        disabled={disabled || !hasApi}
+        disabled={disabled || !api}
         onClick={onClick}
       >
         Remove {kanji} from review pile

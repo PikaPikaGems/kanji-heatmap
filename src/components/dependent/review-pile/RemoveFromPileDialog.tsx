@@ -36,8 +36,8 @@ const ConfirmRemove = ({
           </p>
         ) : (
           <p>
-            You&apos;re offline, so reviews of {kanji} from your other devices
-            may not show here yet. Removing it deletes them too.
+            This device may not be up to date, so reviews of {kanji} from your
+            other devices may not show here. Removing it deletes them too.
           </p>
         )}
         <p className="font-bold">You can&apos;t undo this.</p>
@@ -78,14 +78,14 @@ export const RemoveFromPileDialog = ({
   onRemoved,
 }: {
   kanji: string;
-  /** Reviewed on this device. If not, it asks because the device is offline. */
+  /** Has reviews here. If not, it asks because this device may be behind. */
   isReviewed: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Not needed where the dialog unmounts with the pile item (the drawer). */
   onRemoved?: () => void;
 }) => {
-  const { remove, reset, action, hasApi } = useRemoveFromReviewPile(
+  const { remove, reset, action, api } = useRemoveFromReviewPile(
     kanji,
     onRemoved
   );
@@ -111,7 +111,7 @@ export const RemoveFromPileDialog = ({
           kanji={kanji}
           isReviewed={isReviewed}
           action={action}
-          canRemove={hasApi}
+          canRemove={api != null}
           onCancel={close}
           onRemove={() => void remove()}
         />
