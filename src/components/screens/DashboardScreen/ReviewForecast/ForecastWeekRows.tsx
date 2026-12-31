@@ -7,6 +7,8 @@ import {
   countsOn,
   dayKanji,
   dayName,
+  forecastBar,
+  type ForecastScale,
   type ReviewForecast,
   reviewsLabel,
   type ShownCardTypes,
@@ -16,23 +18,26 @@ import {
 const ROW_CN = "flex items-center w-full py-1 border-b last:border-b-0";
 
 /**
- * A row per day, like the Bookmarks rows: the day, a thin bar measured
- * against the busiest of them, and its count. Tapping a row opens the day.
+ * A row per day, like the Bookmarks rows: the day, a thin bar on the
+ * chosen scale, and its count. Tapping a row opens the day.
  */
 export const ForecastWeekRows = ({
   days,
   todayKey,
   forecast,
   shown,
+  scale,
 }: {
   /** From today on. */
   days: readonly string[];
   todayKey: string;
   forecast: ReviewForecast;
   shown: ShownCardTypes;
+  scale: ForecastScale;
 }) => {
   const totals = days.map((key) => totalShown(countsOn(forecast, key), shown));
   const busiest = Math.max(...totals);
+  const bars = totals.map((total) => forecastBar(scale, total, busiest));
 
   return (
     <div>
@@ -53,8 +58,12 @@ export const ForecastWeekRows = ({
               <Progress
                 aria-hidden
                 className="h-1 bg-transparent"
-                value={busiest > 0 ? (totals[i] / busiest) * 100 : 0}
-                primitiveCn="background-theme-color-with-opacity-100"
+                value={bars[i].percent}
+                primitiveCn={
+                  bars[i].over
+                    ? "bg-lime-500"
+                    : "background-theme-color-with-opacity-100"
+                }
               />
               <span className="pr-1 min-w-10 shrink-0 text-end tabular-nums">
                 {formatRawCount(totals[i])}

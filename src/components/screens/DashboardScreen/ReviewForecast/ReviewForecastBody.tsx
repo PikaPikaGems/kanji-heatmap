@@ -8,18 +8,19 @@ import { ALL_CARD_TYPES, CARD_TYPE_LABELS } from "@/lib/engine/card-types";
 import { snapshotValue } from "@/lib/engine/store-cache";
 import { useSteadyReviewPile } from "@/lib/engine/use-review-pile";
 import { formatRawCount } from "@/lib/format-count";
-import { BrightnessOptions } from "../BrightnessOptions";
 import { defaultCompact } from "../default-compact";
 import { HeatmapLegendRow } from "../HeatmapLegendRow";
 import { OverviewCaption, OverviewCaptionSkeleton } from "../OverviewCaption";
 import { PeriodHeading } from "../PeriodHeading";
 import { QueryFallback } from "../QueryFallback";
+import { ScaleOptions } from "../ScaleOptions";
 import { useLiveOrEmpty } from "../use-live-or-empty";
 import { ForecastWeekRows, ForecastWeekRowsSkeleton } from "./ForecastWeekRows";
 import { ForecastYearGrid, ForecastYearGridSkeleton } from "./ForecastYearGrid";
 import {
   buildForecast,
   countsOn,
+  FORECAST_SCALE_DETAILS,
   FORECAST_SCALE_LABELS,
   FORECAST_SCALE_LEVELS,
   FORECAST_SCALES,
@@ -37,8 +38,9 @@ const ALL_TYPES_SHOWN: ShownCardTypes = {
   secondaryReading: true,
 };
 
-const HEATMAP_SETTINGS_KEY = "review-forecast-heatmap-settings";
-type HeatmapSettings = { compact: boolean; scale: ForecastScale };
+const CHART_SETTINGS_KEY = "review-forecast-settings";
+/** `compact` is the heatmap's layout; `scale` is for the bars too. */
+type ChartSettings = { compact: boolean; scale: ForecastScale };
 
 const TYPE_OPTIONS = ALL_CARD_TYPES.map((key) => ({
   key,
@@ -76,8 +78,8 @@ export const ReviewForecastBody = () => {
     SHOWN_TYPES_KEY,
     ALL_TYPES_SHOWN
   );
-  const [{ compact, scale }, setSetting] = useLocalStorage<HeatmapSettings>(
-    HEATMAP_SETTINGS_KEY,
+  const [{ compact, scale }, setSetting] = useLocalStorage<ChartSettings>(
+    CHART_SETTINGS_KEY,
     { compact: defaultCompact(), scale: "fixed" }
   );
   const onShownChange = (checked: CardType[]) => {
@@ -97,10 +99,11 @@ export const ReviewForecastBody = () => {
       compact={compact}
       onCompactChange={(v) => setSetting("compact", v)}
     >
-      <BrightnessOptions
-        title="Brightness"
+      <ScaleOptions
+        title="Scale"
         options={FORECAST_SCALES}
         labels={FORECAST_SCALE_LABELS}
+        details={FORECAST_SCALE_DETAILS}
         value={scale}
         onChange={(next) => setSetting("scale", next)}
       />
@@ -144,6 +147,7 @@ export const ReviewForecastBody = () => {
             todayKey={todayKey}
             forecast={forecast}
             shown={shown}
+            scale={scale}
           />
         }
         captions={

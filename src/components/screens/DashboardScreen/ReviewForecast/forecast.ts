@@ -86,14 +86,37 @@ export const yearAhead = (todayKey: string): DateRange => ({
   end: toLocalDateKey(addDays(parseLocalDateKey(todayKey), 364)),
 });
 
-/** How a day's reviews map to its heatmap square's brightness. */
+/** How a day's reviews map to its bar's length and its square's brightness. */
 export type ForecastScale = "fixed" | "relative";
 
 export const FORECAST_SCALES: readonly ForecastScale[] = ["fixed", "relative"];
 
 export const FORECAST_SCALE_LABELS: Record<ForecastScale, string> = {
-  fixed: "Fixed (1–20, 21–60, 61+)",
-  relative: "Relative to your busiest upcoming day",
+  fixed: "Fixed",
+  relative: "Relative",
+};
+
+export const FORECAST_SCALE_DETAILS: Record<ForecastScale, string> = {
+  fixed:
+    "Bars are full at 100 reviews and turn lime above that. Squares get brighter at 1, 21 and 61.",
+  relative:
+    "Bars compare with the busiest of the 7 days. Squares compare with your busiest day after today.",
+};
+
+const FIXED_FULL_BAR = 100;
+
+/** A bar's length in percent, and whether its day has more than fits in it. */
+export const forecastBar = (
+  scale: ForecastScale,
+  total: number,
+  busiest: number
+): { percent: number; over: boolean } => {
+  const full = scale === "fixed" ? FIXED_FULL_BAR : busiest;
+  if (full === 0) return { percent: 0, over: false };
+  return {
+    percent: Math.min(100, (total / full) * 100),
+    over: total > full,
+  };
 };
 
 /** The shades each scale uses, for the legend. */
