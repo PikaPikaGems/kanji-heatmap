@@ -5,6 +5,7 @@ import { DrawingPad } from "@/components/dependent/DrawingPad";
 import type { DrawingSubmitPayload, Stroke } from "@/lib/stroke-types";
 import { RecognizingStatus } from "@/components/common/RecognizingStatus";
 import { recognizeWithDaKanji } from "@/components/screens/ListScreen/ControlBar/SearchInput/HandwritingScreen/recognizers";
+import { mergeTwins } from "@/lib/handwriting-twins";
 import { gradeMessage, type GradeResult } from "@/lib/dakanji-grade";
 import { useFitPadSize } from "@/hooks/use-fit-pad-size";
 import {
@@ -148,7 +149,8 @@ const WritingPracticeMode = ({ kanji }: { kanji: string }) => {
     setStatus("loading");
     setResult(null);
     try {
-      const candidates = await recognizeWithDaKanji(payload);
+      const guesses = await recognizeWithDaKanji(payload);
+      const candidates = mergeTwins(guesses, kanji);
       setResult({
         rank: candidates.indexOf(kanji),
         topGuess: candidates[0] ?? null,
