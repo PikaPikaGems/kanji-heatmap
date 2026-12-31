@@ -7,6 +7,7 @@ import {
   shiftDuration,
 } from "@/lib/activity";
 import { cn } from "@/lib/utils";
+import { PeriodHeading } from "./PeriodHeading";
 
 export const DurationNav = ({
   value,
@@ -39,9 +40,9 @@ export const DurationNav = ({
       >
         <ChevronLeft className="size-5" />
       </button>
-      <div className="min-w-[7rem] text-center text-base font-extrabold tabular-nums">
+      <PeriodHeading className="min-w-[7rem]">
         {durationOptionLabel(value)}
-      </div>
+      </PeriodHeading>
       <button
         type="button"
         onClick={() => go(1)}
