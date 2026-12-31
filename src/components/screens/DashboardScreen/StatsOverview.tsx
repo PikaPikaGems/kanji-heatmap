@@ -16,7 +16,6 @@ import {
   ActivityCountsGrid,
   ActivityCountsGridSkeleton,
 } from "./ActivityCountsGrid";
-import { ReviewRatings } from "./ReviewRatings";
 import { DashboardPanel } from "./DashboardPanel";
 import { QueryFallback } from "./QueryFallback";
 import { useLiveOrEmpty } from "./use-live-or-empty";
@@ -59,22 +58,18 @@ const StatsOverviewBody = () => {
   const { cakeDay } = allTime.firstAttempts;
 
   return (
-    <>
-      <ActivityCountsGrid
-        stats={stats}
-        captions={[
-          {
-            Icon: Cake,
-            label: "Cake day",
-            value: cakeDay ? formatCakeDay(cakeDay) : "Not yet",
-          },
-        ]}
-      />
-      <ReviewRatings
-        ratings={allTime.totals.reviews}
-        itemsAdded={{ count: stats.kinds.newKanji.count, period: "all time" }}
-      />
-    </>
+    <ActivityCountsGrid
+      stats={stats}
+      ratings={allTime.totals.reviews}
+      itemsAdded={{ count: stats.kinds.newKanji.count }}
+      captions={[
+        {
+          Icon: Cake,
+          label: "Cake day",
+          value: cakeDay ? formatCakeDay(cakeDay) : "Not yet",
+        },
+      ]}
+    />
   );
 };
 

@@ -5,7 +5,7 @@ import { formatRawCount } from "@/lib/format-count";
 import { FILL_THE_KANJI_SETS } from "@/lib/fill-the-kanji/sets";
 import { setRowCount } from "@/lib/fill-the-kanji/batches";
 import { AllSetBatchStats, rowsSeen } from "@/lib/fill-the-kanji/progress";
-import { OverviewCaption } from "./ActivityStatCard";
+import { OverviewCaption } from "./OverviewCaption";
 
 /**
  * One thin bar per set (phrases seen / phrases in the set), like the

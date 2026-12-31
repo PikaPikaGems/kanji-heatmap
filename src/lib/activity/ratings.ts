@@ -5,7 +5,7 @@ import type {
   ReviewSummary,
 } from "engine-contract";
 import { isDateKeyInRange } from "./dates";
-import type { DateRange } from "./types";
+import type { ActivityKind, ActivityKindFilters, DateRange } from "./types";
 
 /** Ratings in the order bars and lists show them: worst first. */
 export const RATINGS: readonly FsrsRating[] = ["again", "hard", "good", "easy"];
@@ -28,6 +28,13 @@ export const EMPTY_DAY_RATINGS: DayRatings = {
   reading: {},
   secondaryReading: {},
   writing: {},
+};
+
+/** The activity a card type's reviews count as, e.g. in the filters. */
+export const ACTIVITY_KIND_OF_CARD_TYPE: Record<CardType, ActivityKind> = {
+  writing: "writingMastery",
+  reading: "readingMastery",
+  secondaryReading: "readingMastery2",
 };
 
 /** Two rating tallies added together (e.g. every card type = combined). */
@@ -83,4 +90,18 @@ export const ratingsInRange = (
     };
   }
   return total;
+};
+
+/** The ratings with those of card types the activity filters hide left out. */
+export const filterRatings = (
+  ratings: DayRatings,
+  filters: ActivityKindFilters
+): DayRatings => {
+  const shown = (cardType: CardType): ReviewSummary =>
+    filters[ACTIVITY_KIND_OF_CARD_TYPE[cardType]] ? ratings[cardType] : {};
+  return {
+    reading: shown("reading"),
+    secondaryReading: shown("secondaryReading"),
+    writing: shown("writing"),
+  };
 };
