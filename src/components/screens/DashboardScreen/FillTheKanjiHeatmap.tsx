@@ -1,5 +1,8 @@
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { useAllSetBatchStats } from "@/hooks/use-all-set-batch-stats";
+import {
+  useAllSetAttempts,
+  useAllSetBatchStats,
+} from "@/hooks/use-all-set-batch-stats";
 import { fillTheKanjiPageMeta } from "@/lib/pages/practice-pages";
 import {
   AttemptCountShading,
@@ -41,6 +44,9 @@ import { AttemptCountScaleOptions } from "./AttemptCountScaleOptions";
 import { FillTheKanjiSetProgress } from "./FillTheKanjiSetProgress";
 import { defaultCompact } from "./default-compact";
 import { HeatmapLegendRow } from "./HeatmapLegendRow";
+import { isQueryFailed } from "./is-query-failed";
+import { LoadingInPlace } from "./LoadingInPlace";
+import { QueryFallback } from "./QueryFallback";
 import { useLiveOrEmpty } from "./use-live-or-empty";
 
 const CELL_PX = 13;
@@ -54,6 +60,8 @@ const gridWidthPx = (columns: number) =>
 
 const SETTINGS_KEY = "fill-the-kanji-heatmap-settings";
 type HeatmapSettings = { compact: boolean };
+
+const NO_STATS: AllSetBatchStats = new Map();
 
 /** Sums a set's attempt counts across its batches. */
 const totalAttempts = (stats: SetBatchStats) =>
@@ -218,7 +226,8 @@ const GroupTrigger = ({
  * so opening the section doesn't draw every grid at once.
  */
 const FillTheKanjiHeatmapBody = () => {
-  const statsById = useLiveOrEmpty(useAllSetBatchStats(), new Map());
+  const attempts = useAllSetAttempts();
+  const loaded = useLiveOrEmpty(useAllSetBatchStats(), NO_STATS);
   const [settings, setSetting] = useLocalStorage<HeatmapSettings>(
     SETTINGS_KEY,
     { compact: defaultCompact() }
@@ -226,8 +235,10 @@ const FillTheKanjiHeatmapBody = () => {
   const compact = settings.compact === true;
   const [scale] = useAttemptCountScale();
 
-  // Still loading (or the read failed): nothing to draw yet.
-  if (!statsById) return null;
+  if (!loaded && isQueryFailed(attempts)) {
+    return <QueryFallback snapshots={[attempts]} skeleton={null} />;
+  }
+  const statsById = loaded ?? NO_STATS;
 
   // The relative scale compares against the most attempts on any batch across
   // all sets.
@@ -240,7 +251,7 @@ const FillTheKanjiHeatmapBody = () => {
   const attemptShading: AttemptCountShading = { scale, maxCount };
 
   return (
-    <>
+    <LoadingInPlace loading={!loaded}>
       <Accordion
         type="multiple"
         defaultValue={[FILL_THE_KANJI_SET_GROUPS[0].title]}
@@ -287,7 +298,7 @@ const FillTheKanjiHeatmapBody = () => {
       <div className="mt-6">
         <FillTheKanjiSetProgress statsById={statsById} />
       </div>
-    </>
+    </LoadingInPlace>
   );
 };
 
