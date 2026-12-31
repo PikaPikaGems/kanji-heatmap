@@ -5,7 +5,8 @@ import { DrawingPad } from "@/components/dependent/DrawingPad";
 import type { DrawingSubmitPayload, Stroke } from "@/lib/stroke-types";
 import { RecognizingStatus } from "@/components/common/RecognizingStatus";
 import { recognizeWithDaKanji } from "@/components/screens/ListScreen/ControlBar/SearchInput/HandwritingScreen/recognizers";
-import { mergeTwins } from "@/lib/handwriting-twins";
+import { isKnownToDaKanji } from "@/lib/dakanji-adapter";
+import { isKnownWithTwins, mergeTwins } from "@/lib/handwriting-twins";
 import { gradeMessage, type GradeResult } from "@/lib/dakanji-grade";
 import { useFitPadSize } from "@/hooks/use-fit-pad-size";
 import {
@@ -72,7 +73,7 @@ const HintSection = ({ kanji }: { kanji: string }) => {
   );
 };
 
-type GradeStatus = "idle" | "loading" | "success" | "error";
+type GradeStatus = "idle" | "loading" | "success" | "unknown-kanji" | "error";
 
 const GradeStatusCopy = ({
   status,
@@ -95,6 +96,15 @@ const GradeStatusCopy = ({
     return (
       <div className="animate-fade-in">
         すみません 🙇🏽 🙇🏽‍♀️. The grader {`couldn't`} be loaded right now.
+      </div>
+    );
+  }
+
+  if (status === "unknown-kanji") {
+    return (
+      <div className="animate-fade-in">
+        The grader {`doesn't`} know this kanji. Compare your drawing with the
+        hint instead.
       </div>
     );
   }
@@ -149,6 +159,10 @@ const WritingPracticeMode = ({ kanji }: { kanji: string }) => {
     setStatus("loading");
     setResult(null);
     try {
+      if (!isKnownWithTwins(kanji, await isKnownToDaKanji())) {
+        setStatus("unknown-kanji");
+        return;
+      }
       const guesses = await recognizeWithDaKanji(payload);
       const candidates = mergeTwins(guesses, kanji);
       setResult({
