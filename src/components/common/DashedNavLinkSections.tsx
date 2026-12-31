@@ -83,8 +83,8 @@ export const NavSectionLinks = ({
     <div className={cn(listClassName)}>
       {links.filter((item) => !item.quiet).map(renderLink)}
       {quietLinks.length > 0 && (
-        // Each on its own centered row.
-        <div className="flex flex-col items-center gap-2 pt-1">
+        // Each on its own row, its icon in line with the icons in the boxes above.
+        <div className="flex flex-col items-start gap-2 pt-1 pl-3">
           {quietLinks.map(renderLink)}
         </div>
       )}

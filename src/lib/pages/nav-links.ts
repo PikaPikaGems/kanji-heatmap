@@ -53,7 +53,7 @@ export type NavLinkItem = {
   ariaLabel?: string;
   /** In brackets after a `quiet` link's title, e.g. "Edit Bookmarks (50)". */
   count?: number;
-  /** Small underlined text without a box, on its own centered row under the section's other links. */
+  /** Small underlined text without a box, on its own left-aligned row under the section's other links. */
   quiet?: boolean;
   /** A `quiet` link that opens its page with the shared search text cleared. */
   clearsSearchText?: boolean;
