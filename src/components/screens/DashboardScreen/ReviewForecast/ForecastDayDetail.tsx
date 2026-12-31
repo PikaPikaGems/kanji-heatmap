@@ -50,7 +50,7 @@ export const ForecastDayDetail = ({
       )}
       {backlog > 0 && (
         <div className="flex justify-between gap-4 pt-1.5 border-t border-dotted text-muted-foreground">
-          <span>From earlier days</span>
+          <span>Overdue</span>
           <span className="font-bold tabular-nums">
             {formatRawCount(backlog)}
           </span>
