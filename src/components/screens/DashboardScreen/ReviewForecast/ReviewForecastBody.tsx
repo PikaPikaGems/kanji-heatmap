@@ -8,7 +8,6 @@ import { ALL_CARD_TYPES, CARD_TYPE_LABELS } from "@/lib/engine/card-types";
 import { snapshotValue } from "@/lib/engine/store-cache";
 import { useSteadyReviewPile } from "@/lib/engine/use-review-pile";
 import { formatRawCount } from "@/lib/format-count";
-import { ChartSettingsPopover } from "../ChartSettingsPopover";
 import { defaultCompact } from "../default-compact";
 import { HeatmapLegendRow } from "../HeatmapLegendRow";
 import { OverviewCaption, OverviewCaptionSkeleton } from "../OverviewCaption";
@@ -54,26 +53,18 @@ const TYPE_OPTIONS = ALL_CARD_TYPES.map((key) => ({
 
 /** The two charts under their headings, with the numbers between them. */
 const ForecastLayout = ({
-  weekSettings,
   week,
   captions,
   year,
   legend,
 }: {
-  weekSettings: ReactNode;
   week: ReactNode;
   captions: ReactNode;
   year: ReactNode;
   legend: ReactNode;
 }) => (
   <>
-    {/* The cog hangs off the heading, so the heading stays centered. */}
-    <div className="relative mx-auto mb-2 w-fit">
-      <PeriodHeading>Next 7 days</PeriodHeading>
-      <div className="absolute ml-1 -translate-y-1/2 left-full top-1/2">
-        {weekSettings}
-      </div>
-    </div>
+    <PeriodHeading className="mb-2">Next 7 days</PeriodHeading>
     {week}
     <div className="flex flex-wrap justify-center mt-4 gap-x-5 gap-y-2">
       {captions}
@@ -109,18 +100,6 @@ export const ReviewForecastBody = () => {
   const days = upcomingDays(todayKey, 7);
   const range = yearAhead(todayKey);
 
-  const weekSettings = (
-    <ChartSettingsPopover label="Next 7 days settings">
-      <ScaleOptions
-        title="Bar length"
-        options={FORECAST_SCALES}
-        labels={FORECAST_SCALE_LABELS}
-        details={BAR_SCALE_DETAILS}
-        value={bars.scale}
-        onChange={(next) => setBars("scale", next)}
-      />
-    </ChartSettingsPopover>
-  );
   const legend = (
     <HeatmapLegendRow
       name="Review Forecast"
@@ -128,14 +107,27 @@ export const ReviewForecastBody = () => {
       compact={compact}
       onCompactChange={(v) => setHeatmap("compact", v)}
     >
-      <ScaleOptions
-        title="Brightness"
-        options={FORECAST_SCALES}
-        labels={FORECAST_SCALE_LABELS}
-        details={HEATMAP_SCALE_DETAILS}
-        value={scale}
-        onChange={(next) => setHeatmap("scale", next)}
-      />
+      <div className="space-y-3">
+        {" "}
+        <ScaleOptions
+          title="Heatmap brightness"
+          options={FORECAST_SCALES}
+          labels={FORECAST_SCALE_LABELS}
+          details={HEATMAP_SCALE_DETAILS}
+          value={scale}
+          onChange={(next) => setHeatmap("scale", next)}
+        />
+        <div className="pt-3 border-t border-dotted">
+          <ScaleOptions
+            title="7-day bar length"
+            options={FORECAST_SCALES}
+            labels={FORECAST_SCALE_LABELS}
+            details={BAR_SCALE_DETAILS}
+            value={bars.scale}
+            onChange={(next) => setBars("scale", next)}
+          />
+        </div>
+      </div>
     </HeatmapLegendRow>
   );
 
@@ -145,7 +137,6 @@ export const ReviewForecastBody = () => {
         snapshots={[snapshot]}
         skeleton={
           <ForecastLayout
-            weekSettings={weekSettings}
             week={<ForecastWeekRowsSkeleton days={days} />}
             captions={<OverviewCaptionSkeleton />}
             year={<ForecastYearGridSkeleton range={range} compact={compact} />}
@@ -171,7 +162,6 @@ export const ReviewForecastBody = () => {
         className="justify-center mb-6"
       />
       <ForecastLayout
-        weekSettings={weekSettings}
         week={
           <ForecastWeekRows
             days={days}

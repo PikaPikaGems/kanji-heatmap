@@ -97,13 +97,13 @@ export const FORECAST_SCALE_LABELS: Record<ForecastScale, string> = {
 };
 
 export const BAR_SCALE_DETAILS: Record<ForecastScale, string> = {
-  fixed: "Full at 100 reviews, lime above that.",
-  relative: "Compared with the busiest of the 7 days.",
+  fixed: "Full at 100, lime above",
+  relative: "To the busiest of the 7",
 };
 
 export const HEATMAP_SCALE_DETAILS: Record<ForecastScale, string> = {
-  fixed: "Gets brighter at 1, 21 and 61 reviews.",
-  relative: "Compared with your busiest day after today.",
+  fixed: "1–20, 21–60, 61+ reviews",
+  relative: "To the busiest day ahead",
 };
 
 const FIXED_FULL_BAR = 100;
