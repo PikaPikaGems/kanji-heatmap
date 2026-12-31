@@ -53,7 +53,7 @@ export const ForecastWeekRows = ({
               className={`${ROW_CN} text-xs font-extrabold text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
             >
               <span lang="ja" className="w-10 pl-2 shrink-0 whitespace-nowrap">
-                {dayKanji(dateKey, i)}
+                {dayKanji(dateKey, todayKey)}
               </span>
               <Progress
                 aria-hidden

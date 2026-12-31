@@ -3,7 +3,7 @@ import { ALL_CARD_TYPES, CARD_TYPE_LABELS } from "@/lib/engine/card-types";
 import { formatRawCount } from "@/lib/format-count";
 import {
   countsOn,
-  dayName,
+  dayKanji,
   type ReviewForecast,
   reviewsLabel,
   type ShownCardTypes,
@@ -28,8 +28,13 @@ export const ForecastDayDetail = ({
 
   return (
     <div className="space-y-1.5 text-xs">
-      <div className="font-extrabold">{dayName(dateKey, todayKey)}</div>
-      <div className="font-extrabold">{formatActivityDay(dateKey)}</div>
+      <div className="flex items-center justify-center gap-2 font-extrabold">
+        <span lang="ja">{dayKanji(dateKey, todayKey)}</span>
+        <span aria-hidden className="text-muted-foreground">
+          ·
+        </span>
+        <span>{formatActivityDay(dateKey)}</span>
+      </div>
       <div className="text-muted-foreground">
         {reviewsLabel(totalShown(counts, shown))}
       </div>

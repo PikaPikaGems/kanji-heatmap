@@ -174,10 +174,11 @@ export const forecastLeveler = (
 /** Sun→Sat. */
 const WEEKDAY_KANJI = ["日", "月", "火", "水", "木", "金", "土"] as const;
 
-/** A day `offset` days from today: 今日, 明日, then its weekday's kanji. */
-export const dayKanji = (dateKey: string, offset: number): string => {
-  if (offset === 0) return "今日";
-  if (offset === 1) return "明日";
+/** 今日, 明日, then the weekday's kanji. */
+export const dayKanji = (dateKey: string, todayKey: string): string => {
+  if (dateKey === todayKey) return "今日";
+  const tomorrow = addDays(parseLocalDateKey(todayKey), 1);
+  if (dateKey === toLocalDateKey(tomorrow)) return "明日";
   return WEEKDAY_KANJI[parseLocalDateKey(dateKey).getDay()];
 };
 
