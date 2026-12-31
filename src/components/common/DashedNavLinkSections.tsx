@@ -57,7 +57,11 @@ export const NavSectionLinks = ({
       onPointerDown: onItemPointerDown,
     };
     const link = item.quiet ? (
-      <TextNavLink count={item.count} {...shared} />
+      <TextNavLink
+        count={item.count}
+        clearsSearchText={item.clearsSearchText}
+        {...shared}
+      />
     ) : (
       <DashedNavLink
         description={hideDescriptions ? undefined : item.description}
