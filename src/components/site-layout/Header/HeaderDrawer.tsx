@@ -235,7 +235,7 @@ const HeaderDrawer = ({
         <DrawerPrimitive.Portal>
           <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80" />
           <DrawerPrimitive.Content
-            className="fixed top-0 bottom-0 right-0 z-50 border-l-4 border-dashed shadow-lg outline-none w-72 sm:w-80 bg-background"
+            className="fixed top-0 bottom-0 right-0 z-50 border-l-4 border-dashed shadow-lg outline-none w-72 max-w-full sm:w-80 bg-background"
             onCloseAutoFocus={(e) => {
               // Closing for a dialog: leave focus to it (e.g. the login
               // input), instead of handing it back to the menu button.

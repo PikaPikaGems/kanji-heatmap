@@ -55,6 +55,8 @@ export type NavLinkItem = {
   count?: number;
   /** Small underlined text without a box, in one row under the section's other links. */
   quiet?: boolean;
+  /** A `quiet` link that opens its page with the shared search text cleared. */
+  clearsSearchText?: boolean;
 };
 
 /** A group of menu links under an optional small heading. */
@@ -210,7 +212,7 @@ export const headerNavSections: NavLinkSection[] = [
     links: [
       { ...exploreKanjiPageMeta, Icon: SearchIcon },
       { ...dashboardPageMeta, Icon: LayoutDashboard },
-      { ...cumUseGraphPageMeta, Icon: ChartSpline },
+      { ...cumUseGraphPageMeta, Icon: ChartSpline, quiet: true },
     ],
   },
   {
@@ -229,6 +231,7 @@ export const headerNavSections: NavLinkSection[] = [
         ariaLabel: editReviewPilePageMeta.title,
         Icon: Layers,
         quiet: true,
+        clearsSearchText: true,
       },
     ],
   },
