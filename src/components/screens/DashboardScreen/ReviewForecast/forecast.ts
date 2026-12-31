@@ -182,6 +182,16 @@ export const dayKanji = (dateKey: string, todayKey: string): string => {
   return WEEKDAY_KANJI[parseLocalDateKey(dateKey).getDay()];
 };
 
+/** The same in short English: "today", "tom", then "sun", "mon", etc. */
+export const dayShortName = (dateKey: string, todayKey: string): string => {
+  if (dateKey === todayKey) return "today";
+  const tomorrow = addDays(parseLocalDateKey(todayKey), 1);
+  if (dateKey === toLocalDateKey(tomorrow)) return "tom";
+  return parseLocalDateKey(dateKey)
+    .toLocaleDateString("en-US", { weekday: "short" })
+    .toLowerCase();
+};
+
 /** The day in English: "Today" or its weekday, e.g. "Saturday". */
 export const dayName = (dateKey: string, todayKey: string): string =>
   dateKey === todayKey
