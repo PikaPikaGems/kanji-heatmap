@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { DashedNavLink } from "@/components/common/DashedNavLink";
+import { TextNavLink } from "@/components/common/TextNavLink";
 import type { NavLinkItem, NavLinkSection } from "@/lib/pages/nav-links";
 import { cn } from "@/lib/utils";
 
@@ -47,21 +48,22 @@ export const NavSectionLinks = ({
   hideDescriptions,
 }: NavLinkListProps & { links: NavLinkItem[] }) => {
   const renderLink = (item: NavLinkItem) => {
-    const link = (
+    const shared = {
+      href: item.href,
+      title: item.title,
+      "aria-label": item.ariaLabel,
+      Icon: item.Icon,
+      onClick: onItemClick,
+      onPointerDown: onItemPointerDown,
+    };
+    const link = item.quiet ? (
+      <TextNavLink count={item.count} {...shared} />
+    ) : (
       <DashedNavLink
-        href={item.href}
-        title={item.title}
-        count={item.count}
-        aria-label={item.ariaLabel}
-        description={
-          hideDescriptions || item.half ? undefined : item.description
-        }
-        Icon={item.Icon}
-        onClick={onItemClick}
-        onPointerDown={onItemPointerDown}
+        description={hideDescriptions ? undefined : item.description}
         showDot={dotHrefs?.has(item.href)}
-        half={item.half}
         className={itemClassName}
+        {...shared}
       />
     );
 
@@ -71,14 +73,15 @@ export const NavSectionLinks = ({
       </Fragment>
     );
   };
-  const halfLinks = links.filter((item) => item.half);
+  const quietLinks = links.filter((item) => item.quiet);
 
   return (
     <div className={cn(listClassName)}>
-      {links.filter((item) => !item.half).map(renderLink)}
-      {halfLinks.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          {halfLinks.map(renderLink)}
+      {links.filter((item) => !item.quiet).map(renderLink)}
+      {quietLinks.length > 0 && (
+        // Icons line up with the ones in the boxes above.
+        <div className="flex flex-col items-start gap-1 pt-1 pl-3">
+          {quietLinks.map(renderLink)}
         </div>
       )}
     </div>

@@ -51,10 +51,10 @@ export type NavLinkItem = {
   Icon: NavLinkIcon;
   /** The full name when `title` is short, e.g. "Writing" under "Practice". */
   ariaLabel?: string;
-  /** Shown in brackets after the title, e.g. "Edit Bookmarks (50)". */
+  /** In brackets after a `quiet` link's title, e.g. "Edit Bookmarks (50)". */
   count?: number;
-  /** A small title-only link, two to a row under the section's other links. */
-  half?: boolean;
+  /** Small underlined text without a box, under the section's other links. */
+  quiet?: boolean;
 };
 
 /** A group of menu links under an optional small heading. */
@@ -221,8 +221,8 @@ export const headerNavSections: NavLinkSection[] = [
       writingMasteryNavLink,
       readingMasteryNavLink,
       readingMastery2NavLink,
-      { ...editBookmarksPageMeta, Icon: Bookmark, half: true },
-      { ...editReviewPilePageMeta, Icon: Layers, half: true },
+      { ...editBookmarksPageMeta, Icon: Bookmark, quiet: true },
+      { ...editReviewPilePageMeta, Icon: Layers, quiet: true },
     ],
   },
   practiceGamesSection,
