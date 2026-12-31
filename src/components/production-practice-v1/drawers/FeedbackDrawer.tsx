@@ -52,17 +52,16 @@ export const FeedbackDrawer = ({
       ? "No worries — here it is"
       : !gradingEnabled && kind === "correct"
         ? "🎉 That's the one!"
-        : feedbackTitle(
-            kind === "correct" ? "correct" : "incorrect",
-            grade.rank
-          );
+        : feedbackTitle(kind === "correct" ? "correct" : "incorrect", grade);
 
   // Celebrate any correct pick when stroke grading is off.
   const bounce = kind === "correct" && (!gradingEnabled || grade.rank === 0);
 
-  // What the recognizer made of the drawing. "Awesome" has nothing to add.
+  // What the recognizer made of the drawing, unless the title already says it.
+  const band = getGradeBand(grade.rank);
+  const inTitle = kind === "correct" && band !== "not-quite";
   const drawingNote =
-    gradingEnabled && getGradeBand(grade.rank) !== "awesome"
+    gradingEnabled && band !== "awesome" && !inTitle
       ? gradeMessage(item.kanji, grade)
       : null;
 
