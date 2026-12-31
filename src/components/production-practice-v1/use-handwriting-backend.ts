@@ -1,6 +1,15 @@
 import { useRef, useState } from "react";
-import { recognizeDaKanji, warmupDaKanji } from "@/lib/dakanji-adapter";
-import { recognizeKanji, warmupKanjiCanvas } from "@/lib/kanjicanvas-adapter";
+import {
+  isKnownToDaKanji,
+  recognizeDaKanji,
+  warmupDaKanji,
+} from "@/lib/dakanji-adapter";
+import { isKnownWithTwins } from "@/lib/handwriting-twins";
+import {
+  isKnownToKanjiCanvas,
+  recognizeKanji,
+  warmupKanjiCanvas,
+} from "@/lib/kanjicanvas-adapter";
 import type { DrawingSubmitPayload } from "@/lib/stroke-types";
 import { formatModelLoadErrorReport } from "./format-model-load-error";
 import { RECOGNIZE_TOP_K } from "./constants";
@@ -13,17 +22,25 @@ export type LoadPhase =
   | { status: "error-lighter"; errorReport: string | null }
   | { status: "error-none"; errorReport: string | null };
 
-const recognizeWithBackend = (
+/**
+ * The best guesses for a drawing of `kanji`, or null when this recognizer
+ * doesn't know that kanji: it would call every drawing of it wrong. Asking the
+ * recognizer itself keeps this right when its data changes.
+ */
+const recognizeWithBackend = async (
   backend: RecognitionBackend,
-  payload: DrawingSubmitPayload
-): Promise<string[]> => {
+  payload: DrawingSubmitPayload,
+  kanji: string
+): Promise<string[] | null> => {
   if (backend === "dakanji") {
+    if (!isKnownWithTwins(kanji, await isKnownToDaKanji())) return null;
     return recognizeDaKanji(payload, RECOGNIZE_TOP_K);
   }
   if (backend === "kanjicanvas") {
+    if (!isKnownWithTwins(kanji, await isKnownToKanjiCanvas())) return null;
     return recognizeKanji(payload.strokes);
   }
-  return Promise.resolve([]);
+  return [];
 };
 
 /**
@@ -95,8 +112,8 @@ export const useHandwritingBackend = () => {
     loadPhase,
     /** False when no recognizer is available: pick-only scoring. */
     gradingEnabled: activeBackend !== "none",
-    recognize: (payload: DrawingSubmitPayload) =>
-      recognizeWithBackend(activeBackend, payload),
+    recognize: (payload: DrawingSubmitPayload, kanji: string) =>
+      recognizeWithBackend(activeBackend, payload, kanji),
     warmThenCommit,
     chooseBackend,
     reset,

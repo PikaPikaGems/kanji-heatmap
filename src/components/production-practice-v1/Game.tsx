@@ -37,6 +37,7 @@ import {
   PracticeItem,
   ProductionPracticeSettings,
   SessionResult,
+  UngradedReason,
 } from "./types";
 
 const ENTER_OR_SPACE = ["Enter", " "] as const;
@@ -49,8 +50,7 @@ type CardStep =
       type: "select";
       grade: GradeRankInfo;
       candidates: string[];
-      /** True when recognize threw; pick-only for this card. */
-      recognitionSkipped?: boolean;
+      ungraded?: UngradedReason;
     }
   | {
       type: "feedback";
@@ -58,7 +58,7 @@ type CardStep =
       grade: GradeRankInfo;
       /** Mastery game: when the card is due again, "10 months". */
       nextReview?: string;
-      recognitionSkipped?: boolean;
+      ungraded?: UngradedReason;
     };
 
 export const Game = ({
@@ -85,7 +85,11 @@ export const Game = ({
    * instead.
    */
   grading?: MasteryGrading;
-  recognize: (payload: DrawingSubmitPayload) => Promise<string[]>;
+  /** Best guesses first; null when the recognizer doesn't know `kanji`. */
+  recognize: (
+    payload: DrawingSubmitPayload,
+    kanji: string
+  ) => Promise<string[] | null>;
   onProgress: (progress: number) => void;
   onComplete: (results: SessionResult[]) => void;
   onEnd: () => void;
@@ -214,14 +218,14 @@ export const Game = ({
     correct,
     grade,
     rating,
-    recognitionSkipped,
+    ungraded,
   }: {
     kind: "correct" | "incorrect";
     /** Counted correct for the session (and, in mastery, keeps `rating`). */
     correct: boolean;
     grade: GradeRankInfo;
     rating?: PassingRating;
-    recognitionSkipped?: boolean;
+    ungraded?: UngradedReason;
   }) => {
     if (correct) {
       const sound = soundOf(settings);
@@ -240,14 +244,14 @@ export const Game = ({
       kind,
       grade,
       nextReview: grading?.nextReviews[given],
-      recognitionSkipped,
+      ungraded,
     });
   };
 
   const openSelectStep = (
     grade: GradeRankInfo,
     modelGuesses: string[],
-    recognitionSkipped = false
+    ungraded?: UngradedReason
   ) => {
     // Require a kanji_main entry (jlpt) or a place in the similar map.
     // getKanjiInfo also returns radical part-keywords (e.g. 囗 → "closed
@@ -267,7 +271,7 @@ export const Game = ({
       type: "select",
       grade,
       candidates: grid,
-      recognitionSkipped,
+      ungraded,
     });
   };
 
@@ -277,13 +281,17 @@ export const Game = ({
 
     // No handwriting model — skip recognition and go straight to lookalike pick.
     if (!gradingEnabled) {
-      openSelectStep(NO_GRADE, [], false);
+      openSelectStep(NO_GRADE, []);
       return;
     }
 
     setStep({ type: "recognizing" });
     try {
-      const guesses = await recognize(payload);
+      const guesses = await recognize(payload, current.kanji);
+      if (guesses == null) {
+        openSelectStep(NO_GRADE, [], "unknown-kanji");
+        return;
+      }
       const candidates = mergeTwins(guesses, current.kanji);
       const rank = candidates.indexOf(current.kanji);
       const grade = {
@@ -294,7 +302,7 @@ export const Game = ({
       openSelectStep(grade, candidates);
     } catch {
       // Keep the session moving — pick-only for this card, with a quiet notice.
-      openSelectStep(NO_GRADE, [], true);
+      openSelectStep(NO_GRADE, [], "failed");
     }
   };
 
@@ -309,7 +317,7 @@ export const Game = ({
       kind: "incorrect",
       grade: step.grade,
       nextReview: grading?.nextReviews.again,
-      recognitionSkipped: step.recognitionSkipped,
+      ungraded: step.ungraded,
     });
   };
 
@@ -318,8 +326,8 @@ export const Game = ({
     if (step.type !== "select" || selected == null) return;
     const pickedCorrect = selected === current.kanji;
     // With grading: drawing must also land in the model top-10.
-    // Without (session-wide or this card's recognize failure): pick is enough.
-    const gradeThisCard = gradingEnabled && !step.recognitionSkipped;
+    // Without (session-wide, or this card is ungraded): the pick is enough.
+    const gradeThisCard = gradingEnabled && step.ungraded == null;
     showFeedback({
       kind: pickedCorrect ? "correct" : "incorrect",
       correct: gradeThisCard
@@ -327,19 +335,17 @@ export const Game = ({
         : pickedCorrect,
       grade: step.grade,
       rating,
-      recognitionSkipped: step.recognitionSkipped,
+      ungraded: step.ungraded,
     });
   };
 
   const recognizing = step.type === "recognizing";
   const selectOpen = step.type === "select";
   const feedback = step.type === "feedback" ? step : null;
-  const recognitionSkippedOnSelect =
-    step.type === "select" && step.recognitionSkipped === true;
-  // Pick-only UX for this card when recognize failed mid-session.
-  const selectGradingEnabled = gradingEnabled && !recognitionSkippedOnSelect;
-  const feedbackGradingEnabled =
-    gradingEnabled && !(feedback?.recognitionSkipped === true);
+  const ungradedOnSelect = step.type === "select" ? step.ungraded : undefined;
+  // Pick-only UX for a card whose drawing couldn't be graded.
+  const selectGradingEnabled = gradingEnabled && ungradedOnSelect == null;
+  const feedbackGradingEnabled = gradingEnabled && feedback?.ungraded == null;
 
   return (
     <div className="relative flex flex-col w-full h-full overflow-hidden">
@@ -412,7 +418,7 @@ export const Game = ({
         candidates={step.type === "select" ? step.candidates : []}
         selected={selected}
         gradingEnabled={selectGradingEnabled}
-        recognitionSkipped={recognitionSkippedOnSelect}
+        ungraded={ungradedOnSelect}
         rating={
           grading && {
             intervals: grading.intervals,

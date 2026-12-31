@@ -28,7 +28,10 @@ type ProductionPracticePhaseProps = {
   settings: ProductionPracticeSettings;
   randomKanjiPool: string[];
   gradingEnabled: boolean;
-  recognize: (payload: DrawingSubmitPayload) => Promise<string[]>;
+  recognize: (
+    payload: DrawingSubmitPayload,
+    kanji: string
+  ) => Promise<string[] | null>;
   continueWithChosenBackend: (chosen: "kanjicanvas" | "none") => void;
 };
 

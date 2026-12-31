@@ -11,6 +11,15 @@ export const countTwinAs = (char: string, answer: string): string => {
   return group.includes(answer) ? answer : [...group][0]!;
 };
 
+/** Whether `answer`, or a character drawn the same, is one of `known`. */
+export const isKnownWithTwins = (
+  answer: string,
+  isKnown: (char: string) => boolean
+): boolean => {
+  const group = TWIN_GROUPS.find((chars) => chars.includes(answer));
+  return [...(group ?? answer)].some(isKnown);
+};
+
 /** The recognizer's guesses, best first, with twins counted as one. */
 export const mergeTwins = (guesses: string[], answer: string): string[] => [
   ...new Set(guesses.map((guess) => countTwinAs(guess, answer))),
