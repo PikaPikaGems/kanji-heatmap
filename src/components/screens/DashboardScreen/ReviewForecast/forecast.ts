@@ -96,11 +96,14 @@ export const FORECAST_SCALE_LABELS: Record<ForecastScale, string> = {
   relative: "Relative",
 };
 
-export const FORECAST_SCALE_DETAILS: Record<ForecastScale, string> = {
-  fixed:
-    "Bars are full at 100 reviews and turn lime above that. Squares get brighter at 1, 21 and 61.",
-  relative:
-    "Bars compare with the busiest of the 7 days. Squares compare with your busiest day after today.",
+export const BAR_SCALE_DETAILS: Record<ForecastScale, string> = {
+  fixed: "Full at 100 reviews, lime above that.",
+  relative: "Compared with the busiest of the 7 days.",
+};
+
+export const HEATMAP_SCALE_DETAILS: Record<ForecastScale, string> = {
+  fixed: "Gets brighter at 1, 21 and 61 reviews.",
+  relative: "Compared with your busiest day after today.",
 };
 
 const FIXED_FULL_BAR = 100;
@@ -119,7 +122,7 @@ export const forecastBar = (
   };
 };
 
-/** The shades each scale uses, for the legend. */
+/** The shades each heatmap scale uses, for the legend. */
 export const FORECAST_SCALE_LEVELS: Record<
   ForecastScale,
   readonly FreqCategory[]
