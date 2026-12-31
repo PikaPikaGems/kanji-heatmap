@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { LoadingInPlaceContext } from "./loading-in-place-context";
 
 /**
  * A dashboard panel's content, pulsing while its data loads.
@@ -7,7 +8,8 @@ import { cn } from "@/lib/utils";
  * For panels that start closed: they load only once opened, and the accordion
  * measures its content once, as it opens. So draw the real layout with empty
  * data meanwhile. A shorter placeholder (or none) makes the panel slide to
- * that height and then jump.
+ * that height and then jump. Counts inside show "·" until they are known
+ * (`useIsLoadingInPlace`), never a 0.
  */
 export const LoadingInPlace = ({
   loading,
@@ -20,6 +22,8 @@ export const LoadingInPlace = ({
     aria-busy={loading}
     className={cn(loading && "animate-pulse pointer-events-none")}
   >
-    {children}
+    <LoadingInPlaceContext.Provider value={loading}>
+      {children}
+    </LoadingInPlaceContext.Provider>
   </div>
 );

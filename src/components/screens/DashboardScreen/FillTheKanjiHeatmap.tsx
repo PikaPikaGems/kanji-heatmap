@@ -36,6 +36,7 @@ import {
 } from "@/lib/fill-the-kanji/progress";
 import { fillTheKanjiBatchHref } from "@/lib/fill-the-kanji/links";
 import { formatLastAttemptedDay } from "@/lib/fill-the-kanji/format";
+import { cn } from "@/lib/utils";
 import { DashboardPanel } from "./DashboardPanel";
 import { PracticeNowLink } from "./PracticeNowLink";
 import { HeatmapCell } from "./HeatmapGrid";
@@ -46,6 +47,7 @@ import { defaultCompact } from "./default-compact";
 import { HeatmapLegendRow } from "./HeatmapLegendRow";
 import { isQueryFailed } from "./is-query-failed";
 import { LoadingInPlace } from "./LoadingInPlace";
+import { useIsLoadingInPlace } from "./loading-in-place-context";
 import { QueryFallback } from "./QueryFallback";
 import { useLiveOrEmpty } from "./use-live-or-empty";
 
@@ -67,7 +69,10 @@ const NO_STATS: AllSetBatchStats = new Map();
 const totalAttempts = (stats: SetBatchStats) =>
   Object.values(stats).reduce((sum, s) => sum + s.attemptCount, 0);
 
-/** "240 phrases seen · 2% complete · 24 total attempts*" */
+/**
+ * "240 phrases seen · 2% complete · 24 total attempts*". While loading it is
+ * invisible but keeps its space, after the caller's "·".
+ */
 const ProgressSummary = ({
   seen,
   total,
@@ -78,13 +83,13 @@ const ProgressSummary = ({
   total: number;
   attempts: number;
 }) => (
-  <>
+  <span className={cn(useIsLoadingInPlace() && "invisible")}>
     <span className="font-bold text-green-500">{seen.toLocaleString()}</span>{" "}
     phrases seen ·{" "}
     <span className="font-bold">{formatPercentComplete(seen, total)}</span>{" "}
     complete · <span className="font-bold">{attempts.toLocaleString()}</span>{" "}
     total {attempts === 1 ? "attempt" : "attempts"}*
-  </>
+  </span>
 );
 
 const BatchDetail = ({
@@ -202,6 +207,7 @@ const GroupTrigger = ({
   setIds: FillTheKanjiSetId[];
   statsById: AllSetBatchStats;
 }) => {
+  const loading = useIsLoadingInPlace();
   const seen = setIds.reduce(
     (sum, id) => sum + rowsSeen(id, statsById.get(id) ?? {}),
     0
@@ -215,6 +221,7 @@ const GroupTrigger = ({
     <span className="flex flex-col">
       <span className="text-sm font-semibold">{title}</span>
       <span className="text-xs font-normal text-muted-foreground tabular-nums">
+        {loading && "·"}
         <ProgressSummary seen={seen} total={total} attempts={attempts} />
       </span>
     </span>
