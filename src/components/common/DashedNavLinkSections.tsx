@@ -83,10 +83,18 @@ export const NavSectionLinks = ({
     <div className={cn(listClassName)}>
       {links.filter((item) => !item.quiet).map(renderLink)}
       {quietLinks.length > 0 && (
-        // One row; a link wider than half of it takes the room it needs, and a
-        // link on its own is centered.
-        <div className="grid grid-flow-col auto-cols-[1fr] justify-items-center pt-1">
-          {quietLinks.map(renderLink)}
+        // One centered row: "Edit Bookmarks (5) · Edit Pile (12)".
+        <div className="flex items-center justify-center gap-1 pt-1">
+          {quietLinks.map((item, index) => (
+            <Fragment key={item.title}>
+              {index > 0 && (
+                <span aria-hidden className="text-xs font-bold">
+                  ·
+                </span>
+              )}
+              {renderLink(item)}
+            </Fragment>
+          ))}
         </div>
       )}
     </div>
