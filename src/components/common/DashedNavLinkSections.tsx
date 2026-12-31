@@ -79,8 +79,8 @@ export const NavSectionLinks = ({
     <div className={cn(listClassName)}>
       {links.filter((item) => !item.quiet).map(renderLink)}
       {quietLinks.length > 0 && (
-        // Icons line up with the ones in the boxes above.
-        <div className="flex flex-col items-start gap-1 pt-1 pl-3">
+        // One row; a link wider than half of it takes the room it needs.
+        <div className="grid grid-cols-[1fr_1fr] justify-items-center pt-1">
           {quietLinks.map(renderLink)}
         </div>
       )}
