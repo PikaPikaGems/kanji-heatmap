@@ -8,7 +8,7 @@ import { formatRawCount } from "@/lib/format-count";
 export type OverviewCaptionProps = {
   Icon: LucideIcon;
   label: string;
-  value: string;
+  value: ReactNode;
   /** Muted text after the value, e.g. the period it covers. */
   note?: string;
   /** What the number means, behind an ⓘ after the value. */

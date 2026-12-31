@@ -37,6 +37,7 @@ import {
 import { fillTheKanjiBatchHref } from "@/lib/fill-the-kanji/links";
 import { formatLastAttemptedDay } from "@/lib/fill-the-kanji/format";
 import { cn } from "@/lib/utils";
+import { CountSkeleton } from "./CountSkeleton";
 import { DashboardPanel } from "./DashboardPanel";
 import { PracticeNowLink } from "./PracticeNowLink";
 import { HeatmapCell } from "./HeatmapGrid";
@@ -70,8 +71,8 @@ const totalAttempts = (stats: SetBatchStats) =>
   Object.values(stats).reduce((sum, s) => sum + s.attemptCount, 0);
 
 /**
- * "240 phrases seen · 2% complete · 24 total attempts*". While loading it is
- * invisible but keeps its space, after the caller's "·".
+ * "240 phrases seen · 2% complete · 24 total attempts*". While loading, a
+ * pill; the text stays, invisible, so the line keeps its height.
  */
 const ProgressSummary = ({
   seen,
@@ -82,15 +83,21 @@ const ProgressSummary = ({
   /** Phrases in the set (or group). */
   total: number;
   attempts: number;
-}) => (
-  <span className={cn(useIsLoadingInPlace() && "invisible")}>
-    <span className="font-bold text-green-500">{seen.toLocaleString()}</span>{" "}
-    phrases seen ·{" "}
-    <span className="font-bold">{formatPercentComplete(seen, total)}</span>{" "}
-    complete · <span className="font-bold">{attempts.toLocaleString()}</span>{" "}
-    total {attempts === 1 ? "attempt" : "attempts"}*
-  </span>
-);
+}) => {
+  const loading = useIsLoadingInPlace();
+  return (
+    <span className={cn(loading && "relative invisible")}>
+      {loading && (
+        <CountSkeleton className="visible absolute left-0 top-1 w-44" />
+      )}
+      <span className="font-bold text-green-500">{seen.toLocaleString()}</span>{" "}
+      phrases seen ·{" "}
+      <span className="font-bold">{formatPercentComplete(seen, total)}</span>{" "}
+      complete · <span className="font-bold">{attempts.toLocaleString()}</span>{" "}
+      total {attempts === 1 ? "attempt" : "attempts"}*
+    </span>
+  );
+};
 
 const BatchDetail = ({
   setId,
@@ -144,6 +151,7 @@ const SetHeatmapGrid = ({
   compact: boolean;
   attemptShading: AttemptCountShading;
 }) => {
+  const loading = useIsLoadingInPlace();
   const total = batchCount(setId);
   const label = FILL_THE_KANJI_SETS.find((s) => s.id === setId)?.label;
 
@@ -151,7 +159,12 @@ const SetHeatmapGrid = ({
     <div className="w-full">
       <p className="mb-2 text-xs font-bold text-left">
         {label}{" "}
-        <span className="font-normal text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            "font-normal text-muted-foreground tabular-nums",
+            loading && "invisible"
+          )}
+        >
           ·{" "}
           <ProgressSummary
             seen={rowsSeen(setId, stats)}
@@ -207,7 +220,6 @@ const GroupTrigger = ({
   setIds: FillTheKanjiSetId[];
   statsById: AllSetBatchStats;
 }) => {
-  const loading = useIsLoadingInPlace();
   const seen = setIds.reduce(
     (sum, id) => sum + rowsSeen(id, statsById.get(id) ?? {}),
     0
@@ -221,7 +233,6 @@ const GroupTrigger = ({
     <span className="flex flex-col">
       <span className="text-sm font-semibold">{title}</span>
       <span className="text-xs font-normal text-muted-foreground tabular-nums">
-        {loading && "·"}
         <ProgressSummary seen={seen} total={total} attempts={attempts} />
       </span>
     </span>

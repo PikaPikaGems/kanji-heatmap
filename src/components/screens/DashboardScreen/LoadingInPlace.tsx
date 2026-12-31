@@ -8,8 +8,8 @@ import { LoadingInPlaceContext } from "./loading-in-place-context";
  * For panels that start closed: they load only once opened, and the accordion
  * measures its content once, as it opens. So draw the real layout with empty
  * data meanwhile. A shorter placeholder (or none) makes the panel slide to
- * that height and then jump. Counts inside show "·" until they are known
- * (`useIsLoadingInPlace`), never a 0.
+ * that height and then jump. Counts inside are a CountSkeleton until they are
+ * known (`useIsLoadingInPlace`), never a 0.
  */
 export const LoadingInPlace = ({
   loading,
