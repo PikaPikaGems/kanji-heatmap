@@ -12,7 +12,8 @@ import {
 import { formatCompactCount, formatRawCount } from "@/lib/format-count";
 import { GAME_ICONS } from "@/lib/pages/nav-links";
 import { cn } from "@/lib/utils";
-import { StatValue } from "./ActivityStatCard";
+import { cnPanelHeader } from "./panel-header";
+import { StatValue } from "./StatValue";
 
 const ROUNDS = { unit: "rounds", unitSingular: "round" };
 
@@ -76,14 +77,14 @@ const Count = ({ value }: { value: number }) => (
 /** The table's frame and header; the rows come as children. */
 const TableShell = ({ children }: { children: ReactNode }) => (
   <div className="h-full px-3 py-1.5 border rounded-xl border-foreground/5 bg-muted/10">
-    <table className="w-full h-full text-xs">
+    <table className="w-full h-full text-xs border-separate border-spacing-0">
       <thead>
-        <tr className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground border-b border-foreground/5">
-          <th className="py-1.5 font-bold text-left" colSpan={2}>
+        <tr>
+          <th className={cn(cnPanelHeader, "text-left")} colSpan={2}>
             Practice Games
           </th>
-          <th className="w-12 py-1.5 font-bold text-right">Days</th>
-          <th className="w-24 py-1.5 font-bold text-right">Played</th>
+          <th className={cn(cnPanelHeader, "w-12 text-right")}>Days</th>
+          <th className={cn(cnPanelHeader, "w-24 text-right")}>Played</th>
         </tr>
       </thead>
       <tbody>{children}</tbody>

@@ -1,15 +1,14 @@
 import {
   ActivityByDay,
   ActivityKindFilters,
-  ActivityStats,
   buildCalendarWeeks,
   buildMonthHalfColumns,
   DateRange,
   durationOptionLabel,
+  filterRatings,
   getDurationRange,
   maxDayTotalInRange,
   monthLabelsForWeeks,
-  type DayRatings,
   ratingsInRange,
   type RatingsByDay,
   summarizeActivityInRange,
@@ -32,7 +31,6 @@ import { DashboardPanel } from "./DashboardPanel";
 import { isQueryFailed } from "./is-query-failed";
 import { QueryFallback } from "./QueryFallback";
 import { useLiveOrEmpty } from "./use-live-or-empty";
-import { ReviewRatings } from "./ReviewRatings";
 
 const ActivityHeatmapGrid = ({
   vertical,
@@ -75,35 +73,6 @@ const ActivityHeatmapGrid = ({
   );
 };
 
-/**
- * The period's cards, its captions and its review ratings. Kanji added
- * follows its activity filter; the ratings always show every row.
- */
-const PeriodSummary = ({
-  stats,
-  ratings,
-  filters,
-  periodLabel,
-}: {
-  stats: ActivityStats;
-  ratings: DayRatings;
-  filters: ActivityKindFilters;
-  /** e.g. "last 365 days" or "2025", after Items added. */
-  periodLabel: string;
-}) => (
-  <>
-    <ActivityCountsGrid stats={stats} />
-    <ReviewRatings
-      ratings={ratings}
-      itemsAdded={
-        filters.newKanji
-          ? { count: stats.kinds.newKanji.count, period: periodLabel }
-          : undefined
-      }
-    />
-  </>
-);
-
 const ActivityCalendarHeatmapBody = () => {
   const [{ duration, filters, vertical }, setSetting] =
     useActivityHeatmapSettings();
@@ -113,6 +82,7 @@ const ActivityCalendarHeatmapBody = () => {
   const summaries = useLiveOrEmpty(snapshotValue(snapshot), []);
   const byDay = summaries ? toActivityByDay(summaries) : null;
   const ratingsByDay = summaries ? toRatingsByDay(summaries) : null;
+  const stats = byDay && summarizeActivityInRange(byDay, range, filters);
 
   return (
     <div key={vertical ? "compact" : "wide"} className="animate-fade-in">
@@ -164,12 +134,21 @@ const ActivityCalendarHeatmapBody = () => {
           <p className="mb-3 text-xs tracking-wide text-center text-muted-foreground">
             In this period
           </p>
-          {byDay && ratingsByDay ? (
-            <PeriodSummary
-              stats={summarizeActivityInRange(byDay, range, filters)}
-              ratings={ratingsInRange(ratingsByDay, range)}
-              filters={filters}
-              periodLabel={durationOptionLabel(duration).toLowerCase()}
+          {stats && ratingsByDay ? (
+            <ActivityCountsGrid
+              stats={stats}
+              ratings={filterRatings(
+                ratingsInRange(ratingsByDay, range),
+                filters
+              )}
+              itemsAdded={
+                filters.newKanji
+                  ? {
+                      count: stats.kinds.newKanji.count,
+                      period: durationOptionLabel(duration).toLowerCase(),
+                    }
+                  : undefined
+              }
             />
           ) : (
             <ActivityCountsGridSkeleton />
