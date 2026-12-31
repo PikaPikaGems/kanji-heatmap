@@ -10,11 +10,14 @@ export const FieldLabel = ({
   label,
   definition,
   title = label,
+  heading = title,
 }: {
   /** "" for only the ⓘ, after a title that already names the field. */
   label: string;
-  /** The definition's heading. */
+  /** What it is about, for screen readers and as the definition's heading. */
   title?: string;
+  /** Another heading for the definition. */
+  heading?: string;
   definition: ReactNode;
 }) => (
   <GenericPopover
@@ -32,7 +35,7 @@ export const FieldLabel = ({
     }
     content={
       <div className="px-4 py-3 text-xs text-left w-60">
-        <p className="mb-1 font-bold">{title}</p>
+        <p className="mb-1 font-bold">{heading}</p>
         {typeof definition === "string" ? <p>{definition}</p> : definition}
       </div>
     }

@@ -15,6 +15,7 @@ import {
 } from "@/lib/engine/card-types";
 import {
   isCardStarted,
+  MASTERED_LEVEL,
   MASTERY_LEVEL_LABELS,
   masteryProgress,
 } from "@/lib/engine/mastery-metrics";
@@ -25,14 +26,20 @@ import {
   ForgettingCurveChart,
 } from "./ForgettingCurveChart";
 import { getForgettingCurve } from "./forgetting-curve";
-import { PROGRESS_FIELDS } from "./progress-fields";
-import { CardTypeIcon, FieldLabel, FieldValue } from "./ProgressFieldParts";
+import {
+  AGE_FIELD,
+  DIFFICULTY_DEFINITION,
+  PROGRESS_FIELDS,
+} from "./progress-fields";
+import { CardTypeIcon, FieldLabel } from "./ProgressFieldParts";
 import type { ProgressTableWords } from "./ProgressTable";
 import { RatingsLegend } from "./RatingCounts";
+import { MasteryGuide, MemoryGuide, TrackRecordGuide } from "./SectionGuides";
 
 const LevelEstimate = lazy(() => import("./LevelEstimate"));
 
-type FieldId = keyof typeof PROGRESS_FIELDS;
+const PANEL_FIELDS = { ...PROGRESS_FIELDS, age: AGE_FIELD };
+type FieldId = keyof typeof PANEL_FIELDS;
 
 /** `card` is null when there is none yet, as in the table. */
 type CardAtTime = { card: CardProgress | null; now: number };
@@ -42,28 +49,30 @@ const hasReviews = (card: CardProgress | null): card is CardProgress =>
 
 /** A detail: the field's name, then its value at the right edge. */
 const DetailRow = ({ field, card, now }: CardAtTime & { field: FieldId }) => {
-  const { label, definition, cell } = PROGRESS_FIELDS[field];
+  const { label, cell } = PANEL_FIELDS[field];
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-2 py-0.5">
-      <FieldLabel label={label} definition={definition} />
+    <div className="flex flex-wrap items-center justify-between py-0.5 text-xs gap-x-2">
+      <span className="text-muted-foreground">{label}</span>
       <span
         className={cn(
-          "ml-auto text-xs tabular-nums",
-          hasReviews(card) ? "font-bold" : "text-muted-foreground"
+          "ml-auto tabular-nums",
+          !hasReviews(card) && "text-muted-foreground"
         )}
       >
-        <FieldValue cell={cell(card, now)} />
+        {cell(card, now).text}
       </span>
     </div>
   );
 };
 
 /**
- * One kind of data in a panel: a small quiet title and, on the same row at the
- * right edge like the details below it, the section's one big value.
+ * One kind of data in a panel: its title, whose ⓘ explains everything in the
+ * section, and at the right edge the section's one big value.
  */
 const PanelSection = ({
   title,
+  guide,
+  guideTitle,
   field,
   named,
   card,
@@ -71,33 +80,42 @@ const PanelSection = ({
   children,
 }: CardAtTime & {
   title: string;
+  /** What the title's ⓘ opens. */
+  guide: ReactNode;
+  /** The guide's heading, when it isn't the section's title. */
+  guideTitle?: string;
   /** The field of the big value. */
   field: FieldId;
   /** Names the value, for a title that doesn't say what it is. */
   named?: boolean;
   children: ReactNode;
 }) => {
-  const { label, definition, cell } = PROGRESS_FIELDS[field];
+  const { label, cell } = PANEL_FIELDS[field];
   return (
-    <section className="px-3 py-2.5 border-t border-dotted first-of-type:border-t-0 border-foreground/20">
-      <div className="flex flex-wrap items-center justify-between gap-x-1">
-        <h5 className="text-[11px] font-bold tracking-wide uppercase whitespace-nowrap text-muted-foreground">
+    <section className="px-3.5 py-4 border-t first-of-type:border-t-0 border-foreground/10">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-1">
+        <h5 className="text-[13px] font-bold whitespace-nowrap">
           {title}
-          {!named && (
-            <span className="ml-1 font-normal tracking-normal normal-case">
-              <FieldLabel label="" title={title} definition={definition} />
-            </span>
-          )}
+          <span className="ml-0.5 font-normal">
+            <FieldLabel
+              label=""
+              title={title}
+              heading={guideTitle}
+              definition={guide}
+            />
+          </span>
         </h5>
-        <div className="flex items-center gap-1 ml-auto whitespace-nowrap">
-          {named && <FieldLabel label={label} definition={definition} />}
+        <div className="flex items-baseline gap-1.5 ml-auto whitespace-nowrap">
+          {named && (
+            <span className="text-xs text-muted-foreground">{label}</span>
+          )}
           <span
             className={cn(
               "text-base leading-snug tabular-nums",
               hasReviews(card) ? "font-bold" : "text-muted-foreground"
             )}
           >
-            <FieldValue cell={cell(card, now)} />
+            {cell(card, now).text}
           </span>
         </div>
       </div>
@@ -133,7 +151,7 @@ const LevelProgress = ({ card, now }: CardAtTime) => {
       <>
         <LevelBar level={-1} share={0} />
         <p className="mb-1.5 text-xs">
-          <b>Let&apos;s go!</b> 1 review to {MASTERY_LEVEL_LABELS[0]} 🌱
+          1 review to {MASTERY_LEVEL_LABELS[0]} 🌱
         </p>
       </>
     );
@@ -142,8 +160,14 @@ const LevelProgress = ({ card, now }: CardAtTime) => {
   return (
     <>
       <LevelBar level={level} share={share} />
-      {/* Two lines tall from the start, so nothing moves once it loads. */}
-      <div className="mb-1.5 min-h-8 text-xs text-pretty">
+      {/* As tall as its text from the start, so nothing moves once it loads:
+          two lines while Mastered isn't the next level yet. */}
+      <div
+        className={cn(
+          "mb-1.5 text-xs text-pretty",
+          level + 1 < MASTERED_LEVEL ? "min-h-8" : "min-h-4"
+        )}
+      >
         <ErrorBoundary fallback={<span />}>
           <Suspense fallback={null}>
             <LevelEstimate card={card} now={now} />
@@ -199,7 +223,7 @@ const CardPanel = ({
     <article className="grid grid-rows-subgrid row-span-5 text-left border-l first:border-l-0 snap-start border-foreground/15">
       <header
         className={cn(
-          "flex items-center justify-between gap-2 px-3 py-2",
+          "flex items-center justify-between gap-2 px-3.5 py-2",
           hasReviews(card)
             ? "text-white background-theme-color-with-opacity-100"
             : "bg-muted"
@@ -212,27 +236,51 @@ const CardPanel = ({
         <span className="text-2xl truncate kanji-font">{word}</span>
       </header>
 
-      <PanelSection title="Mastery" field="mastery" {...at}>
+      <PanelSection
+        title="Mastery"
+        guide={<MasteryGuide />}
+        field="mastery"
+        {...at}
+      >
         <LevelProgress {...at} />
+        <DetailRow field="age" {...at} />
         <DetailRow field="state" {...at} />
       </PanelSection>
 
-      <PanelSection title="Memory" field="recall" named {...at}>
+      <PanelSection
+        title="Memory"
+        field="recall"
+        named
+        guideTitle="How to read this graph"
+        guide={<MemoryGuide />}
+        {...at}
+      >
         {curve ? (
           <ForgettingCurveChart curve={curve} />
         ) : (
           <EmptyForgettingCurve />
         )}
-        <DetailRow field="lastReviewed" {...at} />
         <DetailRow field="next" {...at} />
+        <DetailRow field="lastReviewed" {...at} />
         <DetailRow field="stability" {...at} />
       </PanelSection>
 
-      <PanelSection title="Difficulty" field="difficulty" {...at}>
+      <PanelSection
+        title="Difficulty"
+        guide={DIFFICULTY_DEFINITION}
+        field="difficulty"
+        {...at}
+      >
         <DifficultyScale card={card} />
       </PanelSection>
 
-      <PanelSection title="Track record" field="accuracy" named {...at}>
+      <PanelSection
+        title="Track record"
+        guide={<TrackRecordGuide />}
+        field="accuracy"
+        named
+        {...at}
+      >
         <div className="my-2" aria-hidden>
           <RatingsBar ratings={card?.ratingsSummary ?? {}} />
         </div>

@@ -10,6 +10,7 @@ import {
 import {
   difficultyBand,
   isCardStarted,
+  levelDays,
   MASTERY_LEVEL_LABELS,
   masteryLevel,
   type MasteryMetric,
@@ -30,6 +31,9 @@ const formatDate = (timestamp: string) =>
     day: "numeric",
     year: "numeric",
   });
+
+export const countDays = (days: number) =>
+  `${days.toLocaleString()} ${days === 1 ? "day" : "days"}`;
 
 const correctCount = (card: CardProgress) => {
   const ratings = card.ratingsSummary ?? {};
@@ -98,6 +102,10 @@ const masteryCell = (card: CardProgress | null, now: number): ProgressCell => {
   };
 };
 
+/** Without what the square means: the panels don't show one. */
+export const DIFFICULTY_DEFINITION =
+  "How hard it is for you, from 1 (easy) to 10 (hard). Forgetting raises it; easy answers lower it.";
+
 /** Every field of a card, in the table's order (design doc 5.4). */
 export const PROGRESS_FIELDS = {
   next: valueField(
@@ -128,7 +136,7 @@ export const PROGRESS_FIELDS = {
   ),
   difficulty: studiedField(
     "Difficulty",
-    "How hard it is for you, from 1 (easy) to 10 (hard). Forgetting raises it; easy answers lower it. A brighter square means easier.",
+    `${DIFFICULTY_DEFINITION} A brighter square means easier.`,
     (card) => `${card.difficulty.toFixed(1)} / 10`,
     { measure: "difficulty", of: (card) => difficultyBand(card.difficulty) }
   ),
@@ -198,3 +206,13 @@ export const PROGRESS_FIELDS = {
     (card) => `${Math.round(card.retrievability * 100)}%`
   ),
 } satisfies Record<string, ProgressField>;
+
+/** How old a card is. Only the panels show it, not the table. */
+export const AGE_FIELD = studiedField(
+  "Age",
+  "How long ago you first reviewed it.",
+  (card, now) => {
+    const { ageDays } = levelDays(card, now);
+    return ageDays < 1 ? "Under 1 day" : countDays(Math.floor(ageDays));
+  }
+);
