@@ -59,7 +59,7 @@ export const FeedbackDrawer = ({
 
   // What the recognizer made of the drawing, unless the title already says it.
   const band = getGradeBand(grade.rank);
-  const inTitle = kind === "correct" && band !== "not-quite";
+  const inTitle = (kind === "correct") === (band !== "not-quite");
   const drawingNote =
     gradingEnabled && band !== "awesome" && !inTitle
       ? gradeMessage(item.kanji, grade)

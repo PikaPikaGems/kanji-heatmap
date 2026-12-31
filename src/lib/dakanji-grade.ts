@@ -60,10 +60,12 @@ export const feedbackTitle = (
   variant: "correct" | "incorrect",
   { rank, topGuess }: GradeResult
 ): string => {
-  if (variant === "incorrect") {
-    return "Not quite — here is the correct kanji";
-  }
   const band = getGradeBand(rank);
+  if (variant === "incorrect") {
+    return band === "not-quite" && topGuess
+      ? `🙈 Not quite · Looks more like ${topGuess}`
+      : "Not quite — here is the correct kanji";
+  }
   if (band === "awesome") {
     return "🎯 Awesome!";
   }
