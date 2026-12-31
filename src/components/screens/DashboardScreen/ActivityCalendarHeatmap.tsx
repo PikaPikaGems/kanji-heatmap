@@ -1,14 +1,11 @@
 import {
   ActivityByDay,
   ActivityKindFilters,
-  buildCalendarWeeks,
-  buildMonthHalfColumns,
   DateRange,
   durationOptionLabel,
   filterRatings,
   getDurationRange,
   maxDayTotalInRange,
-  monthLabelsForWeeks,
   ratingsInRange,
   type RatingsByDay,
   summarizeActivityInRange,
@@ -51,7 +48,7 @@ const ActivityHeatmapGrid = ({
   if (vertical) {
     return (
       <VerticalCalendarGrid
-        columns={buildMonthHalfColumns(range)}
+        range={range}
         byDay={byDay}
         ratingsByDay={ratingsByDay}
         filters={filters}
@@ -60,11 +57,9 @@ const ActivityHeatmapGrid = ({
     );
   }
 
-  const weeks = buildCalendarWeeks(range);
   return (
     <CalendarGrid
-      weeks={weeks}
-      monthLabels={monthLabelsForWeeks(weeks, "japanese-numbers")}
+      range={range}
       byDay={byDay}
       ratingsByDay={ratingsByDay}
       filters={filters}

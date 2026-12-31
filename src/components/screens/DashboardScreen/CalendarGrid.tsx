@@ -3,6 +3,7 @@ import {
   ALL_ACTIVITY_KINDS,
   ActivityByDay,
   ActivityKindFilters,
+  type DateRange,
   dayTotalForFilters,
   formatActivityDay,
   getActivityLevel,
@@ -14,16 +15,16 @@ import {
   totalRatings,
 } from "@/lib/activity";
 import { RatingsBar, RatingsLine } from "./ReviewRatings";
-import { HeatmapCell, HeatmapGrid } from "./HeatmapGrid";
+import {
+  CALENDAR_CELL_PX,
+  CalendarWeeksGrid,
+  LoadingDayCell,
+} from "./CalendarWeeksGrid";
+import { HeatmapCell } from "./HeatmapGrid";
 import { heatmapFillCn } from "./heatmap-fill";
 
-/** Sun→Sat; only Mon / Wed / Fri labeled (Cursor/GitHub-style). */
-const DAY_LABELS = ["", "月", "", "水", "", "金", ""] as const;
-
-const CELL_PX = 12;
-
 type CellProps = {
-  dateKey: string | null;
+  dateKey: string;
   /** null while the activity is still loading: pulsing placeholder squares. */
   byDay: ActivityByDay | null;
   ratingsByDay: RatingsByDay | null;
@@ -92,18 +93,7 @@ export const CalendarDayCell = ({
   maxN,
   todayKey,
 }: CellProps) => {
-  if (dateKey == null) {
-    return <div aria-hidden style={{ width: CELL_PX, height: CELL_PX }} />;
-  }
-  if (byDay == null || ratingsByDay == null) {
-    return (
-      <div
-        aria-hidden
-        className="rounded-[2px] bg-muted animate-pulse"
-        style={{ width: CELL_PX, height: CELL_PX }}
-      />
-    );
-  }
+  if (byDay == null || ratingsByDay == null) return <LoadingDayCell />;
 
   const isToday = dateKey === todayKey;
   const n = dayTotalForFilters(getDayCounts(byDay, dateKey), filters);
@@ -115,7 +105,7 @@ export const CalendarDayCell = ({
 
   return (
     <HeatmapCell
-      cellPx={CELL_PX}
+      cellPx={CALENDAR_CELL_PX}
       fillCn={heatmapFillCn(level, isToday)}
       label={label}
       detail={
@@ -131,48 +121,35 @@ export const CalendarDayCell = ({
   );
 };
 
-/**
- * Fixed-size contribution grid (GitHub/Cursor-style).
- * Cells never shrink; narrow viewports get overflow-x scroll.
- */
+/** The wide activity calendar: a column per week. */
 export const CalendarGrid = ({
-  weeks,
-  monthLabels,
+  range,
   byDay,
   ratingsByDay,
   filters,
   maxN,
 }: {
-  weeks: (string | null)[][];
-  monthLabels: { weekIndex: number; label: string }[];
+  range: DateRange;
   byDay: ActivityByDay | null;
   ratingsByDay: RatingsByDay | null;
   filters: ActivityKindFilters;
   maxN: number;
 }) => {
-  const labelByWeek = new Map(monthLabels.map((m) => [m.weekIndex, m.label]));
   const todayKey = toLocalDateKey();
 
   return (
-    <HeatmapGrid
-      cellPx={CELL_PX}
-      rowCount={7}
-      topLabels={weeks.map((_, weekIndex) => labelByWeek.get(weekIndex) ?? "")}
-      leftLabels={[...DAY_LABELS]}
-    >
-      {weeks.map((week, weekIndex) =>
-        week.map((dateKey, dayIndex) => (
-          <CalendarDayCell
-            key={`${weekIndex}-${dayIndex}`}
-            dateKey={dateKey}
-            byDay={byDay}
-            ratingsByDay={ratingsByDay}
-            filters={filters}
-            maxN={maxN}
-            todayKey={todayKey}
-          />
-        ))
+    <CalendarWeeksGrid
+      range={range}
+      renderDay={(dateKey) => (
+        <CalendarDayCell
+          dateKey={dateKey}
+          byDay={byDay}
+          ratingsByDay={ratingsByDay}
+          filters={filters}
+          maxN={maxN}
+          todayKey={todayKey}
+        />
       )}
-    </HeatmapGrid>
+    />
   );
 };
