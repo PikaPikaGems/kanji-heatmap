@@ -19,6 +19,11 @@ type DashedNavLinkProps = {
   className?: string;
   /** Shows the due dot right after the title. */
   showDot?: boolean;
+  /**
+   * Half a row wide: smaller text, with the icon in its first line, so
+   * "Bookmarks (2426)" has the whole second line.
+   */
+  half?: boolean;
   /** The full name when the title is short, e.g. "Practice" in a grid. */
   "aria-label"?: string;
 };
@@ -38,6 +43,7 @@ export const DashedNavLink = forwardRef<HTMLAnchorElement, DashedNavLinkProps>(
       onPointerDown,
       className,
       showDot,
+      half,
       ...rest
     },
     ref
@@ -52,12 +58,25 @@ export const DashedNavLink = forwardRef<HTMLAnchorElement, DashedNavLinkProps>(
         onPointerDown={onPointerDown}
         className={cn(
           "block p-3 transition-colors border border-dashed rounded-lg hover:bg-accent",
+          half && "flex items-center px-2 py-2.5",
           className
         )}
         {...rest}
       >
-        <div className="flex text-sm font-semibold text-left">
-          {Icon && <Icon className="mt-0.5 mr-2 size-4 shrink-0" />}
+        <div
+          className={cn(
+            "text-sm font-semibold text-left",
+            half ? "text-xs" : "flex"
+          )}
+        >
+          {Icon && (
+            <Icon
+              className={cn(
+                "mr-2 size-4 shrink-0 mt-0.5",
+                half && "inline mr-1.5 mt-0 align-text-bottom"
+              )}
+            />
+          )}
           {/* The dot stays glued to the title's last word when it wraps,
               centered on the text's height. */}
           <span>

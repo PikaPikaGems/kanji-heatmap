@@ -153,11 +153,11 @@ const HeaderDrawerContent = ({
         </div>
       </div>
 
-      <div className="flex flex-col items-center w-full gap-2 pt-2 mt-6 mb-12 border-t border-dashed">
+      <div className="flex flex-col items-center w-full gap-2 pt-4 mt-4 mb-12 border-t border-dashed">
         {/* Without accounts there is no account card to hold these tools. */}
         {noAccounts && (
           <div
-            className="flex items-center justify-center gap-3 pt-3 pb-1"
+            className="flex items-center justify-center gap-3 pb-1"
             onPointerDown={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-1.5">

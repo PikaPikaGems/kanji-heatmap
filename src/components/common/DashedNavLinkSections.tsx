@@ -45,32 +45,45 @@ export const NavSectionLinks = ({
   dotHrefs,
   wrapItem,
   hideDescriptions,
-}: NavLinkListProps & { links: NavLinkItem[] }) => (
-  <div className={cn(listClassName)}>
-    {links.map((item) => {
-      const link = (
-        <DashedNavLink
-          href={item.href}
-          title={item.title}
-          count={item.count}
-          aria-label={item.ariaLabel}
-          description={hideDescriptions ? undefined : item.description}
-          Icon={item.Icon}
-          onClick={onItemClick}
-          onPointerDown={onItemPointerDown}
-          showDot={dotHrefs?.has(item.href)}
-          className={itemClassName}
-        />
-      );
+}: NavLinkListProps & { links: NavLinkItem[] }) => {
+  const renderLink = (item: NavLinkItem) => {
+    const link = (
+      <DashedNavLink
+        href={item.href}
+        title={item.title}
+        count={item.count}
+        aria-label={item.ariaLabel}
+        description={
+          hideDescriptions || item.half ? undefined : item.description
+        }
+        Icon={item.Icon}
+        onClick={onItemClick}
+        onPointerDown={onItemPointerDown}
+        showDot={dotHrefs?.has(item.href)}
+        half={item.half}
+        className={itemClassName}
+      />
+    );
 
-      return (
-        <Fragment key={item.title}>
-          {wrapItem ? wrapItem(link, item) : link}
-        </Fragment>
-      );
-    })}
-  </div>
-);
+    return (
+      <Fragment key={item.title}>
+        {wrapItem ? wrapItem(link, item) : link}
+      </Fragment>
+    );
+  };
+  const halfLinks = links.filter((item) => item.half);
+
+  return (
+    <div className={cn(listClassName)}>
+      {links.filter((item) => !item.half).map(renderLink)}
+      {halfLinks.length > 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {halfLinks.map(renderLink)}
+        </div>
+      )}
+    </div>
+  );
+};
 
 /**
  * Menu links grouped into sections, each under a small heading styled like
