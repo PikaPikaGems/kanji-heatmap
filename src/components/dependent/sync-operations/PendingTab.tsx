@@ -14,7 +14,7 @@ import {
   OperationKanji,
   OperationList,
 } from "./OperationList";
-import { PagedOperations } from "./PagedOperations";
+import { PagedList } from "@/components/common/PagedList";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 
@@ -100,14 +100,10 @@ export const PendingTab = ({ total }: { total: number }) => {
   // Uploads shrink the list while it is open: stay on its last page.
   const shown = Math.min(page, totalPages);
   return (
-    <PagedOperations
-      page={shown}
-      totalPages={totalPages}
-      onPageChange={setPage}
-    >
+    <PagedList page={shown} totalPages={totalPages} onPageChange={setPage}>
       <OperationList>
         <PendingPage page={shown} total={total} />
       </OperationList>
-    </PagedOperations>
+    </PagedList>
   );
 };

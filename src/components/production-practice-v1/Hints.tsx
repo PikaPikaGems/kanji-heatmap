@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { TextActionButton } from "@/components/common/AiActionButtons";
 import { GenericPopover } from "@/components/common/GenericPopover";
+import { PagedList } from "@/components/common/PagedList";
 import { SpeakButton } from "@/components/common/SpeakButton";
 import { WordMeanings } from "@/components/common/WordMeanings";
 import type { PracticeWord } from "@/components/shared-practice";
@@ -12,6 +13,8 @@ import { useWordsWithKanji } from "@/providers/kanji-representative-word-hooks";
 import { Cloze } from "./ClozeWord";
 import { promptWords } from "./prompt-words";
 import type { PracticeItem } from "./types";
+
+const HINTS_PER_PAGE = 10;
 
 type HintEntry = Pick<PracticeWord, "word" | "englishGloss">;
 
@@ -72,7 +75,10 @@ const HintsHeading = ({ children }: { children: ReactNode }) => (
   </h3>
 );
 
-/** A heading over its words; nothing when there are none. */
+/**
+ * A heading over its words, 10 per page (子 has 65 other hints); nothing when
+ * there are none.
+ */
 const HintSection = ({
   title,
   words,
@@ -82,13 +88,33 @@ const HintSection = ({
   words: HintEntry[];
   item: PracticeItem;
 }) => {
+  const [page, setPage] = useState(1);
+  const sectionRef = useRef<HTMLElement>(null);
+
   if (words.length === 0) return null;
+
+  const start = (page - 1) * HINTS_PER_PAGE;
+  // The pager below the list would otherwise leave you at the new page's end.
+  const goToPage = (next: number) => {
+    setPage(next);
+    sectionRef.current?.scrollIntoView({ block: "start" });
+  };
+
   return (
-    <section className="flex flex-col gap-4">
+    <section ref={sectionRef} className="flex flex-col gap-4">
       <HintsHeading>
         {title} ({words.length})
       </HintsHeading>
-      <HintList words={words} item={item} />
+      <PagedList
+        page={page}
+        totalPages={Math.ceil(words.length / HINTS_PER_PAGE)}
+        onPageChange={goToPage}
+      >
+        <HintList
+          words={words.slice(start, start + HINTS_PER_PAGE)}
+          item={item}
+        />
+      </PagedList>
     </section>
   );
 };

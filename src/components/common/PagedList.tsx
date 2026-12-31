@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { Pagination } from "@/components/sections/KanjiDetails/Pagination";
 
 /**
- * One page of an operations list with the "← 1 of 4 →" pagination both
+ * One page of a list with the "← 1 of 4 →" pagination both
  * above and below it, so the next page is in reach without scrolling. The
  * page fades in when it changes.
  */
-export const PagedOperations = ({
+export const PagedList = ({
   page,
   totalPages,
   onPageChange,

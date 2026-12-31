@@ -5,7 +5,7 @@ import { TextActionButton } from "@/components/common/AiActionButtons";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { FailedOperationRow } from "./FailedOperationRow";
 import { EmptyOperations, OperationList } from "./OperationList";
-import { PagedOperations } from "./PagedOperations";
+import { PagedList } from "@/components/common/PagedList";
 import type { RecentFailedOperations } from "./use-recent-failed-operations";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
@@ -109,11 +109,7 @@ const FailedOperationPages = ({
   const shown = Math.min(page, totalPages);
   const start = (shown - 1) * PAGE_SIZE;
   return (
-    <PagedOperations
-      page={shown}
-      totalPages={totalPages}
-      onPageChange={setPage}
-    >
+    <PagedList page={shown} totalPages={totalPages} onPageChange={setPage}>
       <OperationList>
         {operations.slice(start, start + PAGE_SIZE).map((op) => (
           <FailedOperationRow
@@ -123,6 +119,6 @@ const FailedOperationPages = ({
           />
         ))}
       </OperationList>
-    </PagedOperations>
+    </PagedList>
   );
 };
