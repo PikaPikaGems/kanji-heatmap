@@ -34,103 +34,12 @@ import {
 import { CardTypeIcon, FieldLabel } from "./ProgressFieldParts";
 import type { ProgressTableWords } from "./ProgressTable";
 import { RatingsLegend } from "./RatingCounts";
+import { MasteryGuide, MemoryGuide, TrackRecordGuide } from "./SectionGuides";
 
 const LevelEstimate = lazy(() => import("./LevelEstimate"));
 
 const PANEL_FIELDS = { ...PROGRESS_FIELDS, age: AGE_FIELD };
 type FieldId = keyof typeof PANEL_FIELDS;
-
-/** What each term in a section means, one under the other. */
-const Glossary = ({
-  terms,
-}: {
-  terms: [term: string, meaning: ReactNode][];
-}) => (
-  <dl className="space-y-1.5">
-    {terms.map(([term, meaning]) => (
-      <div key={term}>
-        <dt className="inline font-bold">{term}:</dt>{" "}
-        <dd className="inline">{meaning}</dd>
-      </div>
-    ))}
-  </dl>
-);
-
-const fieldTerm = (field: FieldId): [string, ReactNode] => [
-  PANEL_FIELDS[field].label,
-  PANEL_FIELDS[field].definition,
-];
-
-/** The second part of a guide, under a thin line. */
-const GuidePart = ({ children }: { children: ReactNode }) => (
-  <div className="pt-3 mt-3 border-t border-foreground/10">{children}</div>
-);
-
-const MASTERY_GUIDE = (
-  <>
-    {PANEL_FIELDS.mastery.definition}
-    <GuidePart>
-      <Glossary
-        terms={[
-          [
-            "Time to level up",
-            "An estimate if you remember it at every review. Forgetting it pushes it back.",
-          ],
-          fieldTerm("age"),
-          fieldTerm("state"),
-        ]}
-      />
-    </GuidePart>
-  </>
-);
-
-const MEMORY_GUIDE = (
-  <>
-    <p className="mt-2 mb-1 font-bold">How to read this graph</p>
-    <Glossary
-      terms={[
-        [
-          "Curve",
-          "Your estimated chance of remembering it, dropping as days pass since your last review.",
-        ],
-        ["Dot", "Where you are today."],
-        [
-          "Vertical line",
-          "Your next review. If the dot is past it, the review is overdue.",
-        ],
-        ["Dashed line", "A 90% chance of remembering it."],
-      ]}
-    />
-    <GuidePart>
-      <Glossary
-        terms={[
-          fieldTerm("recall"),
-          fieldTerm("next"),
-          fieldTerm("lastReviewed"),
-          fieldTerm("stability"),
-        ]}
-      />
-    </GuidePart>
-  </>
-);
-
-const TRACK_RECORD_GUIDE = (
-  <>
-    <Glossary
-      terms={[
-        fieldTerm("accuracy"),
-        fieldTerm("correct"),
-        fieldTerm("reviews"),
-        fieldTerm("lapses"),
-        fieldTerm("firstStudied"),
-      ]}
-    />
-    <GuidePart>
-      <p className="mb-1 font-bold">{PANEL_FIELDS.answers.label}</p>
-      {PANEL_FIELDS.answers.definition}
-    </GuidePart>
-  </>
-);
 
 /** `card` is null when there is none yet, as in the table. */
 type CardAtTime = { card: CardProgress | null; now: number };
@@ -163,6 +72,7 @@ const DetailRow = ({ field, card, now }: CardAtTime & { field: FieldId }) => {
 const PanelSection = ({
   title,
   guide,
+  guideTitle,
   field,
   named,
   card,
@@ -172,6 +82,8 @@ const PanelSection = ({
   title: string;
   /** What the title's ⓘ opens. */
   guide: ReactNode;
+  /** The guide's heading, when it isn't the section's title. */
+  guideTitle?: string;
   /** The field of the big value. */
   field: FieldId;
   /** Names the value, for a title that doesn't say what it is. */
@@ -185,7 +97,12 @@ const PanelSection = ({
         <h5 className="text-[13px] font-bold whitespace-nowrap">
           {title}
           <span className="ml-0.5 font-normal">
-            <FieldLabel label="" title={title} definition={guide} />
+            <FieldLabel
+              label=""
+              title={title}
+              heading={guideTitle}
+              definition={guide}
+            />
           </span>
         </h5>
         <div className="flex items-baseline gap-1.5 ml-auto whitespace-nowrap">
@@ -321,7 +238,7 @@ const CardPanel = ({
 
       <PanelSection
         title="Mastery"
-        guide={MASTERY_GUIDE}
+        guide={<MasteryGuide />}
         field="mastery"
         {...at}
       >
@@ -334,7 +251,8 @@ const CardPanel = ({
         title="Memory"
         field="recall"
         named
-        guide={MEMORY_GUIDE}
+        guideTitle="How to read this graph"
+        guide={<MemoryGuide />}
         {...at}
       >
         {curve ? (
@@ -358,7 +276,7 @@ const CardPanel = ({
 
       <PanelSection
         title="Track record"
-        guide={TRACK_RECORD_GUIDE}
+        guide={<TrackRecordGuide />}
         field="accuracy"
         named
         {...at}
