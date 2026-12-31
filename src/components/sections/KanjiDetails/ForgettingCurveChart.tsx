@@ -10,13 +10,13 @@ const formatShare = (share: number) => `${Math.round(share * 100)}%`;
 const DayMark = ({
   label,
   left,
-  right,
+  halfWidth,
   below,
 }: {
   label: string;
   left: number;
-  /** The least room its middle needs on the right: about half its width. */
-  right: string;
+  /** About half the label's width: the room its middle needs on each side. */
+  halfWidth: string;
   /** On the second line, when the two marks would overlap. */
   below?: boolean;
 }) => (
@@ -25,7 +25,7 @@ const DayMark = ({
       "absolute whitespace-nowrap -translate-x-1/2",
       below && "top-3.5"
     )}
-    style={{ left: `clamp(1rem, ${left}%, calc(100% - ${right}))` }}
+    style={{ left: `clamp(${halfWidth}, ${left}%, calc(100% - ${halfWidth}))` }}
   >
     {label}
   </span>
@@ -53,6 +53,10 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
 
   const marksOverlap = Math.abs(todayX - dueX) < 30;
 
+  // The 90% label goes under its line at the left, where the curve is still
+  // high, unless an early review or a fast drop already runs through there.
+  const isLeftTaken = dueX < 25 || recallAt(endDays / 4) < TARGET_RECALL;
+
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const { left, width } = e.currentTarget.getBoundingClientRect();
     const share = Math.min(1, Math.max(0, (e.clientX - left) / width));
@@ -63,22 +67,13 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
     <div
       role="img"
       aria-label={`Estimated recall since your last review: ${formatShare(recallAt(elapsedDays))} today, ${formatShare(recallAt(dueDays))} at the next review`}
-      className="pl-9 mt-3 mb-3 text-[11px] leading-none text-muted-foreground tabular-nums"
+      className="mt-3 mb-3 text-[11px] leading-none text-muted-foreground tabular-nums"
     >
       <div
         className="relative h-24 border-b border-foreground/20"
         onPointerMove={onPointerMove}
         onPointerLeave={() => setPointedDay(null)}
       >
-        {[1, TARGET_RECALL, floor].map((recall) => (
-          <span
-            key={recall}
-            className="absolute pr-1.5 -translate-y-1/2 right-full"
-            style={{ top: `${toY(recall)}%` }}
-          >
-            {formatShare(recall)}
-          </span>
-        ))}
         <svg
           aria-hidden
           viewBox="0 0 100 100"
@@ -102,6 +97,15 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
           className="absolute inset-x-0 border-t border-dashed border-muted-foreground/70"
           style={{ top: `${toY(TARGET_RECALL)}%` }}
         />
+        <span
+          className={cn(
+            "absolute text-[10px]",
+            isLeftTaken ? "right-1.5 -translate-y-full -mt-1" : "left-1.5 mt-1"
+          )}
+          style={{ top: `${toY(TARGET_RECALL)}%` }}
+        >
+          {formatShare(TARGET_RECALL)}
+        </span>
         <span
           className="absolute bottom-0 w-px bg-foreground"
           style={{ left: `${dueX}%`, top: `${toY(recallAt(dueDays))}%` }}
@@ -128,11 +132,11 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
         )}
       </div>
       <div className={cn("relative mt-1.5", marksOverlap ? "h-7" : "h-3.5")}>
-        <DayMark label="Today" left={todayX} right="1.25rem" />
+        <DayMark label="Today" left={todayX} halfWidth="1rem" />
         <DayMark
           label="Next review"
           left={dueX}
-          right="2rem"
+          halfWidth="1.875rem"
           below={marksOverlap}
         />
       </div>

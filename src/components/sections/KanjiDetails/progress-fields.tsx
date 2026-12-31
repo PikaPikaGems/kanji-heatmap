@@ -102,6 +102,10 @@ const masteryCell = (card: CardProgress | null, now: number): ProgressCell => {
   };
 };
 
+/** Without what the square means: the panels don't show one. */
+export const DIFFICULTY_DEFINITION =
+  "How hard it is for you, from 1 (easy) to 10 (hard). Forgetting raises it; easy answers lower it.";
+
 /** Every field of a card, in the table's order (design doc 5.4). */
 export const PROGRESS_FIELDS = {
   next: valueField(
@@ -132,7 +136,7 @@ export const PROGRESS_FIELDS = {
   ),
   difficulty: studiedField(
     "Difficulty",
-    "How hard it is for you, from 1 (easy) to 10 (hard). Forgetting raises it; easy answers lower it. A brighter square means easier.",
+    `${DIFFICULTY_DEFINITION} A brighter square means easier.`,
     (card) => `${card.difficulty.toFixed(1)} / 10`,
     { measure: "difficulty", of: (card) => difficultyBand(card.difficulty) }
   ),

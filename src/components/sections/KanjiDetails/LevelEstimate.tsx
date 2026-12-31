@@ -8,19 +8,9 @@ import {
 import { snapshotValue } from "@/lib/engine/store-cache";
 import { useEngineQuery } from "@/lib/engine/use-engine-query";
 import { countDays } from "./progress-fields";
-import { FieldLabel } from "./ProgressFieldParts";
-
-const ESTIMATE_INFO = (
-  <FieldLabel
-    label=""
-    title="Time to level up"
-    definition="These are estimates if you remember it at every review. Forgetting it pushes them back."
-  />
-);
 
 /**
- * How far a reviewed card is: "Keep going! ~48 days to Growing", then "~400 to
- * Mastered", naming only the levels it can still reach. Loads ts-fsrs for the
+ * How far a reviewed card is: "~48 days to Growing", then "~400 to Mastered", naming only the levels it can still reach. Loads ts-fsrs for the
  * forecast, so it is a lazy component.
  */
 const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
@@ -50,15 +40,13 @@ const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
   return (
     <div className="animate-fade-in-fast">
       <p>
-        <b>Keep going!</b>
-        {toNext != null &&
-          ` ~${countDays(toNext)} to ${MASTERY_LEVEL_LABELS[level + 1]}`}
-        {toNext != null && !showMastered && ESTIMATE_INFO}
+        {toNext != null
+          ? `~${countDays(toNext)} to ${MASTERY_LEVEL_LABELS[level + 1]}`
+          : "Keep going!"}
       </p>
       {showMastered && (
         <p className="text-muted-foreground">
           {`~${toMastered.toLocaleString()} to ${MASTERY_LEVEL_LABELS[MASTERED_LEVEL]}`}
-          {ESTIMATE_INFO}
         </p>
       )}
     </div>
