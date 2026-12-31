@@ -28,7 +28,7 @@ const StripShell = ({
   footer: ReactNode;
 }) => (
   <div className="px-3 py-1.5 border rounded-xl border-foreground/5 bg-muted/10">
-    <p className="py-1.5 text-[10px] font-bold tracking-wider text-center uppercase border-b border-foreground/5 text-muted-foreground">
+    <p className="py-2 text-xs font-bold tracking-wider text-center uppercase border-b border-foreground/5 text-muted-foreground">
       Kanji Mastery ⭐️
     </p>
     <div className="grid grid-cols-3 divide-x divide-dotted divide-foreground/15">

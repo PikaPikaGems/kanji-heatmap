@@ -16,7 +16,7 @@ import { StatValue } from "./ActivityStatCard";
 
 const ROUNDS = { unit: "rounds", unitSingular: "round" };
 
-/** The practice games. */
+/** The practice games, in the sidebar's order. */
 const ROWS: {
   kind: ActivityKind;
   title: string;
@@ -39,12 +39,6 @@ const ROWS: {
     unitSingular: "session",
   },
   {
-    kind: "extraWords",
-    title: extraWordsPageMeta.shortLabel,
-    Icon: GAME_ICONS.extraWords,
-    ...ROUNDS,
-  },
-  {
     kind: "production",
     title: productionPracticePageMeta.shortLabel,
     Icon: GAME_ICONS.writingPractice,
@@ -60,6 +54,12 @@ const ROWS: {
     kind: "recognition2",
     title: recognitionPractice2PageMeta.shortLabel,
     Icon: GAME_ICONS.readingPractice,
+    ...ROUNDS,
+  },
+  {
+    kind: "extraWords",
+    title: extraWordsPageMeta.shortLabel,
+    Icon: GAME_ICONS.extraWords,
     ...ROUNDS,
   },
 ];

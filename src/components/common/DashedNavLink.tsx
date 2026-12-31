@@ -19,10 +19,7 @@ type DashedNavLinkProps = {
   className?: string;
   /** Shows the due dot right after the title. */
   showDot?: boolean;
-  /**
-   * Half a row wide: smaller text, with the icon in its first line, so
-   * "Bookmarks (2426)" has the whole second line.
-   */
+  /** Shares its row with another link: smaller text and icon. */
   half?: boolean;
   /** The full name when the title is short, e.g. "Practice" in a grid. */
   "aria-label"?: string;
@@ -49,6 +46,9 @@ export const DashedNavLink = forwardRef<HTMLAnchorElement, DashedNavLinkProps>(
     ref
   ) => {
     const lastWordStart = title.lastIndexOf(" ") + 1;
+    const countLabel = count !== undefined && (
+      <span className="animate-fade-in-fast"> ({count})</span>
+    );
 
     return (
       <Link
@@ -58,22 +58,22 @@ export const DashedNavLink = forwardRef<HTMLAnchorElement, DashedNavLinkProps>(
         onPointerDown={onPointerDown}
         className={cn(
           "block p-3 transition-colors border border-dashed rounded-lg hover:bg-accent",
-          half && "flex items-center px-2 py-2.5",
+          half && "px-2 py-2.5",
           className
         )}
         {...rest}
       >
         <div
           className={cn(
-            "text-sm font-semibold text-left",
-            half ? "text-xs" : "flex"
+            "flex items-start text-sm font-semibold text-left",
+            half && "text-[11px] leading-4"
           )}
         >
           {Icon && (
             <Icon
               className={cn(
-                "mr-2 size-4 shrink-0 mt-0.5",
-                half && "inline mr-1.5 mt-0 align-text-bottom"
+                "mt-0.5 mr-2 size-4 shrink-0",
+                half && "mt-px mr-1 size-3.5"
               )}
             />
           )}
@@ -84,12 +84,12 @@ export const DashedNavLink = forwardRef<HTMLAnchorElement, DashedNavLinkProps>(
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
               <span>
                 {title.slice(lastWordStart)}
-                {count !== undefined && (
-                  <span className="animate-fade-in-fast"> ({count})</span>
-                )}
+                {!half && countLabel}
               </span>
               {showDot && <NotificationDot />}
             </span>
+            {/* Half a row can't fit the last word and a count side by side. */}
+            {half && countLabel}
           </span>
         </div>
         {description && (
