@@ -142,7 +142,7 @@ const hasReviews = (card: CardProgress | null): card is CardProgress =>
 const DetailRow = ({ field, card, now }: CardAtTime & { field: FieldId }) => {
   const { label, cell } = PANEL_FIELDS[field];
   return (
-    <div className="flex flex-wrap items-center justify-between py-1 text-xs gap-x-2">
+    <div className="flex flex-wrap items-center justify-between py-0.5 text-xs gap-x-2">
       <span className="text-muted-foreground">{label}</span>
       <span
         className={cn(

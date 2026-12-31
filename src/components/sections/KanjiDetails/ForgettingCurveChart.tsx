@@ -1,4 +1,4 @@
-import { type PointerEvent, useState } from "react";
+import { type PointerEvent, type ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { ForgettingCurve } from "./forgetting-curve";
 
@@ -6,30 +6,77 @@ const POINTS = 40;
 const TARGET_RECALL = 0.9;
 const formatShare = (share: number) => `${Math.round(share * 100)}%`;
 
+/** Marks closer than this (% of the width) can't both fit on one line. */
+const WRAP_WITHIN = 30;
+/** Closer than this, they touch even with "Next review" wrapped. */
+const SPLIT_WITHIN = 22;
+
+type MarkSide = "before" | "after";
+
 /** A label under the chart, kept inside its left and right edges. */
 const DayMark = ({
-  label,
+  children,
   left,
   halfWidth,
-  below,
+  side,
 }: {
-  label: string;
+  children: ReactNode;
   left: number;
   /** About half the label's width: the room its middle needs on each side. */
   halfWidth: string;
-  /** On the second line, when the two marks would overlap. */
-  below?: boolean;
+  /** Puts it beside `left` instead of centered on it. */
+  side?: MarkSide;
 }) => (
   <span
     className={cn(
-      "absolute whitespace-nowrap -translate-x-1/2",
-      below && "top-3.5"
+      "absolute text-center whitespace-nowrap leading-[0.8125rem]",
+      !side && "-translate-x-1/2",
+      side === "before" && "-translate-x-full pr-1",
+      side === "after" && "pl-1"
     )}
-    style={{ left: `clamp(${halfWidth}, ${left}%, calc(100% - ${halfWidth}))` }}
+    style={{
+      left: side
+        ? `${left}%`
+        : `clamp(${halfWidth}, ${left}%, calc(100% - ${halfWidth}))`,
+    }}
   >
-    {label}
+    {children}
   </span>
 );
+
+/**
+ * "Today" and "Next review", each under its mark. "Next review" wraps when
+ * they are close, and when they are closer still they sit side by side.
+ */
+const DayMarks = ({ todayX, dueX }: { todayX: number; dueX: number }) => {
+  const distance = Math.abs(todayX - dueX);
+  const wraps = distance < WRAP_WITHIN;
+  const splits = distance < SPLIT_WITHIN;
+  const middle = (todayX + dueX) / 2;
+  const isOverdue = todayX >= dueX;
+  const todaySide = isOverdue ? "after" : "before";
+  const dueSide = isOverdue ? "before" : "after";
+
+  return (
+    <div className={cn("relative mt-1.5", wraps ? "h-7" : "h-3.5")}>
+      <DayMark
+        left={splits ? middle : todayX}
+        halfWidth="1rem"
+        side={splits ? todaySide : undefined}
+      >
+        Today
+      </DayMark>
+      <DayMark
+        left={splits ? middle : dueX}
+        halfWidth={wraps ? "1rem" : "1.875rem"}
+        side={splits ? dueSide : undefined}
+      >
+        Next {wraps && <br />}
+        review
+      </DayMark>
+    </div>
+  );
+};
 
 /** Recall from the last review on, with today and the next review marked. */
 export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
@@ -50,8 +97,6 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
   }).join(" ");
   const todayX = toX(elapsedDays);
   const dueX = toX(dueDays);
-
-  const marksOverlap = Math.abs(todayX - dueX) < 30;
 
   // The 90% label goes under its line at the left, where the curve is still
   // high, unless an early review or a fast drop already runs through there.
@@ -131,15 +176,7 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
           </span>
         )}
       </div>
-      <div className={cn("relative mt-1.5", marksOverlap ? "h-7" : "h-3.5")}>
-        <DayMark label="Today" left={todayX} halfWidth="1rem" />
-        <DayMark
-          label="Next review"
-          left={dueX}
-          halfWidth="1.875rem"
-          below={marksOverlap}
-        />
-      </div>
+      <DayMarks todayX={todayX} dueX={dueX} />
     </div>
   );
 };
