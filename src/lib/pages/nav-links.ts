@@ -212,7 +212,7 @@ export const headerNavSections: NavLinkSection[] = [
     links: [
       { ...exploreKanjiPageMeta, Icon: SearchIcon },
       { ...dashboardPageMeta, Icon: LayoutDashboard },
-      { ...cumUseGraphPageMeta, Icon: ChartSpline },
+      { ...cumUseGraphPageMeta, Icon: ChartSpline, quiet: true },
     ],
   },
   {

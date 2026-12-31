@@ -83,8 +83,9 @@ export const NavSectionLinks = ({
     <div className={cn(listClassName)}>
       {links.filter((item) => !item.quiet).map(renderLink)}
       {quietLinks.length > 0 && (
-        // One row; a link wider than half of it takes the room it needs.
-        <div className="grid grid-cols-[1fr_1fr] justify-items-center pt-1">
+        // One row; a link wider than half of it takes the room it needs, and a
+        // link on its own is centered.
+        <div className="grid grid-flow-col auto-cols-[1fr] justify-items-center pt-1">
           {quietLinks.map(renderLink)}
         </div>
       )}

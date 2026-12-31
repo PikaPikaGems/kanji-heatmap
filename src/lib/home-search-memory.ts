@@ -24,8 +24,6 @@ const sharedParamNames = new Set(
   ])
 );
 
-const textSearchParamNames = collectParamNames(URL_PARAMS.textSearch);
-
 const rememberedSearches = new Map<string, string>();
 const listeners = new Set<() => void>();
 
@@ -40,11 +38,11 @@ const withSharedParams = (search: string, source: URLSearchParams) => {
   return next.toString();
 };
 
-/** `clearsSearchText` leaves out the text search; sort and filters stay. */
+/** `clearsSearchText` leaves out the search text; everything else stays. */
 export const getRememberedHref = (page: string, clearsSearchText = false) => {
   const params = new URLSearchParams(rememberedSearches.get(page));
   if (clearsSearchText) {
-    textSearchParamNames.forEach((name) => params.delete(name));
+    params.delete(URL_PARAMS.textSearch.text);
   }
   const search = params.toString();
   return search === "" ? page : `${page}?${search}`;
