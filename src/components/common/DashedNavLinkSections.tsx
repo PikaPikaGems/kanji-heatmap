@@ -83,22 +83,9 @@ export const NavSectionLinks = ({
     <div className={cn(listClassName)}>
       {links.filter((item) => !item.quiet).map(renderLink)}
       {quietLinks.length > 0 && (
-        // One centered row, "Edit Bookmarks (5) · Edit Pile (12)", that wraps
-        // after the dot when it doesn't fit.
-        <div className="flex flex-wrap items-center justify-center gap-x-1 sm:gap-x-3 pt-1">
-          {quietLinks.map((item, index) => (
-            <span
-              key={item.title}
-              className="inline-flex items-center gap-1 sm:gap-3"
-            >
-              {renderLink(item)}
-              {index < quietLinks.length - 1 && (
-                <span aria-hidden className="text-xs font-bold">
-                  ·
-                </span>
-              )}
-            </span>
-          ))}
+        // Each on its own row, its icon in line with the icons in the boxes above.
+        <div className="flex flex-col items-start gap-2 pt-1 pl-3">
+          {quietLinks.map(renderLink)}
         </div>
       )}
     </div>

@@ -1,5 +1,8 @@
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { useAllSetBatchStats } from "@/hooks/use-all-set-batch-stats";
+import {
+  useAllSetAttempts,
+  useAllSetBatchStats,
+} from "@/hooks/use-all-set-batch-stats";
 import { fillTheKanjiPageMeta } from "@/lib/pages/practice-pages";
 import {
   AttemptCountShading,
@@ -33,6 +36,8 @@ import {
 } from "@/lib/fill-the-kanji/progress";
 import { fillTheKanjiBatchHref } from "@/lib/fill-the-kanji/links";
 import { formatLastAttemptedDay } from "@/lib/fill-the-kanji/format";
+import { cn } from "@/lib/utils";
+import { CountSkeleton } from "./CountSkeleton";
 import { DashboardPanel } from "./DashboardPanel";
 import { PracticeNowLink } from "./PracticeNowLink";
 import { HeatmapCell } from "./HeatmapGrid";
@@ -41,6 +46,10 @@ import { AttemptCountScaleOptions } from "./AttemptCountScaleOptions";
 import { FillTheKanjiSetProgress } from "./FillTheKanjiSetProgress";
 import { defaultCompact } from "./default-compact";
 import { HeatmapLegendRow } from "./HeatmapLegendRow";
+import { isQueryFailed } from "./is-query-failed";
+import { LoadingInPlace } from "./LoadingInPlace";
+import { useIsLoadingInPlace } from "./loading-in-place-context";
+import { QueryFallback } from "./QueryFallback";
 import { useLiveOrEmpty } from "./use-live-or-empty";
 
 const CELL_PX = 13;
@@ -55,11 +64,16 @@ const gridWidthPx = (columns: number) =>
 const SETTINGS_KEY = "fill-the-kanji-heatmap-settings";
 type HeatmapSettings = { compact: boolean };
 
+const NO_STATS: AllSetBatchStats = new Map();
+
 /** Sums a set's attempt counts across its batches. */
 const totalAttempts = (stats: SetBatchStats) =>
   Object.values(stats).reduce((sum, s) => sum + s.attemptCount, 0);
 
-/** "240 phrases seen · 2% complete · 24 total attempts*" */
+/**
+ * "240 phrases seen · 2% complete · 24 total attempts*". While loading, a
+ * pill; the text stays, invisible, so the line keeps its height.
+ */
 const ProgressSummary = ({
   seen,
   total,
@@ -69,15 +83,21 @@ const ProgressSummary = ({
   /** Phrases in the set (or group). */
   total: number;
   attempts: number;
-}) => (
-  <>
-    <span className="font-bold text-green-500">{seen.toLocaleString()}</span>{" "}
-    phrases seen ·{" "}
-    <span className="font-bold">{formatPercentComplete(seen, total)}</span>{" "}
-    complete · <span className="font-bold">{attempts.toLocaleString()}</span>{" "}
-    total {attempts === 1 ? "attempt" : "attempts"}*
-  </>
-);
+}) => {
+  const loading = useIsLoadingInPlace();
+  return (
+    <span className={cn(loading && "relative invisible")}>
+      {loading && (
+        <CountSkeleton className="visible absolute left-0 top-1 w-44" />
+      )}
+      <span className="font-bold text-green-500">{seen.toLocaleString()}</span>{" "}
+      phrases seen ·{" "}
+      <span className="font-bold">{formatPercentComplete(seen, total)}</span>{" "}
+      complete · <span className="font-bold">{attempts.toLocaleString()}</span>{" "}
+      total {attempts === 1 ? "attempt" : "attempts"}*
+    </span>
+  );
+};
 
 const BatchDetail = ({
   setId,
@@ -131,6 +151,7 @@ const SetHeatmapGrid = ({
   compact: boolean;
   attemptShading: AttemptCountShading;
 }) => {
+  const loading = useIsLoadingInPlace();
   const total = batchCount(setId);
   const label = FILL_THE_KANJI_SETS.find((s) => s.id === setId)?.label;
 
@@ -138,7 +159,12 @@ const SetHeatmapGrid = ({
     <div className="w-full">
       <p className="mb-2 text-xs font-bold text-left">
         {label}{" "}
-        <span className="font-normal text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            "font-normal text-muted-foreground tabular-nums",
+            loading && "invisible"
+          )}
+        >
           ·{" "}
           <ProgressSummary
             seen={rowsSeen(setId, stats)}
@@ -218,7 +244,8 @@ const GroupTrigger = ({
  * so opening the section doesn't draw every grid at once.
  */
 const FillTheKanjiHeatmapBody = () => {
-  const statsById = useLiveOrEmpty(useAllSetBatchStats(), new Map());
+  const attempts = useAllSetAttempts();
+  const loaded = useLiveOrEmpty(useAllSetBatchStats(), NO_STATS);
   const [settings, setSetting] = useLocalStorage<HeatmapSettings>(
     SETTINGS_KEY,
     { compact: defaultCompact() }
@@ -226,8 +253,10 @@ const FillTheKanjiHeatmapBody = () => {
   const compact = settings.compact === true;
   const [scale] = useAttemptCountScale();
 
-  // Still loading (or the read failed): nothing to draw yet.
-  if (!statsById) return null;
+  if (!loaded && isQueryFailed(attempts)) {
+    return <QueryFallback snapshots={[attempts]} skeleton={null} />;
+  }
+  const statsById = loaded ?? NO_STATS;
 
   // The relative scale compares against the most attempts on any batch across
   // all sets.
@@ -240,7 +269,7 @@ const FillTheKanjiHeatmapBody = () => {
   const attemptShading: AttemptCountShading = { scale, maxCount };
 
   return (
-    <>
+    <LoadingInPlace loading={!loaded}>
       <Accordion
         type="multiple"
         defaultValue={[FILL_THE_KANJI_SET_GROUPS[0].title]}
@@ -287,7 +316,7 @@ const FillTheKanjiHeatmapBody = () => {
       <div className="mt-6">
         <FillTheKanjiSetProgress statsById={statsById} />
       </div>
-    </>
+    </LoadingInPlace>
   );
 };
 

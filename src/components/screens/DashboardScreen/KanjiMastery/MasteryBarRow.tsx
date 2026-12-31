@@ -7,6 +7,8 @@ import { getBandFillCn } from "@/lib/engine/mastery-colors";
 import { getBandLabels, NEW_LABEL } from "@/lib/engine/mastery-heatmap-metrics";
 import type { MasteryMetric } from "@/lib/engine/mastery-metrics";
 import { formatShare } from "@/lib/format-count";
+import { useIsLoadingInPlace } from "../loading-in-place-context";
+import { CountSkeleton } from "../CountSkeleton";
 import { SegmentedBandBar } from "../SegmentedBandBar";
 import type { BandCounts } from "./mastery-tally";
 
@@ -79,6 +81,7 @@ export const MasteryBarRow = ({
   measure: MasteryMetric;
 }) => {
   const [open, setOpen] = useState(false);
+  const loading = useIsLoadingInPlace();
   const { labels, fills } = segmentsOf(measure);
   const started = total - counts[0];
 
@@ -134,7 +137,7 @@ export const MasteryBarRow = ({
       </TableCell>
       <TableCell className="p-0 text-[10px] tabular-nums">
         <span className="inline-block min-w-16 text-end">
-          {started} / {total}
+          {loading ? <CountSkeleton /> : `${started} / ${total}`}
         </span>
       </TableCell>
     </TableRow>

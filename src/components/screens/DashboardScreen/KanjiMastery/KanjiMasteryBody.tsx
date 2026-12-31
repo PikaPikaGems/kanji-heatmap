@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { type ComponentProps, lazy, Suspense } from "react";
 import {
   useGetKanjiInfoFn,
   useKanjiSearch,
@@ -11,8 +11,8 @@ import {
 } from "@/lib/engine/store-cache";
 import { useHasLiveAccount } from "../use-live-or-empty";
 import { useEngineApi, useEngineQuery } from "@/lib/engine/use-engine-query";
-import KaomojiAnimation from "@/components/common/KaomojiLoading";
 import { PracticeButton } from "@/components/ui/practice-button";
+import { LoadingInPlace } from "../LoadingInPlace";
 import { PanelNotice } from "../PanelNotice";
 import { MasteryBars } from "./MasteryBars";
 import { MasteryTopLists } from "./MasteryTopLists";
@@ -32,6 +32,12 @@ import { MASTERY_CARD_KINDS } from "./mastery-tally";
 const KanjiDrawerGlobal = lazy(
   () => import("@/components/screens/ListScreen/Drawer/KanjiDrawerGlobal")
 );
+
+/** What the bars draw while loading. */
+const NO_DATA: Pick<
+  ComponentProps<typeof MasteryBars>,
+  "pile" | "allKanji" | "getInfo" | "getAnchor"
+> = { pile: [], allKanji: [], getInfo: () => null, getAnchor: () => null };
 
 /** One collapsible statistics section per measure, Mastery first (open). */
 const STATS_SECTIONS: readonly { metric: MasteryMetric; title: string }[] = [
@@ -63,8 +69,9 @@ const LoadFailed = ({ onRetry }: { onRetry?: () => void }) => (
 );
 
 /**
- * Pile snapshot + kanji data -> loading / failed / the mastery view. With no
- * account to read the pile from, the view draws an empty pile.
+ * Pile snapshot + kanji data -> failed / the mastery view, which pulses with
+ * empty bars while loading. With no account to read the pile from, the view
+ * draws an empty pile.
  */
 export const KanjiMasteryBody = () => {
   const loggedIn = useHasLiveAccount();
@@ -109,17 +116,13 @@ export const KanjiMasteryBody = () => {
   }
 
   const rows = loggedIn ? snapshotValue(pile) : [];
-  if (!rows || !getInfo || !getAnchor || !search.data) {
-    return (
-      <div className="py-8">
-        <KaomojiAnimation />
-      </div>
-    );
-  }
-
   const allKanji = search.data;
+  const loading = !rows || !allKanji || !getInfo || !getAnchor;
+  // All of it or none: a half-loaded pile would count toward the wrong levels.
+  const data = loading ? NO_DATA : { pile: rows, allKanji, getInfo, getAnchor };
+
   return (
-    <>
+    <LoadingInPlace loading={loading}>
       {/* Mastery starts open, like the first Fill in the Kanji group. */}
       <Accordion
         type="multiple"
@@ -132,18 +135,15 @@ export const KanjiMasteryBody = () => {
               metric={metric}
               shownKinds={shownKinds}
               onKindsChange={onKindsChange}
-              pile={rows}
-              allKanji={allKanji}
-              getInfo={getInfo}
-              getAnchor={getAnchor}
+              {...data}
             />
           </SubsectionAccordionItem>
         ))}
-        <MasteryTopLists pile={rows} getInfo={getInfo} />
+        <MasteryTopLists pile={data.pile} getInfo={data.getInfo} />
       </Accordion>
       <Suspense fallback={null}>
         <KanjiDrawerGlobal />
       </Suspense>
-    </>
+    </LoadingInPlace>
   );
 };

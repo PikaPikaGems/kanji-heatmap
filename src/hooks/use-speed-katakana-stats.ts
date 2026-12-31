@@ -9,6 +9,12 @@ import { useCoarsePointer } from "./use-coarse-pointer";
 
 const ALL_CHALLENGES_KEY = "activity.watchAllSpeedKatakanaChallenges";
 
+/** Every attempted Speed Katakana set, for both kinds of input. */
+export const useSpeedKatakanaAttempts = () =>
+  useEngineQuery(ALL_CHALLENGES_KEY, (api) =>
+    api.activity.watchAllSpeedKatakanaChallenges()
+  );
+
 /**
  * Every attempted Speed Katakana set's stats from the engine for sessions
  * played with `pointerType` (keyboard "fine" or touchscreen "coarse"; by
@@ -20,10 +26,7 @@ export const useSpeedKatakanaStats = (
   pointerType?: PointerType
 ): AllChallengeSetStats | null => {
   const devicePointer: PointerType = useCoarsePointer() ? "coarse" : "fine";
-  const snapshot = useEngineQuery(ALL_CHALLENGES_KEY, (api) =>
-    api.activity.watchAllSpeedKatakanaChallenges()
-  );
-  const summaries = snapshotValue(snapshot);
+  const summaries = snapshotValue(useSpeedKatakanaAttempts());
   if (!summaries) return null;
   return toAllChallengeSetStats(summaries, pointerType ?? devicePointer);
 };

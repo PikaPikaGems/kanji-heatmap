@@ -5,6 +5,8 @@ import { formatRawCount } from "@/lib/format-count";
 import { FILL_THE_KANJI_SETS } from "@/lib/fill-the-kanji/sets";
 import { setRowCount } from "@/lib/fill-the-kanji/batches";
 import { AllSetBatchStats, rowsSeen } from "@/lib/fill-the-kanji/progress";
+import { useIsLoadingInPlace } from "./loading-in-place-context";
+import { CountSkeleton } from "./CountSkeleton";
 import { OverviewCaption } from "./OverviewCaption";
 
 /**
@@ -16,6 +18,7 @@ export const FillTheKanjiSetProgress = ({
 }: {
   statsById: AllSetBatchStats;
 }) => {
+  const loading = useIsLoadingInPlace();
   const rows = FILL_THE_KANJI_SETS.map(({ id, label }) => ({
     id,
     label,
@@ -40,12 +43,22 @@ export const FillTheKanjiSetProgress = ({
                   className="h-1"
                   value={total > 0 ? (seen / total) * 100 : 0}
                   primitiveCn="background-theme-color-with-opacity-100"
-                  aria-label={`${label}: ${seen} of ${total} phrases seen`}
+                  aria-label={
+                    loading
+                      ? `${label}: loading`
+                      : `${label}: ${seen} of ${total} phrases seen`
+                  }
                 />
               </TableCell>
               <TableCell className="p-0 text-[10px] tabular-nums">
                 <span className="inline-block min-w-20 -mb-0_5 text-end">
-                  {formatRawCount(seen)} / {formatRawCount(total)}
+                  {loading ? (
+                    <CountSkeleton className="w-12" />
+                  ) : (
+                    <>
+                      {formatRawCount(seen)} / {formatRawCount(total)}
+                    </>
+                  )}
                 </span>
               </TableCell>
             </TableRow>
@@ -56,7 +69,7 @@ export const FillTheKanjiSetProgress = ({
         <OverviewCaption
           Icon={BookOpenCheck}
           label="Total phrases seen"
-          value={formatRawCount(totalSeen)}
+          value={loading ? <CountSkeleton /> : formatRawCount(totalSeen)}
         />
       </div>
     </div>
