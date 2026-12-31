@@ -16,7 +16,6 @@ import {
 } from "@/lib/activity";
 import { RatingsBar, RatingsLine } from "./ReviewRatings";
 import {
-  BlankDayCell,
   CALENDAR_CELL_PX,
   CalendarWeeksGrid,
   LoadingDayCell,
@@ -25,7 +24,7 @@ import { HeatmapCell } from "./HeatmapGrid";
 import { heatmapFillCn } from "./heatmap-fill";
 
 type CellProps = {
-  dateKey: string | null;
+  dateKey: string;
   /** null while the activity is still loading: pulsing placeholder squares. */
   byDay: ActivityByDay | null;
   ratingsByDay: RatingsByDay | null;
@@ -94,7 +93,6 @@ export const CalendarDayCell = ({
   maxN,
   todayKey,
 }: CellProps) => {
-  if (dateKey == null) return <BlankDayCell />;
   if (byDay == null || ratingsByDay == null) return <LoadingDayCell />;
 
   const isToday = dateKey === todayKey;

@@ -1,7 +1,6 @@
 import {
   ActivityByDay,
   ActivityKindFilters,
-  buildMonthHalfColumns,
   DateRange,
   durationOptionLabel,
   filterRatings,
@@ -49,7 +48,7 @@ const ActivityHeatmapGrid = ({
   if (vertical) {
     return (
       <VerticalCalendarGrid
-        columns={buildMonthHalfColumns(range)}
+        range={range}
         byDay={byDay}
         ratingsByDay={ratingsByDay}
         filters={filters}
