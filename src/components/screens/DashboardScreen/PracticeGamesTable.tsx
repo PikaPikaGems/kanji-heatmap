@@ -16,7 +16,7 @@ import { StatValue } from "./ActivityStatCard";
 
 const ROUNDS = { unit: "rounds", unitSingular: "round" };
 
-/** The practice games, in the menu's order. */
+/** The practice games. */
 const ROWS: {
   kind: ActivityKind;
   title: string;

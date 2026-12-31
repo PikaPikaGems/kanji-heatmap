@@ -1,4 +1,4 @@
-import { Cake, CalendarDays } from "lucide-react";
+import { Cake } from "lucide-react";
 import {
   countFillTheKanjiDays,
   EMPTY_ALL_TIME_SUMMARY,
@@ -12,27 +12,14 @@ import {
   useAllTimeSummary,
   useDailySummaries,
 } from "@/hooks/use-activity-summaries";
-import { formatRawCount } from "@/lib/format-count";
 import {
   ActivityCountsGrid,
   ActivityCountsGridSkeleton,
 } from "./ActivityCountsGrid";
-import { OverviewCaption, OverviewCaptionSkeleton } from "./ActivityStatCard";
 import { ReviewRatings } from "./ReviewRatings";
 import { DashboardPanel } from "./DashboardPanel";
 import { QueryFallback } from "./QueryFallback";
 import { useLiveOrEmpty } from "./use-live-or-empty";
-
-/** The overview's cards and its two captions as pulsing placeholders. */
-const StatsOverviewSkeleton = () => (
-  <>
-    <ActivityCountsGridSkeleton />
-    <div className="flex flex-col justify-center w-full gap-2 mt-4 sm:flex-row sm:gap-8">
-      <OverviewCaptionSkeleton />
-      <OverviewCaptionSkeleton />
-    </div>
-  </>
-);
 
 const StatsOverviewBody = () => {
   const allTimeSnapshot = useAllTimeSummary();
@@ -60,7 +47,7 @@ const StatsOverviewBody = () => {
     return (
       <QueryFallback
         snapshots={[allTimeSnapshot, fillTheKanjiDaysSnapshot]}
-        skeleton={<StatsOverviewSkeleton />}
+        skeleton={<ActivityCountsGridSkeleton />}
       />
     );
   }
@@ -73,20 +60,16 @@ const StatsOverviewBody = () => {
 
   return (
     <>
-      <ActivityCountsGrid stats={stats} />
-      <div className="flex flex-col justify-center w-full gap-2 mt-4 sm:flex-row">
-        <OverviewCaption
-          Icon={Cake}
-          label="Cake day"
-          value={cakeDay ? formatCakeDay(cakeDay) : "Not yet"}
-        />
-        <div className="hidden sm:flex">·</div>
-        <OverviewCaption
-          Icon={CalendarDays}
-          label="Days active"
-          value={formatRawCount(stats.daysActive)}
-        />
-      </div>
+      <ActivityCountsGrid
+        stats={stats}
+        captions={[
+          {
+            Icon: Cake,
+            label: "Cake day",
+            value: cakeDay ? formatCakeDay(cakeDay) : "Not yet",
+          },
+        ]}
+      />
       <ReviewRatings
         ratings={allTime.totals.reviews}
         itemsAdded={{ count: stats.kinds.newKanji.count, period: "all time" }}
