@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { CalendarClock, Sprout } from "lucide-react";
 import type { CardType } from "engine-contract";
-import { GradientLegend } from "@/components/common/GradientLegend";
 import { ShownCheckboxes } from "@/components/common/ShownCheckboxes";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { toLocalDateKey } from "@/lib/activity";
@@ -9,6 +8,9 @@ import { ALL_CARD_TYPES, CARD_TYPE_LABELS } from "@/lib/engine/card-types";
 import { snapshotValue } from "@/lib/engine/store-cache";
 import { useSteadyReviewPile } from "@/lib/engine/use-review-pile";
 import { formatRawCount } from "@/lib/format-count";
+import { BrightnessOptions } from "../BrightnessOptions";
+import { defaultCompact } from "../default-compact";
+import { HeatmapLegendRow } from "../HeatmapLegendRow";
 import { OverviewCaption, OverviewCaptionSkeleton } from "../OverviewCaption";
 import { PeriodHeading } from "../PeriodHeading";
 import { QueryFallback } from "../QueryFallback";
@@ -18,6 +20,10 @@ import { ForecastYearGrid, ForecastYearGridSkeleton } from "./ForecastYearGrid";
 import {
   buildForecast,
   countsOn,
+  FORECAST_SCALE_LABELS,
+  FORECAST_SCALE_LEVELS,
+  FORECAST_SCALES,
+  type ForecastScale,
   type ShownCardTypes,
   totalShown,
   upcomingDays,
@@ -31,6 +37,9 @@ const ALL_TYPES_SHOWN: ShownCardTypes = {
   secondaryReading: true,
 };
 
+const HEATMAP_SETTINGS_KEY = "review-forecast-heatmap-settings";
+type HeatmapSettings = { compact: boolean; scale: ForecastScale };
+
 const TYPE_OPTIONS = ALL_CARD_TYPES.map((key) => ({
   key,
   label: CARD_TYPE_LABELS[key],
@@ -41,10 +50,12 @@ const ForecastLayout = ({
   week,
   captions,
   year,
+  legend,
 }: {
   week: ReactNode;
   captions: ReactNode;
   year: ReactNode;
+  legend: ReactNode;
 }) => (
   <>
     <PeriodHeading className="mb-2">Next 7 days</PeriodHeading>
@@ -54,11 +65,7 @@ const ForecastLayout = ({
     </div>
     <PeriodHeading className="mt-10 mb-3">Next 365 days</PeriodHeading>
     {year}
-    <div className="flex justify-center">
-      <div>
-        <GradientLegend />
-      </div>
-    </div>
+    {legend}
   </>
 );
 
@@ -68,6 +75,10 @@ export const ReviewForecastBody = () => {
   const [shown, setShown] = useLocalStorage<ShownCardTypes>(
     SHOWN_TYPES_KEY,
     ALL_TYPES_SHOWN
+  );
+  const [{ compact, scale }, setSetting] = useLocalStorage<HeatmapSettings>(
+    HEATMAP_SETTINGS_KEY,
+    { compact: defaultCompact(), scale: "fixed" }
   );
   const onShownChange = (checked: CardType[]) => {
     for (const cardType of ALL_CARD_TYPES) {
@@ -79,6 +90,23 @@ export const ReviewForecastBody = () => {
   const days = upcomingDays(todayKey, 7);
   const range = yearAhead(todayKey);
 
+  const legend = (
+    <HeatmapLegendRow
+      name="Review Forecast"
+      levels={FORECAST_SCALE_LEVELS[scale]}
+      compact={compact}
+      onCompactChange={(v) => setSetting("compact", v)}
+    >
+      <BrightnessOptions
+        title="Brightness"
+        options={FORECAST_SCALES}
+        labels={FORECAST_SCALE_LABELS}
+        value={scale}
+        onChange={(next) => setSetting("scale", next)}
+      />
+    </HeatmapLegendRow>
+  );
+
   if (!pile) {
     return (
       <QueryFallback
@@ -87,7 +115,8 @@ export const ReviewForecastBody = () => {
           <ForecastLayout
             week={<ForecastWeekRowsSkeleton days={days} />}
             captions={<OverviewCaptionSkeleton />}
-            year={<ForecastYearGridSkeleton range={range} />}
+            year={<ForecastYearGridSkeleton range={range} compact={compact} />}
+            legend={legend}
           />
         }
       />
@@ -129,19 +158,27 @@ export const ReviewForecastBody = () => {
               Icon={Sprout}
               label="New cards"
               value={formatRawCount(totalShown(forecast.newCards, shown))}
-              info="Cards in your review pile that you haven't reviewed yet. They aren't scheduled, so the days here don't count them."
+              info="Cards in your review pile that you haven't reviewed yet. They're ready to review now. The days here don't count them."
               className="text-xs"
             />
           </>
         }
         year={
-          <ForecastYearGrid
-            range={range}
-            todayKey={todayKey}
-            forecast={forecast}
-            shown={shown}
-          />
+          <div
+            key={compact ? "compact" : "wide"}
+            className="animate-fade-in-fast"
+          >
+            <ForecastYearGrid
+              range={range}
+              todayKey={todayKey}
+              forecast={forecast}
+              shown={shown}
+              compact={compact}
+              scale={scale}
+            />
+          </div>
         }
+        legend={legend}
       />
     </div>
   );

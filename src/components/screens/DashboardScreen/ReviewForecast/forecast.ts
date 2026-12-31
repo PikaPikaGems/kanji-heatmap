@@ -2,12 +2,14 @@ import type { CardType, ReviewPileItemView } from "engine-contract";
 import {
   addDays,
   type DateRange,
+  getActivityLevel,
   parseLocalDateKey,
   toLocalDateKey,
 } from "@/lib/activity";
 import { ALL_CARD_TYPES, cardProgress } from "@/lib/engine/card-types";
 import { isCardStarted } from "@/lib/engine/mastery-metrics";
 import { formatRawCount } from "@/lib/format-count";
+import type { FreqCategory } from "@/lib/freq/freq-category";
 
 export type CardCounts = Record<CardType, number>;
 
@@ -19,7 +21,7 @@ export type ReviewForecast = {
   byDay: Record<string, CardCounts>;
   /** The part of today's reviews that was due on an earlier day. */
   backlog: CardCounts;
-  /** Cards in the pile that were never reviewed; on no day of `byDay`. */
+  /** Never reviewed, so ready right away; on no day of `byDay`. */
   newCards: CardCounts;
 };
 
@@ -84,24 +86,63 @@ export const yearAhead = (todayKey: string): DateRange => ({
   end: toLocalDateKey(addDays(parseLocalDateKey(todayKey), 364)),
 });
 
-const BUSY_DAY_PERCENTILE = 0.9;
+/** How a day's reviews map to its heatmap square's brightness. */
+export type ForecastScale = "fixed" | "relative";
+
+export const FORECAST_SCALES: readonly ForecastScale[] = ["fixed", "relative"];
+
+export const FORECAST_SCALE_LABELS: Record<ForecastScale, string> = {
+  fixed: "Fixed (1–20, 21–60, 61+)",
+  relative: "Relative to your busiest upcoming day",
+};
+
+/** The shades each scale uses, for the legend. */
+export const FORECAST_SCALE_LEVELS: Record<
+  ForecastScale,
+  readonly FreqCategory[]
+> = {
+  fixed: [0, 1, 2, 4],
+  relative: [0, 1, 2, 3, 4],
+};
+
+const fixedLevel = (total: number): FreqCategory => {
+  if (total <= 0) return 0;
+  if (total <= 20) return 1;
+  if (total <= 60) return 2;
+  return 4;
+};
+
+/** A few reviews never look busy, however quiet the other days are. */
+const MIN_BUSIEST = 10;
 
 /**
- * The count a heatmap square must come near to be the brightest: busier than
- * 90% of the days with reviews. Not the busiest day itself, because today's
- * backlog can be many times a normal day and would make every other day faint.
+ * What the relative scale compares days against: the busiest day after today.
+ * Today is left out because its backlog can be many times a normal day and
+ * would make every other day faint; it counts only when no later day has any.
  */
-export const busyDayCount = (
+const busiestUpcoming = (
   { byDay }: ReviewForecast,
-  range: DateRange,
+  { start: todayKey, end }: DateRange,
   shown: ShownCardTypes
 ): number => {
-  const totals = Object.entries(byDay)
-    .filter(([key]) => key >= range.start && key <= range.end)
-    .map(([, counts]) => totalShown(counts, shown))
-    .filter((total) => total > 0)
-    .sort((a, b) => a - b);
-  return totals[Math.floor((totals.length - 1) * BUSY_DAY_PERCENTILE)] ?? 0;
+  const later = Object.entries(byDay)
+    .filter(([key]) => key > todayKey && key <= end)
+    .map(([, counts]) => totalShown(counts, shown));
+  const busiest = Math.max(0, ...later);
+  if (busiest > 0) return Math.max(MIN_BUSIEST, busiest);
+  return Math.max(MIN_BUSIEST, totalShown(byDay[todayKey] ?? NO_CARDS, shown));
+};
+
+/** Turns a day's total into its brightness on `scale`. `range` starts today. */
+export const forecastLeveler = (
+  scale: ForecastScale,
+  forecast: ReviewForecast,
+  range: DateRange,
+  shown: ShownCardTypes
+): ((total: number) => FreqCategory) => {
+  if (scale === "fixed") return fixedLevel;
+  const busiest = busiestUpcoming(forecast, range, shown);
+  return (total) => getActivityLevel(total, busiest);
 };
 
 /** Sun→Sat. */
