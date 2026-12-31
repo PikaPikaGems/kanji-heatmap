@@ -10,6 +10,7 @@ import {
 import {
   difficultyBand,
   isCardStarted,
+  levelDays,
   MASTERY_LEVEL_LABELS,
   masteryLevel,
   type MasteryMetric,
@@ -30,6 +31,9 @@ const formatDate = (timestamp: string) =>
     day: "numeric",
     year: "numeric",
   });
+
+export const countDays = (days: number) =>
+  `${days.toLocaleString()} ${days === 1 ? "day" : "days"}`;
 
 const correctCount = (card: CardProgress) => {
   const ratings = card.ratingsSummary ?? {};
@@ -198,3 +202,13 @@ export const PROGRESS_FIELDS = {
     (card) => `${Math.round(card.retrievability * 100)}%`
   ),
 } satisfies Record<string, ProgressField>;
+
+/** How old a card is. Only the panels show it, not the table. */
+export const AGE_FIELD = studiedField(
+  "Age",
+  "How long ago you first reviewed it.",
+  (card, now) => {
+    const { ageDays } = levelDays(card, now);
+    return ageDays < 1 ? "Under 1 day" : countDays(Math.floor(ageDays));
+  }
+);

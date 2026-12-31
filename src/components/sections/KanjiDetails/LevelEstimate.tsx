@@ -1,37 +1,27 @@
 import type { CardProgress } from "engine-contract";
 import { forecastLevels } from "@/lib/engine/level-forecast";
 import {
-  levelDays,
   MASTERED_LEVEL,
   MASTERY_LEVEL_LABELS,
   masteryLevel,
 } from "@/lib/engine/mastery-metrics";
 import { snapshotValue } from "@/lib/engine/store-cache";
 import { useEngineQuery } from "@/lib/engine/use-engine-query";
+import { countDays } from "./progress-fields";
 import { FieldLabel } from "./ProgressFieldParts";
 
-const countDays = (days: number) =>
-  `${days.toLocaleString()} ${days === 1 ? "day" : "days"}`;
-
-const ageLabel = (ageDays: number) =>
-  `Age: ${ageDays < 1 ? "under 1 day" : countDays(Math.floor(ageDays))}`;
-
-const AGE_DEFINITION = "Age is how long ago you first reviewed it.";
-
-const ESTIMATE_DEFINITION = (
-  <>
-    <p className="mb-2">
-      These are estimates if you remember it at every review. Forgetting it
-      pushes them back.
-    </p>
-    <p>{AGE_DEFINITION}</p>
-  </>
+const ESTIMATE_INFO = (
+  <FieldLabel
+    label=""
+    title="Time to level up"
+    definition="These are estimates if you remember it at every review. Forgetting it pushes them back."
+  />
 );
 
 /**
- * Two lines on how far a reviewed card is: "Keep going! ~48 days to Growing",
- * then "~400 to Mastered. Age: 34 days", naming only the levels it can still
- * reach. Loads ts-fsrs for the forecast, so it is a lazy component.
+ * How far a reviewed card is: "Keep going! ~48 days to Growing", then "~400 to
+ * Mastered", naming only the levels it can still reach. Loads ts-fsrs for the
+ * forecast, so it is a lazy component.
  */
 const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
   const query = useEngineQuery("reviews.settings.watchCurrent", (api) =>
@@ -40,13 +30,11 @@ const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
   if (query.status === "loading") return null;
 
   const level = masteryLevel(card, now);
-  const age = ageLabel(levelDays(card, now).ageDays);
   if (level === MASTERED_LEVEL) {
     return (
-      <div className="animate-fade-in-fast">
-        <p className="font-bold">You&apos;ve mastered it! 🎉</p>
-        <FieldLabel label={age} title="Age" definition={AGE_DEFINITION} />
-      </div>
+      <p className="font-bold animate-fade-in-fast">
+        You&apos;ve mastered it! 🎉
+      </p>
     );
   }
 
@@ -65,16 +53,14 @@ const LevelEstimate = ({ card, now }: { card: CardProgress; now: number }) => {
         <b>Keep going!</b>
         {toNext != null &&
           ` ~${countDays(toNext)} to ${MASTERY_LEVEL_LABELS[level + 1]}`}
+        {toNext != null && !showMastered && ESTIMATE_INFO}
       </p>
-      <FieldLabel
-        label={
-          showMastered
-            ? `~${toMastered.toLocaleString()} to ${MASTERY_LEVEL_LABELS[MASTERED_LEVEL]}. ${age}`
-            : age
-        }
-        title={toNext != null ? "Time to level up" : "Age"}
-        definition={toNext != null ? ESTIMATE_DEFINITION : AGE_DEFINITION}
-      />
+      {showMastered && (
+        <p className="text-muted-foreground">
+          {`~${toMastered.toLocaleString()} to ${MASTERY_LEVEL_LABELS[MASTERED_LEVEL]}`}
+          {ESTIMATE_INFO}
+        </p>
+      )}
     </div>
   );
 };

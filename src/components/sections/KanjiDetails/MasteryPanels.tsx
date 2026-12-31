@@ -15,6 +15,7 @@ import {
 } from "@/lib/engine/card-types";
 import {
   isCardStarted,
+  MASTERED_LEVEL,
   MASTERY_LEVEL_LABELS,
   masteryProgress,
 } from "@/lib/engine/mastery-metrics";
@@ -25,14 +26,35 @@ import {
   ForgettingCurveChart,
 } from "./ForgettingCurveChart";
 import { getForgettingCurve } from "./forgetting-curve";
-import { PROGRESS_FIELDS } from "./progress-fields";
+import { AGE_FIELD, PROGRESS_FIELDS } from "./progress-fields";
 import { CardTypeIcon, FieldLabel, FieldValue } from "./ProgressFieldParts";
 import type { ProgressTableWords } from "./ProgressTable";
 import { RatingsLegend } from "./RatingCounts";
 
 const LevelEstimate = lazy(() => import("./LevelEstimate"));
 
-type FieldId = keyof typeof PROGRESS_FIELDS;
+const PANEL_FIELDS = { ...PROGRESS_FIELDS, age: AGE_FIELD };
+type FieldId = keyof typeof PANEL_FIELDS;
+
+/** What the marks on the forgetting curve mean. */
+const GRAPH_GUIDE = (
+  <ul className="space-y-1.5">
+    <li>
+      <b>Curve:</b> your estimated chance of remembering it, dropping as days
+      pass since your last review.
+    </li>
+    <li>
+      <b>Dot:</b> where you are today.
+    </li>
+    <li>
+      <b>Vertical line:</b> your next review. If the dot is past it, the review
+      is overdue.
+    </li>
+    <li>
+      <b>Dashed line:</b> a 90% chance of remembering it.
+    </li>
+  </ul>
+);
 
 /** `card` is null when there is none yet, as in the table. */
 type CardAtTime = { card: CardProgress | null; now: number };
@@ -42,7 +64,7 @@ const hasReviews = (card: CardProgress | null): card is CardProgress =>
 
 /** A detail: the field's name, then its value at the right edge. */
 const DetailRow = ({ field, card, now }: CardAtTime & { field: FieldId }) => {
-  const { label, definition, cell } = PROGRESS_FIELDS[field];
+  const { label, definition, cell } = PANEL_FIELDS[field];
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-2 py-0.5">
       <FieldLabel label={label} definition={definition} />
@@ -66,6 +88,9 @@ const PanelSection = ({
   title,
   field,
   named,
+  titleInfo = named
+    ? undefined
+    : { title, definition: PANEL_FIELDS[field].definition },
   card,
   now,
   children,
@@ -75,17 +100,19 @@ const PanelSection = ({
   field: FieldId;
   /** Names the value, for a title that doesn't say what it is. */
   named?: boolean;
+  /** What the title's own ⓘ opens, for a `named` section. */
+  titleInfo?: { title: string; definition: ReactNode };
   children: ReactNode;
 }) => {
-  const { label, definition, cell } = PROGRESS_FIELDS[field];
+  const { label, definition, cell } = PANEL_FIELDS[field];
   return (
     <section className="px-3 py-2.5 border-t border-dotted first-of-type:border-t-0 border-foreground/20">
       <div className="flex flex-wrap items-center justify-between gap-x-1">
         <h5 className="text-[11px] font-bold tracking-wide uppercase whitespace-nowrap text-muted-foreground">
           {title}
-          {!named && (
+          {titleInfo && (
             <span className="ml-1 font-normal tracking-normal normal-case">
-              <FieldLabel label="" title={title} definition={definition} />
+              <FieldLabel label="" {...titleInfo} />
             </span>
           )}
         </h5>
@@ -142,8 +169,14 @@ const LevelProgress = ({ card, now }: CardAtTime) => {
   return (
     <>
       <LevelBar level={level} share={share} />
-      {/* Two lines tall from the start, so nothing moves once it loads. */}
-      <div className="mb-1.5 min-h-8 text-xs text-pretty">
+      {/* As tall as its text from the start, so nothing moves once it loads:
+          two lines while Mastered isn't the next level yet. */}
+      <div
+        className={cn(
+          "mb-1.5 text-xs text-pretty",
+          level + 1 < MASTERED_LEVEL ? "min-h-8" : "min-h-4"
+        )}
+      >
         <ErrorBoundary fallback={<span />}>
           <Suspense fallback={null}>
             <LevelEstimate card={card} now={now} />
@@ -214,17 +247,24 @@ const CardPanel = ({
 
       <PanelSection title="Mastery" field="mastery" {...at}>
         <LevelProgress {...at} />
+        <DetailRow field="age" {...at} />
         <DetailRow field="state" {...at} />
       </PanelSection>
 
-      <PanelSection title="Memory" field="recall" named {...at}>
+      <PanelSection
+        title="Memory"
+        field="recall"
+        named
+        titleInfo={{ title: "How to read this graph", definition: GRAPH_GUIDE }}
+        {...at}
+      >
         {curve ? (
           <ForgettingCurveChart curve={curve} />
         ) : (
           <EmptyForgettingCurve />
         )}
-        <DetailRow field="lastReviewed" {...at} />
         <DetailRow field="next" {...at} />
+        <DetailRow field="lastReviewed" {...at} />
         <DetailRow field="stability" {...at} />
       </PanelSection>
 

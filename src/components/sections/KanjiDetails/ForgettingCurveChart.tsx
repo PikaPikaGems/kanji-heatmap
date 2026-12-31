@@ -10,16 +10,22 @@ const formatShare = (share: number) => `${Math.round(share * 100)}%`;
 const DayMark = ({
   label,
   left,
+  right,
   below,
 }: {
   label: string;
   left: number;
+  /** The least room its middle needs on the right: about half its width. */
+  right: string;
   /** On the second line, when the two marks would overlap. */
   below?: boolean;
 }) => (
   <span
-    className={cn("absolute -translate-x-1/2", below && "top-3.5")}
-    style={{ left: `clamp(1rem, ${left}%, calc(100% - 1.25rem))` }}
+    className={cn(
+      "absolute whitespace-nowrap -translate-x-1/2",
+      below && "top-3.5"
+    )}
+    style={{ left: `clamp(1rem, ${left}%, calc(100% - ${right}))` }}
   >
     {label}
   </span>
@@ -122,8 +128,13 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
         )}
       </div>
       <div className={cn("relative mt-1.5", marksOverlap ? "h-7" : "h-3.5")}>
-        <DayMark label="Today" left={todayX} />
-        <DayMark label="Review" left={dueX} below={marksOverlap} />
+        <DayMark label="Today" left={todayX} right="1.25rem" />
+        <DayMark
+          label="Next review"
+          left={dueX}
+          right="2rem"
+          below={marksOverlap}
+        />
       </div>
     </div>
   );
