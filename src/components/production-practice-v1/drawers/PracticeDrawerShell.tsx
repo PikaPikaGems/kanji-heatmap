@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { NextReviewNote } from "@/components/shared-practice";
 import { PracticeButton } from "@/components/ui/practice-button";
 import {
   Drawer,
@@ -59,12 +60,16 @@ export const PracticeDrawerShell = ({
 
 export const NextKanjiFooter = ({
   label = "Next Kanji →",
+  nextReview,
   onNext,
 }: {
   label?: string;
+  /** Mastery game: when the card is due again, above the button. */
+  nextReview?: string;
   onNext: () => void;
 }) => (
   <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-w-md mx-auto w-full">
+    {nextReview && <NextReviewNote interval={nextReview} className="mb-3" />}
     <PracticeButton size="lg" onClick={onNext}>
       {label}
     </PracticeButton>

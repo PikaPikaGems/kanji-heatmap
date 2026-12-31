@@ -58,14 +58,7 @@ export const StatValue = ({
   );
 };
 
-export const OverviewCaption = ({
-  Icon,
-  label,
-  value,
-  note,
-  info,
-  className,
-}: {
+export type OverviewCaptionProps = {
   Icon: LucideIcon;
   label: string;
   value: string;
@@ -75,7 +68,16 @@ export const OverviewCaption = ({
   info?: ReactNode;
   /** Overrides the default size or color, e.g. "text-xs". */
   className?: string;
-}) => (
+};
+
+export const OverviewCaption = ({
+  Icon,
+  label,
+  value,
+  note,
+  info,
+  className,
+}: OverviewCaptionProps) => (
   <div
     className={cn(
       "flex items-center justify-center gap-2 text-sm text-muted-foreground",

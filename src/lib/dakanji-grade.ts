@@ -58,20 +58,24 @@ export const gradeHeadline = (rank: number): string => {
  */
 export const feedbackTitle = (
   variant: "correct" | "incorrect",
-  rank: number
+  { rank, topGuess }: GradeResult
 ): string => {
-  if (variant === "incorrect") {
-    return "Not quite — here is the correct kanji";
-  }
   const band = getGradeBand(rank);
+  if (variant === "incorrect") {
+    return band === "not-quite" && topGuess
+      ? `🙈 Not quite · Looks more like ${topGuess}`
+      : "Not quite — here is the correct kanji";
+  }
   if (band === "awesome") {
     return "🎯 Awesome!";
   }
   if (band === "solid") {
-    return "💚 Solid!";
+    return topGuess ? `💚 Solid · Looks a bit like ${topGuess}` : "💚 Solid!";
   }
   if (band === "getting-there") {
-    return "🌀 Getting there!";
+    return topGuess
+      ? `🌀 Getting there · Looks more like ${topGuess}`
+      : "🌀 Getting there!";
   }
   // "not-quite"
   // Right kanji picked, but drawing wasn't in the model top-10.

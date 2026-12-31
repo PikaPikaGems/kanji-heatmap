@@ -10,12 +10,13 @@ import {
 import type { PassingRating } from "@/components/shared-practice";
 import type { FsrsRating } from "engine-contract";
 import { useEnterAction } from "@/hooks/use-enter-action";
+import { KeyHint } from "@/components/common/KeyHint";
 import { gradeHeadline } from "@/lib/dakanji-grade";
 import {
   KanjiTile,
   KanjiTileGrid,
 } from "@/components/shared-practice/KanjiTileGrid";
-import type { GradeRankInfo } from "../types";
+import type { GradeRankInfo, UngradedReason } from "../types";
 import { PracticeDrawerShell } from "./PracticeDrawerShell";
 
 const CONFIRM_KEYS = ["Enter", " "] as const;
@@ -62,13 +63,35 @@ const RatingFooter = ({
   </div>
 );
 
+const pickDescription = ({
+  gradingEnabled,
+  grade,
+  ungraded,
+}: {
+  gradingEnabled: boolean;
+  grade: GradeRankInfo;
+  ungraded?: UngradedReason;
+}) => {
+  if (ungraded === "failed") {
+    return "Couldn't grade this drawing — pick the kanji instead.";
+  }
+  if (ungraded === "unknown-kanji") {
+    return "Stroke grading doesn't cover this kanji — choose the one that fits.";
+  }
+  if (!gradingEnabled) {
+    return "Stroke grading isn't available — choose the character that fits.";
+  }
+  if (grade.inTop10) return "Which kanji did you draw?";
+  return "Which kanji is correct?";
+};
+
 export const SelectSimilarKanjiDrawer = ({
   open,
   grade,
   candidates,
   selected,
   gradingEnabled = true,
-  recognitionSkipped = false,
+  ungraded,
   rating,
   onSelect,
   onForgot,
@@ -79,11 +102,13 @@ export const SelectSimilarKanjiDrawer = ({
   candidates: string[];
   selected: string | null;
   gradingEnabled?: boolean;
-  /** Mid-session recognize failure — quiet pick-only notice for this card. */
-  recognitionSkipped?: boolean;
+  /** This card alone is pick-only, with a quiet notice saying why. */
+  ungraded?: UngradedReason;
   /**
    * Mastery game: Hard / Good / Easy (H / G / E, Enter = Good) rate the
-   * pick in place of Next, and "?" is Forgot while nothing is selected.
+   * pick in place of Next, and "?" is Forgot while nothing is selected. A
+   * "Not quite" drawing counts as Forgot whatever is picked, so it keeps
+   * the plain Forgot / Next.
    */
   rating?: PickRating;
   onSelect: (k: string | null) => void;
@@ -91,10 +116,12 @@ export const SelectSimilarKanjiDrawer = ({
   onNext: () => void;
 }) => {
   const hasSelection = selected != null;
+  const canPass = !gradingEnabled || grade.inTop10;
+  const passRating = canPass ? rating : undefined;
 
-  useEnterAction(onNext, open && hasSelection && !rating, CONFIRM_KEYS);
+  useEnterAction(onNext, open && hasSelection && !passRating, CONFIRM_KEYS);
   useEnterAction(
-    rating ? (key) => rating.onRate(ratingForKey(key) ?? "good") : null,
+    passRating ? (key) => passRating.onRate(ratingForKey(key) ?? "good") : null,
     open && hasSelection,
     RATING_KEYS
   );
@@ -105,13 +132,7 @@ export const SelectSimilarKanjiDrawer = ({
   );
 
   const title = gradingEnabled ? gradeHeadline(grade.rank) : "Pick the kanji";
-  const description = recognitionSkipped
-    ? "Couldn't grade this drawing — pick the kanji instead."
-    : gradingEnabled
-      ? grade.inTop10
-        ? "Which kanji did you draw?"
-        : "Which kanji is correct?"
-      : "Stroke grading isn't available — choose the character that fits.";
+  const description = pickDescription({ gradingEnabled, grade, ungraded });
 
   return (
     <PracticeDrawerShell
@@ -120,9 +141,9 @@ export const SelectSimilarKanjiDrawer = ({
       title={title}
       description={description}
       footer={
-        rating ? (
+        passRating ? (
           <RatingFooter
-            rating={rating}
+            rating={passRating}
             hasSelection={hasSelection}
             onForgot={onForgot}
           />
@@ -135,6 +156,7 @@ export const SelectSimilarKanjiDrawer = ({
               onClick={onForgot}
             >
               Forgot
+              {rating && !hasSelection && <KeyHint>{FORGOT_HINT}</KeyHint>}
             </PracticeButton>
             <PracticeButton
               variant="primary"

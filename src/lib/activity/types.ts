@@ -129,10 +129,10 @@ export const ACTIVITY_KIND_GROUPS: {
     kinds: [
       "fillTheKanji",
       "speedKatakana",
-      "extraWords",
       "production",
       "recognition",
       "recognition2",
+      "extraWords",
     ],
   },
 ];

@@ -48,6 +48,8 @@ export type DeckFilterSettings = {
 export type MasteryGrading = {
   /** Frozen next-review interval per rating, e.g. `{ good: "5d" }`. */
   intervals: Record<FsrsRating, string>;
+  /** The same intervals in words, for after the answer: "5 days". */
+  nextReviews: Record<FsrsRating, string>;
   /** Called once per card with the rating the user ended up giving. */
   onGrade: (rating: FsrsRating) => void;
 };

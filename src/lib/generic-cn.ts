@@ -7,6 +7,10 @@ export const cnTextLink =
 export const cnDottedUnderlineTrigger =
   "inline-flex items-center gap-1 leading-loose underline cursor-pointer decoration-dotted underline-offset-4 hover:bg-neon-accent hover:text-black px-1 rounded-lg";
 
+/** The quietest text action, for the sidebar's install entry and edit links. */
+export const cnSmallTextAction =
+  "inline-flex items-center gap-1 text-xs leading-loose underline cursor-pointer decoration-dotted underline-offset-4 hover:text-neon-accent whitespace-nowrap";
+
 /**
  * Diagonal stripes for "nothing to show here": /mastery tiles with nothing to
  * color, /review-pile/edit tiles that can't be added, and the progress table's "No 2nd word" cell.

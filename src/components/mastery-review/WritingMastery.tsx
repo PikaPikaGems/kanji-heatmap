@@ -14,6 +14,7 @@ import {
 import type { ProductionPracticeSettings } from "@/components/production-practice-v1/types";
 import { useHandwritingBackend } from "@/components/production-practice-v1/use-handwriting-backend";
 import { snapshotValue } from "@/lib/engine/store-cache";
+import { ratingIntervalWords } from "@/lib/engine/format-interval";
 import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
 import { useSteadyReviewPile } from "@/lib/engine/use-review-pile";
 import { writingMasteryPageMeta } from "@/lib/pages/practice-pages";
@@ -175,7 +176,11 @@ const WritingMasteryPhase = ({
         position={{ index: state.position - 1, total: state.total }}
         settings={settings}
         gradingEnabled={handwriting.gradingEnabled}
-        grading={{ intervals: state.intervals, onGrade: session.grade }}
+        grading={{
+          intervals: state.intervals,
+          nextReviews: ratingIntervalWords(state.review),
+          onGrade: session.grade,
+        }}
         recognize={handwriting.recognize}
         onNext={() => void session.next()}
         onSkip={() => void session.skip()}

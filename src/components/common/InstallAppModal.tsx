@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
 import { ExternalTextLink } from "@/components/common/ExternalTextLink";
 import { outLinks } from "@/lib/external-links";
+import { cnSmallTextAction } from "@/lib/generic-cn";
 import { promptInstall, useInstallStatus } from "@/lib/pwa-install";
 import { SpanBadge } from "@/components/ui/badge";
 import { useLocalStorageFlag } from "@/hooks/use-local-storage";
@@ -95,7 +96,7 @@ export const InstallAppModalTrigger = forwardRef<
     ref={ref}
     type="button"
     onPointerDown={(e) => e.stopPropagation()}
-    className="inline-flex items-center gap-1 text-xs leading-loose underline cursor-pointer decoration-dotted underline-offset-4 hover:text-neon-accent whitespace-nowrap"
+    className={cnSmallTextAction}
     {...props}
   >
     <Download size={14} />

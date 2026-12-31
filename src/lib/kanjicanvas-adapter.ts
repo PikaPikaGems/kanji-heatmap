@@ -5,7 +5,8 @@ import { Stroke } from "@/lib/stroke-types";
 // so instead we feed our DrawingPad strokes straight into its (DOM-free)
 // recognition pipeline: momentNormalize -> extractFeatures -> coarse -> fine.
 type KanjiCanvasGlobal = {
-  refPatterns: unknown[];
+  /** `[character, stroke count, pattern]` each. */
+  refPatterns: [string, number, unknown][];
   momentNormalize: (id: string) => unknown;
   extractFeatures: (normalized: unknown, interval: number) => unknown;
   coarseClassification: (features: unknown) => unknown;
@@ -58,6 +59,14 @@ const loadKanjiCanvas = (): Promise<KanjiCanvasGlobal> => {
 /** Preload the engine + reference patterns so the first recognize call is fast. */
 export const warmupKanjiCanvas = (): Promise<void> =>
   loadKanjiCanvas().then(() => undefined);
+
+/** Whether there is a reference pattern for this kanji (about 240 of ours have none). */
+export const isKnownToKanjiCanvas = async (): Promise<
+  (char: string) => boolean
+> => {
+  const { refPatterns } = await loadKanjiCanvas();
+  return (char) => refPatterns.some(([known]) => known === char);
+};
 
 // Recognize a kanji from drawn strokes entirely on-device (no API call).
 // Returns the best candidate kanji, most likely first.

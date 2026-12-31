@@ -1,4 +1,3 @@
-import { CalendarDays } from "lucide-react";
 import {
   ActivityByDay,
   ActivityKindFilters,
@@ -33,9 +32,7 @@ import { DashboardPanel } from "./DashboardPanel";
 import { isQueryFailed } from "./is-query-failed";
 import { QueryFallback } from "./QueryFallback";
 import { useLiveOrEmpty } from "./use-live-or-empty";
-import { OverviewCaption, OverviewCaptionSkeleton } from "./ActivityStatCard";
 import { ReviewRatings } from "./ReviewRatings";
-import { formatRawCount } from "@/lib/format-count";
 
 const ActivityHeatmapGrid = ({
   vertical,
@@ -96,13 +93,6 @@ const PeriodSummary = ({
 }) => (
   <>
     <ActivityCountsGrid stats={stats} />
-    <div className="mt-4">
-      <OverviewCaption
-        Icon={CalendarDays}
-        label="Days active"
-        value={formatRawCount(stats.daysActive)}
-      />
-    </div>
     <ReviewRatings
       ratings={ratings}
       itemsAdded={
@@ -111,15 +101,6 @@ const PeriodSummary = ({
           : undefined
       }
     />
-  </>
-);
-
-const PeriodSummarySkeleton = () => (
-  <>
-    <ActivityCountsGridSkeleton />
-    <div className="mt-4">
-      <OverviewCaptionSkeleton />
-    </div>
   </>
 );
 
@@ -191,7 +172,7 @@ const ActivityCalendarHeatmapBody = () => {
               periodLabel={durationOptionLabel(duration).toLowerCase()}
             />
           ) : (
-            <PeriodSummarySkeleton />
+            <ActivityCountsGridSkeleton />
           )}
         </div>
       )}

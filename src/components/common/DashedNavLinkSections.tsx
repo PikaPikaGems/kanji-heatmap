@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { DashedNavLink } from "@/components/common/DashedNavLink";
+import { TextNavLink } from "@/components/common/TextNavLink";
 import type { NavLinkItem, NavLinkSection } from "@/lib/pages/nav-links";
 import { cn } from "@/lib/utils";
 
@@ -45,32 +46,47 @@ export const NavSectionLinks = ({
   dotHrefs,
   wrapItem,
   hideDescriptions,
-}: NavLinkListProps & { links: NavLinkItem[] }) => (
-  <div className={cn(listClassName)}>
-    {links.map((item) => {
-      const link = (
-        <DashedNavLink
-          href={item.href}
-          title={item.title}
-          count={item.count}
-          aria-label={item.ariaLabel}
-          description={hideDescriptions ? undefined : item.description}
-          Icon={item.Icon}
-          onClick={onItemClick}
-          onPointerDown={onItemPointerDown}
-          showDot={dotHrefs?.has(item.href)}
-          className={itemClassName}
-        />
-      );
+}: NavLinkListProps & { links: NavLinkItem[] }) => {
+  const renderLink = (item: NavLinkItem) => {
+    const shared = {
+      href: item.href,
+      title: item.title,
+      "aria-label": item.ariaLabel,
+      Icon: item.Icon,
+      onClick: onItemClick,
+      onPointerDown: onItemPointerDown,
+    };
+    const link = item.quiet ? (
+      <TextNavLink count={item.count} {...shared} />
+    ) : (
+      <DashedNavLink
+        description={hideDescriptions ? undefined : item.description}
+        showDot={dotHrefs?.has(item.href)}
+        className={itemClassName}
+        {...shared}
+      />
+    );
 
-      return (
-        <Fragment key={item.title}>
-          {wrapItem ? wrapItem(link, item) : link}
-        </Fragment>
-      );
-    })}
-  </div>
-);
+    return (
+      <Fragment key={item.title}>
+        {wrapItem ? wrapItem(link, item) : link}
+      </Fragment>
+    );
+  };
+  const quietLinks = links.filter((item) => item.quiet);
+
+  return (
+    <div className={cn(listClassName)}>
+      {links.filter((item) => !item.quiet).map(renderLink)}
+      {quietLinks.length > 0 && (
+        // One row; a link wider than half of it takes the room it needs.
+        <div className="grid grid-cols-[1fr_1fr] justify-items-center pt-1">
+          {quietLinks.map(renderLink)}
+        </div>
+      )}
+    </div>
+  );
+};
 
 /**
  * Menu links grouped into sections, each under a small heading styled like

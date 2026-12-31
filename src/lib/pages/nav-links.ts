@@ -51,8 +51,10 @@ export type NavLinkItem = {
   Icon: NavLinkIcon;
   /** The full name when `title` is short, e.g. "Writing" under "Practice". */
   ariaLabel?: string;
-  /** Shown in brackets after the title, e.g. "Edit Bookmarks (50)". */
+  /** In brackets after a `quiet` link's title, e.g. "Edit Bookmarks (50)". */
   count?: number;
+  /** Small underlined text without a box, in one row under the section's other links. */
+  quiet?: boolean;
 };
 
 /** A group of menu links under an optional small heading. */
@@ -137,20 +139,35 @@ const readingMastery2NavLink: NavLinkItem = {
   Icon: GAME_ICONS.readingMastery,
 };
 
+const fillTheKanjiNavLink: NavLinkItem = {
+  ...fillTheKanjiPageMeta,
+  Icon: GAME_ICONS.fillTheKanji,
+};
+const speedKatakanaNavLink: NavLinkItem = {
+  ...speedKatakanaPageMeta,
+  Icon: GAME_ICONS.speedKatakana,
+};
+const extraWordsNavLink: NavLinkItem = {
+  ...extraWordsPageMeta,
+  Icon: GAME_ICONS.extraWords,
+};
+
 /** The games with no mastery version: Fill in the Kanji, Speed Katakana, Extra Words. */
 export const moreGamesNavLinks: NavLinkItem[] = [
-  { ...fillTheKanjiPageMeta, Icon: GAME_ICONS.fillTheKanji },
-  { ...speedKatakanaPageMeta, Icon: GAME_ICONS.speedKatakana },
-  { ...extraWordsPageMeta, Icon: GAME_ICONS.extraWords },
+  fillTheKanjiNavLink,
+  speedKatakanaNavLink,
+  extraWordsNavLink,
 ];
 
 const practiceGamesSection: NavLinkSection = {
   heading: "Practice Games",
   links: [
-    ...moreGamesNavLinks,
+    fillTheKanjiNavLink,
+    speedKatakanaNavLink,
     writingPracticeNavLink,
     readingPracticeNavLink,
     readingPractice2NavLink,
+    extraWordsNavLink,
   ],
 };
 
@@ -204,8 +221,15 @@ export const headerNavSections: NavLinkSection[] = [
       writingMasteryNavLink,
       readingMasteryNavLink,
       readingMastery2NavLink,
-      { ...editBookmarksPageMeta, Icon: Bookmark },
-      { ...editReviewPilePageMeta, Icon: Layers },
+      { ...editBookmarksPageMeta, Icon: Bookmark, quiet: true },
+      {
+        ...editReviewPilePageMeta,
+        // Short, so it fits next to Edit Bookmarks.
+        title: "Edit Pile",
+        ariaLabel: editReviewPilePageMeta.title,
+        Icon: Layers,
+        quiet: true,
+      },
     ],
   },
   practiceGamesSection,

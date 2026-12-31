@@ -165,6 +165,14 @@ const topKLabels = (
 export const warmupDaKanji = (): Promise<void> =>
   loadRuntime().then(() => undefined);
 
+/** Whether the model has a label for this character (it lacks 塡 and 頰). */
+export const isKnownToDaKanji = async (): Promise<
+  (char: string) => boolean
+> => {
+  const { labels } = await loadRuntime();
+  return (char) => labels.includes(char);
+};
+
 export const recognizeDaKanji = async (
   payload: DrawingSubmitPayload,
   topK: number = DEFAULT_TOP_K

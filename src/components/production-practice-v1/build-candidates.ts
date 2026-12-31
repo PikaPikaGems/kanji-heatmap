@@ -1,3 +1,4 @@
+import { countTwinAs } from "@/lib/handwriting-twins";
 import { isKanji, shuffle } from "@/lib/utils";
 import {
   CANDIDATE_COUNT,
@@ -16,6 +17,8 @@ import {
  *   4. overflow of either pool beyond its quota (whichever ran short)
  *   5. related — similars of the model guesses / similars (lookalike neighbors)
  *   6. random deck — last resort only
+ *
+ * Never a twin of the answer (囗 for 口): both would be right.
  *
  * Hard rule: only real kanji — no hiragana, katakana, or radicals-only glyphs.
  * Pass `isRealKanji` that checks kanji_main (e.g. `info?.jlpt != null`), not
@@ -86,7 +89,8 @@ const padCandidates = (
   const seen = new Set<string>();
   const out: string[] = [];
 
-  const push = (k: string, force = false) => {
+  const push = (candidate: string, force = false) => {
+    const k = countTwinAs(candidate, target);
     if (!k || seen.has(k) || out.length >= CANDIDATE_COUNT) return;
     if (!force && !isRealKanji(k)) return;
     seen.add(k);

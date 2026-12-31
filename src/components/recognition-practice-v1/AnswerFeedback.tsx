@@ -1,6 +1,7 @@
 import { PracticeButton } from "@/components/ui/practice-button";
 import { RomajiBadge } from "@/components/dependent/kana/RomajiBadge";
 import { SpeakButtonView } from "@/components/common/SpeakButton";
+import { NextReviewNote } from "@/components/shared-practice/NextReviewNote";
 import { PracticeWordPopover } from "@/components/shared-practice/PracticeWordPopover";
 import { Button } from "@/components/ui/button";
 import { Eye, Volume2 } from "@/components/icons";
@@ -14,12 +15,15 @@ export const AnswerFeedback = ({
   reading,
   word,
   englishGloss,
+  nextReview,
   onNext,
 }: {
   correct: boolean;
   reading: string;
   word: string;
   englishGloss: string;
+  /** Mastery game: when the card is due again, "10 months". */
+  nextReview?: string;
   onNext: () => void;
 }) => {
   const readings = reading
@@ -68,13 +72,12 @@ export const AnswerFeedback = ({
           <RomajiBadge key={r} kana={r} />
         ))}
       </div>
-      <PracticeButton
-        size="lg"
-        className="max-w-xs animate-fade-in"
-        onClick={onNext}
-      >
-        Continue
-      </PracticeButton>
+      <div className="flex flex-col items-center w-full gap-3 animate-fade-in">
+        {nextReview && <NextReviewNote interval={nextReview} />}
+        <PracticeButton size="lg" className="max-w-xs" onClick={onNext}>
+          Continue
+        </PracticeButton>
+      </div>
     </div>
   );
 };

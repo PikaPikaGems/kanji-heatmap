@@ -31,3 +31,9 @@ export type DrawingSnapshot = {
   width: number;
   height: number;
 };
+
+/**
+ * Why a card's drawing has no grade (the pick alone scores it): recognizing it
+ * failed, or the recognizer doesn't know this kanji.
+ */
+export type UngradedReason = "failed" | "unknown-kanji";

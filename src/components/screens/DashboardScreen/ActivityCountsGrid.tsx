@@ -1,4 +1,5 @@
-import type { LucideIcon } from "lucide-react";
+import { Fragment } from "react";
+import { CalendarDays, type LucideIcon } from "lucide-react";
 import {
   ActivityKind,
   ActivityStats,
@@ -7,7 +8,14 @@ import {
   WRITING_MASTERY_LABEL,
 } from "@/lib/activity";
 import { GAME_ICONS } from "@/lib/pages/nav-links";
-import { ActivityStatCard, ActivityStatCardSkeleton } from "./ActivityStatCard";
+import { formatRawCount } from "@/lib/format-count";
+import {
+  ActivityStatCard,
+  ActivityStatCardSkeleton,
+  OverviewCaption,
+  type OverviewCaptionProps,
+  OverviewCaptionSkeleton,
+} from "./ActivityStatCard";
 import {
   MasteryStatsStrip,
   MasteryStatsStripSkeleton,
@@ -53,58 +61,95 @@ const CARDS: {
 const GRID_CN = "grid gap-2 sm:gap-3 md:grid-cols-2";
 const CARDS_CN = "hidden gap-3 md:grid";
 
+const CAPTIONS_CN = "justify-center hidden gap-2 mt-4 md:flex";
+
 /**
  * The mastery cards (days, then reviews), then the practice games' table:
- * under the cards on phones, beside them from `md`.
+ * under the cards on phones, beside them from `md`. The captions (`captions`,
+ * then the days active) are in the phone strip's last row, and in a row under
+ * it all from `md`.
  */
-export const ActivityCountsGrid = ({ stats }: { stats: ActivityStats }) => (
-  <div className={GRID_CN}>
-    <div className="md:hidden">
-      <MasteryStatsStrip
-        columns={CARDS.map(({ kind, shortTitle, Icon }) => ({
-          id: kind,
-          label: shortTitle,
-          Icon,
-          days: stats.kinds[kind].days,
-          reviews: stats.kinds[kind].count,
-        }))}
-      />
-    </div>
-    <div className={CARDS_CN}>
-      {CARDS.map(({ kind, title, Icon }) => (
-        <div key={kind} className="grid">
-          <ActivityStatCard
-            title={title}
-            Icon={Icon}
-            counts={[
-              {
-                value: stats.kinds[kind].days,
-                unit: "Days",
-                unitSingular: "Day",
-              },
-              { value: stats.kinds[kind].count, ...REVIEWS },
-            ]}
+export const ActivityCountsGrid = ({
+  stats,
+  captions = [],
+}: {
+  stats: ActivityStats;
+  captions?: OverviewCaptionProps[];
+}) => {
+  const allCaptions: OverviewCaptionProps[] = [
+    ...captions,
+    {
+      Icon: CalendarDays,
+      label: "Days active",
+      value: formatRawCount(stats.daysActive),
+    },
+  ];
+
+  return (
+    <>
+      <div className={GRID_CN}>
+        <div className="md:hidden">
+          <MasteryStatsStrip
+            columns={CARDS.map(({ kind, shortTitle, Icon }) => ({
+              id: kind,
+              label: shortTitle,
+              Icon,
+              days: stats.kinds[kind].days,
+              reviews: stats.kinds[kind].count,
+            }))}
+            captions={allCaptions}
           />
         </div>
-      ))}
-    </div>
-    <PracticeGamesTable stats={stats} />
-  </div>
-);
-
-/** The same cards and table as pulsing placeholders, while the counts load. */
-export const ActivityCountsGridSkeleton = () => (
-  <div className={GRID_CN}>
-    <div className="md:hidden">
-      <MasteryStatsStripSkeleton />
-    </div>
-    <div className={CARDS_CN}>
-      {CARDS.map(({ kind }) => (
-        <div key={kind} className="grid">
-          <ActivityStatCardSkeleton />
+        <div className={CARDS_CN}>
+          {CARDS.map(({ kind, title, Icon }) => (
+            <div key={kind} className="grid">
+              <ActivityStatCard
+                title={title}
+                Icon={Icon}
+                counts={[
+                  {
+                    value: stats.kinds[kind].days,
+                    unit: "Days",
+                    unitSingular: "Day",
+                  },
+                  { value: stats.kinds[kind].count, ...REVIEWS },
+                ]}
+              />
+            </div>
+          ))}
         </div>
-      ))}
+        <PracticeGamesTable stats={stats} />
+      </div>
+      <div className={CAPTIONS_CN}>
+        {allCaptions.map((caption, i) => (
+          <Fragment key={caption.label}>
+            {i > 0 && <div>·</div>}
+            <OverviewCaption {...caption} />
+          </Fragment>
+        ))}
+      </div>
+    </>
+  );
+};
+
+/** The same cards, table and captions as pulsing placeholders. */
+export const ActivityCountsGridSkeleton = () => (
+  <>
+    <div className={GRID_CN}>
+      <div className="md:hidden">
+        <MasteryStatsStripSkeleton />
+      </div>
+      <div className={CARDS_CN}>
+        {CARDS.map(({ kind }) => (
+          <div key={kind} className="grid">
+            <ActivityStatCardSkeleton />
+          </div>
+        ))}
+      </div>
+      <PracticeGamesTableSkeleton />
     </div>
-    <PracticeGamesTableSkeleton />
-  </div>
+    <div className={CAPTIONS_CN}>
+      <OverviewCaptionSkeleton />
+    </div>
+  </>
 );

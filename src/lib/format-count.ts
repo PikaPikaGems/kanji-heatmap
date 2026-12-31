@@ -2,22 +2,26 @@
 export const formatRawCount = (n: number) => n.toLocaleString("en-US");
 
 /**
- * Abbreviated counts for tight layouts:
- * 7434 → "~7.4k", 10100 → "~10.1k", 101234 → "~101k".
- * Values under 1000 stay as the raw locale string.
+ * Abbreviated counts for the tightest layouts:
+ * 7434 → "7.4k", 10100 → "10.1k", 101234 → "101k".
+ * Values under 1000 stay as they are.
  */
-export const formatCompactCount = (n: number) => {
+export const formatShortCount = (n: number) => {
   if (n < 1000) return formatRawCount(n);
 
   const thousands = n / 1000;
   if (n >= 100_000) {
-    return `~${Math.round(thousands)}k`;
+    return `${Math.round(thousands)}k`;
   }
 
   const rounded = Math.round(thousands * 10) / 10;
   const body = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-  return `~${body}k`;
+  return `${body}k`;
 };
+
+/** formatShortCount, marked as rounded: 7434 → "~7.4k", 999 → "999". */
+export const formatCompactCount = (n: number) =>
+  n < 1000 ? formatRawCount(n) : `~${formatShortCount(n)}`;
 
 /** Count rounded down to the hundred, for approximate labels: 1944 → "1,900+". */
 export const formatApproxCount = (n: number) =>

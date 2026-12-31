@@ -2,7 +2,12 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { formatCompactCount, formatRawCount } from "@/lib/format-count";
 import { cn } from "@/lib/utils";
-import { StatValue } from "./ActivityStatCard";
+import {
+  OverviewCaption,
+  type OverviewCaptionProps,
+  OverviewCaptionSkeleton,
+  StatValue,
+} from "./ActivityStatCard";
 
 export type MasteryStripColumn = {
   id: string;
@@ -14,13 +19,23 @@ export type MasteryStripColumn = {
 };
 
 /** The strip's frame and its "Kanji Mastery ⭐️" header, like the games table. */
-const StripShell = ({ children }: { children: ReactNode }) => (
+const StripShell = ({
+  children,
+  footer,
+}: {
+  children: ReactNode;
+  /** A centered row under the columns, over a dotted line. */
+  footer: ReactNode;
+}) => (
   <div className="px-3 py-1.5 border rounded-xl border-foreground/5 bg-muted/10">
-    <p className="py-1.5 text-[10px] font-bold tracking-wider text-left uppercase border-b border-foreground/5 text-muted-foreground">
+    <p className="py-2 text-xs font-bold tracking-wider text-center uppercase border-b border-foreground/5 text-muted-foreground">
       Kanji Mastery ⭐️
     </p>
     <div className="grid grid-cols-3 divide-x divide-dotted divide-foreground/15">
       {children}
+    </div>
+    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 py-2.5 mt-1 border-t border-dotted border-foreground/10">
+      {footer}
     </div>
   </div>
 );
@@ -63,15 +78,21 @@ const Column = ({ label, Icon, days, reviews }: MasteryStripColumn) => (
 
 /**
  * Phones: the three mastery skills as one panel of three columns (days, then
- * reviews), styled like the practice games table under it. Wider screens
- * show them as cards instead.
+ * reviews) over the captions, styled like the practice games table under it.
+ * Wider screens show them as cards instead.
  */
 export const MasteryStatsStrip = ({
   columns,
+  captions,
 }: {
   columns: MasteryStripColumn[];
+  captions: OverviewCaptionProps[];
 }) => (
-  <StripShell>
+  <StripShell
+    footer={captions.map((caption) => (
+      <OverviewCaption key={caption.label} {...caption} className="text-xs" />
+    ))}
+  >
     {columns.map((column) => (
       <Column key={column.id} {...column} />
     ))}
@@ -80,7 +101,7 @@ export const MasteryStatsStrip = ({
 
 /** The strip with pulsing placeholders, while the counts load. */
 export const MasteryStatsStripSkeleton = () => (
-  <StripShell>
+  <StripShell footer={<OverviewCaptionSkeleton />}>
     {[0, 1, 2].map((i) => (
       <div
         key={i}
