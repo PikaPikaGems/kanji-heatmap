@@ -11,6 +11,7 @@ import {
 } from "@/components/recognition-practice-v1/constants";
 import type { RecognitionPracticeSettings } from "@/components/recognition-practice-v1/types";
 import { useLockVisualViewportScroll } from "@/components/recognition-practice-v1/use-lock-visual-viewport-scroll";
+import { ratingIntervalWords } from "@/lib/engine/format-interval";
 import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
 import { focusInPlace } from "@/lib/focus-in-place";
 import {
@@ -114,7 +115,11 @@ const ReadingMasteryPhase = ({
       <Game
         sessionItems={[card.item]}
         sound={settings.sound ?? { enabled: true, type: "correct" }}
-        grading={{ intervals: state.intervals, onGrade: session.grade }}
+        grading={{
+          intervals: state.intervals,
+          nextReviews: ratingIntervalWords(state.review),
+          onGrade: session.grade,
+        }}
         onProgress={ignoreProgress}
         onComplete={onNext}
         onEnd={session.leave}

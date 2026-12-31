@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { useArmedConfirmKey } from "@/hooks/use-armed-confirm-key";
-import { feedbackTitle } from "@/lib/dakanji-grade";
+import { feedbackTitle, getGradeBand, gradeMessage } from "@/lib/dakanji-grade";
 import { StrokeOrderPlayer } from "../StrokeOrderPlayer";
 import { StrokePreview } from "../StrokePreview";
 import { WritingPracticeModal } from "../WritingPracticeModal";
@@ -22,6 +22,7 @@ export const FeedbackDrawer = ({
   drawing,
   gradingEnabled = true,
   nextLabel,
+  nextReview,
   onNext,
 }: {
   open: boolean;
@@ -32,6 +33,8 @@ export const FeedbackDrawer = ({
   gradingEnabled?: boolean;
   /** Mastery game: "Continue" (the card is already rated, even a miss). */
   nextLabel?: string;
+  /** Mastery game: when the card is due again, "10 months". */
+  nextReview?: string;
   onNext: () => void;
 }) => {
   const [practiceOpen, setPracticeOpen] = useState(false);
@@ -57,6 +60,12 @@ export const FeedbackDrawer = ({
   // Celebrate any correct pick when stroke grading is off.
   const bounce = kind === "correct" && (!gradingEnabled || grade.rank === 0);
 
+  // What the recognizer made of the drawing. "Awesome" has nothing to add.
+  const drawingNote =
+    gradingEnabled && getGradeBand(grade.rank) !== "awesome"
+      ? gradeMessage(item.kanji, grade)
+      : null;
+
   return (
     <>
       <PracticeDrawerShell
@@ -65,7 +74,13 @@ export const FeedbackDrawer = ({
         title={title}
         titleClassName={bounce ? "animate-practice-bounce-soft" : undefined}
         description={<ItemReveal item={item} />}
-        footer={<NextKanjiFooter label={nextLabel} onNext={onNext} />}
+        footer={
+          <NextKanjiFooter
+            label={nextLabel}
+            nextReview={nextReview}
+            onNext={onNext}
+          />
+        }
       >
         {kind === "noKanji" ? (
           <div className="flex flex-col items-center gap-2 px-3 pb-2 mt-4 overflow-y-auto sm:px-4">
@@ -84,6 +99,11 @@ export const FeedbackDrawer = ({
           </div>
         ) : (
           <div className="px-2 pt-4 pb-2 mt-2 overflow-y-auto sm:px-3">
+            {drawingNote && (
+              <p className="px-2 mb-4 text-xs font-semibold text-center text-muted-foreground">
+                {drawingNote}
+              </p>
+            )}
             {/* flex + w-fit keeps the two columns tight (grid max-w-* stretched them apart). */}
             <div className="flex flex-row items-start justify-center gap-2 mx-auto w-fit sm:gap-3">
               <div className="flex flex-col items-center gap-2 shrink-0 min-w-[155px]">

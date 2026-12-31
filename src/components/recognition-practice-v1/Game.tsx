@@ -55,7 +55,11 @@ export const Game = ({
 }) => {
   const [index, setIndex] = useState(0);
   const [inputValue, setInputValue] = useState("");
-  const [feedback, setFeedback] = useState<"correct" | "forgot" | null>(null);
+  const [feedback, setFeedback] = useState<{
+    kind: "correct" | "forgot";
+    /** Mastery game: when the card is due again, "10 months". */
+    nextReview?: string;
+  } | null>(null);
   const resultsRef = useRef<SessionResult[]>([]);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -124,7 +128,10 @@ export const Game = ({
         speak: sound.enabled && sound.type === "speak" ? speak : undefined,
       });
     }
-    setFeedback(correct ? "correct" : "forgot");
+    setFeedback({
+      kind: correct ? "correct" : "forgot",
+      nextReview: rating && grading?.nextReviews[rating],
+    });
   };
 
   const advanceFromFeedback = () => {
@@ -246,11 +253,12 @@ export const Game = ({
           </>
         ) : (
           <AnswerFeedback
-            key={`${index}-${feedback}`}
-            correct={feedback === "correct"}
+            key={`${index}-${feedback.kind}`}
+            correct={feedback.kind === "correct"}
             reading={current.reading}
             word={current.word}
             englishGloss={current.englishGloss}
+            nextReview={feedback.nextReview}
             onNext={advanceFromFeedback}
           />
         )}

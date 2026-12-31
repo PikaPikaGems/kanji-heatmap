@@ -4,6 +4,7 @@ export { Stat } from "./CountUpStat";
 export { EndScreenLayout } from "./EndScreenLayout";
 export { EndSession } from "./EndSession";
 export { GameHeader } from "./GameHeader";
+export { NextReviewNote } from "./NextReviewNote";
 export { PracticeBottomBar } from "./PracticeBottomBar";
 export { PracticeInitialScreen } from "./PracticeInitialScreen";
 export { PracticeShell } from "./PracticeShell";

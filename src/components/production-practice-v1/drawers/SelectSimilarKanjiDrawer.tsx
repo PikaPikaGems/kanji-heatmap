@@ -10,6 +10,7 @@ import {
 import type { PassingRating } from "@/components/shared-practice";
 import type { FsrsRating } from "engine-contract";
 import { useEnterAction } from "@/hooks/use-enter-action";
+import { KeyHint } from "@/components/common/KeyHint";
 import { gradeHeadline } from "@/lib/dakanji-grade";
 import {
   KanjiTile,
@@ -83,7 +84,9 @@ export const SelectSimilarKanjiDrawer = ({
   recognitionSkipped?: boolean;
   /**
    * Mastery game: Hard / Good / Easy (H / G / E, Enter = Good) rate the
-   * pick in place of Next, and "?" is Forgot while nothing is selected.
+   * pick in place of Next, and "?" is Forgot while nothing is selected. A
+   * "Not quite" drawing counts as Forgot whatever is picked, so it keeps
+   * the plain Forgot / Next.
    */
   rating?: PickRating;
   onSelect: (k: string | null) => void;
@@ -91,10 +94,12 @@ export const SelectSimilarKanjiDrawer = ({
   onNext: () => void;
 }) => {
   const hasSelection = selected != null;
+  const canPass = !gradingEnabled || grade.inTop10;
+  const passRating = canPass ? rating : undefined;
 
-  useEnterAction(onNext, open && hasSelection && !rating, CONFIRM_KEYS);
+  useEnterAction(onNext, open && hasSelection && !passRating, CONFIRM_KEYS);
   useEnterAction(
-    rating ? (key) => rating.onRate(ratingForKey(key) ?? "good") : null,
+    passRating ? (key) => passRating.onRate(ratingForKey(key) ?? "good") : null,
     open && hasSelection,
     RATING_KEYS
   );
@@ -120,9 +125,9 @@ export const SelectSimilarKanjiDrawer = ({
       title={title}
       description={description}
       footer={
-        rating ? (
+        passRating ? (
           <RatingFooter
-            rating={rating}
+            rating={passRating}
             hasSelection={hasSelection}
             onForgot={onForgot}
           />
@@ -135,6 +140,7 @@ export const SelectSimilarKanjiDrawer = ({
               onClick={onForgot}
             >
               Forgot
+              {rating && !hasSelection && <KeyHint>{FORGOT_HINT}</KeyHint>}
             </PracticeButton>
             <PracticeButton
               variant="primary"

@@ -22,6 +22,7 @@ import {
   useSimilarKanjis,
 } from "@/kanji-worker/kanji-worker-hooks";
 import { RecognizingStatus } from "@/components/common/RecognizingStatus";
+import { mergeTwins } from "@/lib/handwriting-twins";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 import { ClozeWords } from "./ClozeWord";
@@ -55,6 +56,8 @@ type CardStep =
       type: "feedback";
       kind: "noKanji" | "correct" | "incorrect";
       grade: GradeRankInfo;
+      /** Mastery game: when the card is due again, "10 months". */
+      nextReview?: string;
       recognitionSkipped?: boolean;
     };
 
@@ -78,7 +81,8 @@ export const Game = ({
   gradingEnabled?: boolean;
   /**
    * Mastery game only: the pick step rates with Forgot / Hard / Good / Easy
-   * instead of Next. A wrong kanji grades "again" instead.
+   * instead of Next. A wrong kanji or a "Not quite" drawing grades "again"
+   * instead.
    */
   grading?: MasteryGrading;
   recognize: (payload: DrawingSubmitPayload) => Promise<string[]>;
@@ -194,7 +198,12 @@ export const Game = ({
     if (step.type !== "draw") return;
     grading?.onGrade("again");
     pushResult(false, -1);
-    setStep({ type: "feedback", kind: "noKanji", grade: NO_GRADE });
+    setStep({
+      type: "feedback",
+      kind: "noKanji",
+      grade: NO_GRADE,
+      nextReview: grading?.nextReviews.again,
+    });
   };
 
   forgotFromDrawRef.current = onForgotFromDraw;
@@ -223,9 +232,16 @@ export const Game = ({
     }
     // Mastery: a wrong kanji is "again", whatever rating was pressed. Every
     // mastery submit carries a rating; "good" (Enter's) is only a fallback.
-    grading?.onGrade(correct ? (rating ?? "good") : "again");
+    const given = correct ? (rating ?? "good") : "again";
+    grading?.onGrade(given);
     pushResult(correct, grade.rank);
-    setStep({ type: "feedback", kind, grade, recognitionSkipped });
+    setStep({
+      type: "feedback",
+      kind,
+      grade,
+      nextReview: grading?.nextReviews[given],
+      recognitionSkipped,
+    });
   };
 
   const openSelectStep = (
@@ -267,7 +283,8 @@ export const Game = ({
 
     setStep({ type: "recognizing" });
     try {
-      const candidates = await recognize(payload);
+      const guesses = await recognize(payload);
+      const candidates = mergeTwins(guesses, current.kanji);
       const rank = candidates.indexOf(current.kanji);
       const grade = {
         rank,
@@ -291,6 +308,7 @@ export const Game = ({
       type: "feedback",
       kind: "incorrect",
       grade: step.grade,
+      nextReview: grading?.nextReviews.again,
       recognitionSkipped: step.recognitionSkipped,
     });
   };
@@ -414,6 +432,7 @@ export const Game = ({
         drawing={drawing}
         gradingEnabled={feedbackGradingEnabled}
         nextLabel={grading ? "Continue" : undefined}
+        nextReview={feedback?.nextReview}
         onNext={advance}
       />
     </div>
