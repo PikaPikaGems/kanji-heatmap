@@ -49,8 +49,8 @@ way. It's all optional, experimental, and off by default.
 **✅ Right on your home screen.** Add Kanji Heatmap to your home screen, and it
 opens just like an app.
 
-**✅ No signal? No problem.** Kanji Heatmap goes where you go. Keep exploring
-kanji, and keep playing any game you've already opened.
+**✅ No signal? No problem.** Keep exploring kanji, and keep playing any game
+you've already opened.
 [Learn more →](#can-i-install-it-and-use-it-offline)
 
 You don't need an account for any of these, and they'll always be free. More
