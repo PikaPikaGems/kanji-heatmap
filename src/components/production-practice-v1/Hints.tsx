@@ -37,7 +37,6 @@ const WordHint = ({
             kanji={kanji}
             revealed={false}
             blankClassName="rounded-md border-2"
-            showInfoButton={false}
           />
         </span>
         <SpeakButton word={word} iconType="volume-2" />

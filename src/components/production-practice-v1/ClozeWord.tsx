@@ -13,22 +13,20 @@ import type { PracticeItem } from "./types";
 /**
  * One word with the target kanji as Fill in the Kanji's "?" blank, or shown
  * once revealed. Every occurrence is blanked (馴れ馴れしい), so none gives the
- * answer away. Its other kanji open their popover.
+ * answer away. Its other kanji open their popover, with the eye button only
+ * once revealed: the words behind it can give the answer away too.
  */
 export const Cloze = ({
   word,
   kanji,
   revealed,
   blankClassName,
-  showInfoButton,
 }: {
   word: string;
   kanji: string;
   revealed: boolean;
   /** Overrides on the blank's box, e.g. a thinner square one at small sizes. */
   blankClassName?: string;
-  /** Whether its kanji's popovers have their eye button (by default, yes). */
-  showInfoButton?: boolean;
 }) => {
   const blank = revealed ? (
     <span className="mx-[0.2em]">{kanji}</span>
@@ -46,7 +44,7 @@ export const Cloze = ({
       {word.split(kanji).map((rest, i) => (
         <Fragment key={i}>
           {i > 0 && blank}
-          <KanjiPopoverWord word={rest} showInfoButton={showInfoButton} />
+          <KanjiPopoverWord word={rest} showInfoButton={revealed} />
         </Fragment>
       ))}
     </span>
