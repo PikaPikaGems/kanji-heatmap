@@ -29,18 +29,16 @@ type PickRating = {
 
 /**
  * Writing Mastery's row, the same as Reading Mastery's once a reading
- * matches: Forgot until a kanji is picked, then Hard / Good / Easy. With a
- * rough grader Forgot stays on, so the user can fail their own drawing.
+ * matches: Forgot, and Hard / Good / Easy once a kanji is picked. Forgot stays
+ * on after the pick, so the user can still fail their own drawing.
  */
 const RatingFooter = ({
   rating,
   hasSelection,
-  canForget,
   onForgot,
 }: {
   rating: PickRating;
   hasSelection: boolean;
-  canForget: boolean;
   onForgot: () => void;
 }) => (
   <div className="grid grid-cols-4 gap-2 px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-w-lg mx-auto w-full">
@@ -49,13 +47,12 @@ const RatingFooter = ({
       size="md"
       className="gap-1.5 px-1 text-xs sm:text-sm whitespace-nowrap"
       aria-keyshortcuts="?"
-      disabled={!canForget}
       onClick={onForgot}
     >
       <RatingLabel
         label="Forgot"
         interval={rating.intervals.again}
-        hint={canForget ? FORGOT_HINT : undefined}
+        hint={FORGOT_HINT}
       />
     </PracticeButton>
     <RatingButtons
@@ -115,7 +112,7 @@ export const SelectSimilarKanjiDrawer = ({
   ungraded?: UngradedReason;
   /**
    * Mastery game: Hard / Good / Easy (H / G / E, Enter = Good) rate the
-   * pick in place of Next, and "?" is Forgot while that button is on. A
+   * pick in place of Next, and "?" is Forgot, before or after the pick. A
    * "Not quite" drawing from a strict grader counts as Forgot whatever is
    * picked, so it keeps the plain Forgot / Next.
    */
@@ -126,9 +123,6 @@ export const SelectSimilarKanjiDrawer = ({
 }) => {
   const hasSelection = selected != null;
   const canPass = grader !== "strict" || grade.inTop10;
-  // The user judges a roughly graded drawing, so they can still fail it after
-  // picking the right kanji.
-  const canForget = !hasSelection || grader === "rough";
   const passRating = canPass ? rating : undefined;
 
   useEnterAction(onNext, open && hasSelection && !passRating, CONFIRM_KEYS);
@@ -137,7 +131,7 @@ export const SelectSimilarKanjiDrawer = ({
     open && hasSelection,
     RATING_KEYS
   );
-  useEnterAction(onForgot, open && rating != null && canForget, FORGOT_KEYS);
+  useEnterAction(onForgot, open && rating != null, FORGOT_KEYS);
 
   const title = pickTitle(grader, grade.rank);
   const description = pickDescription({ grader, grade, ungraded });
@@ -153,19 +147,13 @@ export const SelectSimilarKanjiDrawer = ({
           <RatingFooter
             rating={passRating}
             hasSelection={hasSelection}
-            canForget={canForget}
             onForgot={onForgot}
           />
         ) : (
           <div className="grid grid-cols-2 gap-2 px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-w-md mx-auto w-full">
-            <PracticeButton
-              variant="danger"
-              size="md"
-              disabled={!canForget}
-              onClick={onForgot}
-            >
+            <PracticeButton variant="danger" size="md" onClick={onForgot}>
               Forgot
-              {rating && canForget && <KeyHint>{FORGOT_HINT}</KeyHint>}
+              {rating && <KeyHint>{FORGOT_HINT}</KeyHint>}
             </PracticeButton>
             <PracticeButton
               variant="primary"
