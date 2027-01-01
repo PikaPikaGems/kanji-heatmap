@@ -1,7 +1,7 @@
 # About Kanji Heatmap
 
-Our goal is simple. Simple doesn't mean easy. We want to be the best place to
-learn kanji.
+We want to be the best place to learn kanji. It's a simple goal, just not an
+easy one.
 
 ## Kanji Heatmap is built for
 
@@ -14,37 +14,39 @@ learn kanji.
 - ⏱ Anyone with short, scattered pockets of time who still wants to make
   steady progress
 - 📱 People who'd like to swap some scrolling for learning that's actually fun
+- 📊 Visual learners who want to see their kanji mastery grow, one colored
+  tile at a time
 - 🤓 Kanji nerds who love geeking out over stroke order, parts and frequency
   data
 
 ## Explore and practice for free
 
-**Everything about a kanji.** Click any kanji to see its readings, how to
+**✅ Everything about a kanji.** Click any kanji to see its readings, how to
 write it, the parts it's built from, the words it appears in, and much more.
 
-**Find any kanji in seconds.** Search by reading, meaning or parts, or just
+**✅ Find any kanji in seconds.** Search by reading, meaning or parts, or just
 draw it. Sort and filter by JLPT level, stroke count, frequency and more.
 
-**Words you'll actually run into.** Why memorize a word you'll never see? We
+**✅ Words you'll actually run into.** Why memorize a word you'll never see? We
 put the useful ones first, using popular study lists and 17 frequency lists,
 from everyday conversations to YouTube and Netflix.
 [Learn more →](#how-does-the-frequency-tier-system-work)
 
-**See which kanji matter most.** On the heatmap, the brighter a kanji, the
+**✅ See which kanji matter most.** On the heatmap, the brighter a kanji, the
 more often you'll see it; dimmer ones are rarer. You can switch between
 several datasets, because social media, novels and TV dramas each favor
 different kanji.
 
-**Play your way to kanji.** Fun games for reading, writing and completing real
+**✅ Play your way to kanji.** Fun games for reading, writing and completing real
 sentences, backed by learning science.
 ([Why they work ↓](#the-kanji-heatmap-study-philosophy))
 
-**Bring-your-own-key AI tools.** Describe a scene that helps you remember a
+**✅ Bring-your-own-key AI tools.** Describe a scene that helps you remember a
 kanji, and watch it come to life as a picture. Get a friendly essay about any
 kanji or word, then listen to it. Stuck on a sentence? Ask why it's built that
 way. It's all optional, experimental, and off by default.
 
-**Right on your home screen.** Add Kanji Heatmap to your home screen, and it
+**✅ Right on your home screen.** Add Kanji Heatmap to your home screen, and it
 opens just like an app.
 [Works offline too →](#can-i-install-it-and-use-it-offline)
 
