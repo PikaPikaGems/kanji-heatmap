@@ -14,7 +14,7 @@ export const PracticeHeader = ({ progress }: { progress: number }) => {
     >
       <Link
         to="/"
-        className="flex items-center py-1.5 shrink-0 hover:opacity-80 transition-opacity"
+        className="flex items-center py-1.5 shrink-0 select-none hover:opacity-80 transition-opacity"
         aria-label="Kanji Heatmap home"
       >
         <img
