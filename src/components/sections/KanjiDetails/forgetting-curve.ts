@@ -33,6 +33,15 @@ const fitDecay = (elapsed: number, stability: number, recall: number) => {
   return (low + high) / 2;
 };
 
+/**
+ * The later of the two marks (today, the next review) sits at about three
+ * quarters of the graph, however short or long the time is: 10 minutes after
+ * "Forgot" fills it as well as 6 months does.
+ */
+const ROOM_AFTER_MARKS = 1.35;
+/** So a card due the moment it was reviewed still has a time axis. */
+const MIN_MARK_DAYS = 1 / (24 * 60);
+
 export type ForgettingCurve = {
   /** Days shown, from the last review. */
   endDays: number;
@@ -60,8 +69,7 @@ export const getForgettingCurve = (
   const decay = fitDecay(elapsedDays, card.stability, card.retrievability);
 
   return {
-    // Some room after the later of the two marks.
-    endDays: Math.max(elapsedDays, dueDays, 1 / 24) * 1.25,
+    endDays: Math.max(elapsedDays, dueDays, MIN_MARK_DAYS) * ROOM_AFTER_MARKS,
     elapsedDays,
     dueDays,
     recallAt: (days) => powerRecall(days, card.stability, decay),
