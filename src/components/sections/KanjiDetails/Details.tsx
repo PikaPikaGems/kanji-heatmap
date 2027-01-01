@@ -29,7 +29,7 @@ import { KanjiWordStatusActions } from "./KanjiWordStatusActions";
 import { StudyNotesAccordion } from "./StudyNotesAccordion";
 import { SingleColumnViewSwitch } from "./SingleColumnViewSwitch";
 import { useSingleColumnView } from "@/hooks/use-single-column-view";
-import { useDrawerOpensAtMastery } from "@/hooks/use-open-at-mastery";
+import { useDrawerStart } from "@/hooks/use-mastery-page-jump";
 import { cn } from "@/lib/utils";
 import { YourProgressAccordion } from "./YourProgressAccordion";
 import { StrokeAnimationLoadingScreen } from "./StrokeAnimationLoadingScreen";
@@ -191,8 +191,9 @@ export const KanjiDetails = ({
   const [singleColumn] = useSingleColumnView();
   // As it was when the drawer opened: changing the setting (or the page) under
   // an open drawer must not close or move what the user is reading.
-  const opensAtMastery = useDrawerOpensAtMastery();
-  const [startAtMastery] = useState(opensAtMastery);
+  const drawerStart = useDrawerStart();
+  const [startAt] = useState(drawerStart);
+  const jumps = startAt !== "top";
 
   if (getInfo == null) {
     return <BasicLoading />;
@@ -206,15 +207,12 @@ export const KanjiDetails = ({
       <div className={cn("relative p-0 m-0", !singleColumn && "md:hidden")}>
         <SimpleAccordion
           trigger={`${kanji} Reference Card`}
-          defaultOpen={!startAtMastery}
+          defaultOpen={!jumps}
         >
           {smallScreenNode}
         </SimpleAccordion>
       </div>
-      <SimpleAccordion
-        trigger={"General Information"}
-        defaultOpen={!startAtMastery}
-      >
+      <SimpleAccordion trigger={"General Information"} defaultOpen={!jumps}>
         <General kanji={kanji} />
       </SimpleAccordion>
       <StrokeOrderAccordion kanji={kanji} />
@@ -262,8 +260,16 @@ export const KanjiDetails = ({
           </ErrorBoundary>
         </SimpleAccordion>
       )}
-      <YourProgressAccordion kanji={kanji} startHere={startAtMastery} />
-      <StudyNotesAccordion kanji={kanji} startInView={startAtMastery} />
+      <YourProgressAccordion
+        kanji={kanji}
+        startOpen={jumps}
+        startHere={startAt === "mastery"}
+      />
+      <StudyNotesAccordion
+        kanji={kanji}
+        startInView={jumps}
+        startHere={startAt === "notes"}
+      />
       <SimpleAccordion trigger={"Frequency Ranks"}>
         <FrequencyInfo freqRankInfo={data?.frequency} kanji={kanji} />
       </SimpleAccordion>

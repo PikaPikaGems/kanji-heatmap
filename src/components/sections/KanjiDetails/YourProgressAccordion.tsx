@@ -42,23 +42,25 @@ export const KanjiMastery = ({ kanji }: { kanji: string }) => {
 
 /**
  * Progress lives in the account, so builds without the study engine have none.
- * With `startHere` it starts open and scrolled to.
+ * With `startOpen` it starts open, with `startHere` scrolled to.
  */
 export const YourProgressAccordion = ({
   kanji,
+  startOpen,
   startHere,
 }: {
   kanji: string;
+  startOpen: boolean;
   startHere: boolean;
 }) => {
   const status = useAccountStatus();
   if (isAccountUiHidden(status)) return null;
 
-  const section = (
-    <SimpleAccordion trigger={masteryTitle(kanji)} defaultOpen={startHere}>
-      <KanjiMastery kanji={kanji} />
-    </SimpleAccordion>
+  return (
+    <StartScrolledHere active={startHere}>
+      <SimpleAccordion trigger={masteryTitle(kanji)} defaultOpen={startOpen}>
+        <KanjiMastery kanji={kanji} />
+      </SimpleAccordion>
+    </StartScrolledHere>
   );
-  if (!startHere) return section;
-  return <StartScrolledHere>{section}</StartScrolledHere>;
 };
