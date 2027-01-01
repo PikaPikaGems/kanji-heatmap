@@ -297,8 +297,7 @@ export const Game = ({
       const rank = candidates.indexOf(current.kanji);
       const grade = {
         rank,
-        // A rough guess is often wrong, so never say "looks like X" from it.
-        topGuess: grader === "strict" ? (candidates[0] ?? null) : null,
+        topGuess: candidates[0] ?? null,
         inTop10: rank >= 0 && rank < GRADE_TOP_K,
       };
       openSelectStep(grade, candidates);
@@ -345,8 +344,6 @@ export const Game = ({
   const selectOpen = step.type === "select";
   const feedback = step.type === "feedback" ? step : null;
   const ungradedOnSelect = step.type === "select" ? step.ungraded : undefined;
-  const feedbackGradingEnabled =
-    grader === "strict" && feedback?.ungraded == null;
 
   return (
     <div className="relative flex flex-col w-full h-full overflow-hidden">
@@ -438,7 +435,7 @@ export const Game = ({
         item={current}
         grade={feedback?.grade ?? NO_GRADE}
         drawing={drawing}
-        gradingEnabled={feedbackGradingEnabled}
+        grader={feedback?.ungraded == null ? grader : "none"}
         nextLabel={grading ? "Continue" : undefined}
         nextReview={feedback?.nextReview}
         onNext={advance}

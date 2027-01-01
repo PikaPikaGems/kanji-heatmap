@@ -54,10 +54,20 @@ export const gradeHeadline = (rank: number): string => {
 
 /**
  * Headline for a drawing read by the backup recognizer. It is often wrong, so
- * it never says "Not quite" or names a look-alike.
+ * it never says "Not quite". What it read comes after the user has graded
+ * themselves (`guessVersusAnswer`).
  */
 export const roughGradeHeadline = (rank: number): string =>
   getGradeBand(rank) === "awesome" ? "🎯 Awesome!" : "💪 Could be better";
+
+/** "❌ guess ✅ answer", or null when the recognizer read the right kanji. */
+export const guessVersusAnswer = (
+  topGuess: string | null,
+  answer: string
+): string | null =>
+  topGuess == null || topGuess === answer
+    ? null
+    : `❌ ${topGuess}\u2003✅ ${answer}`;
 
 /**
  * Title for the feedback drawer after the user picks (or forgot).
