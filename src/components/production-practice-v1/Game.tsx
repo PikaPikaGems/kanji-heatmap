@@ -32,6 +32,7 @@ import { DRAW_SVG_SIZE, GRADE_TOP_K, soundOf } from "./constants";
 import { SelectSimilarKanjiDrawer } from "./drawers/SelectSimilarKanjiDrawer";
 import { FeedbackDrawer } from "./drawers/FeedbackDrawer";
 import {
+  DrawingGrader,
   DrawingSnapshot,
   GradeRankInfo,
   PracticeItem,
@@ -65,7 +66,7 @@ export const Game = ({
   sessionItems,
   settings,
   randomKanjiPool,
-  gradingEnabled = true,
+  grader,
   grading,
   recognize,
   onProgress,
@@ -77,12 +78,12 @@ export const Game = ({
   sessionItems: PracticeItem[];
   settings: ProductionPracticeSettings;
   randomKanjiPool: string[];
-  /** When false, skip recognition and score by pick only. */
-  gradingEnabled?: boolean;
+  /** Only "strict" can fail a drawing; otherwise the pick (and rating) scores. */
+  grader: DrawingGrader;
   /**
    * Mastery game only: the pick step rates with Forgot / Hard / Good / Easy
-   * instead of Next. A wrong kanji or a "Not quite" drawing grades "again"
-   * instead.
+   * instead of Next. A wrong kanji, or a "Not quite" drawing from a strict
+   * grader, grades "again" instead.
    */
   grading?: MasteryGrading;
   /** Best guesses first; null when the recognizer doesn't know `kanji`. */
@@ -280,7 +281,7 @@ export const Game = ({
     setDrawing(payload);
 
     // No handwriting model — skip recognition and go straight to lookalike pick.
-    if (!gradingEnabled) {
+    if (grader === "none") {
       openSelectStep(NO_GRADE, []);
       return;
     }
@@ -296,7 +297,8 @@ export const Game = ({
       const rank = candidates.indexOf(current.kanji);
       const grade = {
         rank,
-        topGuess: candidates[0] ?? null,
+        // A rough guess is often wrong, so never say "looks like X" from it.
+        topGuess: grader === "strict" ? (candidates[0] ?? null) : null,
         inTop10: rank >= 0 && rank < GRADE_TOP_K,
       };
       openSelectStep(grade, candidates);
@@ -325,9 +327,9 @@ export const Game = ({
   const onSelectNext = (rating?: PassingRating) => {
     if (step.type !== "select" || selected == null) return;
     const pickedCorrect = selected === current.kanji;
-    // With grading: drawing must also land in the model top-10.
-    // Without (session-wide, or this card is ungraded): the pick is enough.
-    const gradeThisCard = gradingEnabled && step.ungraded == null;
+    // Strict grader: the drawing must also land in the model top-10.
+    // Otherwise (or when this card is ungraded) the pick is enough.
+    const gradeThisCard = grader === "strict" && step.ungraded == null;
     showFeedback({
       kind: pickedCorrect ? "correct" : "incorrect",
       correct: gradeThisCard
@@ -343,9 +345,8 @@ export const Game = ({
   const selectOpen = step.type === "select";
   const feedback = step.type === "feedback" ? step : null;
   const ungradedOnSelect = step.type === "select" ? step.ungraded : undefined;
-  // Pick-only UX for a card whose drawing couldn't be graded.
-  const selectGradingEnabled = gradingEnabled && ungradedOnSelect == null;
-  const feedbackGradingEnabled = gradingEnabled && feedback?.ungraded == null;
+  const feedbackGradingEnabled =
+    grader === "strict" && feedback?.ungraded == null;
 
   return (
     <div className="relative flex flex-col w-full h-full overflow-hidden">
@@ -358,7 +359,7 @@ export const Game = ({
       />
 
       <div className="flex flex-col items-center flex-1 min-h-0 px-4 pt-12 pb-4 overflow-y-auto sm:px-6 [justify-content:safe_center]">
-        {!gradingEnabled && (
+        {grader === "none" && (
           <p
             className={cn(
               "mb-3 max-w-sm text-xs text-center animate-fade-in",
@@ -417,7 +418,8 @@ export const Game = ({
         grade={step.type === "select" ? step.grade : NO_GRADE}
         candidates={step.type === "select" ? step.candidates : []}
         selected={selected}
-        gradingEnabled={selectGradingEnabled}
+        // Pick-only UX for a card whose drawing couldn't be graded.
+        grader={ungradedOnSelect == null ? grader : "none"}
         ungraded={ungradedOnSelect}
         rating={
           grading && {

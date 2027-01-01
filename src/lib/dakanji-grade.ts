@@ -53,6 +53,13 @@ export const gradeHeadline = (rank: number): string => {
 };
 
 /**
+ * Headline for a drawing read by the backup recognizer. It is often wrong, so
+ * it never says "Not quite" or names a look-alike.
+ */
+export const roughGradeHeadline = (rank: number): string =>
+  getGradeBand(rank) === "awesome" ? "🎯 Awesome!" : "💪 Could be better";
+
+/**
  * Title for the feedback drawer after the user picks (or forgot).
  * "correct" = they selected the right kanji (drawing grade may still be not-quite).
  */
