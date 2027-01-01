@@ -102,7 +102,7 @@ export const BAR_SCALE_DETAILS: Record<ForecastScale, string> = {
 };
 
 export const HEATMAP_SCALE_DETAILS: Record<ForecastScale, string> = {
-  fixed: "1–20, 21–60, 61+ reviews",
+  fixed: "1–20, 21–50, 51–100, 101+ reviews",
   relative: "To the busiest day ahead",
 };
 
@@ -122,19 +122,12 @@ export const forecastBar = (
   };
 };
 
-/** The shades each heatmap scale uses, for the legend. */
-export const FORECAST_SCALE_LEVELS: Record<
-  ForecastScale,
-  readonly FreqCategory[]
-> = {
-  fixed: [0, 1, 2, 4],
-  relative: [0, 1, 2, 3, 4],
-};
-
+/** Brightest past 100, where the 7-day bars are full and turn lime. */
 const fixedLevel = (total: number): FreqCategory => {
   if (total <= 0) return 0;
   if (total <= 20) return 1;
-  if (total <= 60) return 2;
+  if (total <= 50) return 2;
+  if (total <= FIXED_FULL_BAR) return 3;
   return 4;
 };
 

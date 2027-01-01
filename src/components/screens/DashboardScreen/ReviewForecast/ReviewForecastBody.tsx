@@ -22,7 +22,6 @@ import {
   buildForecast,
   countsOn,
   FORECAST_SCALE_LABELS,
-  FORECAST_SCALE_LEVELS,
   FORECAST_SCALES,
   type ForecastScale,
   HEATMAP_SCALE_DETAILS,
@@ -103,7 +102,6 @@ export const ReviewForecastBody = () => {
   const legend = (
     <HeatmapLegendRow
       name="Review Forecast"
-      levels={FORECAST_SCALE_LEVELS[scale]}
       compact={compact}
       onCompactChange={(v) => setHeatmap("compact", v)}
     >
