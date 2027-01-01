@@ -11,6 +11,7 @@ import {
   editBookmarksPageMeta,
   editReviewPilePageMeta,
 } from "@/lib/pages/nav-links";
+import { useSteadyAccountStatus } from "@/lib/engine/use-account-status";
 import { useKanjiSearchResult } from "@/kanji-worker/kanji-worker-hooks";
 import { cn, isKanji } from "@/lib/utils";
 import { useSearchSettings } from "@/providers/search-settings-hooks";
@@ -59,13 +60,12 @@ const EditLinkHalf = ({
 
 /**
  * "🔖 7 | 📚 3": the bookmarks and the review pile, in the "Study Status"
- * border colors. Hidden until both have loaded, and while both are empty.
+ * border colors, zeros included. Shown once both have loaded.
  */
 const StudySetsBadge = () => {
   const bookmarks = useEditBookmarksLink();
   const pile = useEditReviewPileLink();
-  const isLoading = bookmarks.count === undefined || pile.count === undefined;
-  if (isLoading || (!bookmarks.count && !pile.count)) return null;
+  if (bookmarks.count === undefined || pile.count === undefined) return null;
 
   return (
     <div className="inline-flex overflow-hidden text-xs font-extrabold border divide-x rounded-full border-foreground/30 divide-foreground/30 bg-background">
@@ -89,6 +89,12 @@ const StudySetsBadge = () => {
       />
     </div>
   );
+};
+
+/** Both sets live in the account, so logged out there is no badge. */
+const AccountStudySetsBadge = () => {
+  const isLoggedIn = useSteadyAccountStatus().kind === "active";
+  return isLoggedIn ? <StudySetsBadge /> : null;
 };
 
 /** The page the badge is on: `/`, /mastery and /bookmarks/edit look alike. */
@@ -131,7 +137,7 @@ const ItemsCountLayout = ({
           {count} {count === KANJI_COUNT ? "total" : "matched"}
         </div>
       ) : null}
-      <StudySetsBadge />
+      <AccountStudySetsBadge />
     </div>
   );
 };
