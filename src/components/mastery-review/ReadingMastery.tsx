@@ -81,7 +81,6 @@ const ReadingMasteryPhase = ({
       <MasteryEndScreen
         results={session.results}
         reviewError={state.reviewError}
-        saveError={session.saveError}
         saveFailures={session.saveFailures}
         cardType={cardType}
         moreDue={state.moreDue}

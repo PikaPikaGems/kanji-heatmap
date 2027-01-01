@@ -47,13 +47,12 @@ import { AiVoicePanel, VoiceEngineChoice } from "./AiVoiceSettings";
 import { KanjiTilesSettings } from "./KanjiTilesSettings";
 import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { LevelColorsPicker } from "./LevelColorsPicker";
+import { MasteryPageJumpPicker } from "./MasteryPageJumpPicker";
 import { MasteryViewPicker } from "./MasteryViewPicker";
 import { ChimePicker } from "./ChimePicker";
 import { GamesSettings } from "./GamesSettings";
 import { useSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
 import { useShowSingleColumnSwitch } from "@/hooks/use-single-column-view";
-import { useOpenAtMastery } from "@/hooks/use-open-at-mastery";
-import { masteryPageMeta } from "@/lib/pages/nav-links";
 import { useWordTagTint } from "@/hooks/use-word-tag-tint";
 import { VOICE_PREVIEW_TEXT } from "@/lib/ai-voice/preferences";
 import {
@@ -214,26 +213,6 @@ const WordTagTintRow = () => {
       onCheckedChange={setTinted}
       aria-label="Color-tint word tags"
     />
-  );
-};
-
-const OpenAtMasteryRow = () => {
-  const [enabled, setEnabled] = useOpenAtMastery();
-  const label = "Jump to My Mastery";
-
-  return (
-    <div className="text-left">
-      <SwitchRow
-        label={label}
-        checked={enabled}
-        onCheckedChange={setEnabled}
-        aria-label={label}
-      />
-      <p className="ml-[52px] text-xs text-muted-foreground">
-        On the {masteryPageMeta.title} page, kanji open at this section, with
-        your memory notes open below it and the other sections closed.
-      </p>
-    </div>
   );
 };
 
@@ -492,9 +471,7 @@ export const SettingsModal = ({
 
           <MasteryViewPicker />
 
-          <div className="mt-2">
-            <OpenAtMasteryRow />
-          </div>
+          <MasteryPageJumpPicker />
         </SimpleAccordion>
 
         <SimpleAccordion
