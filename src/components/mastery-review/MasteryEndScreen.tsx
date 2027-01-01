@@ -17,6 +17,18 @@ import { useNextDueAt } from "./use-next-due-at";
 import { cnWarningText } from "@/lib/generic-cn";
 import { cn } from "@/lib/utils";
 
+/**
+ * The card sat open longer than the engine keeps a review (30 minutes), so
+ * its answer was dropped and it is still due. Nothing is wrong, so this is no
+ * warning.
+ */
+const leftOpenCopy = (failures: SaveFailure[]): string => {
+  const kanji = failures.map((f) => f.kanji).join(", ");
+  return failures.length === 1
+    ? `${kanji} was open for a while, so you'll see it again soon.`
+    : `${kanji} were open for a while, so you'll see them again soon.`;
+};
+
 const CONTINUE_KEYS = ["Enter", " "] as const;
 
 /**
@@ -44,7 +56,6 @@ const nextDueType = (
 export const MasteryEndScreen = ({
   results,
   reviewError,
-  saveError,
   saveFailures,
   cardType,
   moreDue,
@@ -54,9 +65,7 @@ export const MasteryEndScreen = ({
 }: {
   results: MasteryResult[];
   reviewError?: string;
-  /** Set when a grade could not be saved. */
-  saveError: string | null;
-  /** The grades behind `saveError`, for the "View more" report. */
+  /** The round's grades that could not be saved. */
   saveFailures: SaveFailure[];
   cardType: CardType;
   /** Cards still due right now. */
@@ -73,6 +82,13 @@ export const MasteryEndScreen = ({
   const nextDueAt = useNextDueAt(cardType);
   const due = useDueCount();
   const [, setLocation] = useLocation();
+  const leftOpen = saveFailures.filter(
+    (f) => f.code === "review_handle_expired"
+  );
+  const unsaved = saveFailures.filter(
+    (f) => f.code !== "review_handle_expired"
+  );
+  const hasWarning = reviewError != null || unsaved.length > 0;
   const canContinue = moreDue > 0 && !reviewError;
   // What interrupted the round (`reviewError`) would stop the other games too.
   const isFinished = moreDue === 0 && !reviewError;
@@ -128,27 +144,34 @@ export const MasteryEndScreen = ({
       continueLabel={nextType && `Continue to ${CARD_TYPE_LABELS[nextType]}`}
       onEnd={done}
       notice={
-        (reviewError || saveError) && (
-          <>
-            <UserNotice className={cn("text-center", cnWarningText)}>
-              {reviewError}
-              {saveError && (
-                <>
-                  {reviewError && " "}
-                  Some answers weren&apos;t saved.{" "}
-                  <NoticeAction onClick={() => setReportOpen(true)}>
-                    View more
-                  </NoticeAction>
-                </>
-              )}
-            </UserNotice>
+        (hasWarning || leftOpen.length > 0) && (
+          <div className="flex flex-col gap-2">
+            {hasWarning && (
+              <UserNotice className={cn("text-center", cnWarningText)}>
+                {reviewError}
+                {unsaved.length > 0 && (
+                  <>
+                    {reviewError && " "}
+                    Some answers weren&apos;t saved.{" "}
+                    <NoticeAction onClick={() => setReportOpen(true)}>
+                      View more
+                    </NoticeAction>
+                  </>
+                )}
+              </UserNotice>
+            )}
+            {leftOpen.length > 0 && (
+              <UserNotice icon={null} className="text-center">
+                {leftOpenCopy(leftOpen)}
+              </UserNotice>
+            )}
             <UnsavedAnswersDialog
               open={reportOpen}
               cardType={cardType}
-              failures={saveFailures}
+              failures={unsaved}
               onClose={() => setReportOpen(false)}
             />
-          </>
+          </div>
         )
       }
     />

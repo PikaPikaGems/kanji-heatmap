@@ -30,7 +30,6 @@ const CODE_COPY: Record<string, string> = {
   unknown_operation_error: "Something went wrong.",
   pile_item_exists: "Already in your review pile.",
   unsupported_kanji: "This kanji can't be saved.",
-  review_handle_expired: "This review timed out. Skipping it.",
   review_handle_consumed: "This card was already graded.",
   schema_version_mismatch: "Refresh the app to keep reviewing.",
   sync_failed: "Sync failed. Try again.",

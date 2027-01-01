@@ -25,7 +25,7 @@ export type MasteryResult = {
   rating: FsrsRating;
 };
 
-/** A grade the engine refused, for the "weren't saved" report. */
+/** A grade the engine refused, which the end screen mentions. */
 export type SaveFailure = {
   kanji: string;
   rating: FsrsRating;
@@ -71,7 +71,6 @@ type EndedRound = {
   userId: string | null;
   state: Extract<MasteryState, { status: "ended" }>;
   results: MasteryResult[];
-  saveError: string | null;
   saveFailures: SaveFailure[];
 };
 
@@ -120,17 +119,12 @@ export const useMasterySession = ({
   const [results, setResults] = useState<MasteryResult[]>(
     restored?.results ?? []
   );
-  const [saveError, setSaveError] = useState<string | null>(
-    restored?.saveError ?? null
-  );
   const [saveFailures, setSaveFailures] = useState<SaveFailure[]>(
     restored?.saveFailures ?? []
   );
 
   const ended: EndedRound | null =
-    state.status === "ended"
-      ? { userId, state, results, saveError, saveFailures }
-      : null;
+    state.status === "ended" ? { userId, state, results, saveFailures } : null;
   useRememberEndScreen(game, ended);
 
   const queueRef = useRef<{ cards: DueCard[]; next: number }>({
@@ -250,7 +244,6 @@ export const useMasterySession = ({
     const reviewed = state.status === "ended" ? reviewedRef.current.now : 0;
     reviewedRef.current = { now: reviewed, before: reviewed };
     setResults([]);
-    setSaveError(null);
     setSaveFailures([]);
     setState({ status: "opening" });
 
@@ -291,7 +284,6 @@ export const useMasterySession = ({
       if (result.error.code === "stale_version") return;
       reviewedRef.current.now += 1;
       setResults((prev) => [...prev, answered]);
-      setSaveError(copyForCode(result.error.code));
       setSaveFailures((prev) => [
         ...prev,
         { kanji: item.kanji, rating, code: result.error.code, at: Date.now() },
@@ -338,7 +330,6 @@ export const useMasterySession = ({
   return {
     state,
     results,
-    saveError,
     saveFailures,
     progress: progress(),
     start,
