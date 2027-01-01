@@ -30,7 +30,7 @@ URL params: `search-type`, `search-text`, `filter-stroke-min/max`,
   `/?search-type=onyomi&search-text=スイ`,
   `/?search-type=kunyomi&search-text=みず`,
   `/?search-type=keyword&search-text=water`.
-- **Assertions:** `/\d+ Items? Matched/` visible with a count ≥ 1; a
+- **Assertions:** `/\d+ matched/` visible with a count ≥ 1; a
   known kanji cell (e.g. 水) present in the grid.
 - **Note:** parameterize with a `for` loop over `[type, query, expectedKanji]`
   tuples — one test per tuple via `test(...)` inside the loop.

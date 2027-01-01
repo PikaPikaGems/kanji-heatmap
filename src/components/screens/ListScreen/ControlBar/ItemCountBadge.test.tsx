@@ -45,7 +45,7 @@ describe("ItemCountBadge (multi-kanji)", () => {
     state.data = ["勿", "久"];
     state.settings = multiKanji();
     render(<ItemCountBadge />);
-    expect(screen.getByText(/3 Items/)).toBeInTheDocument();
+    expect(screen.getByText(/3 matched/)).toBeInTheDocument();
     expect(screen.queryByText(/hidden by filters/)).toBeNull();
   });
 
@@ -53,7 +53,7 @@ describe("ItemCountBadge (multi-kanji)", () => {
     state.data = ["久"];
     state.settings = multiKanji(3);
     render(<ItemCountBadge />);
-    expect(screen.getByText(/1 Item\b/)).toBeInTheDocument();
+    expect(screen.getByText(/1 matched/)).toBeInTheDocument();
     expect(screen.getByText(/hidden by filters/)).toBeInTheDocument();
   });
 });

@@ -6,7 +6,7 @@ test.describe("explore screen", () => {
   test("renders the kanji grid with an item count", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByText(/\d+ Items/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 30_000 });
 
     // At least one kanji cell button is rendered by the virtualized list.
     await expect(
@@ -22,7 +22,7 @@ test.describe("explore screen", () => {
 
     await searchBox.fill("みず");
     // Debounced settle (400ms) then worker round-trip.
-    await expect(page.getByText(/\d+ Items? Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
   });

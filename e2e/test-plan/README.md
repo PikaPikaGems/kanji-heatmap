@@ -58,7 +58,7 @@ Existing specs and what they already guard (don't duplicate):
    assertion after `goto` gets `{ timeout: 30_000 }`; subsequent
    assertions use defaults.
 4. Search input debounces 400ms before querying the worker — assert on
-   the _result_ (e.g. `/\d+ Items? Matched/`), never on timing.
+   the _result_ (e.g. `/\d+ matched/`), never on timing.
 5. One spec file per feature area, `test.describe` per sub-area, and a
    top-of-file comment saying which refactor the spec guards (see
    existing specs for the pattern).
