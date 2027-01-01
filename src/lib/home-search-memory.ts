@@ -38,13 +38,8 @@ const withSharedParams = (search: string, source: URLSearchParams) => {
   return next.toString();
 };
 
-/** `clearsSearchText` leaves out the search text; everything else stays. */
-export const getRememberedHref = (page: string, clearsSearchText = false) => {
-  const params = new URLSearchParams(rememberedSearches.get(page));
-  if (clearsSearchText) {
-    params.delete(URL_PARAMS.textSearch.text);
-  }
-  const search = params.toString();
+export const getRememberedHref = (page: string) => {
+  const search = new URLSearchParams(rememberedSearches.get(page)).toString();
   return search === "" ? page : `${page}?${search}`;
 };
 
