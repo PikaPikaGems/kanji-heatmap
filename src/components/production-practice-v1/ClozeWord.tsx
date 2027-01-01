@@ -20,12 +20,15 @@ export const Cloze = ({
   kanji,
   revealed,
   blankClassName,
+  showInfoButton,
 }: {
   word: string;
   kanji: string;
   revealed: boolean;
   /** Overrides on the blank's box, e.g. a thinner square one at small sizes. */
   blankClassName?: string;
+  /** Whether its kanji's popovers have their eye button (by default, yes). */
+  showInfoButton?: boolean;
 }) => {
   const blank = revealed ? (
     <span className="mx-[0.2em]">{kanji}</span>
@@ -43,7 +46,7 @@ export const Cloze = ({
       {word.split(kanji).map((rest, i) => (
         <Fragment key={i}>
           {i > 0 && blank}
-          <KanjiPopoverWord word={rest} />
+          <KanjiPopoverWord word={rest} showInfoButton={showInfoButton} />
         </Fragment>
       ))}
     </span>

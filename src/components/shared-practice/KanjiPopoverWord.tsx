@@ -38,11 +38,14 @@ export const KanjiPopoverWord = ({
   word,
   kanjiClassName,
   highlightKanji,
+  showInfoButton,
 }: {
   word: string;
   /** Extra classes on each kanji button (e.g. its padding). */
   kanjiClassName?: string;
   highlightKanji?: string | null;
+  /** Whether the popovers have their eye button (they do by default). */
+  showInfoButton?: boolean;
 }) => {
   const getInfo = useGetKanjiInfoFn();
   return (
@@ -61,6 +64,7 @@ export const KanjiPopoverWord = ({
             key={i}
             kanji={char}
             info={info}
+            showInfoButton={showInfoButton}
             className={cn(
               "underline decoration-dashed decoration-2 underline-offset-[0.3em] decoration-foreground/20 hover:decoration-foreground hover:decoration-solid",
               highlightCn(char, highlightKanji),
