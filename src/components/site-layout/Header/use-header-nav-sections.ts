@@ -1,5 +1,7 @@
-import { useEditBookmarksLink } from "@/hooks/use-kanji-set-search";
-import { useReviewPileByKanji } from "@/lib/engine/use-review-pile";
+import {
+  useEditBookmarksLink,
+  useEditReviewPileLink,
+} from "@/hooks/use-kanji-set-search";
 import { useVisibleNavSections } from "@/lib/pages/mode-nav-links";
 import {
   editBookmarksPageMeta,
@@ -11,21 +13,19 @@ import {
 
 /**
  * The sidebar's sections. "Edit Bookmarks" and "Edit Review Pile" carry how
- * many kanji they hold, and "Edit Bookmarks" opens /bookmarks/edit with all of
- * them filled in as a multi-kanji search.
+ * many kanji they hold, and open their edit page with all of them filled in
+ * as a multi-kanji search.
  */
 export const useHeaderNavSections = (): NavLinkSection[] => {
   const sections = useVisibleNavSections(headerNavSections);
   const bookmarks = useEditBookmarksLink();
-  const pile = useReviewPileByKanji();
+  const pile = useEditReviewPileLink();
   const withCount = (link: NavLinkItem): NavLinkItem => {
     if (link.href === editBookmarksPageMeta.href) {
       return { ...link, ...bookmarks };
     }
     if (link.href === editReviewPilePageMeta.href) {
-      // The same number as on the edit page's island.
-      const count = pile.status === "loading" ? undefined : pile.byKanji.size;
-      return { ...link, count };
+      return { ...link, ...pile };
     }
     return link;
   };

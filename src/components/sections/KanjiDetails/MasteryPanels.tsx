@@ -244,6 +244,7 @@ const CardPanel = ({
       >
         <LevelProgress {...at} />
         <DetailRow field="age" {...at} />
+        <DetailRow field="firstStudied" {...at} />
         <DetailRow field="state" {...at} />
       </PanelSection>
 
@@ -288,7 +289,6 @@ const CardPanel = ({
         <DetailRow field="correct" {...at} />
         <DetailRow field="reviews" {...at} />
         <DetailRow field="lapses" {...at} />
-        <DetailRow field="firstStudied" {...at} />
       </PanelSection>
     </article>
   );

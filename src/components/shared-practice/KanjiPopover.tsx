@@ -65,11 +65,14 @@ export const KanjiPopover = ({
   info,
   className,
   style,
+  showInfoButton = true,
 }: {
   kanji: string;
   info: KanjiBasicInfo;
   className?: string;
   style?: CSSProperties;
+  /** The eye button. Off where its words would be too much, e.g. in hints. */
+  showInfoButton?: boolean;
 }) => {
   const { keyword, jlpt, jouyouGrade, frequency } = info;
   const hasJouyou = toJouyouGrade(jouyouGrade) !== -1;
@@ -133,15 +136,17 @@ export const KanjiPopover = ({
                 kanji={kanji}
                 onClick={() => setView("graph")}
               />
-              <Button
-                variant="outline"
-                size="iconXl"
-                aria-label={`More about ${kanji}`}
-                title="More information"
-                onClick={() => setView("info")}
-              >
-                <Eye />
-              </Button>
+              {showInfoButton && (
+                <Button
+                  variant="outline"
+                  size="iconXl"
+                  aria-label={`More about ${kanji}`}
+                  title="More information"
+                  onClick={() => setView("info")}
+                >
+                  <Eye />
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="iconXl"

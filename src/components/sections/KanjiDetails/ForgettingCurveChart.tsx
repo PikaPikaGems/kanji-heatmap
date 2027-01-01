@@ -1,10 +1,24 @@
 import { type PointerEvent, type ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
+import { formatInterval } from "@/lib/engine/format-interval";
 import type { ForgettingCurve } from "./forgetting-curve";
 
-const POINTS = 40;
+const POINTS = 60;
 const TARGET_RECALL = 0.9;
 const formatShare = (share: number) => `${Math.round(share * 100)}%`;
+
+/**
+ * Empty room left of the last review (the curve's start), which holds the
+ * "90%" label. Right after a review today is at the curve's start, and this
+ * keeps its dot and the word "Today" off the panel's edge.
+ */
+const GUTTER = "1.75rem";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How long after the review: "day 12", or "5m" / "3h" within the first day. */
+const formatSinceReview = (days: number) =>
+  days < 1 ? formatInterval(days * DAY_MS) : `day ${Math.round(days)}`;
 
 /** Marks closer than this (% of the width) can't both fit on one line. */
 const WRAP_WITHIN = 30;
@@ -13,7 +27,7 @@ const SPLIT_WITHIN = 22;
 
 type MarkSide = "before" | "after";
 
-/** A label under the chart, kept inside its left and right edges. */
+/** A label under the chart; it may use the gutter, but not go past it. */
 const DayMark = ({
   children,
   left,
@@ -37,7 +51,7 @@ const DayMark = ({
     style={{
       left: side
         ? `${left}%`
-        : `clamp(${halfWidth}, ${left}%, calc(100% - ${halfWidth}))`,
+        : `clamp(${halfWidth} - ${GUTTER}, ${left}%, 100% - ${halfWidth})`,
     }}
   >
     {children}
@@ -58,7 +72,10 @@ const DayMarks = ({ todayX, dueX }: { todayX: number; dueX: number }) => {
   const dueSide = isOverdue ? "before" : "after";
 
   return (
-    <div className={cn("relative mt-1.5", wraps ? "h-7" : "h-3.5")}>
+    <div
+      className={cn("relative mt-1.5", wraps ? "h-7" : "h-3.5")}
+      style={{ marginLeft: GUTTER }}
+    >
       <DayMark
         left={splits ? middle : todayX}
         halfWidth="1rem"
@@ -92,15 +109,13 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
   const toX = (days: number) => (days / endDays) * 100;
   const toY = (recall: number) => ((1 - recall) / (1 - floor)) * 100;
   const line = Array.from({ length: POINTS + 1 }, (_, i) => {
-    const days = (endDays * i) / POINTS;
+    // Closer together near the review, where recall can drop very fast: even
+    // steps would draw a straight line past today's dot.
+    const days = endDays * Math.pow(i / POINTS, 3);
     return `${toX(days)},${toY(recallAt(days))}`;
   }).join(" ");
   const todayX = toX(elapsedDays);
   const dueX = toX(dueDays);
-
-  // The 90% label goes under its line at the left, where the curve is still
-  // high, unless an early review or a fast drop already runs through there.
-  const isLeftTaken = dueX < 25 || recallAt(endDays / 4) < TARGET_RECALL;
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const { left, width } = e.currentTarget.getBoundingClientRect();
@@ -116,6 +131,7 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
     >
       <div
         className="relative h-24 border-b border-foreground/20"
+        style={{ marginLeft: GUTTER }}
         onPointerMove={onPointerMove}
         onPointerLeave={() => setPointedDay(null)}
       >
@@ -143,10 +159,7 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
           style={{ top: `${toY(TARGET_RECALL)}%` }}
         />
         <span
-          className={cn(
-            "absolute text-[10px]",
-            isLeftTaken ? "right-1.5 -translate-y-full -mt-1" : "left-1.5 mt-1"
-          )}
+          className="absolute pr-1.5 text-[10px] right-full -translate-y-1/2"
           style={{ top: `${toY(TARGET_RECALL)}%` }}
         >
           {formatShare(TARGET_RECALL)}
@@ -172,7 +185,8 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
             )}
             style={{ left: `${toX(pointedDay)}%` }}
           >
-            {formatShare(recallAt(pointedDay))} · day {Math.round(pointedDay)}
+            {formatShare(recallAt(pointedDay))} ·{" "}
+            {formatSinceReview(pointedDay)}
           </span>
         )}
       </div>

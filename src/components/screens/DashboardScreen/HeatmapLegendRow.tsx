@@ -5,7 +5,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { GenericPopover } from "@/components/common/GenericPopover";
 import { GradientLegend } from "@/components/common/GradientLegend";
-import type { FreqCategory } from "@/lib/freq/freq-category";
 
 /** The Wide / Compact switch, plus any extra options. */
 const HeatmapSettingsPopover = ({
@@ -77,7 +76,6 @@ export const HeatmapLegendRow = ({
   name,
   lessLabel,
   moreLabel,
-  levels,
   compact,
   onCompactChange,
   children,
@@ -86,8 +84,6 @@ export const HeatmapLegendRow = ({
   name: string;
   lessLabel?: string;
   moreLabel?: string;
-  /** The shades the heatmap uses; every one by default. */
-  levels?: readonly FreqCategory[];
   compact: boolean;
   onCompactChange: (compact: boolean) => void;
   /** Extra settings under the layout switch. */
@@ -95,12 +91,7 @@ export const HeatmapLegendRow = ({
 }) => (
   <div className="flex items-center justify-center w-full mt-4">
     <div className="flex items-center gap-1">
-      <GradientLegend
-        lessLabel={lessLabel}
-        moreLabel={moreLabel}
-        levels={levels}
-      />{" "}
-      ·
+      <GradientLegend lessLabel={lessLabel} moreLabel={moreLabel} /> ·
       <HeatmapSettingsPopover
         name={name}
         compact={compact}
