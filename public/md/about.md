@@ -51,40 +51,40 @@ opens just like an app.
 You don't need an account for any of these, and they'll always be free. More
 free features are on the way.
 
-## Premium: learn faster, remember longer
+## Premium ⭐️: learn faster, remember longer
 
 You don't need Premium to master kanji. But if you want to get there faster
 and remember longer, it helps.
 
-**Review less, remember more.** Reviewing everything every day wastes time.
+**⭐️ Review less, remember more.** Reviewing everything every day wastes time.
 Waiting too long means starting over. Premium finds the sweet spot, bringing
 each kanji back just before you're likely to forget it. Easy ones come up less,
 tricky ones come back sooner, and your time goes where it counts.
 [How it works →](#how-does-kanji-heatmap-know-when-im-about-to-forget)
 
-**Notes, supercharged.** Write whatever helps you remember: a story, a
+**⭐️ Notes, supercharged.** Write whatever helps you remember: a story, a
 mnemonic, a list of look-alikes. Your notes aren't just plain, boring text.
 Every Japanese word you write becomes tappable, showing its reading and
 meaning (or your own), so a quick note turns into something you can review.
 Headings, lists and kanji highlighting, among other things, keep it all easy
 to read at a glance.
 
-**Watch your progress grow.** Seeing how far you've come is its own
+**⭐️ Watch your progress grow.** Seeing how far you've come is its own
 motivation. Your [Mastery](/mastery) page shows every kanji you've studied
 as a heatmap, colored by how well you know it, how hard it is for you, or
 how long it will stay in your memory. Your [Dashboard](/dashboard) shows
 your study activity, day by day.
 
-**Bookmarks.** Bookmark kanji to mark the ones you already know, or to pick
+**⭐️ Bookmarks.** Bookmark kanji to mark the ones you already know, or to pick
 what to practice next.
 
-**More natural-sounding audio.** Hear words in voices that sound more like a
+**⭐️ More natural-sounding audio.** Hear words in voices that sound more like a
 person and less like a device.
 
-**Sync across devices.** Pick up right where you left off, on your phone,
+**⭐️ Sync across devices.** Pick up right where you left off, on your phone,
 tablet or computer.
 
-**Life gets busy. Press pause.** Going on vacation, or just swamped? Pause your
+**⭐️ Life gets busy. Press pause.** Going on vacation, or just swamped? Pause your
 subscription for as long as you need. You won't lose any of the time you paid
 for. _(Coming soon)_ [Learn more →](#can-i-pause-my-subscription)
 
@@ -122,7 +122,7 @@ reading and hearing things you understand, an idea from researchers like
 Stephen Krashen and Beniko Mason. That's why there are tens of thousands of
 sentences, with more on the way.
 
-**Timing matters as much as effort.** (Premium only) Each time you recall
+**Timing matters as much as effort.** (⭐️ Premium only) Each time you recall
 something just as it's slipping away, the memory lasts longer. That's why we
 use FSRS, an open-source algorithm backed by memory research and tested on
 hundreds of millions of real reviews. It estimates how well you remember each
@@ -172,6 +172,8 @@ pause for 4 months. When you come back, you'll still have 9 months left.
 saved, explore kanji and play all the games. You just can't make changes, like
 editing notes, adding bookmarks or adding new kanji to review. Games you play
 while paused won't count toward your statistics or activity heatmap.
+Natural-sounding audio won't be available either, so you'll hear the AI voice
+(if you've turned it on) or your device's built-in voice.
 
 **Reviews keep coming due.** Expect some to be waiting for you when you get
 back.
