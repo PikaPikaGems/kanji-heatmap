@@ -64,9 +64,13 @@ const PreviewTile = ({
   );
 };
 
-/** The grid as it will look; press a tile to see it press in. */
+/**
+ * The grid as it will look, under the compact / expanded switch; press a tile
+ * to see it press in.
+ */
 const TilesPreview = () => {
   const { cardType } = useItemSettings();
+  const setItemSetting = useItemSettingsDispatch();
   const kanjis = cardType === "compact" ? COMPACT_PREVIEW : EXPANDED_PREVIEW;
 
   return (
@@ -74,7 +78,17 @@ const TilesPreview = () => {
       <div className="text-xs font-semibold tracking-widest text-center uppercase text-muted-foreground">
         Preview
       </div>
-      <DottedSeparator className="mt-2 mb-4" />
+      <DottedSeparator className="mt-2 mb-3" />
+      {/* Same switch as the Item Presentation popover. Above the tiles, so it
+          stays put when they change height. */}
+      <div className="flex justify-center mb-3">
+        <ItemTypeSwitch
+          value={cardType !== "compact"}
+          setValue={(v) =>
+            setItemSetting("cardType", v === false ? "compact" : "expanded")
+          }
+        />
+      </div>
       <div
         key={cardType}
         className="flex flex-wrap justify-center animate-fade-in-fast"
@@ -341,22 +355,10 @@ const HoverPreviewRow = () => {
 
 /** User Preferences → Kanji Tiles. */
 export const KanjiTilesSettings = () => {
-  const { cardType } = useItemSettings();
-  const setItemSetting = useItemSettingsDispatch();
-
   return (
     <div className="text-left">
       <HoverPreviewRow />
       <DottedSeparator className="my-3 border-muted-foreground/30" />
-      {/* Same switch as the Item Presentation popover. */}
-      <div className="mb-2">
-        <ItemTypeSwitch
-          value={cardType !== "compact"}
-          setValue={(v) =>
-            setItemSetting("cardType", v === false ? "compact" : "expanded")
-          }
-        />
-      </div>
       <TilesPreview />
 
       <div className="mb-4">
