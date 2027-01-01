@@ -2,6 +2,7 @@ import {
   Dispatch,
   ReactNode,
   SetStateAction,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -62,6 +63,18 @@ export const DrawingPad = ({
   // a parent component during render and trigger a React warning).
   const currentPointsRef = useRef<[number, number][] | null>(null);
   const patternId = useId();
+
+  // Needed: iOS reads quick strokes as its tap-and-drag text selection and,
+  // since the pad is unselectable, selects something else (the header logo).
+  // Only cancelling touchstart stops that. No simpler way: React's
+  // onTouchStart is passive, so it can't cancel. Pointer events still fire.
+  useEffect(() => {
+    const pad = wrapperRef.current;
+    if (!pad) return;
+    const cancelTouch = (e: TouchEvent) => e.preventDefault();
+    pad.addEventListener("touchstart", cancelTouch, { passive: false });
+    return () => pad.removeEventListener("touchstart", cancelTouch);
+  }, []);
 
   const toSvgPoint = (
     e: React.PointerEvent<HTMLDivElement>
@@ -129,7 +142,7 @@ export const DrawingPad = ({
     <div className="flex flex-col items-center gap-2 mx-auto my-2 sm:m-4">
       <div
         ref={wrapperRef}
-        className="relative"
+        className="relative select-none"
         style={{ touchAction: "none", lineHeight: 0 }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -141,7 +154,7 @@ export const DrawingPad = ({
           width={svgSize}
           height={svgSize}
           viewBox={`0 0 ${svgSize} ${svgSize}`}
-          className="border-2 border-dotted select-none border-foreground rounded-3xl cursor-crosshair"
+          className="border-2 border-dotted border-foreground rounded-3xl cursor-crosshair"
           style={{ background: "hsl(var(--background))", touchAction: "none" }}
         >
           {/* Decorative layer: grid dots + dashed center axes */}
