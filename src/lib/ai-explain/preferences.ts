@@ -253,11 +253,26 @@ export const writeAiExplainPreferences = (
   notifyStorage(AI_EXPLAIN_SETTINGS_KEY);
 };
 
+type ProviderChoice = Pick<
+  AiToolChoice,
+  "provider" | "model" | "voice" | "voiceName"
+>;
+
+/**
+ * A model or voice is saved with the provider it belongs to: without one,
+ * resolveAiTool ignores it (the tool's provider may never have been picked).
+ */
+type AiToolChoicePatch = Omit<AiToolChoice, keyof ProviderChoice> &
+  (
+    | (ProviderChoice & { provider: AiProvider | undefined })
+    | { [field in keyof ProviderChoice]?: never }
+  );
+
 /**
  * Changes one tool's choice. Picking another provider clears the model and
  * voice, which belonged to the previous one.
  */
-export const updateAiToolChoice = (tool: AiTool, patch: AiToolChoice) => {
+export const updateAiToolChoice = (tool: AiTool, patch: AiToolChoicePatch) => {
   const preferences = readAiExplainPreferences();
   const current = preferences.tools[tool] ?? {};
   const switching = "provider" in patch && patch.provider !== current.provider;

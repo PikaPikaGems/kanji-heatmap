@@ -48,7 +48,7 @@ export const AI_PROVIDERS: Record<AiProvider, AiProviderInfo> = {
     keyPlaceholder: "sk-…",
     limitsUrl: "https://platform.openai.com/settings/organization/limits",
     defaultModels: {
-      text: "gpt-5-mini",
+      text: "gpt-6.1-terra",
       image: "gpt-image-1-mini",
       speech: "gpt-4o-mini-tts",
     },

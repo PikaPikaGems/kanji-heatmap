@@ -1,4 +1,4 @@
-import { useIsTouchDevice } from "@/hooks/use-is-touch-device";
+import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
 import { Label } from "../ui/label";
 import BasicSelect from "./BasicSelect";
 import { Combobox } from "./Combobox";
@@ -22,7 +22,8 @@ export const ResponsiveSelect = ({
   /** Hide the small built-in label when the caller shows its own heading. */
   isLabelSrOnly?: boolean;
 }) => {
-  const isTouchDevice = useIsTouchDevice();
+  // Known before the first tap: switching the select during a tap loses it.
+  const isTouchDevice = useCoarsePointer();
 
   if (isTouchDevice) {
     return (

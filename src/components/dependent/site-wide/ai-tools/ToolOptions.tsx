@@ -92,7 +92,9 @@ export const SpeechOptions = ({ choice }: { choice: ResolvedAiTool }) => {
         <OptionSelect
           label="Voice"
           value={choice.voice ?? defaultVoice ?? ""}
-          onChange={(voice) => updateAiToolChoice("readAloud", { voice })}
+          onChange={(voice) =>
+            updateAiToolChoice("readAloud", { provider, voice })
+          }
           options={voices.map((voice) => ({
             value: voice.id,
             label: `${voice.name}${voice.id === defaultVoice ? " (default)" : ""}`,

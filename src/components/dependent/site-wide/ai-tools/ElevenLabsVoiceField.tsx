@@ -117,6 +117,7 @@ export const ElevenLabsVoiceField = ({
           if (id === DEFAULT_OPTION) return;
           const voice = list.voices.find((option) => option.id === id);
           updateAiToolChoice("readAloud", {
+            provider: "elevenlabs",
             voice: id,
             voiceName: voice?.name,
           });
