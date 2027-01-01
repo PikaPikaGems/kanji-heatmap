@@ -121,14 +121,12 @@ export const PracticeInitialScreen = ({
         <SessionOptions summary={sessionSummary}>
           {sessionOptions}
           <ToggleRow
-            id="randomize-order"
             label="Randomize order"
             checked={filters.randomizeOrder}
             onChange={(v) => onFilterChange("randomizeOrder", v)}
           />
           {showRandomizeFont && (
             <ToggleRow
-              id="randomize-font"
               label="Randomize font"
               checked={filters.randomizeFont}
               onChange={(v) => onFilterChange("randomizeFont", v)}

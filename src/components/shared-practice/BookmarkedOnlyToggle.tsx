@@ -13,11 +13,6 @@ export const BookmarkedOnlyToggle = ({
   if (!show) return null;
 
   return (
-    <ToggleRow
-      id="bookmarked-only"
-      label="Bookmarked only"
-      checked={checked}
-      onChange={onChange}
-    />
+    <ToggleRow label="Bookmarked only" checked={checked} onChange={onChange} />
   );
 };

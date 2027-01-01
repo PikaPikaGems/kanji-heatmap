@@ -114,26 +114,22 @@ export const InitialScreen = ({ onStart }: { onStart: () => void }) => {
               childrenSpeak={settings.readAloudOnShow ?? false}
             >
               <ToggleRow
-                id="read-aloud-on-show"
                 label="Read each word aloud when it appears"
                 checked={settings.readAloudOnShow ?? false}
                 onChange={(v) => setSetting("readAloudOnShow", v)}
               />
             </SoundAfterAnswering>
             <ToggleRow
-              id="randomize-font"
               label="Randomize Font"
               checked={settings.randomizeFont}
               onChange={(v) => setSetting("randomizeFont", v)}
             />
             <ToggleRow
-              id="randomize-order"
               label="Randomize Word Order"
               checked={settings.randomizeOrder}
               onChange={(v) => setSetting("randomizeOrder", v)}
             />
             <ToggleRow
-              id="display-english"
               label="Display English Gloss"
               checked={settings.displayEnglish}
               onChange={(v) => setSetting("displayEnglish", v)}

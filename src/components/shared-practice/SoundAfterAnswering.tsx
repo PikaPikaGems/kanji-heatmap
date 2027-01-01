@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { TtsNotice } from "@/components/dependent/account/TtsNotice";
 import { RadioRow } from "./RadioRow";
 import type { SoundMode, SoundSetting } from "./sound-setting";
@@ -28,6 +28,9 @@ export const SoundAfterAnswering = ({
   /** True when the option in `children` is on and uses text-to-speech. */
   childrenSpeak?: boolean;
 }) => {
+  // Each group its own name: radios that share one uncheck each other, and
+  // User Preferences shows two groups.
+  const name = useId();
   const current: SoundChoice = sound.enabled ? sound.type : "off";
   const speaks = current === "speak" || childrenSpeak;
 
@@ -41,7 +44,7 @@ export const SoundAfterAnswering = ({
         {CHOICES.map(({ value, label }) => (
           <RadioRow
             key={value}
-            name="sound-after-answering"
+            name={name}
             value={value}
             current={current}
             label={label}

@@ -49,6 +49,7 @@ import { FreqBadgeStylePicker } from "./FreqBadgeStylePicker";
 import { LevelColorsPicker } from "./LevelColorsPicker";
 import { MasteryViewPicker } from "./MasteryViewPicker";
 import { ChimePicker } from "./ChimePicker";
+import { GamesSettings } from "./GamesSettings";
 import { useSpeakOnWordOpen } from "@/hooks/use-speak-on-word-open";
 import { useShowSingleColumnSwitch } from "@/hooks/use-single-column-view";
 import { useOpenAtMastery } from "@/hooks/use-open-at-mastery";
@@ -455,7 +456,7 @@ export const SettingsModal = ({
       <ScrollableDialogContent
         size="md"
         title="User Preferences"
-        description="Presentation, kanji tiles, Japanese voice, audio feedback, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
+        description="Presentation, kanji tiles, Japanese voice, audio feedback, games, stroke animation, kanji parts breakdown, glyph search and preferred language preferences"
         titleClassName="text-left"
       >
         <SimpleAccordion
@@ -508,6 +509,10 @@ export const SettingsModal = ({
         <SimpleAccordion trigger="Audio Feedback">
           <SpeakOnWordOpenRow />
           <ChimePicker />
+        </SimpleAccordion>
+
+        <SimpleAccordion trigger="Games">
+          <GamesSettings />
         </SimpleAccordion>
 
         <SimpleAccordion trigger="Stroke Order">
