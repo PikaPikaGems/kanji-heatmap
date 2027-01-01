@@ -45,7 +45,7 @@ export type AnchorWordBasics = {
 
 /** Everything the detail surfaces show about an anchor word. */
 export type AnchorWord = AnchorWordBasics & {
-  /** Word-list tags, e.g. n4, seen-1.1, kaishi, genki, klvl2, name, uk, alt, unofficial-ひそか. */
+  /** Word-list tags, e.g. n4, seen-kept, kaishi, genki, klvl2, name, uk, alt, unofficial-ひそか. */
   tags: string[];
   /** 17 frequency ranks in ANCHOR_RANK_SOURCES order; -1 = not ranked. */
   ranks: number[];

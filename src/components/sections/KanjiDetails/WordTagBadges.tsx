@@ -49,7 +49,7 @@ type WordTag =
   | { kind: "name" };
 
 /**
- * Who checked an anchor word and whether they kept it: "seen-1.1" … "seen-2.2"
+ * How an anchor word was checked: "seen-kept", "seen-suggested" or "seen-checked"
  * (jp-misc-data `anchor-words/reviewed_words.py`). For the team only, until
  * the anchor words are final.
  */
