@@ -42,8 +42,6 @@ const ItemsCountLayout = ({
   /** Filters hid some matches: a dot in the chip says so. */
   hiddenByFilters?: boolean;
 }) => {
-  const isEveryKanji = count === KANJI_COUNT;
-  const items = `${count} ${count !== 1 ? "Items" : "Item"}`;
   return (
     <div className="flex gap-2 shrink-0">
       {count != null ? (
@@ -68,14 +66,7 @@ const ItemsCountLayout = ({
               </span>
             </span>
           )}
-          {isEveryKanji ? (
-            items
-          ) : (
-            <>
-              <span className="sm:hidden">{count} Matched</span>
-              <span className="hidden sm:inline">{items} Matched</span>
-            </>
-          )}
+          {count} {count === KANJI_COUNT ? "total" : "matched"}
         </div>
       ) : null}
       <KnownBadge />
