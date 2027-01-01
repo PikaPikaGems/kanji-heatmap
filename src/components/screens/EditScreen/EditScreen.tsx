@@ -8,6 +8,7 @@ import { useGetAnchorIndexFn } from "@/providers/kanji-representative-word-hooks
 import { ENGINE_FAILED_COPY } from "@/lib/engine/engine-copy";
 import { useAccountStatus } from "@/lib/engine/use-account-status";
 import { useReviewPileByKanji } from "@/lib/engine/use-review-pile";
+import { exploreKanjiPageMeta } from "@/lib/pages/nav-links";
 import { ControlBar } from "../ListScreen/ControlBar";
 import { ItemCountBadge } from "../ListScreen/ControlBar/ItemCountBadge";
 import LoadingKanjis from "../ListScreen/KanjiList/LoadingKanjis";
@@ -103,7 +104,11 @@ export const EditScreen = ({ meta, Toggle, Island, needsPile }: EditPage) => {
     <>
       <ListScreenLayout
         controlBar={<ControlBar Popover={EditPresentationPopover} />}
-        badge={<ItemCountBadge page={meta} />}
+        badge={
+          <ItemCountBadge
+            page={{ ...meta, countHref: exploreKanjiPageMeta.href }}
+          />
+        }
       >
         <EditTiles Toggle={Toggle} needsPile={needsPile} />
       </ListScreenLayout>

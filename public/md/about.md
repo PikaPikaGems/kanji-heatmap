@@ -1,7 +1,7 @@
 # About Kanji Heatmap
 
-Our goal is simple. Simple doesn't mean easy. We want to be the best place to
-learn kanji.
+We want to be the best place to learn kanji. It's a simple goal, just not an
+easy one.
 
 ## Kanji Heatmap is built for
 
@@ -14,77 +14,82 @@ learn kanji.
 - ⏱ Anyone with short, scattered pockets of time who still wants to make
   steady progress
 - 📱 People who'd like to swap some scrolling for learning that's actually fun
+- 🗺️ Anyone who's ever wondered, "How many kanji do I actually know?" and
+  wants to watch that number grow (Premium ⭐️)
 - 🤓 Kanji nerds who love geeking out over stroke order, parts and frequency
   data
 
 ## Explore and practice for free
 
-**Everything about a kanji.** Click any kanji to see its readings, how to
+**✅ Everything about a kanji.** Click any kanji to see its readings, how to
 write it, the parts it's built from, the words it appears in, and much more.
 
-**Find any kanji in seconds.** Search by reading, meaning or parts, or just
+**✅ Find any kanji in seconds.** Search by reading, meaning or parts, or just
 draw it. Sort and filter by JLPT level, stroke count, frequency and more.
 
-**Words you'll actually run into.** Why memorize a word you'll never see? We
+**✅ Words you'll actually run into.** Why memorize a word you'll never see? We
 put the useful ones first, using popular study lists and 17 frequency lists,
 from everyday conversations to YouTube and Netflix.
 [Learn more →](#how-does-the-frequency-tier-system-work)
 
-**See which kanji matter most.** On the heatmap, the brighter a kanji, the
+**✅ See which kanji matter most.** On the heatmap, the brighter a kanji, the
 more often you'll see it; dimmer ones are rarer. You can switch between
 several datasets, because social media, novels and TV dramas each favor
 different kanji.
 
-**Play your way to kanji.** Fun games for reading, writing and completing real
+**✅ Play your way to kanji.** Fun games for reading, writing and completing real
 sentences, backed by learning science.
 ([Why they work ↓](#the-kanji-heatmap-study-philosophy))
 
-**Bring-your-own-key AI tools.** Describe a scene that helps you remember a
+**✅ Bring-your-own-key AI tools.** Describe a scene that helps you remember a
 kanji, and watch it come to life as a picture. Get a friendly essay about any
 kanji or word, then listen to it. Stuck on a sentence? Ask why it's built that
 way. It's all optional, experimental, and off by default.
 
-**Right on your home screen.** Add Kanji Heatmap to your home screen, and it
+**✅ Right on your home screen.** Add Kanji Heatmap to your home screen, and it
 opens just like an app.
-[Works offline too →](#can-i-install-it-and-use-it-offline)
+
+**✅ No signal? No problem.** Keep exploring kanji, and keep playing any game
+you've already opened.
+[Learn more →](#can-i-install-it-and-use-it-offline)
 
 You don't need an account for any of these, and they'll always be free. More
 free features are on the way.
 
-## Premium: learn faster, remember longer
+## Premium ⭐️: learn faster, remember longer
 
 You don't need Premium to master kanji. But if you want to get there faster
 and remember longer, it helps.
 
-**Review less, remember more.** Reviewing everything every day wastes time.
+**⭐️ Review less, remember more.** Reviewing everything every day wastes time.
 Waiting too long means starting over. Premium finds the sweet spot, bringing
 each kanji back just before you're likely to forget it. Easy ones come up less,
 tricky ones come back sooner, and your time goes where it counts.
 [How it works →](#how-does-kanji-heatmap-know-when-im-about-to-forget)
 
-**Notes, supercharged.** Write whatever helps you remember: a story, a
+**⭐️ Notes, supercharged.** Write whatever helps you remember: a story, a
 mnemonic, a list of look-alikes. Your notes aren't just plain, boring text.
 Every Japanese word you write becomes tappable, showing its reading and
 meaning (or your own), so a quick note turns into something you can review.
 Headings, lists and kanji highlighting, among other things, keep it all easy
 to read at a glance.
 
-**Watch your progress grow.** Seeing how far you've come is its own
+**⭐️ Watch your progress grow.** Seeing how far you've come is its own
 motivation. Your [Mastery](/mastery) page shows every kanji you've studied
 as a heatmap, colored by how well you know it, how hard it is for you, or
 how long it will stay in your memory. Your [Dashboard](/dashboard) shows
 your study activity, day by day.
 
-**Bookmarks.** Bookmark kanji to mark the ones you already know, or to pick
+**⭐️ Bookmarks.** Bookmark kanji to mark the ones you already know, or to pick
 what to practice next.
 
-**More natural-sounding audio.** Hear words in voices that sound more like a
+**⭐️ More natural-sounding audio.** Hear words in voices that sound more like a
 person and less like a device.
 
-**Sync across devices.** Pick up right where you left off, on your phone,
+**⭐️ Sync across devices.** Pick up right where you left off, on your phone,
 tablet or computer.
 
-**Life gets busy. Press pause.** Going on vacation, or just swamped? Pause your
+**⭐️ Life gets busy. Press pause.** Going on vacation, or just swamped? Pause your
 subscription for as long as you need. You won't lose any of the time you paid
 for. _(Coming soon)_ [Learn more →](#can-i-pause-my-subscription)
 
@@ -122,7 +127,7 @@ reading and hearing things you understand, an idea from researchers like
 Stephen Krashen and Beniko Mason. That's why there are tens of thousands of
 sentences, with more on the way.
 
-**Timing matters as much as effort.** (Premium only) Each time you recall
+**Timing matters as much as effort.** (⭐️ Premium only) Each time you recall
 something just as it's slipping away, the memory lasts longer. That's why we
 use FSRS, an open-source algorithm backed by memory research and tested on
 hundreds of millions of real reviews. It estimates how well you remember each
@@ -137,8 +142,7 @@ the point.
 
 **Your device does the work.** Most apps ask a server and make you wait. Kanji
 Heatmap keeps its kanji data on your device, so you can search, sort and filter
-in an instant. Lose signal in a tunnel? Keep exploring, and keep playing any
-game you've already opened.
+in an instant. Lose signal in a tunnel? You might not even notice.
 
 **Premium works the same way.** Your notes, bookmarks and reviews are saved on
 your device first, then synced in the background. That's
@@ -172,6 +176,8 @@ pause for 4 months. When you come back, you'll still have 9 months left.
 saved, explore kanji and play all the games. You just can't make changes, like
 editing notes, adding bookmarks or adding new kanji to review. Games you play
 while paused won't count toward your statistics or activity heatmap.
+Natural-sounding audio won't be available either, so you'll hear the AI voice
+(if you've turned it on) or your device's built-in voice.
 
 **Reviews keep coming due.** Expect some to be waiting for you when you get
 back.
