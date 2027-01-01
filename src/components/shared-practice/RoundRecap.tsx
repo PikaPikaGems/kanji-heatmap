@@ -21,6 +21,7 @@ export const RoundRecap = ({
   subtitle,
   tiles,
   onContinue,
+  continueLabel,
   onEnd,
   notice,
   progress,
@@ -30,6 +31,8 @@ export const RoundRecap = ({
   subtitle: string;
   tiles: RoundRecapTile[];
   onContinue?: () => void;
+  /** Names where Continue goes, when it isn't the next round. */
+  continueLabel?: string;
   onEnd: () => void;
   /** Under the buttons, e.g. a "progress not saved" notice. */
   notice?: ReactNode;
@@ -41,6 +44,7 @@ export const RoundRecap = ({
     subtitle={subtitle}
     headingExtra={progress && <DeckProgress {...progress} />}
     onContinue={onContinue}
+    continueLabel={continueLabel}
     onEnd={onEnd}
     notice={notice}
   >
