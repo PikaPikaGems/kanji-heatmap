@@ -11,7 +11,10 @@ import {
   DEFAULT_SETTINGS,
   SETTINGS_KEY,
 } from "@/components/production-practice-v1/constants";
-import type { ProductionPracticeSettings } from "@/components/production-practice-v1/types";
+import type {
+  DrawingGrader,
+  ProductionPracticeSettings,
+} from "@/components/production-practice-v1/types";
 import { useHandwritingBackend } from "@/components/production-practice-v1/use-handwriting-backend";
 import { snapshotValue } from "@/lib/engine/store-cache";
 import { ratingIntervalWords } from "@/lib/engine/format-interval";
@@ -39,7 +42,7 @@ type Handwriting = ReturnType<typeof useHandwritingBackend>;
 const WritingMasteryCard = ({
   card,
   settings,
-  gradingEnabled,
+  grader,
   grading,
   recognize,
   position,
@@ -50,7 +53,7 @@ const WritingMasteryCard = ({
   card: MasteryCard;
   position: GamePosition;
   settings: ProductionPracticeSettings;
-  gradingEnabled: boolean;
+  grader: DrawingGrader;
   grading: MasteryGrading;
   recognize: Handwriting["recognize"];
   onNext: () => void;
@@ -66,7 +69,7 @@ const WritingMasteryCard = ({
       sessionItems={[card.item]}
       settings={settings}
       randomKanjiPool={pile?.map((entry) => entry.kanji) ?? []}
-      gradingEnabled={gradingEnabled}
+      grader={grader}
       grading={grading}
       recognize={recognize}
       onProgress={ignoreProgress}
@@ -174,7 +177,7 @@ const WritingMasteryPhase = ({
         card={state.card}
         position={{ index: state.position - 1, total: state.total }}
         settings={settings}
-        gradingEnabled={handwriting.gradingEnabled}
+        grader={handwriting.grader}
         grading={{
           intervals: state.intervals,
           nextReviews: ratingIntervalWords(state.review),

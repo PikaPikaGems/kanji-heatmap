@@ -13,8 +13,15 @@ import {
 import type { DrawingSubmitPayload } from "@/lib/stroke-types";
 import { formatModelLoadErrorReport } from "./format-model-load-error";
 import { RECOGNIZE_TOP_K } from "./constants";
+import type { DrawingGrader } from "./types";
 
 type RecognitionBackend = "dakanji" | "kanjicanvas" | "none";
+
+const GRADER_FOR_BACKEND: Record<RecognitionBackend, DrawingGrader> = {
+  dakanji: "strict",
+  kanjicanvas: "rough",
+  none: "none",
+};
 
 export type LoadPhase =
   | { status: "loading-dakanji" }
@@ -110,8 +117,7 @@ export const useHandwritingBackend = () => {
 
   return {
     loadPhase,
-    /** False when no recognizer is available: pick-only scoring. */
-    gradingEnabled: activeBackend !== "none",
+    grader: GRADER_FOR_BACKEND[activeBackend],
     recognize: (payload: DrawingSubmitPayload, kanji: string) =>
       recognizeWithBackend(activeBackend, payload, kanji),
     warmThenCommit,

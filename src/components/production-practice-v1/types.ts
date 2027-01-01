@@ -26,6 +26,15 @@ export type GradeRankInfo = {
   inTop10: boolean;
 };
 
+/**
+ * How far to trust the recognizer with a drawing:
+ * - "strict": DaKanji. Its grade counts, so a "Not quite" drawing fails.
+ * - "rough": the backup recognizer, often wrong. It only hints ("Awesome" /
+ *   "Solid" / "Could be better") and the user grades themselves.
+ * - "none": no recognizer, or this drawing couldn't be graded.
+ */
+export type DrawingGrader = "strict" | "rough" | "none";
+
 export type DrawingSnapshot = {
   strokes: Stroke[];
   width: number;

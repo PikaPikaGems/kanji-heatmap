@@ -1,13 +1,55 @@
 import { useState } from "react";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { useArmedConfirmKey } from "@/hooks/use-armed-confirm-key";
-import { feedbackTitle, getGradeBand, gradeMessage } from "@/lib/dakanji-grade";
+import {
+  feedbackTitle,
+  getGradeBand,
+  gradeMessage,
+  guessVersusAnswer,
+} from "@/lib/dakanji-grade";
 import { StrokeOrderPlayer } from "../StrokeOrderPlayer";
 import { StrokePreview } from "../StrokePreview";
 import { WritingPracticeModal } from "../WritingPracticeModal";
-import type { DrawingSnapshot, GradeRankInfo, PracticeItem } from "../types";
+import type {
+  DrawingGrader,
+  DrawingSnapshot,
+  GradeRankInfo,
+  PracticeItem,
+} from "../types";
 import { ItemReveal } from "./ItemReveal";
 import { NextKanjiFooter, PracticeDrawerShell } from "./PracticeDrawerShell";
+
+type FeedbackKind = "noKanji" | "correct" | "incorrect";
+
+type FeedbackCopyInput = {
+  kind: FeedbackKind;
+  kanji: string;
+  grade: GradeRankInfo;
+  grader: DrawingGrader;
+};
+
+const getTitle = ({ kind, kanji, grade, grader }: FeedbackCopyInput) => {
+  if (kind === "noKanji") return "No worries — here it is";
+  if (grader === "strict") return feedbackTitle(kind, grade);
+  if (kind === "correct") return "🎉 That's the one!";
+  if (grader === "rough") {
+    return (
+      guessVersusAnswer(grade.topGuess, kanji) ?? "No worries — here it is"
+    );
+  }
+  return feedbackTitle(kind, grade);
+};
+
+/** What the recognizer made of the drawing, unless the title already says it. */
+const getDrawingNote = ({ kind, kanji, grade, grader }: FeedbackCopyInput) => {
+  if (grader === "none") return null;
+  if (grader === "rough") {
+    return kind === "correct" ? guessVersusAnswer(grade.topGuess, kanji) : null;
+  }
+  const band = getGradeBand(grade.rank);
+  const inTitle = (kind === "correct") === (band !== "not-quite");
+  return band !== "awesome" && !inTitle ? gradeMessage(kanji, grade) : null;
+};
 
 /** Side-by-side preview size; stays under ~42vw so 320px phones don't overflow. */
 const PREVIEW_SIZE = 130;
@@ -20,17 +62,17 @@ export const FeedbackDrawer = ({
   item,
   grade,
   drawing,
-  gradingEnabled = true,
+  grader,
   nextLabel,
   nextReview,
   onNext,
 }: {
   open: boolean;
-  kind: "noKanji" | "correct" | "incorrect";
+  kind: FeedbackKind;
   item: PracticeItem;
   grade: GradeRankInfo;
   drawing: DrawingSnapshot | null;
-  gradingEnabled?: boolean;
+  grader: DrawingGrader;
   /** Mastery game: "Continue" (the card is already rated, even a miss). */
   nextLabel?: string;
   /** Mastery game: when the card is due again, "10 months". */
@@ -47,23 +89,13 @@ export const FeedbackDrawer = ({
     keys: ENTER_OR_SPACE,
   });
 
-  const title =
-    kind === "noKanji"
-      ? "No worries — here it is"
-      : !gradingEnabled && kind === "correct"
-        ? "🎉 That's the one!"
-        : feedbackTitle(kind === "correct" ? "correct" : "incorrect", grade);
+  const copyInput = { kind, kanji: item.kanji, grade, grader };
+  const title = getTitle(copyInput);
+  const drawingNote = getDrawingNote(copyInput);
 
-  // Celebrate any correct pick when stroke grading is off.
-  const bounce = kind === "correct" && (!gradingEnabled || grade.rank === 0);
-
-  // What the recognizer made of the drawing, unless the title already says it.
-  const band = getGradeBand(grade.rank);
-  const inTitle = (kind === "correct") === (band !== "not-quite");
-  const drawingNote =
-    gradingEnabled && band !== "awesome" && !inTitle
-      ? gradeMessage(item.kanji, grade)
-      : null;
+  // Celebrate any correct pick when the drawing isn't strictly graded.
+  const bounce =
+    kind === "correct" && (grader !== "strict" || grade.rank === 0);
 
   return (
     <>

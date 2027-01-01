@@ -16,7 +16,11 @@ import {
   useHandwritingBackend,
   type LoadPhase,
 } from "./use-handwriting-backend";
-import { ProductionPracticeSettings, SessionResult } from "./types";
+import type {
+  DrawingGrader,
+  ProductionPracticeSettings,
+  SessionResult,
+} from "./types";
 
 const FadeIn = ({ children }: { children: ReactNode }) => (
   <div className="h-full animate-fade-in">{children}</div>
@@ -27,7 +31,7 @@ type ProductionPracticePhaseProps = {
   session: ReturnType<typeof usePracticeSession<SessionResult>>;
   settings: ProductionPracticeSettings;
   randomKanjiPool: string[];
-  gradingEnabled: boolean;
+  grader: DrawingGrader;
   recognize: (
     payload: DrawingSubmitPayload,
     kanji: string
@@ -40,7 +44,7 @@ const ProductionPracticePhase = ({
   session,
   settings,
   randomKanjiPool,
-  gradingEnabled,
+  grader,
   recognize,
   continueWithChosenBackend,
 }: ProductionPracticePhaseProps) => {
@@ -101,7 +105,7 @@ const ProductionPracticePhase = ({
           sessionItems={session.sessionItems}
           settings={settings}
           randomKanjiPool={randomKanjiPool}
-          gradingEnabled={gradingEnabled}
+          grader={grader}
           recognize={recognize}
           onProgress={session.setProgress}
           onComplete={session.finishSession}
@@ -193,7 +197,7 @@ const ProductionPracticeV1 = () => {
           session={session}
           settings={settings}
           randomKanjiPool={randomKanjiPool}
-          gradingEnabled={handwriting.gradingEnabled}
+          grader={handwriting.grader}
           recognize={handwriting.recognize}
           continueWithChosenBackend={continueWithChosenBackend}
         />
