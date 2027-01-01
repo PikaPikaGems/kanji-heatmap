@@ -14,8 +14,8 @@ easy one.
 - ⏱ Anyone with short, scattered pockets of time who still wants to make
   steady progress
 - 📱 People who'd like to swap some scrolling for learning that's actually fun
-- 📊 Visual learners who want to see their kanji mastery grow, one colored
-  tile at a time
+- 🗺️ Anyone who's ever wondered, "How many kanji do I actually know?" and
+  wants to watch that number grow
 - 🤓 Kanji nerds who love geeking out over stroke order, parts and frequency
   data
 
@@ -48,7 +48,10 @@ way. It's all optional, experimental, and off by default.
 
 **✅ Right on your home screen.** Add Kanji Heatmap to your home screen, and it
 opens just like an app.
-[Works offline too →](#can-i-install-it-and-use-it-offline)
+
+**✅ No signal? No problem.** Kanji Heatmap goes where you go. On a long commute
+or out of data, you can still explore kanji and squeeze in a round of any game
+you've already opened. [Learn more →](#can-i-install-it-and-use-it-offline)
 
 You don't need an account for any of these, and they'll always be free. More
 free features are on the way.
@@ -139,8 +142,7 @@ the point.
 
 **Your device does the work.** Most apps ask a server and make you wait. Kanji
 Heatmap keeps its kanji data on your device, so you can search, sort and filter
-in an instant. Lose signal in a tunnel? Keep exploring, and keep playing any
-game you've already opened.
+in an instant. Lose signal in a tunnel? You might not even notice.
 
 **Premium works the same way.** Your notes, bookmarks and reviews are saved on
 your device first, then synced in the background. That's
