@@ -38,13 +38,17 @@ const withSharedParams = (search: string, source: URLSearchParams) => {
   return next.toString();
 };
 
+/** The page's last search string, without the `?`. */
+export const getRememberedSearch = (page: string) =>
+  rememberedSearches.get(page) ?? "";
+
 export const getRememberedHref = (page: string) => {
-  const search = new URLSearchParams(rememberedSearches.get(page)).toString();
+  const search = new URLSearchParams(getRememberedSearch(page)).toString();
   return search === "" ? page : `${page}?${search}`;
 };
 
 export const rememberSearch = (page: string, search: string) => {
-  if (search === (rememberedSearches.get(page) ?? "")) {
+  if (search === getRememberedSearch(page)) {
     return;
   }
 
@@ -54,7 +58,7 @@ export const rememberSearch = (page: string, search: string) => {
     if (otherPage === page) {
       return;
     }
-    const otherSearch = rememberedSearches.get(otherPage) ?? "";
+    const otherSearch = getRememberedSearch(otherPage);
     rememberedSearches.set(otherPage, withSharedParams(otherSearch, source));
   });
   listeners.forEach((listener) => listener());

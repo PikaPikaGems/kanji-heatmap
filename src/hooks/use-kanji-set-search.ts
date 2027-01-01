@@ -1,6 +1,11 @@
+import { useSyncExternalStore } from "react";
 import { useKanjiSearch } from "@/kanji-worker/kanji-worker-hooks";
 import { useBookmarkedKanji } from "@/lib/engine/use-kanji-sets";
 import { useReviewPileByKanji } from "@/lib/engine/use-review-pile";
+import {
+  getRememberedSearch,
+  subscribeToRememberedSearches,
+} from "@/lib/home-search-memory";
 import {
   editBookmarksPageMeta,
   editReviewPilePageMeta,
@@ -54,19 +59,32 @@ export type EditLink = {
   href: string;
 };
 
-/** An edit page with its whole set filled in as a multi-kanji search. */
-const toEditLink = (
+/**
+ * An edit page with its whole set filled in as a multi-kanji search. The sort
+ * the pages share stays on; filters are dropped, as they would hide part of
+ * the set.
+ */
+const useEditLink = (
   page: string,
   { count, search }: KanjiSetSearch
 ): EditLink => {
-  const params = toSearchParams(new URLSearchParams(), "textSearch", search);
+  const getSearch = () => getRememberedSearch(page);
+  const remembered = useSyncExternalStore(
+    subscribeToRememberedSearches,
+    getSearch,
+    getSearch
+  );
+  const { sortSettings } = toSearchSettings(new URLSearchParams(remembered));
+  const params = new URLSearchParams();
+  toSearchParams(params, "textSearch", search);
+  toSearchParams(params, "sortSettings", sortSettings);
   return { count, href: `${page}?${params}` };
 };
 
 /** /bookmarks/edit with every bookmark filled in. */
 export const useEditBookmarksLink = (): EditLink =>
-  toEditLink(editBookmarksPageMeta.href, useBookmarksSearch());
+  useEditLink(editBookmarksPageMeta.href, useBookmarksSearch());
 
 /** /review-pile/edit with the whole review pile filled in. */
 export const useEditReviewPileLink = (): EditLink =>
-  toEditLink(editReviewPilePageMeta.href, useReviewPileSearch());
+  useEditLink(editReviewPilePageMeta.href, useReviewPileSearch());

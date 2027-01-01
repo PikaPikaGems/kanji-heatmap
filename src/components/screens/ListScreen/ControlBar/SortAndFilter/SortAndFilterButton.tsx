@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { hasNoFilters } from "@/lib/results-utils";
 import { useSearchSettings } from "@/providers/search-settings-hooks";
 
+/** The dot on the button while any sort or filter is on. */
 const ChangedIndicator = () => {
   const settings = useSearchSettings();
-  const noFilters = hasNoFilters(settings);
+  const isSorted = settings.sortSettings.primary !== "none";
 
-  if (noFilters) {
+  if (!isSorted && hasNoFilters(settings)) {
     return null;
   }
 
