@@ -52,13 +52,20 @@ export const gradeHeadline = (rank: number): string => {
   return "🙈 Not quite";
 };
 
+/** The backup recognizer's bands: kanji in its top 2, then in its top 6. */
+const ROUGH_AWESOME_TOP_K = 2;
+const ROUGH_SOLID_TOP_K = 6;
+
 /**
  * Headline for a drawing read by the backup recognizer. It is often wrong, so
  * it never says "Not quite". What it read comes after the user has graded
  * themselves (`guessVersusAnswer`).
  */
-export const roughGradeHeadline = (rank: number): string =>
-  getGradeBand(rank) === "awesome" ? "🎯 Awesome!" : "💪 Could be better";
+export const roughGradeHeadline = (rank: number): string => {
+  if (rank >= 0 && rank < ROUGH_AWESOME_TOP_K) return "🎯 Awesome!";
+  if (rank >= 0 && rank < ROUGH_SOLID_TOP_K) return "💚 Solid!";
+  return "💪 Could be better";
+};
 
 /** "❌ guess ✅ answer", or null when the recognizer read the right kanji. */
 export const guessVersusAnswer = (
