@@ -17,15 +17,13 @@ import {
   useReviewPileItem,
 } from "@/lib/engine/use-review-pile-item";
 import type { ReviewPileItemView } from "engine-contract";
-import { getBandFillCn } from "@/lib/engine/mastery-colors";
-import { NEW_LABEL } from "@/lib/engine/mastery-heatmap-metrics";
 import {
   isPileItemReviewed,
   itemBand,
   itemCards,
-  MASTERY_LEVEL_LABELS,
 } from "@/lib/engine/mastery-metrics";
 import { useMasteryView } from "@/hooks/use-mastery-view";
+import { CombinedMasteryBadge } from "./CombinedMasteryBadge";
 import { MasteryPanels } from "./MasteryPanels";
 import { ProgressTable, type ProgressTableWords } from "./ProgressTable";
 import { RemoveFromReviewPile } from "./RemoveFromReviewPile";
@@ -79,23 +77,14 @@ const CardsProgress = (props: {
   return <MasteryPanels {...props} />;
 };
 
-/** "Combined mastery: ● Fresh (lowest of 3 cards)", above the table. */
+/** "Combined mastery: (● Fresh ⓘ) (lowest of 3 cards)", above the cards. */
 const CombinedMastery = ({ item }: { item: ReviewPileItemView }) => {
   const band = itemBand(item, "combined", "mastery", Date.now());
   const count = itemCards(item).length;
   return (
     <p className="flex flex-wrap items-center px-1 pt-1 text-sm text-left gap-x-1.5">
       <span>Combined mastery:</span>
-      <span className="inline-flex items-center gap-1.5 font-bold">
-        <span
-          aria-hidden
-          className={cn(
-            "size-3 rounded-sm border border-black/20 dark:border-white/25",
-            getBandFillCn("mastery", band)
-          )}
-        />
-        {band == null ? NEW_LABEL : MASTERY_LEVEL_LABELS[band]}
-      </span>
+      <CombinedMasteryBadge item={item} />
       <span className="text-muted-foreground">
         ({band == null ? "until all" : "lowest of"} {count} cards
         {band == null ? " are reviewed" : ""})

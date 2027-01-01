@@ -1,3 +1,5 @@
+import type { CardType } from "engine-contract";
+import { ALL_CARD_TYPES } from "@/lib/engine/card-types";
 import { useEngineState } from "@/lib/engine/engine";
 import type { DueCounts } from "@/lib/engine/use-due-count";
 import {
@@ -12,11 +14,16 @@ import {
   writingMasteryPageMeta,
 } from "@/lib/pages/practice-pages";
 
+/** The mastery game that reviews each card type. */
+export const MASTERY_GAME_HREFS: Record<CardType, string> = {
+  writing: writingMasteryPageMeta.href,
+  reading: readingMasteryPageMeta.href,
+  secondaryReading: readingMastery2PageMeta.href,
+};
+
 const MASTERY_HREFS: ReadonlySet<string> = new Set([
   masteryPageMeta.href,
-  readingMasteryPageMeta.href,
-  readingMastery2PageMeta.href,
-  writingMasteryPageMeta.href,
+  ...Object.values(MASTERY_GAME_HREFS),
   editBookmarksPageMeta.href,
   editReviewPilePageMeta.href,
 ]);
@@ -44,11 +51,10 @@ export const useVisibleNavSections = (
 
 /** Mastery links whose card type has reviews due (they get the due dot). */
 export const dueNavHrefs = (counts: DueCounts | null): ReadonlySet<string> => {
-  const hrefs = new Set<string>();
-  if (counts && counts.reading > 0) hrefs.add(readingMasteryPageMeta.href);
-  if (counts && counts.secondaryReading > 0) {
-    hrefs.add(readingMastery2PageMeta.href);
-  }
-  if (counts && counts.writing > 0) hrefs.add(writingMasteryPageMeta.href);
-  return hrefs;
+  if (!counts) return new Set();
+  return new Set(
+    ALL_CARD_TYPES.filter((cardType) => counts[cardType] > 0).map(
+      (cardType) => MASTERY_GAME_HREFS[cardType]
+    )
+  );
 };

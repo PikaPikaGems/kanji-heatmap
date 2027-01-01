@@ -1,7 +1,10 @@
 import { useKanjiSearch } from "@/kanji-worker/kanji-worker-hooks";
 import { useBookmarkedKanji } from "@/lib/engine/use-kanji-sets";
 import { useReviewPileByKanji } from "@/lib/engine/use-review-pile";
-import { editBookmarksPageMeta } from "@/lib/pages/nav-links";
+import {
+  editBookmarksPageMeta,
+  editReviewPilePageMeta,
+} from "@/lib/pages/nav-links";
 import {
   toSearchParams,
   toSearchSettings,
@@ -45,13 +48,25 @@ export const useReviewPileSearch = (): KanjiSetSearch => {
   return useKanjiSetSearch(status === "loading", byKanji);
 };
 
-/** /bookmarks/edit with every bookmark filled in as a multi-kanji search. */
-export const useEditBookmarksLink = (): {
-  /** Undefined until the bookmarks have loaded. */
+type EditLink = {
+  /** Undefined until the set has loaded. */
   count: number | undefined;
   href: string;
-} => {
-  const { count, search } = useBookmarksSearch();
-  const params = toSearchParams(new URLSearchParams(), "textSearch", search);
-  return { count, href: `${editBookmarksPageMeta.href}?${params}` };
 };
+
+/** An edit page with its whole set filled in as a multi-kanji search. */
+const toEditLink = (
+  page: string,
+  { count, search }: KanjiSetSearch
+): EditLink => {
+  const params = toSearchParams(new URLSearchParams(), "textSearch", search);
+  return { count, href: `${page}?${params}` };
+};
+
+/** /bookmarks/edit with every bookmark filled in. */
+export const useEditBookmarksLink = (): EditLink =>
+  toEditLink(editBookmarksPageMeta.href, useBookmarksSearch());
+
+/** /review-pile/edit with the whole review pile filled in. */
+export const useEditReviewPileLink = (): EditLink =>
+  toEditLink(editReviewPilePageMeta.href, useReviewPileSearch());

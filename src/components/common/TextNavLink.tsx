@@ -5,10 +5,7 @@ import { cnSmallTextAction } from "@/lib/generic-cn";
 import type { NavLinkItem } from "@/lib/pages/nav-links";
 import { cn } from "@/lib/utils";
 
-type TextNavLinkProps = Pick<
-  NavLinkItem,
-  "href" | "title" | "count" | "Icon" | "clearsSearchText"
-> &
+type TextNavLinkProps = Pick<NavLinkItem, "href" | "title" | "count" | "Icon"> &
   Pick<React.ComponentProps<"a">, "onClick" | "onPointerDown" | "aria-label">;
 
 /**
