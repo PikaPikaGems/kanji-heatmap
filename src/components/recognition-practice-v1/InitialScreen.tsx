@@ -1,8 +1,5 @@
-import { useLocalStorage } from "@/hooks/use-local-storage";
 import {
-  CHIME_SOUND,
   PracticeInitialScreen,
-  SoundAfterAnswering,
   SpeakKeysTip,
   sessionSummary,
   usePracticeDeck,
@@ -15,8 +12,8 @@ import {
 } from "@/components/shared-practice/use-run-start";
 import type { PracticeActivityType } from "@/lib/practice/activity";
 import type { DeckUnit } from "@/components/shared-practice/types";
-import { DEFAULT_SETTINGS, SETTINGS_KEY } from "./constants";
-import { RecognitionPracticeSettings } from "./types";
+import { ReadingSoundOptions } from "./ReadingSoundOptions";
+import { useReadingSettings } from "./use-reading-settings";
 
 export const InitialScreen = ({
   page,
@@ -31,12 +28,8 @@ export const InitialScreen = ({
   activityType: PracticeActivityType;
   onStart: StartRun;
 }) => {
-  const [settings, setSetting] = useLocalStorage<RecognitionPracticeSettings>(
-    SETTINGS_KEY,
-    DEFAULT_SETTINGS
-  );
+  const { settings, sound, setSetting } = useReadingSettings();
   const { deck, loading, canStart } = usePracticeDeck(settings, deckWords);
-  const sound = settings.sound ?? CHIME_SOUND;
 
   const { start, resume } = useRunStart({
     activityType,
@@ -67,12 +60,7 @@ export const InitialScreen = ({
         settings.randomizeOrder && "Random order",
         settings.randomizeFont && "Random font",
       ])}
-      sessionOptions={
-        <SoundAfterAnswering
-          sound={sound}
-          onChange={(sound) => setSetting("sound", sound)}
-        />
-      }
+      sessionOptions={<ReadingSoundOptions />}
       sessionTip={<SpeakKeysTip when="after you answer" what="word" />}
     />
   );
