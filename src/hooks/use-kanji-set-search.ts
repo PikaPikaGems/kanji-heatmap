@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { useKanjiSearch } from "@/kanji-worker/kanji-worker-hooks";
 import { useBookmarkedKanji } from "@/lib/engine/use-kanji-sets";
 import { useReviewPileByKanji } from "@/lib/engine/use-review-pile";
@@ -9,12 +9,13 @@ import {
 import {
   editBookmarksPageMeta,
   editReviewPilePageMeta,
+  exploreKanjiPageMeta,
 } from "@/lib/pages/nav-links";
 import {
   toSearchParams,
   toSearchSettings,
 } from "@/lib/settings/search-settings-adapter";
-import type { TextSearch } from "@/lib/settings/settings";
+import type { SortSettings, TextSearch } from "@/lib/settings/settings";
 
 const EVERY_KANJI = toSearchSettings(new URLSearchParams());
 
@@ -24,12 +25,32 @@ export type KanjiSetSearch = {
   search: TextSearch;
 };
 
-/** A set of kanji as a multi-kanji search, in the grid's own order. */
+/** The sort `/`, /mastery and the edit pages share, readable from any page. */
+const useSharedSort = (): SortSettings => {
+  const getSearch = () => getRememberedSearch(exploreKanjiPageMeta.href);
+  const remembered = useSyncExternalStore(
+    subscribeToRememberedSearches,
+    getSearch,
+    getSearch
+  );
+  return toSearchSettings(new URLSearchParams(remembered)).sortSettings;
+};
+
+/**
+ * A set of kanji as a multi-kanji search, in the order the grid shows them
+ * with the current sort (a multi-kanji search keeps the order of its text).
+ */
 const useKanjiSetSearch = (
   isLoading: boolean,
   kanji: Pick<ReadonlySet<string>, "has" | "size" | "keys">
 ): KanjiSetSearch => {
-  const gridOrder = new Set(useKanjiSearch(EVERY_KANJI).data ?? []);
+  const { primary, secondary } = useSharedSort();
+  // useMemo needed: useKanjiSearch searches again for every new object.
+  const everyKanjiSorted = useMemo(
+    () => ({ ...EVERY_KANJI, sortSettings: { primary, secondary } }),
+    [primary, secondary]
+  );
+  const gridOrder = new Set(useKanjiSearch(everyKanjiSorted).data ?? []);
   const ordered = [
     ...[...gridOrder].filter((k) => kanji.has(k)),
     // Until the list has loaded, and for any kanji it doesn't have.
@@ -68,13 +89,7 @@ const useEditLink = (
   page: string,
   { count, search }: KanjiSetSearch
 ): EditLink => {
-  const getSearch = () => getRememberedSearch(page);
-  const remembered = useSyncExternalStore(
-    subscribeToRememberedSearches,
-    getSearch,
-    getSearch
-  );
-  const { sortSettings } = toSearchSettings(new URLSearchParams(remembered));
+  const sortSettings = useSharedSort();
   const params = new URLSearchParams();
   toSearchParams(params, "textSearch", search);
   toSearchParams(params, "sortSettings", sortSettings);
