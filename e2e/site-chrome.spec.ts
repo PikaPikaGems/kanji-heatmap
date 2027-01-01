@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures";
 test.describe("site chrome", () => {
   test("floating island navigates between primary tabs", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText(/\d+ Items/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 30_000 });
 
     const island = page.getByRole("navigation", { name: "Primary" });
     await island.getByRole("link", { name: "Dashboard" }).click();
@@ -14,14 +14,14 @@ test.describe("site chrome", () => {
 
     await island.getByRole("link", { name: "Explore Kanji" }).click();
     await expect(page).toHaveURL(/\/(\?.*)?$/);
-    await expect(page.getByText(/\d+ Items/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 30_000 });
   });
 
   test("practice FAB opens modes and routes to reading practice", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByText(/\d+ Items/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "Open practice menu" }).click();
 

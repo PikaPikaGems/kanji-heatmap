@@ -68,7 +68,7 @@ export type NavLinkSection = {
 export const exploreKanjiPageMeta = {
   href: "/",
   title: "Explore Kanji",
-  emoji: "🔍",
+  Icon: SearchIcon,
   description: "Advanced search, sort, filter, and usage visualization tool",
 } as const;
 
@@ -87,29 +87,27 @@ export const dashboardPageMeta = {
 export const masteryPageMeta = {
   href: "/mastery",
   title: "Visualize Mastery",
-  emoji: "🔥",
+  Icon: Flame,
   description: "See how well you know each kanji",
 } as const;
 
 export const editBookmarksPageMeta = {
   href: "/bookmarks/edit",
   title: "Edit Bookmarks",
-  emoji: "🔖",
   description: "Tap kanji to add or remove bookmarks",
 } as const;
 
 export const editReviewPilePageMeta = {
   href: "/review-pile/edit",
   title: "Edit Review Pile",
-  emoji: "📚",
   description: "Tap kanji to add or remove them from your review pile",
 } as const;
 
 /** Bottom floating island tabs (Dashboard / Explore / Mastery). */
 export const floatingIslandNavLinks: NavLinkItem[] = [
   { ...dashboardPageMeta, Icon: LayoutDashboard },
-  { ...exploreKanjiPageMeta, Icon: SearchIcon },
-  { ...masteryPageMeta, Icon: Flame },
+  exploreKanjiPageMeta,
+  masteryPageMeta,
 ];
 
 // Menu entries (sidebar + practice FAB). The mastery links carry no star of
@@ -208,7 +206,7 @@ export const headerNavSections: NavLinkSection[] = [
   {
     heading: "Explore & Insights",
     links: [
-      { ...exploreKanjiPageMeta, Icon: SearchIcon },
+      exploreKanjiPageMeta,
       { ...dashboardPageMeta, Icon: LayoutDashboard },
       { ...cumUseGraphPageMeta, Icon: ChartSpline, quiet: true },
     ],
@@ -217,7 +215,7 @@ export const headerNavSections: NavLinkSection[] = [
     heading: "Kanji Mastery",
     starred: true,
     links: [
-      { ...masteryPageMeta, Icon: Flame },
+      masteryPageMeta,
       writingMasteryNavLink,
       readingMasteryNavLink,
       readingMastery2NavLink,

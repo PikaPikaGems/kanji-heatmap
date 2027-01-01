@@ -4,7 +4,7 @@ test.describe("sort and filter", () => {
   test("JLPT filter via URL narrows the grid", async ({ page }) => {
     await page.goto("/?filter-jlpt=n5");
 
-    await expect(page.getByText(/\d+ Items Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
     await expect(
@@ -15,13 +15,13 @@ test.describe("sort and filter", () => {
   test("sort-primary via URL is applied", async ({ page }) => {
     await page.goto("/?sort-primary=strokes");
 
-    await expect(page.getByText(/\d+ Items/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 30_000 });
     await expect(page).toHaveURL(/sort-primary=strokes/);
   });
 
   test("sort and filter dialog apply updates the URL", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText(/\d+ Items/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 30_000 });
 
     await page
       .getByRole("button", { name: "Sort and Filter Settings" })
@@ -39,14 +39,14 @@ test.describe("sort and filter", () => {
     await dialog.getByRole("button", { name: "Apply" }).click();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/sort-primary=strokes/);
-    await expect(page.getByText(/\d+ Items/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 30_000 });
   });
 
   test("Jouyou-grade filter from the dialog updates the URL", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByText(/\d+ Items/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 30_000 });
 
     await page
       .getByRole("button", { name: "Sort and Filter Settings" })
@@ -60,14 +60,14 @@ test.describe("sort and filter", () => {
 
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/filter-jouyou-grade=1/);
-    await expect(page.getByText(/\d+ Items Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
   });
 
   test("clear all restores defaults from the dialog", async ({ page }) => {
     await page.goto("/?sort-primary=strokes&filter-jlpt=n5");
-    await expect(page.getByText(/\d+ Items Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
 
@@ -82,7 +82,7 @@ test.describe("sort and filter", () => {
     await expect(dialog).toBeHidden();
     await expect(page).not.toHaveURL(/sort-primary=/);
     await expect(page).not.toHaveURL(/filter-jlpt=/);
-    await expect(page.getByText(/\d+ Items(?! Matched)/)).toBeVisible({
+    await expect(page.getByText(/\d+ total/)).toBeVisible({
       timeout: 30_000,
     });
   });

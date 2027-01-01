@@ -48,7 +48,7 @@ const subscribe = (listener: () => void) => {
 export const useTileHint = () => useSyncExternalStore(subscribe, () => hint);
 
 /**
- * Keeps the hint below the fixed control bar and its "2426 Items" badge, for
+ * Keeps the hint below the fixed control bar and its "2426 total" badge, for
  * tiles in the first row or scrolled partly under the bar.
  */
 const HINT_MIN_TOP_PX = 132;

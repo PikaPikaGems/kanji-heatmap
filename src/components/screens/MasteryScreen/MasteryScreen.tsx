@@ -75,7 +75,9 @@ const MasteryScreen = () => {
         controlBar={<ControlBar Popover={MasteryPresentationPopover} />}
         badge={
           <>
-            <ItemCountBadge page={masteryPageMeta} />
+            <ItemCountBadge
+              page={{ ...masteryPageMeta, isCountTinted: true }}
+            />
             <MasteryMetricBadge />
           </>
         }

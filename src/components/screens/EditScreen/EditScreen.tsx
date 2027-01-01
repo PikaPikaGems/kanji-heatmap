@@ -23,7 +23,7 @@ const EditPresentationPopover = lazy(() => import("./EditPresentationPopover"));
 
 /** What tells one edit page from another. */
 type EditPage = {
-  meta: { title: string; emoji: string };
+  meta: { title: string };
   /** Provides what a tap on the tiles below does (`TileToggleContext`). */
   Toggle: ComponentType<{ children: ReactNode }>;
   Island: ComponentType;

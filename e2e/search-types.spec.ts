@@ -14,7 +14,7 @@ test.describe("search types", () => {
     );
 
     await searchBox.fill("water");
-    await expect(page.getByText(/\d+ Items? Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
     await expect(page).toHaveURL(/search-type=meanings/);
@@ -24,7 +24,7 @@ test.describe("search types", () => {
   test("similar shapes search via URL returns matches", async ({ page }) => {
     await page.goto("/?search-type=similar&search-text=%E6%B0%B4"); // 水
 
-    await expect(page.getByText(/\d+ Items? Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
     await expect(
@@ -35,14 +35,14 @@ test.describe("search types", () => {
   test("clear search restores the full grid", async ({ page }) => {
     await page.goto("/?search-type=meanings&search-text=water");
 
-    await expect(page.getByText(/\d+ Items? Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
 
     await page.getByRole("button", { name: /Clear search text/ }).click();
 
     await expect(page.getByLabel("Search kanji")).toHaveValue("");
-    await expect(page.getByText(/\d+ Items(?! Matched)/)).toBeVisible({
+    await expect(page.getByText(/\d+ total/)).toBeVisible({
       timeout: 30_000,
     });
   });

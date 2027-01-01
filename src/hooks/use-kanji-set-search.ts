@@ -48,7 +48,7 @@ export const useReviewPileSearch = (): KanjiSetSearch => {
   return useKanjiSetSearch(status === "loading", byKanji);
 };
 
-type EditLink = {
+export type EditLink = {
   /** Undefined until the set has loaded. */
   count: number | undefined;
   href: string;

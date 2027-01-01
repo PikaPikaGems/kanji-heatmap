@@ -6,16 +6,13 @@ import {
 import type { CardType } from "engine-contract";
 import { UserNotice } from "@/components/common/UserNotice";
 import { PracticeButton } from "@/components/ui/practice-button";
-import {
-  PracticeBottomBar,
-  SpeakKeysTip,
-  Stat,
-} from "@/components/shared-practice";
+import { PracticeBottomBar, Stat } from "@/components/shared-practice";
 import { LeavePractice } from "@/components/shared-practice/EndSessionButton";
 import { useOpenedParam } from "@/hooks/routing-hooks";
 import { useEnterAction } from "@/hooks/use-enter-action";
 import { useDataDownload } from "@/lib/engine/data-download";
 import { useDueCount } from "@/lib/engine/use-due-count";
+import { MasterySessionOptions } from "./MasterySessionOptions";
 import { NothingDue } from "./NothingDue";
 import { useNextDueAt } from "./use-next-due-at";
 import { cnWarningText } from "@/lib/generic-cn";
@@ -85,8 +82,10 @@ export const MasteryStartScreen = ({
           {downloaded && due != null && due > 0 && (
             <Stat value={due} unit="" label="Due now" />
           )}
-          {downloaded && due != null && due > 0 && cardType !== "writing" && (
-            <SpeakKeysTip when="after you answer" what="word" />
+          {downloaded && due != null && due > 0 && (
+            <div className="w-full mt-4">
+              <MasterySessionOptions cardType={cardType} />
+            </div>
           )}
           {downloaded && due === 0 && (
             <NothingDue nextDueAt={nextDueAt} canAdd={blocker == null} />

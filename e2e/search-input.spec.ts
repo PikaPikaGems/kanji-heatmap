@@ -36,7 +36,7 @@ test.describe("search input type inference", () => {
 
     await expect(page.getByText("Switched to Multi-Kanji")).toBeVisible();
     await expect(searchBox).toHaveValue("水火");
-    await expect(page.getByText(/\d+ Items? Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
   });
@@ -59,7 +59,7 @@ test.describe("search input type inference", () => {
 
     // Same type as the default — no switch announcement expected.
     await expect(searchBox).toHaveValue("みず");
-    await expect(page.getByText(/\d+ Items? Matched/)).toBeVisible({
+    await expect(page.getByText(/\d+ matched/)).toBeVisible({
       timeout: 30_000,
     });
     await expect(page.getByText(/Switched to/)).toBeHidden();
