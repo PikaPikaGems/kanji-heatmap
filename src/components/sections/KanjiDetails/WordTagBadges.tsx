@@ -54,6 +54,11 @@ type WordTag =
  * the anchor words are final.
  */
 const SEEN_TAG_PREFIX = "seen-";
+const SEEN_EMOJIS: Record<string, string> = {
+  kept: "☝️",
+  suggested: "✌️",
+  checked: "🖖",
+};
 
 /** What an anchor word's Flags row shows, apart from its other tags. */
 const FLAG_KINDS: WordTag["kind"][] = ["name", "kana", "variant", "seen"];
@@ -115,7 +120,7 @@ const WordTagBadge = ({ tag, tinted }: { tag: WordTag; tinted: boolean }) => {
   if (tag.kind === "seen") {
     return (
       <Badge className="px-1.5 m-1 whitespace-nowrap" variant="outline">
-        👀 seen ({tag.label})
+        👀 seen {SEEN_EMOJIS[tag.label]}
       </Badge>
     );
   }
