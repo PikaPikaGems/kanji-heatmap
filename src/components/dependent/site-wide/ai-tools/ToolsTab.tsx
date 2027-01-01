@@ -100,7 +100,12 @@ const ToolFields = ({ tool }: { tool: AiTool }) => {
               kind={info.kind}
               apiKey={choice.apiKey}
               value={choice.model}
-              onChange={(next) => updateAiToolChoice(tool, { model: next })}
+              onChange={(next) =>
+                updateAiToolChoice(tool, {
+                  provider: choice.provider,
+                  model: next,
+                })
+              }
             />
           )}
           {info.search && <WebSearchField tool={tool} choice={choice} />}

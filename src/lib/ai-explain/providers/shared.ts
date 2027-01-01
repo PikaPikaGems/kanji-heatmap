@@ -106,6 +106,19 @@ export const emptyReplyError = () =>
 export const decodeBase64 = (base64: string) =>
   Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
 
+/** Joins byte arrays into one. */
+export const joinBytes = (parts: Uint8Array[]) => {
+  const joined = new Uint8Array(
+    parts.reduce((sum, part) => sum + part.length, 0)
+  );
+  let offset = 0;
+  for (const part of parts) {
+    joined.set(part, offset);
+    offset += part.length;
+  }
+  return joined;
+};
+
 /** The image type from its first bytes (PNG, WebP or JPEG). */
 export const imageBlob = (bytes: Uint8Array) => {
   const mime =

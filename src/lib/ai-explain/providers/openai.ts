@@ -1,3 +1,9 @@
+import {
+  REALTIME_SAMPLE_RATE,
+  RealtimeError,
+  speakRealtime,
+} from "./openai-realtime";
+import { pcmToMp3 } from "./pcm-to-mp3";
 import { streamResponses } from "./responses-api";
 import {
   arrayOf,
@@ -44,7 +50,8 @@ const KIND_FILTERS: Record<AiModelKind, (id: string) => boolean> = {
       id
     ),
   image: (id) => /^gpt-image/.test(id),
-  speech: (id) => /tts/.test(id),
+  speech: (id) =>
+    /^gpt-realtime/.test(id) && !/(transcribe|translate|whisper)/.test(id),
 };
 
 const listAllModels = async (apiKey: string): Promise<string[]> => {
@@ -58,8 +65,12 @@ const listAllModels = async (apiKey: string): Promise<string[]> => {
     .sort();
 };
 
-/** OpenAI speech takes up to 4,096 characters per request. */
-const SPEECH_PIECE = 4096;
+/**
+ * One Realtime reply holds at most 4,096 tokens, roughly three minutes of
+ * speech (slow, kanji-heavy Japanese runs about 5 characters a second), so
+ * long text is spoken in pieces well under that.
+ */
+const SPEECH_PIECE = 700;
 
 export const openaiClient: AiProviderClient = {
   listModels: async (apiKey, kind) =>
@@ -137,30 +148,39 @@ export const openaiClient: AiProviderClient = {
     text,
     voice,
     instructions,
+    bitRate,
     signal,
   }) => {
     if (!text.trim()) throw new Error("There is no text to read aloud.");
-    const blobs: Blob[] = [];
-    for (const piece of splitForSpeech(text, SPEECH_PIECE)) {
-      const res = await fetch(`${BASE_URL}/audio/speech`, {
-        method: "POST",
-        headers: { ...authHeaders(apiKey), "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model,
-          voice,
-          input: piece,
-          // Only the gpt-4o TTS models take speaking instructions.
-          ...(/^gpt-/.test(model) && instructions ? { instructions } : {}),
-          response_format: "mp3",
-        }),
-        signal,
-      });
-      if (!res.ok) throw await responseError(res);
-      blobs.push(await res.blob());
-    }
-    const blob = new Blob(blobs, { type: "audio/mpeg" });
-    if (!blob.size) throw new Error("No audio was returned. Try again.");
-    // OpenAI reports no usage for speech: count the characters sent.
-    return { blob, usage: { provider: "openai", characters: text.length } };
+    // Saved before OpenAI shut down its text-to-speech models.
+    if (!KIND_FILTERS.speech(model))
+      throw new Error(
+        `${model} can't read aloud any more. Pick another Read Aloud model in AI Study Tools.`
+      );
+    const { pcm, inputTokens, outputTokens } = await speakRealtime({
+      apiKey,
+      model,
+      pieces: splitForSpeech(text, SPEECH_PIECE),
+      voice,
+      instructions,
+      signal,
+    }).catch(async (error: unknown) => {
+      if (signal.aborted) throw error;
+      if (error instanceof RealtimeError && error.code !== "invalid_api_key")
+        throw error;
+      // A browser isn't told why a WebSocket was refused: a plain request
+      // finds out whether it was the key.
+      await listAllModels(apiKey);
+      throw error;
+    });
+    return {
+      blob: await pcmToMp3(pcm, REALTIME_SAMPLE_RATE, bitRate),
+      usage: {
+        provider: "openai",
+        inputTokens,
+        outputTokens,
+        characters: text.length,
+      },
+    };
   },
 };

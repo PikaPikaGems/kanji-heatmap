@@ -17,6 +17,7 @@ import {
   type AiTool,
 } from "./providers/capabilities";
 import type { AiProvider, AiUsageRecord } from "./providers/types";
+import { FIXED_VOICES } from "./providers/voices";
 
 export const AI_EXPLAIN_SETTINGS_KEY = "ai-explain-settings";
 /**
@@ -253,11 +254,26 @@ export const writeAiExplainPreferences = (
   notifyStorage(AI_EXPLAIN_SETTINGS_KEY);
 };
 
+type ProviderChoice = Pick<
+  AiToolChoice,
+  "provider" | "model" | "voice" | "voiceName"
+>;
+
+/**
+ * A model or voice is saved with the provider it belongs to: without one,
+ * resolveAiTool ignores it (the tool's provider may never have been picked).
+ */
+type AiToolChoicePatch = Omit<AiToolChoice, keyof ProviderChoice> &
+  (
+    | (ProviderChoice & { provider: AiProvider | undefined })
+    | { [field in keyof ProviderChoice]?: never }
+  );
+
 /**
  * Changes one tool's choice. Picking another provider clears the model and
  * voice, which belonged to the previous one.
  */
-export const updateAiToolChoice = (tool: AiTool, patch: AiToolChoice) => {
+export const updateAiToolChoice = (tool: AiTool, patch: AiToolChoicePatch) => {
   const preferences = readAiExplainPreferences();
   const current = preferences.tools[tool] ?? {};
   const switching = "provider" in patch && patch.provider !== current.provider;
@@ -538,11 +554,15 @@ export const resolveAiTool = (
         picked ??
         providers[0]);
   const own = provider === choice.provider;
+  // A provider can drop a voice: one no longer offered means the default.
+  const voices = FIXED_VOICES[provider];
+  const ownVoice =
+    own && (!voices || voices.some((voice) => voice.id === choice.voice));
   return {
     ...choice,
     model: own ? choice.model : undefined,
-    voice: own ? choice.voice : undefined,
-    voiceName: own ? choice.voiceName : undefined,
+    voice: ownVoice ? choice.voice : undefined,
+    voiceName: ownVoice ? choice.voiceName : undefined,
     provider,
     apiKey: settings.keys[provider].apiKey,
     ready: hasValidKey(settings, provider),

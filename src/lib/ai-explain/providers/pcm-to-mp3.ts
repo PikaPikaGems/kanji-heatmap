@@ -1,5 +1,5 @@
 /**
- * Encodes raw 16-bit mono PCM (Gemini speech) as MP3, so a recording takes
+ * Encodes raw 16-bit mono PCM (Gemini and OpenAI speech) as MP3, so a recording takes
  * about a fifth of the space. The encoder loads only when first needed.
  */
 export const pcmToMp3 = async (
