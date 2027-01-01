@@ -19,6 +19,10 @@ import { useSearchSettings } from "@/providers/search-settings-hooks";
 import { KANJI_COUNT } from "@/lib/options/constants";
 import { getFinalResults } from "@/lib/results-utils";
 
+/** Shared by every part of the badge that is a link: hover and focus ring. */
+const LINK_PART_CN =
+  "outline-none transition-colors hover:text-cyan-600 dark:hover:text-neon-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+
 /**
  * One set's part of the badge: opens its edit page exactly as the sidebar's link
  * does, and is tinted while on that page.
@@ -48,7 +52,8 @@ const EditLinkPart = ({
       aria-label={label}
       aria-current={isCurrent ? "page" : undefined}
       className={cn(
-        "inline-flex items-center gap-1 py-0.5 outline-none transition-colors hover:text-cyan-600 dark:hover:text-neon-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        "inline-flex items-center gap-1 py-0.5",
+        LINK_PART_CN,
         className,
         isCurrent && currentCn
       )}
@@ -84,9 +89,11 @@ type BadgePage = {
   Icon?: NavLinkIcon;
   /** Tints the count, on /mastery. */
   isCountTinted?: boolean;
+  /** Where a tap on the count goes: home, from the edit pages. */
+  countHref?: string;
 };
 
-/** "🔍 2426 total" or "100 matched". */
+/** "🔍 2426 total" or "100 matched"; a link when the page has a `countHref`. */
 const CountPart = ({
   page,
   count,
@@ -95,29 +102,42 @@ const CountPart = ({
   page?: BadgePage;
   count: number;
   hiddenByFilters: boolean;
-}) => (
-  <div
-    className={cn(
-      "inline-flex items-center gap-1 py-0.5 pl-2.5 pr-2 last:pr-2.5 whitespace-nowrap",
-      page?.isCountTinted && "bg-foreground/15"
-    )}
-  >
-    {page?.Icon && (
-      <span role="img" aria-label={page.title} title={page.title}>
-        <page.Icon className="size-3" strokeWidth={2.75} aria-hidden="true" />
-      </span>
-    )}
-    {hiddenByFilters && (
-      <span
-        className="w-1.5 h-1.5 rounded-full bg-current"
-        title="Some matches are hidden by your filters"
-      >
-        <span className="sr-only">Some matches are hidden by filters.</span>
-      </span>
-    )}
-    {count} {count === KANJI_COUNT ? "total" : "matched"}
-  </div>
-);
+}) => {
+  const className = cn(
+    "inline-flex items-center gap-1 py-0.5 pl-2.5 pr-2 last:pr-2.5 whitespace-nowrap",
+    page?.isCountTinted && "bg-foreground/15",
+    page?.countHref && LINK_PART_CN
+  );
+  const content = (
+    <>
+      {page?.Icon && (
+        <span role="img" aria-label={page.title} title={page.title}>
+          <page.Icon className="size-3" strokeWidth={2.75} aria-hidden="true" />
+        </span>
+      )}
+      {hiddenByFilters && (
+        <span
+          className="w-1.5 h-1.5 rounded-full bg-current"
+          title="Some matches are hidden by your filters"
+        >
+          <span className="sr-only">Some matches are hidden by filters.</span>
+        </span>
+      )}
+      {count} {count === KANJI_COUNT ? "total" : "matched"}
+    </>
+  );
+
+  if (page?.countHref) {
+    return (
+      <Link href={page.countHref} className={className}>
+        {content}
+        <span className="sr-only">: go to Home</span>
+      </Link>
+    );
+  }
+
+  return <div className={className}>{content}</div>;
+};
 
 /**
  * "2426 total | 🔖 7 | 📚 3": the count, then the bookmarks and the review
