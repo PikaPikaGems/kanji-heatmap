@@ -21,23 +21,26 @@ const BY_GOOGLE_RANK: SearchSettings = {
   sortSettings: { primary: K_RANK_GOOGLE, secondary: "none" },
 };
 
+const MAX_SUGGESTIONS = 3;
+
 /**
- * The kanji to suggest adding to the review pile: the most frequent one
- * (best Google rank) that isn't in the pile yet and has an anchor word, since
- * the pile stores that word. `null` while the data loads or when none is left.
+ * The kanji to suggest adding to the review pile: the most frequent ones
+ * (best Google rank) that aren't in the pile yet and have an anchor word,
+ * since the pile stores that word. Empty while the data loads or when none is
+ * left.
  *
  * The engine can't say a kanji was removed from the pile earlier, so a
  * removed kanji can be suggested again.
  */
-export const useSuggestedKanji = (): string | null => {
+export const useSuggestedKanji = (): string[] => {
   const ranked = useKanjiSearch(BY_GOOGLE_RANK).data;
   const getAnchor = useGetAnchorIndexFn();
   const pile = useReviewPileByKanji();
 
   if (ranked == null || getAnchor == null || pile.status !== "ready") {
-    return null;
+    return [];
   }
-  return (
-    ranked.find((kanji) => !pile.byKanji.has(kanji) && getAnchor(kanji)) ?? null
-  );
+  return ranked
+    .filter((kanji) => !pile.byKanji.has(kanji) && getAnchor(kanji))
+    .slice(0, MAX_SUGGESTIONS);
 };
