@@ -5,6 +5,7 @@ import {
   decodeBase64,
   emptyReplyError,
   imageBlob,
+  joinBytes,
   numberOf,
   readErrorBody,
   readEvents,
@@ -176,8 +177,27 @@ const streamText = async (request: TextRequest) => {
 /** Long text is spoken in pieces, so no one reply runs too long. */
 const SPEECH_PIECE = 4000;
 
+/** The samples inside a WAV file; undefined for bytes that aren't one. */
+const readWav = (bytes: Uint8Array) => {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tagAt = (at: number) =>
+    String.fromCharCode(...bytes.subarray(at, at + 4));
+  if (tagAt(0) !== "RIFF" || tagAt(8) !== "WAVE") return undefined;
+  let sampleRate = 24000;
+  for (let at = 12; at + 8 <= bytes.length; ) {
+    const size = view.getUint32(at + 4, true);
+    if (tagAt(at) === "fmt ") sampleRate = view.getUint32(at + 12, true);
+    if (tagAt(at) === "data")
+      return { sampleRate, pcm: bytes.subarray(at + 8, at + 8 + size) };
+    // Chunks are padded to an even length.
+    at += 8 + size + (size % 2);
+  }
+  return undefined;
+};
+
 /**
- * Gemini speech comes back as raw 24 kHz PCM (about 2.7 MB a minute); the
+ * Gemini speech comes back as raw 24 kHz PCM (about 2.7 MB a minute),
+ * or the same inside a WAV file; the
  * pieces are joined and saved as one MP3 at the chosen bit rate.
  */
 const generateSpeech = async ({
@@ -220,21 +240,16 @@ const generateSpeech = async ({
     if (!audio) throw new Error("No audio was returned. Try again.");
     const rate = Number(/rate=(\d+)/.exec(audio.mimeType)?.[1]);
     if (rate > 0) sampleRate = rate;
-    pcm.push(decodeBase64(audio.data));
+    const bytes = decodeBase64(audio.data);
+    const wav = readWav(bytes);
+    if (wav) sampleRate = wav.sampleRate;
+    pcm.push(wav?.pcm ?? bytes);
     const usage = geminiUsage(body.usageMetadata);
     inputTokens += usage.inputTokens ?? 0;
     outputTokens += usage.outputTokens ?? 0;
   }
-  const joined = new Uint8Array(
-    pcm.reduce((sum, part) => sum + part.length, 0)
-  );
-  let offset = 0;
-  for (const part of pcm) {
-    joined.set(part, offset);
-    offset += part.length;
-  }
   return {
-    blob: await pcmToMp3(joined, sampleRate, bitRate),
+    blob: await pcmToMp3(joinBytes(pcm), sampleRate, bitRate),
     usage: {
       provider: "gemini" as const,
       inputTokens,

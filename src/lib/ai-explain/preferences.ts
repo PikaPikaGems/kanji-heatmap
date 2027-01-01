@@ -17,6 +17,7 @@ import {
   type AiTool,
 } from "./providers/capabilities";
 import type { AiProvider, AiUsageRecord } from "./providers/types";
+import { FIXED_VOICES } from "./providers/voices";
 
 export const AI_EXPLAIN_SETTINGS_KEY = "ai-explain-settings";
 /**
@@ -553,11 +554,15 @@ export const resolveAiTool = (
         picked ??
         providers[0]);
   const own = provider === choice.provider;
+  // A provider can drop a voice: one no longer offered means the default.
+  const voices = FIXED_VOICES[provider];
+  const ownVoice =
+    own && (!voices || voices.some((voice) => voice.id === choice.voice));
   return {
     ...choice,
     model: own ? choice.model : undefined,
-    voice: own ? choice.voice : undefined,
-    voiceName: own ? choice.voiceName : undefined,
+    voice: ownVoice ? choice.voice : undefined,
+    voiceName: ownVoice ? choice.voiceName : undefined,
     provider,
     apiKey: settings.keys[provider].apiKey,
     ready: hasValidKey(settings, provider),

@@ -49,10 +49,11 @@ export const AI_PROVIDERS: Record<AiProvider, AiProviderInfo> = {
     limitsUrl: "https://platform.openai.com/settings/organization/limits",
     defaultModels: {
       text: "gpt-6.1-terra",
-      image: "gpt-image-1-mini",
-      speech: "gpt-4o-mini-tts",
+      image: "gpt-image-2.6-flare",
+      speech: "gpt-realtime-2.1-mini",
     },
-    speech: { bitRate: false, language: false, instructions: true },
+    // The Realtime API returns raw audio; we encode the MP3.
+    speech: { bitRate: true, language: false, instructions: true },
     image: { resolution: false, qualityModels: /^gpt-image/ },
   },
   anthropic: {
@@ -70,9 +71,9 @@ export const AI_PROVIDERS: Record<AiProvider, AiProviderInfo> = {
     keyPlaceholder: "AIza…",
     limitsUrl: "https://aistudio.google.com/usage",
     defaultModels: {
-      text: "gemini-2.5-flash",
-      image: "gemini-2.5-flash-image",
-      speech: "gemini-2.5-flash-preview-tts",
+      text: "gemini-3.5-flash-lite",
+      image: "gemini-3.1-flash-lite-image",
+      speech: "gemini-3.8-flash-tts",
     },
     // Gemini returns raw audio; we encode the MP3 at the chosen rate.
     speech: { bitRate: true, language: false, instructions: true },
