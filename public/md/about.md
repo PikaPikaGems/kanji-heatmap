@@ -15,7 +15,7 @@ easy one.
   steady progress
 - 📱 People who'd like to swap some scrolling for learning that's actually fun
 - 🗺️ Anyone who's ever wondered, "How many kanji do I actually know?" and
-  wants to watch that number grow
+  wants to watch that number grow (Premium ⭐️)
 - 🤓 Kanji nerds who love geeking out over stroke order, parts and frequency
   data
 
@@ -49,9 +49,9 @@ way. It's all optional, experimental, and off by default.
 **✅ Right on your home screen.** Add Kanji Heatmap to your home screen, and it
 opens just like an app.
 
-**✅ No signal? No problem.** Kanji Heatmap goes where you go. On a long commute
-or out of data, you can still explore kanji and squeeze in a round of any game
-you've already opened. [Learn more →](#can-i-install-it-and-use-it-offline)
+**✅ No signal? No problem.** Kanji Heatmap goes where you go. Keep exploring
+kanji, and keep playing any game you've already opened.
+[Learn more →](#can-i-install-it-and-use-it-offline)
 
 You don't need an account for any of these, and they'll always be free. More
 free features are on the way.
