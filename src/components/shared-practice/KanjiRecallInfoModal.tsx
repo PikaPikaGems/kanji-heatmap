@@ -29,6 +29,7 @@ import { OtherWordsVocabulary } from "@/components/sections/KanjiDetails/OtherWo
 import { ReadingUsefulness } from "@/components/sections/KanjiDetails/ReadingFrequencyCategory";
 import { AnchorWordDetailsModal } from "@/components/sections/KanjiDetails/AnchorWordsModal";
 import { RepresentativeStudyWord } from "@/components/sections/KanjiDetails/RepresentativeStudyWord";
+import { KanjiEssayAccordion } from "@/components/sections/KanjiDetails/KanjiEssayAccordion";
 import { StudyNotes } from "@/components/sections/KanjiDetails/StudyNotesAccordion";
 import { KanjiMastery } from "@/components/sections/KanjiDetails/YourProgressAccordion";
 import {
@@ -54,9 +55,9 @@ const StrokeAnimation = lazy(
  * own pieces and order: General Information (without its actions, with its
  * Glyphs and Selected Examples), Stroke Order · Writing Practice, Kanji Parts
  * Breakdown, Visually Similar Kanji (when it has any), Anchor Words,
- * Textbook Vocabulary, Other Words, Reading Usefulness, Memory Notes and
- * Mastery (when the account UI shows) and Frequency Ranks. The drawer's
- * Component Breakdown (External) is left out.
+ * Textbook Vocabulary, Other Words, Reading Usefulness, Kanji Essay (when AI
+ * is set up), Memory Notes and Mastery (when the account UI shows) and
+ * Frequency Ranks. The drawer's Component Breakdown (External) is left out.
  * Nothing in it leads out of the game: PopoverActionsContext is off.
  */
 
@@ -179,6 +180,7 @@ const RecallInfo = ({ kanji }: { kanji: string }) => {
         <SimpleAccordion trigger={READING_USEFULNESS}>
           <ReadingUsefulness kanji={kanji} />
         </SimpleAccordion>
+        <KanjiEssayAccordion kanji={kanji} />
         {showAccount && (
           <SimpleAccordion trigger={studyNotesTitle(kanji)}>
             <StudyNotes kanji={kanji} />

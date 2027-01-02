@@ -26,6 +26,7 @@ import {
 } from "./section-titles";
 import { BottomBar } from "@/components/common/BottomBar";
 import { KanjiWordStatusActions } from "./KanjiWordStatusActions";
+import { KanjiEssayAccordion } from "./KanjiEssayAccordion";
 import { StudyNotesAccordion } from "./StudyNotesAccordion";
 import { SingleColumnViewSwitch } from "./SingleColumnViewSwitch";
 import { useSingleColumnView } from "@/hooks/use-single-column-view";
@@ -35,7 +36,7 @@ import { YourProgressAccordion } from "./YourProgressAccordion";
 import { StrokeAnimationLoadingScreen } from "./StrokeAnimationLoadingScreen";
 import { InstallAppModal } from "@/components/common/InstallAppModal";
 import { useAiExplainSettings } from "@/hooks/use-ai-explain";
-import { hasStarterAiKey, isAiToolReady } from "@/lib/ai-explain/preferences";
+import { hasStarterAiKey } from "@/lib/ai-explain/preferences";
 import { NoticeAction } from "@/components/common/UserNotice";
 import { NoteCard, NoteRow } from "@/components/common/NoteCard";
 import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-dialog";
@@ -138,7 +139,6 @@ export const KanjiDetailsBottom = ({ kanji }: { kanji: string }) => {
   );
 };
 const StrokeAnimation = lazy(() => import("./StrokeAnimation"));
-const KanjiEssay = lazy(() => import("./KanjiEssay"));
 const VisualMnemonics = lazy(() => import("./VisualMnemonics"));
 
 /**
@@ -233,19 +233,7 @@ export const KanjiDetails = ({
         </ErrorBoundary>
       </SimpleAccordion>
       <ReadingUsefulnessAccordion kanji={kanji} />
-      {isAiToolReady(aiSettings, "kanjiEssay") && (
-        <SimpleAccordion trigger="Kanji Essay">
-          <ErrorBoundary details="KanjiEssay in KanjiDetails">
-            <Suspense fallback={<SectionLoading />}>
-              <KanjiEssay
-                key={kanji}
-                kanji={kanji}
-                keyword={data?.keyword ?? ""}
-              />
-            </Suspense>
-          </ErrorBoundary>
-        </SimpleAccordion>
-      )}
+      <KanjiEssayAccordion kanji={kanji} />
       {/* Shown without an image key too: saved images stay viewable. */}
       {aiSettings.enabled && hasStarterAiKey(aiSettings) && (
         <SimpleAccordion trigger="Visual Mnemonics">
