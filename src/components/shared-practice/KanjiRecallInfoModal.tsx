@@ -55,8 +55,8 @@ const StrokeAnimation = lazy(
  * own pieces and order: General Information (without its actions, with its
  * Glyphs and Selected Examples), Stroke Order · Writing Practice, Kanji Parts
  * Breakdown, Visually Similar Kanji (when it has any), Anchor Words,
- * Textbook Vocabulary, Other Words, Reading Usefulness, Kanji Essay (when AI
- * is set up), Memory Notes and Mastery (when the account UI shows) and
+ * Textbook Vocabulary, Other Words, Reading Usefulness, AI Kanji Essay (when
+ * AI is set up), Memory Notes and Mastery (when the account UI shows) and
  * Frequency Ranks. The drawer's Component Breakdown (External) is left out.
  * Nothing in it leads out of the game: PopoverActionsContext is off.
  */
