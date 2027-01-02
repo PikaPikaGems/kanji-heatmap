@@ -122,8 +122,8 @@ const MixedSample = ({
       <p className="text-xs text-muted-foreground">
         Reads &ldquo;{VOICE_SAMPLE_TEXT}&rdquo; with these settings.{" "}
         {state.status === "ready"
-          ? "Saved in this browser, so replaying it is free."
-          : `Made once with your ${providerLabel(provider)} key (about ${VOICE_SAMPLE_TEXT.length} characters), then saved in this browser.`}
+          ? "Saved on this device, so replaying it is free."
+          : `Made once with your ${providerLabel(provider)} key (about ${VOICE_SAMPLE_TEXT.length} characters), then saved on this device.`}
       </p>
     </div>
   );

@@ -100,7 +100,7 @@ const ProviderUsage = ({
   </section>
 );
 
-/** This month's usage per provider, counted in this browser. */
+/** This month's usage per provider, counted on this device. */
 const AiUsage = () => {
   const usage = useAiExplainUsage();
   const used = AI_PROVIDER_ORDER.filter(
@@ -110,7 +110,7 @@ const AiUsage = () => {
     <div className="space-y-3">
       {used.length === 0 && (
         <p className="text-xs text-muted-foreground">
-          No AI requests from this browser this month.
+          No AI requests from this device this month.
         </p>
       )}
       {used.map((provider) => (
@@ -121,8 +121,8 @@ const AiUsage = () => {
         />
       ))}
       <p className="text-xs text-muted-foreground">
-        Counted in this browser only, in each provider&apos;s own units;
-        restarts each month. Requests cancelled midway can still be billed. Your
+        Counted on this device only, in each provider&apos;s own units; restarts
+        each month. Requests cancelled midway can still be billed. Your
         provider&apos;s dashboard has the full bill.
       </p>
     </div>
@@ -244,7 +244,7 @@ const StorageBars = () => {
 
 /**
  * Where each provider's own spending limit is set: the old in-app token
- * budget only counted text tokens in this browser.
+ * budget only counted text tokens on this device.
  */
 const SpendingLimits = () => {
   const [settings] = useAiExplainSettings();

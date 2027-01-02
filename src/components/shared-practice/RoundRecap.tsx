@@ -1,15 +1,14 @@
-import type { FsrsRating } from "engine-contract";
 import { ReactNode } from "react";
 import { EndScreenLayout } from "./EndScreenLayout";
 import { DeckProgress, type DeckProgressValue } from "./DeckProgress";
 import { RecapTile } from "./RecapTile";
+import type { RecapResult } from "./rating-border";
 
 export type RoundRecapTile = {
   kanji: string;
   keyword: string;
-  correct: boolean;
-  /** Mastery game: the rating the card got, shown as the tile border. */
-  rating?: FsrsRating;
+  /** Shown as the tile border's color. */
+  result: RecapResult;
 };
 
 /**
@@ -58,8 +57,7 @@ export const RoundRecap = ({
           <RecapTile
             kanji={item.kanji}
             keyword={item.keyword}
-            correct={item.correct}
-            rating={item.rating}
+            result={item.result}
           />
         </div>
       ))}

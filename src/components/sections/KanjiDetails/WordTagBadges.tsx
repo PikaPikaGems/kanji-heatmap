@@ -63,6 +63,17 @@ const SEEN_EMOJIS: Record<string, string> = {
 /** What an anchor word's Flags row shows, apart from its other tags. */
 const FLAG_KINDS: WordTag["kind"][] = ["name", "kana", "variant", "seen"];
 
+/** The word is usually written another way (UK, Alt): what the games show. */
+const SPELLING_KINDS: WordTag["kind"][] = ["kana", "variant"];
+
+type WordTagGroup = "all" | "flags" | "spelling" | "lists";
+
+const isInGroup = (kind: WordTag["kind"], group: WordTagGroup) => {
+  if (group === "all") return true;
+  if (group === "spelling") return SPELLING_KINDS.includes(kind);
+  return FLAG_KINDS.includes(kind) === (group === "flags");
+};
+
 /**
  * Tags in display priority: JLPT, name, usually in kana, variant, seen,
  * Kaishi, frequency tier, word lists (in BOOK_TAGS order).
@@ -227,17 +238,19 @@ export const WordTagBadges = ({
   isName?: boolean;
   /** Only the kanji drawer's anchor words show it. */
   showSeenTag?: boolean;
-  /** Only the flags (name, usually in kana, variant, seen), or only the rest. */
-  group?: "all" | "flags" | "lists";
+  /**
+   * Only the flags (name, usually in kana, variant, seen), only the spelling
+   * flags (usually in kana, variant), or only what isn't a flag.
+   */
+  group?: WordTagGroup;
   showEmptyState?: boolean;
   maxVisible?: number;
   className?: string;
 }) => {
   const [showAll, setShowAll] = useState(false);
   const [tinted] = useWordTagTint();
-  const tags = getWordTags(entry, isName, showSeenTag).filter(
-    (tag) =>
-      group === "all" || FLAG_KINDS.includes(tag.kind) === (group === "flags")
+  const tags = getWordTags(entry, isName, showSeenTag).filter((tag) =>
+    isInGroup(tag.kind, group)
   );
 
   if (tags.length === 0) {

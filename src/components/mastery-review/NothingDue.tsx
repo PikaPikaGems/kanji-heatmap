@@ -26,7 +26,6 @@ const SuggestedKanji = () => {
             key={kanji}
             kanji={kanji}
             keyword={getInfo?.(kanji)?.keyword ?? "..."}
-            correct={false}
           />
         ))}
       </div>

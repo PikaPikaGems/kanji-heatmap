@@ -60,7 +60,6 @@ const fillTheKanjiName = (setId: string) => {
 /** Other files of ours or our CDN, by path. */
 const staticFileName = (path: string) => {
   if (path.endsWith(".svg")) return "Stroke order SVG";
-  if (path.startsWith("/md/kanji-essays/")) return "Kanji essay";
   if (path.startsWith("/md/")) return "Docs page";
   if (path.startsWith("/sounds/")) return "Sound effect";
   if (path.startsWith("/yomiage/")) return "Offline Japanese voice";
@@ -76,9 +75,8 @@ const vocabularyName = (path: string) => {
   return null;
 };
 
-/** Some kanji have no essay or SVG: a 404 there is an answer, not a failure. */
-const isExpected404 = (name: string) =>
-  name === "Stroke order SVG" || name === "Kanji essay";
+/** Some kanji have no SVG: a 404 there is an answer, not a failure. */
+const isExpected404 = (name: string) => name === "Stroke order SVG";
 
 const other = (name: string): RequestLabel => ({ group: "other", name });
 

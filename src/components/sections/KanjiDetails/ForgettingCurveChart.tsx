@@ -1,15 +1,16 @@
-import { type PointerEvent, type ReactNode, useState } from "react";
+import { Fragment, type PointerEvent, type ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
 import { formatInterval } from "@/lib/engine/format-interval";
 import type { ForgettingCurve } from "./forgetting-curve";
 
 const POINTS = 60;
-const TARGET_RECALL = 0.9;
+/** The dashed lines, each with its label in the gutter. */
+const GUIDE_RECALLS = [0.9, 0.75, 0.5];
 const formatShare = (share: number) => `${Math.round(share * 100)}%`;
 
 /**
  * Empty room left of the last review (the curve's start), which holds the
- * "90%" label. Right after a review today is at the curve's start, and this
+ * "90%", "75%" and "50%" labels. Right after a review today is at the curve's start, and this
  * keeps its dot and the word "Today" off the panel's edge.
  */
 const GUTTER = "1.75rem";
@@ -101,10 +102,11 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
   const [pointedDay, setPointedDay] = useState<number | null>(null);
   const { endDays, elapsedDays, dueDays, recallAt } = curve;
 
-  // The bottom is 80%, or lower in steps of 10 when recall falls below it.
+  // The bottom is 40%, so the 50% line stays clear of it, or lower in steps of
+  // 10 when recall falls below it.
   const floor = Math.max(
     0,
-    Math.min(0.8, Math.floor(recallAt(endDays) * 10) / 10)
+    Math.min(0.4, Math.floor(recallAt(endDays) * 10) / 10)
   );
   const toX = (days: number) => (days / endDays) * 100;
   const toY = (recall: number) => ((1 - recall) / (1 - floor)) * 100;
@@ -154,16 +156,20 @@ export const ForgettingCurveChart = ({ curve }: { curve: ForgettingCurve }) => {
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <span
-          className="absolute inset-x-0 border-t border-dashed border-muted-foreground/70"
-          style={{ top: `${toY(TARGET_RECALL)}%` }}
-        />
-        <span
-          className="absolute pr-1.5 text-[10px] right-full -translate-y-1/2"
-          style={{ top: `${toY(TARGET_RECALL)}%` }}
-        >
-          {formatShare(TARGET_RECALL)}
-        </span>
+        {GUIDE_RECALLS.map((recall) => (
+          <Fragment key={recall}>
+            <span
+              className="absolute inset-x-0 border-t border-dashed border-muted-foreground/70"
+              style={{ top: `${toY(recall)}%` }}
+            />
+            <span
+              className="absolute pr-1.5 text-[10px] right-full -translate-y-1/2"
+              style={{ top: `${toY(recall)}%` }}
+            >
+              {formatShare(recall)}
+            </span>
+          </Fragment>
+        ))}
         <span
           className="absolute bottom-0 w-px bg-foreground"
           style={{ left: `${dueX}%`, top: `${toY(recallAt(dueDays))}%` }}

@@ -3,7 +3,7 @@ import { useKanjiAnchorWords } from "@/providers/kanji-representative-word-hooks
 import { buildKanjiEssayPrompt } from "@/lib/ai-explain/prompts";
 import { GeneratedText } from "./GeneratedText";
 
-export const AiKanjiEssay = ({
+const AiKanjiEssay = ({
   kanji,
   keyword,
 }: {
@@ -45,3 +45,5 @@ export const AiKanjiEssay = ({
     />
   );
 };
+
+export default AiKanjiEssay;
