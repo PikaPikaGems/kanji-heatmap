@@ -39,7 +39,7 @@ import {
   openKeyboardShortcuts,
   useKeyboardShortcutsDialog,
 } from "@/lib/keyboard-shortcuts-dialog";
-import { useRecoveryDialogOpen } from "@/lib/engine/recovery-dialog";
+import { useRecoveryDialog } from "@/lib/engine/recovery-dialog";
 import {
   hasNoAccounts,
   useAccountStatus,
@@ -187,7 +187,7 @@ const HeaderDrawer = ({
   // over to) have all closed.
   const loginOpen = useLoginDialog().open;
   const fsrsOpen = useFsrsSettingsOpen();
-  const recoveryOpen = useRecoveryDialogOpen();
+  const recoveryOpen = useRecoveryDialog().open;
   const aiToolsOpen = useAiStudyToolsDialog().open;
   const shortcutsOpen = useKeyboardShortcutsDialog().open;
   const appDialogOpen =
