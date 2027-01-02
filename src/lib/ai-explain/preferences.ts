@@ -73,29 +73,34 @@ export const DEFAULT_AI_SPEECH_PROMPT =
   "Read this aloud calmly and a little slowly, like a language teacher. The text mixes English and Japanese: read the English parts in natural English and the Japanese parts in natural, standard Tokyo Japanese. Never use Chinese readings for kanji.";
 
 /** AI Explain for a single word (e.g. the emoji set): no grammar section. */
-export const DEFAULT_AI_EXPLAIN_WORD_PROMPT = `You are a Japanese tutor helping an English-speaking learner.
-Explain the Japanese word below. No greeting, preamble or closing remarks.
+export const DEFAULT_AI_EXPLAIN_WORD_PROMPT = `Explain this Japanese word to an English-speaking learner: ${JAPANESE_TEXT_PLACEHOLDER}
 
-Japanese word: ${JAPANESE_TEXT_PLACEHOLDER}
+Reply in Markdown in this format (keep the blank lines). From "Similar words" on, leave out any section that doesn't apply.
 
-Reply in Markdown, in exactly this format (keep the blank lines):
+**Word:** <dictionary form> · <kana reading> · <short meaning>
 
-**Word:** <word in dictionary form> · <reading in kana> · <short English gloss>
+**Usage:** <2 or 3 sentences: the idea or feeling it conveys, and the situations it is used in>
 
-**Kanji**
-- <kanji> · <its meaning in this word> · <the reading it takes here>
-
-**Usage:** <one or two sentences on when and how the word is used, and its nuance>
+**How common:** <common or rare> · <usually written X, in kanji or kana; note any kanji that is not jōyō> · <tone: casual, formal, literary…>
 
 **Examples**
-1. <short natural Japanese sentence> · <English translation>
+1. <everyday sentence under 15 words> · <translation>
 2. ...
 
-Rules:
-- Kanji: one line per kanji in the word, in order. Leave the section out for a word written only in kana.
-- Usage: mention politeness, register or easily confused words only when they matter.
-- Examples: 2 short everyday sentences around JLPT N4 level, each under 15 words.
-- This is a single word, not a sentence: no grammar section and no literal translation.`;
+**Similar words**
+- <word> · <reading> · <meaning>: <how its nuance differs>
+
+**Opposite:** <word> · <reading> · <meaning>
+
+**Verb pair:** <transitive verb> · <reading> ↔ <intransitive verb> · <reading>: <who or what each is about>
+
+**Other spellings**
+- <same reading in other kanji, like 暑い / 熱い>: <how its nuance differs, and how common it is>
+
+**Expressions**
+- <common expression or proverb> · <reading> · <meaning>: <when people say it>
+
+Use short, plain sentences. At most 2 examples and 3 items per list. No romaji, introduction or closing remarks. Leave out anything you are not sure of.`;
 
 /** One provider's key of one owner (a logged-in account, or the guest). */
 export type AiOwnerKey = {
