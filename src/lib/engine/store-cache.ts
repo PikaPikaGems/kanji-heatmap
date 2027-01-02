@@ -88,6 +88,13 @@ export const snapshotValue = <T>(
     ? snapshot.result.value
     : undefined;
 
+/**
+ * `keepLastReady` for an account's own data: what shows it doesn't flash a
+ * loading state every time the engine syncs or checks the account again.
+ */
+export const keepWhileWatched = <T>(store: QueryStore<T>) =>
+  keepLastReady(store, { onlyWhileWatched: true });
+
 export const AUTH_STATUS_KEY = "auth.watchStatus";
 export const SYNC_STATUS_KEY = "sync.watchStatus";
 export const FAILED_OPS_COUNT_KEY = "sync.watchFailedOpsCount";

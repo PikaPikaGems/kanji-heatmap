@@ -1,7 +1,7 @@
 import type { EngineAPI, Kanji, ReviewPileItemView } from "engine-contract";
 import {
   getCachedStore,
-  keepLastReady,
+  keepWhileWatched,
   REVIEW_PILE_ALL_KEY,
 } from "./store-cache";
 import {
@@ -20,9 +20,7 @@ export const useSteadyReviewPile = (): EngineQuerySnapshot<
   ReviewPileItemView[]
 > =>
   useEngineQuery(`${REVIEW_PILE_ALL_KEY}:steady`, (api) =>
-    keepLastReady(getCachedStore(api, REVIEW_PILE_ALL_KEY, watchPile), {
-      onlyWhileWatched: true,
-    })
+    keepWhileWatched(getCachedStore(api, REVIEW_PILE_ALL_KEY, watchPile))
   );
 
 /**

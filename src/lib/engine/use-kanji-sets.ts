@@ -1,7 +1,7 @@
 import type { Kanji } from "engine-contract";
 import { isEngineAbsent } from "./account-ui";
 import { useEngineState } from "./engine";
-import { BOOKMARKS_ALL_KEY, keepLastReady } from "./store-cache";
+import { BOOKMARKS_ALL_KEY, keepWhileWatched } from "./store-cache";
 import { type EngineQuerySnapshot, useEngineQuery } from "./use-engine-query";
 import { useSteadyReviewPile } from "./use-review-pile";
 
@@ -57,7 +57,7 @@ const useKanjiSet = <T extends object>(
 export const useBookmarkedKanji = (): KanjiSetSnapshot =>
   useKanjiSet(
     useEngineQuery(BOOKMARKS_ALL_KEY, (api) =>
-      keepLastReady(api.bookmarks.watchAll(), { onlyWhileWatched: true })
+      keepWhileWatched(api.bookmarks.watchAll())
     ),
     (kanji) => kanji
   );

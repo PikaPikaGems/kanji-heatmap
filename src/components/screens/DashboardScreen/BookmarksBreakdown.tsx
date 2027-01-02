@@ -12,7 +12,7 @@ import {
   JouyouGradeListItems,
   toJouyouGrade,
 } from "@/lib/jouyou-grade";
-import { useHasLiveAccount } from "./use-live-or-empty";
+import { useDashboardAccount } from "./use-live-or-empty";
 import { useBookmarkedKanji } from "@/lib/engine/use-kanji-sets";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
@@ -78,7 +78,7 @@ const BreakdownRows = ({ bands }: { bands: BreakdownBand[] }) => (
 );
 
 const BookmarksBreakdownBody = () => {
-  const loggedIn = useHasLiveAccount();
+  const account = useDashboardAccount();
   const ready = useIsKanjiWorkerReady();
   const getInfo = useGetKanjiInfoFn();
   const search = useKanjiSearch(ALL_KANJI_SEARCH);
@@ -144,7 +144,8 @@ const BookmarksBreakdownBody = () => {
     !ready ||
     search.status === "loading" ||
     search.status === "idle" ||
-    (loggedIn && bookmarks.status === "loading");
+    account === "loading" ||
+    (account === "live" && bookmarks.status === "loading");
 
   const bands = showGrade ? gradeBands : jlptBands;
   return (

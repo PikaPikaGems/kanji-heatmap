@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { DailySummary } from "engine-contract";
 import {
   ActivityByDay,
   ActivityKindFilters,
@@ -68,13 +70,44 @@ const ActivityHeatmapGrid = ({
   );
 };
 
+const NO_SUMMARIES: DailySummary[] = [];
+
+type LoadedPeriod = { range: DateRange; summaries: DailySummary[] };
+
+/**
+ * The period to draw: the one `range` asks for, or the one drawn before it
+ * while that loads, so moving between periods swaps the grid in one step.
+ * undefined with nothing to draw yet, or when the read failed.
+ */
+const useShownPeriod = (range: DateRange) => {
+  const snapshot = useDailySummaries(range);
+  const summaries = useLiveOrEmpty(snapshotValue(snapshot), NO_SUMMARIES);
+  const [last, setLast] = useState<LoadedPeriod>();
+
+  // Set while rendering (React's way to remember an earlier value) rather than
+  // in an effect, which would draw once more with the old value.
+  if (summaries && summaries !== last?.summaries) {
+    setLast({ range, summaries });
+  }
+
+  let period: LoadedPeriod | undefined;
+  if (summaries) {
+    period = { range, summaries };
+  } else if (last?.summaries !== NO_SUMMARIES && !isQueryFailed(snapshot)) {
+    // Not the logged-out zeros: after a login they'd look like lost progress.
+    period = last;
+  }
+  return { snapshot, period };
+};
+
 const ActivityCalendarHeatmapBody = () => {
   const [{ duration, filters, vertical }, setSetting] =
     useActivityHeatmapSettings();
 
-  const range = getDurationRange(duration);
-  const snapshot = useDailySummaries(range);
-  const summaries = useLiveOrEmpty(snapshotValue(snapshot), []);
+  const requestedRange = getDurationRange(duration);
+  const { snapshot, period } = useShownPeriod(requestedRange);
+  const range = period?.range ?? requestedRange;
+  const summaries = period?.summaries;
   const byDay = summaries ? toActivityByDay(summaries) : null;
   const ratingsByDay = summaries ? toRatingsByDay(summaries) : null;
   const stats = byDay && summarizeActivityInRange(byDay, range, filters);

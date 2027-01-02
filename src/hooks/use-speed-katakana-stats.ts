@@ -1,4 +1,4 @@
-import { snapshotValue } from "@/lib/engine/store-cache";
+import { keepWhileWatched, snapshotValue } from "@/lib/engine/store-cache";
 import { useEngineQuery } from "@/lib/engine/use-engine-query";
 import {
   AllChallengeSetStats,
@@ -12,7 +12,7 @@ const ALL_CHALLENGES_KEY = "activity.watchAllSpeedKatakanaChallenges";
 /** Every attempted Speed Katakana set, for both kinds of input. */
 export const useSpeedKatakanaAttempts = () =>
   useEngineQuery(ALL_CHALLENGES_KEY, (api) =>
-    api.activity.watchAllSpeedKatakanaChallenges()
+    keepWhileWatched(api.activity.watchAllSpeedKatakanaChallenges())
   );
 
 /**
