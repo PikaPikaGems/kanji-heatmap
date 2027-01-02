@@ -11,7 +11,11 @@ import {
   type EngineUnavailableReason,
   useEngineState,
 } from "./engine";
-import { AUTH_STATUS_KEY, getCachedStore, keepLastReady } from "./store-cache";
+import {
+  AUTH_STATUS_KEY,
+  getCachedStore,
+  keepWhileWatched,
+} from "./store-cache";
 import { type EngineQuerySnapshot, useEngineQuery } from "./use-engine-query";
 
 /**
@@ -87,9 +91,7 @@ export const useSteadyAccountStatus = (): AccountStatus =>
   toAccountStatus(
     useEngineState(),
     useEngineQuery(`${AUTH_STATUS_KEY}:steady`, (api) =>
-      keepLastReady(getCachedStore(api, AUTH_STATUS_KEY, watchAuthStatus), {
-        onlyWhileWatched: true,
-      })
+      keepWhileWatched(getCachedStore(api, AUTH_STATUS_KEY, watchAuthStatus))
     )
   );
 

@@ -1,5 +1,9 @@
 import { combineQueryStores } from "@/lib/engine/combine-query-stores";
-import { getCachedStore, snapshotValue } from "@/lib/engine/store-cache";
+import {
+  getCachedStore,
+  keepWhileWatched,
+  snapshotValue,
+} from "@/lib/engine/store-cache";
 import { useEngineQuery } from "@/lib/engine/use-engine-query";
 import { fillTheKanjiActivityType } from "@/lib/fill-the-kanji/activity";
 import {
@@ -17,15 +21,17 @@ const ALL_SETS_KEY = "activity.watchAllGenericChallenges:fill_the_kanji_*";
  */
 export const useAllSetAttempts = () =>
   useEngineQuery(ALL_SETS_KEY, (api) =>
-    combineQueryStores(
-      FILL_THE_KANJI_SETS.map(({ id }) => {
-        const activityType = fillTheKanjiActivityType(id);
-        return getCachedStore(
-          api,
-          `activity.watchAllGenericChallenges:${activityType}`,
-          (a) => a.activity.watchAllGenericChallenges(activityType)
-        );
-      })
+    keepWhileWatched(
+      combineQueryStores(
+        FILL_THE_KANJI_SETS.map(({ id }) => {
+          const activityType = fillTheKanjiActivityType(id);
+          return getCachedStore(
+            api,
+            `activity.watchAllGenericChallenges:${activityType}`,
+            (a) => a.activity.watchAllGenericChallenges(activityType)
+          );
+        })
+      )
     )
   );
 

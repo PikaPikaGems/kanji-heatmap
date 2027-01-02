@@ -9,8 +9,10 @@ import {
   REVIEW_PILE_ALL_KEY,
   snapshotValue,
 } from "@/lib/engine/store-cache";
-import { useHasLiveAccount } from "../use-live-or-empty";
-import { useEngineApi, useEngineQuery } from "@/lib/engine/use-engine-query";
+import { isQueryFailed } from "../is-query-failed";
+import { useDashboardAccount, useLiveOrEmpty } from "../use-live-or-empty";
+import { useEngineApi } from "@/lib/engine/use-engine-query";
+import { useSteadyReviewPile } from "@/lib/engine/use-review-pile";
 import { PracticeButton } from "@/components/ui/practice-button";
 import { LoadingInPlace } from "../LoadingInPlace";
 import { PanelNotice } from "../PanelNotice";
@@ -74,11 +76,10 @@ const LoadFailed = ({ onRetry }: { onRetry?: () => void }) => (
  * draws an empty pile.
  */
 export const KanjiMasteryBody = () => {
-  const loggedIn = useHasLiveAccount();
+  const loggedIn = useDashboardAccount() === "live";
   const api = useEngineApi();
-  const pile = useEngineQuery(REVIEW_PILE_ALL_KEY, (a) =>
-    a.reviews.pile.watchAll()
-  );
+  const pile = useSteadyReviewPile();
+  const rows = useLiveOrEmpty(snapshotValue(pile), []);
   const getInfo = useGetKanjiInfoFn();
   const search = useKanjiSearch(ALL_KANJI_SEARCH);
   const [savedKinds, setShownKind] = useLocalStorage<MasteryKindFilter>(
@@ -94,7 +95,7 @@ export const KanjiMasteryBody = () => {
   };
   const getAnchor = useGetAnchorIndexFn();
 
-  if (loggedIn && pile.status === "failed") {
+  if (loggedIn && pile.status === "failed" && isQueryFailed(pile)) {
     return (
       <LoadFailed
         onRetry={
@@ -115,7 +116,6 @@ export const KanjiMasteryBody = () => {
     return <LoadFailed />;
   }
 
-  const rows = loggedIn ? snapshotValue(pile) : [];
   const allKanji = search.data;
   const loading = !rows || !allKanji || !getInfo || !getAnchor;
   // All of it or none: a half-loaded pile would count toward the wrong levels.
