@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@floating-ui/dom@1.6.13':
+    hash: cff916305c01ef0fa7444e8b3cd15c134fec79234319020e7283e15df1d62b3b
+    path: patches/@floating-ui__dom@1.6.13.patch
+
 importers:
 
   .:
@@ -6294,14 +6299,14 @@ snapshots:
     dependencies:
       '@floating-ui/utils': 0.2.9
 
-  '@floating-ui/dom@1.6.13':
+  '@floating-ui/dom@1.6.13(patch_hash=cff916305c01ef0fa7444e8b3cd15c134fec79234319020e7283e15df1d62b3b)':
     dependencies:
       '@floating-ui/core': 1.6.9
       '@floating-ui/utils': 0.2.9
 
   '@floating-ui/react-dom@2.1.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@floating-ui/dom': 1.6.13
+      '@floating-ui/dom': 1.6.13(patch_hash=cff916305c01ef0fa7444e8b3cd15c134fec79234319020e7283e15df1d62b3b)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 

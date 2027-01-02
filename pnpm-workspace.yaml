@@ -1,0 +1,2 @@
+patchedDependencies:
+  '@floating-ui/dom@1.6.13': patches/@floating-ui__dom@1.6.13.patch

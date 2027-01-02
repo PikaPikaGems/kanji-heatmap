@@ -1,0 +1,79 @@
+diff --git a/dist/floating-ui.dom.browser.mjs b/dist/floating-ui.dom.browser.mjs
+index c3513c7b81b7f6b619db21b6397f38d639fcf0de..3df22b733beecd867341e6a55ad95f2af41a2257 100644
+--- a/dist/floating-ui.dom.browser.mjs
++++ b/dist/floating-ui.dom.browser.mjs
+@@ -394,7 +394,14 @@ function getViewportRect(element, strategy) {
+   let y = 0;
+   if (visualViewport) {
+     width = visualViewport.width;
+-    height = visualViewport.height;
++    // iOS can keep reporting a much too small visual viewport height. It only
++    // really differs from the layout viewport's while zoomed in or while the
++    // on-screen keyboard is open, so otherwise use the layout viewport's.
++    const active = html.ownerDocument.activeElement;
++    const isTyping = !!active && (active.isContentEditable || /^(input|textarea)$/i.test(active.tagName));
++    if (isTyping || Math.abs(visualViewport.scale - 1) > 0.01) {
++      height = visualViewport.height;
++    }
+     const visualViewportBased = isWebKit();
+     if (!visualViewportBased || visualViewportBased && strategy === 'fixed') {
+       x = visualViewport.offsetLeft;
+diff --git a/dist/floating-ui.dom.esm.js b/dist/floating-ui.dom.esm.js
+index e69269d05b2816a190e3b6a256b8860328b8730d..f5941702c10049d8f1c1758f48f6b92c5e299f71 100644
+--- a/dist/floating-ui.dom.esm.js
++++ b/dist/floating-ui.dom.esm.js
+@@ -230,7 +230,14 @@ function getViewportRect(element, strategy) {
+   let y = 0;
+   if (visualViewport) {
+     width = visualViewport.width;
+-    height = visualViewport.height;
++    // iOS can keep reporting a much too small visual viewport height. It only
++    // really differs from the layout viewport's while zoomed in or while the
++    // on-screen keyboard is open, so otherwise use the layout viewport's.
++    const active = html.ownerDocument.activeElement;
++    const isTyping = !!active && (active.isContentEditable || /^(input|textarea)$/i.test(active.tagName));
++    if (isTyping || Math.abs(visualViewport.scale - 1) > 0.01) {
++      height = visualViewport.height;
++    }
+     const visualViewportBased = isWebKit();
+     if (!visualViewportBased || visualViewportBased && strategy === 'fixed') {
+       x = visualViewport.offsetLeft;
+diff --git a/dist/floating-ui.dom.mjs b/dist/floating-ui.dom.mjs
+index e69269d05b2816a190e3b6a256b8860328b8730d..f5941702c10049d8f1c1758f48f6b92c5e299f71 100644
+--- a/dist/floating-ui.dom.mjs
++++ b/dist/floating-ui.dom.mjs
+@@ -230,7 +230,14 @@ function getViewportRect(element, strategy) {
+   let y = 0;
+   if (visualViewport) {
+     width = visualViewport.width;
+-    height = visualViewport.height;
++    // iOS can keep reporting a much too small visual viewport height. It only
++    // really differs from the layout viewport's while zoomed in or while the
++    // on-screen keyboard is open, so otherwise use the layout viewport's.
++    const active = html.ownerDocument.activeElement;
++    const isTyping = !!active && (active.isContentEditable || /^(input|textarea)$/i.test(active.tagName));
++    if (isTyping || Math.abs(visualViewport.scale - 1) > 0.01) {
++      height = visualViewport.height;
++    }
+     const visualViewportBased = isWebKit();
+     if (!visualViewportBased || visualViewportBased && strategy === 'fixed') {
+       x = visualViewport.offsetLeft;
+diff --git a/dist/floating-ui.dom.umd.js b/dist/floating-ui.dom.umd.js
+index 4fffadad130879382558b3e994a4871cd40b5693..dca39a497bae2e610e94dabe01584ca05f447ead 100644
+--- a/dist/floating-ui.dom.umd.js
++++ b/dist/floating-ui.dom.umd.js
+@@ -398,7 +398,14 @@
+     let y = 0;
+     if (visualViewport) {
+       width = visualViewport.width;
++      // iOS can keep reporting a much too small visual viewport height. It only
++    // really differs from the layout viewport's while zoomed in or while the
++    // on-screen keyboard is open, so otherwise use the layout viewport's.
++    const active = html.ownerDocument.activeElement;
++    const isTyping = !!active && (active.isContentEditable || /^(input|textarea)$/i.test(active.tagName));
++    if (isTyping || Math.abs(visualViewport.scale - 1) > 0.01) {
+       height = visualViewport.height;
++    }
+       const visualViewportBased = isWebKit();
+       if (!visualViewportBased || visualViewportBased && strategy === 'fixed') {
+         x = visualViewport.offsetLeft;
