@@ -17,6 +17,7 @@ import {
   GameHeader,
   type GamePosition,
 } from "@/components/shared-practice/GameHeader";
+import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
 import { focusInPlace } from "@/lib/focus-in-place";
 import {
   isForgotCommand,
@@ -224,6 +225,13 @@ export const Game = ({
           forceReveal={feedback != null}
           className="mt-2 focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0"
         />
+        {feedback != null && (
+          <WordFrequencyTags
+            word={current.word}
+            group="spelling"
+            className="justify-center mt-2"
+          />
+        )}
       </div>
 
       <div className="flex flex-col gap-3 shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] [@media(pointer:fine)]:pb-0">

@@ -4,6 +4,7 @@ import { GenericPopover } from "@/components/common/GenericPopover";
 import { PagedList } from "@/components/common/PagedList";
 import { SpeakButton } from "@/components/common/SpeakButton";
 import { WordMeanings } from "@/components/common/WordMeanings";
+import { WordFrequencyTags } from "@/components/sections/KanjiDetails/WordFrequencyTags";
 import type { PracticeWord } from "@/components/shared-practice";
 import { Dialog } from "@/components/ui/dialog";
 import { ScrollableDialogContent } from "@/components/ui/scrollable-dialog-content";
@@ -18,7 +19,7 @@ const HINTS_PER_PAGE = 10;
 
 type HintEntry = Pick<PracticeWord, "word" | "englishGloss">;
 
-/** One word's hint: its cloze and speak button, then its meanings. */
+/** One word's hint: its cloze and speak button, its UK / Alt tags, its meanings. */
 const WordHint = ({
   word,
   kanji,
@@ -41,6 +42,8 @@ const WordHint = ({
         </span>
         <SpeakButton word={word} iconType="volume-2" />
       </div>
+      {/* The badges' own margin is pulled in, to line up with the text. */}
+      <WordFrequencyTags word={word} group="spelling" className="-m-1" />
       <WordMeanings gloss={gloss} />
     </li>
   );
