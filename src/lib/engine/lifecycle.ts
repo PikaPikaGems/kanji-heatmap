@@ -72,8 +72,13 @@ const isActive = (snapshot: QuerySnapshot<AuthStatus>) =>
  *   online; nothing is tried while offline.
  * - Whenever who is logged in settles (startup, login, logout), delete the
  *   saved AI keys of accounts the engine has removed from this device.
+ *
+ * Returns a function that stops it all, for when engine.ts replaces an engine
+ * that couldn't open the saved data.
  */
 export const startEngineLifecycle = (api: EngineAPI) => {
+  const stopped = new AbortController();
+  const { signal } = stopped;
   const auth = getCachedStore(api, AUTH_STATUS_KEY, (a) =>
     a.auth.watchStatus()
   );
@@ -121,15 +126,18 @@ export const startEngineLifecycle = (api: EngineAPI) => {
   };
 
   let sawFirstAuthStatus = false;
-  auth.subscribe(() => {
+  const onFirstAuthStatus = () => {
     const snapshot = auth.getSnapshot();
     if (sawFirstAuthStatus || snapshot.status === "loading") return;
     sawFirstAuthStatus = true;
     if (!isActive(snapshot)) return;
     api.sync.requestSync();
     void refreshSession();
-  });
-  auth.subscribe(scheduleSessionRefresh);
+  };
+  const unsubscribeFirstStatus = auth.subscribe(onFirstAuthStatus);
+  // openEngine() already waited for it, so there may be no change to hear.
+  onFirstAuthStatus();
+  const unsubscribeRefresh = auth.subscribe(scheduleSessionRefresh);
   scheduleSessionRefresh();
 
   const readOwnerId = () => ownerIdOf(auth.getSnapshot());
@@ -140,7 +148,7 @@ export const startEngineLifecycle = (api: EngineAPI) => {
     keysCheckedFor = ownerId;
     void deleteRemovedAccountKeys(readOwnerId);
   };
-  auth.subscribe(checkRemovedAccountKeys);
+  const unsubscribeKeys = auth.subscribe(checkRemovedAccountKeys);
   checkRemovedAccountKeys();
 
   let catchingUp = false;
@@ -164,7 +172,7 @@ export const startEngineLifecycle = (api: EngineAPI) => {
     catchUpFailures += 1;
     nextCatchUpAt = Date.now() + catchUpDelayMs(catchUpFailures);
   };
-  sync.subscribe(() => {
+  const unsubscribeSync = sync.subscribe(() => {
     const snapshot = sync.getSnapshot();
     if (snapshot.status !== "ready" || !snapshot.result.ok) return;
     const status = snapshot.result.value;
@@ -184,24 +192,32 @@ export const startEngineLifecycle = (api: EngineAPI) => {
     if (needsCatchUp && !catchingUp && !backingOff) void runCatchUp();
   });
 
-  window.addEventListener("online", () => {
-    markMayBeBehind();
-    // Failures while the connection was flaky say nothing about now.
-    resetCatchUpBackoff();
-    if (!active()) return;
-    void refreshSession();
-    api.sync.requestSync();
-  });
+  window.addEventListener(
+    "online",
+    () => {
+      markMayBeBehind();
+      // Failures while the connection was flaky say nothing about now.
+      resetCatchUpBackoff();
+      if (!active()) return;
+      void refreshSession();
+      api.sync.requestSync();
+    },
+    { signal }
+  );
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible") return;
-    markMayBeBehind();
-    if (!navigator.onLine || !active()) return;
-    void refreshSession();
-    api.sync.requestSync();
-  });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.visibilityState !== "visible") return;
+      markMayBeBehind();
+      if (!navigator.onLine || !active()) return;
+      void refreshSession();
+      api.sync.requestSync();
+    },
+    { signal }
+  );
 
-  setInterval(() => {
+  const retryInterval = setInterval(() => {
     const snapshot = sync.getSnapshot();
     const pending =
       snapshot.status === "ready" &&
@@ -209,4 +225,15 @@ export const startEngineLifecycle = (api: EngineAPI) => {
       snapshot.result.value.pendingOperationsCount > 0;
     if (pending && active() && navigator.onLine) api.sync.requestSync();
   }, RETRY_INTERVAL_MS);
+
+  return () => {
+    stopped.abort();
+    clearInterval(retryInterval);
+    clearTimeout(pushTimer);
+    clearTimeout(refreshTimer);
+    unsubscribeFirstStatus();
+    unsubscribeRefresh();
+    unsubscribeKeys();
+    unsubscribeSync();
+  };
 };
