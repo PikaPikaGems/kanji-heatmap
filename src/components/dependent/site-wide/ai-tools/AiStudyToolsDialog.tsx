@@ -126,7 +126,7 @@ const AiStudyToolsBody = () => {
       <p className="mb-3 text-xs text-muted-foreground">
         Explain sentences and words, write anchor word and kanji essays, read
         them aloud as MP3s and draw visual mnemonics. Requests go straight from
-        this browser to the provider and are billed to your own account.
+        this device to the provider and are billed to your own account.
       </p>
       {/* Until we know whose keys these are, show none. */}
       {owner.status === "unknown" ? (

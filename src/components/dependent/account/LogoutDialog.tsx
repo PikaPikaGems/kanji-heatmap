@@ -151,7 +151,7 @@ const LogoutForm = ({ userId }: { userId: string }) => {
           {aiBytes > 0 && (
             <LogoutRemovalOption
               label={`My AI-generated content (${formatMegabytes(aiBytes)})`}
-              details="AI text, images and MP3s. These are saved only in this browser and can't be recovered. Download anything you want to keep first."
+              details="AI text, images and MP3s. These are saved only on this device and can't be recovered. Download anything you want to keep first."
               checked={choices.aiContent}
               onCheckedChange={choose("aiContent")}
             />

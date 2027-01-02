@@ -308,10 +308,10 @@ export const ApiKeysTab = ({ ownerId }: { ownerId: string }) => (
       You only need one key. Add more only to use other providers.
     </p>
     <p className="text-xs text-muted-foreground">
-      Keys are saved only in this browser
+      Keys are saved only on this device
       {ownerId === GUEST_OWNER_ID ? "" : ", for your account only,"} and each is
       sent only to its provider. Requests are billed to your account there. Your
-      keys and custom prompts aren&apos;t private: anyone using this browser can
+      keys and custom prompts aren&apos;t private: anyone using this device can
       see them.
     </p>
     <Accordion type="multiple">
