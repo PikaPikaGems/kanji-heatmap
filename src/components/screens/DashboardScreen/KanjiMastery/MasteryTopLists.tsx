@@ -60,7 +60,6 @@ const TopTiles = ({
           <RecapTile
             kanji={card.kanji}
             keyword={getInfo(card.kanji)?.keyword ?? "..."}
-            correct={false}
           />
           {captionFor && (
             <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">

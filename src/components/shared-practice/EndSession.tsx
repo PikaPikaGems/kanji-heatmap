@@ -30,8 +30,9 @@ const multiKanjiSearchHref = (kanji: string[]) => {
 const toKanjiTiles = (results: PracticeSessionResult[]): RoundRecapTile[] => {
   const tiles = new Map<string, RoundRecapTile>();
   for (const { kanji, keyword, correct } of results) {
-    const soFar = tiles.get(kanji)?.correct ?? true;
-    tiles.set(kanji, { kanji, keyword, correct: soFar && correct });
+    const missed = !correct || tiles.get(kanji)?.result === "incorrect";
+    const result = missed ? "incorrect" : "correct";
+    tiles.set(kanji, { kanji, keyword, result });
   }
   return [...tiles.values()];
 };

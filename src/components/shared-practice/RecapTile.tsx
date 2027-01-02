@@ -1,33 +1,34 @@
-import type { FsrsRating } from "engine-contract";
 import { GlobalKanjiLink } from "@/components/dependent/routing";
-import { RATING_BORDER } from "./rating-border";
+import { RECAP_BORDER, type RecapResult } from "./rating-border";
 
 /**
- * Compact recap tile (dotted border) for practice end screens and the
- * dashboard's top lists. In a mastery game the border shows the rating the
- * card got instead of right / wrong.
+ * Compact recap tile (dotted border) for the games' end screens and the
+ * dashboard's top lists. After a round the border's color shows how the kanji
+ * went.
  */
 export const RecapTile = ({
   kanji,
   keyword,
-  correct,
-  rating,
+  result,
+  highlighted = false,
 }: {
   kanji: string;
   keyword: string;
-  correct: boolean;
-  rating?: FsrsRating;
+  /** How the kanji went in the round; omit outside of one. */
+  result?: RecapResult;
+  /** Without a result: a border in the text color, to stand out. */
+  highlighted?: boolean;
 }) => {
   return (
     <div
       className={
-        rating
-          ? `relative rounded-xl border-2 border-dotted ${RATING_BORDER[rating]}`
+        result
+          ? `relative rounded-xl border-2 border-dotted ${RECAP_BORDER[result]}`
           : `relative rounded-xl border border-dotted ${
-              correct ? "border-foreground" : " "
+              highlighted ? "border-foreground" : " "
             }`
       }
-      title={rating}
+      title={result}
     >
       <GlobalKanjiLink kanji={kanji} keyword={keyword} fontSize="text-4xl" />
     </div>

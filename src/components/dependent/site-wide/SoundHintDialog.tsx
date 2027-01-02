@@ -48,7 +48,7 @@ const KanjiTiles = ({
           <RecapTile
             kanji={kanji}
             keyword={getKanjiInfo?.(kanji)?.keyword ?? "..."}
-            correct={right}
+            highlighted={right}
           />
         </div>
       ))}

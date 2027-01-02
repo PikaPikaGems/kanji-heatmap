@@ -132,8 +132,7 @@ export const MasteryEndScreen = ({
       tiles={results.map(({ kanji, keyword, rating }) => ({
         kanji,
         keyword,
-        correct: rating !== "again",
-        rating,
+        result: rating,
       }))}
       progress={{
         seen: reviewed.now,

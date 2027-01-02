@@ -11,6 +11,16 @@ export const RATING_BORDER: Record<FsrsRating, string> = {
   hard: "border-orange-500",
 };
 
+/** A recap tile's result: a mastery rating, or a practice game's right / wrong. */
+export type RecapResult = FsrsRating | "correct" | "incorrect";
+
+/** Right is the green of Easy, wrong the rose of Forgot. */
+export const RECAP_BORDER: Record<RecapResult, string> = {
+  ...RATING_BORDER,
+  correct: RATING_BORDER.easy,
+  incorrect: RATING_BORDER.again,
+};
+
 /** The same rating colors as fills, for the dashboard's rating bars. */
 export const RATING_FILL: Record<FsrsRating, string> = {
   easy: "bg-green-500",
